@@ -93,7 +93,7 @@ echo " <a href=\"index.php?mod=site\">&#187; Администраторам &#17
 echo "<center><font color=grey> - - - - - - - </font>";
 */
 
-echo "</div><div class=foot><br/><center><font color=grey><b> (c) l3nw.ru 2012 </b></font><br/><br/></div>";
+echo "</div><div class=foot><br/><center><font color=grey><b> (c) <a href=\"http://LIN2.LOL\">LIN2.LOL</a> </b></font><br/><br/></div>";
 
 echo'</div></center>';
 include($path.'inc/endmain.php');

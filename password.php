@@ -73,7 +73,7 @@ $body.="Автоматическая отправка пароля:$EOL";
 $body.="Ник: $usr[usr] $EOL";
 $body.="Пароль: $usr[ps] $EOL";
 $body.="$EOL";
-$body.="Ссылка для автовхода:$EOL http://l-nw.ru/avt.php?logi=$usr[usr]&pass=$usr[ps] $EOL$EOL";
+$body.="Ссылка для автовхода:$EOL http://LIN2.LOL/avt.php?logi=$usr[usr]&pass=$usr[ps] $EOL$EOL";
 $body.="На письмо отвечать не нужно.$EOL";
 //----------------------------
 

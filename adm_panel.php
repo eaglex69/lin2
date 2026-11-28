@@ -61,7 +61,8 @@ echo"<a href=\"adm_panel.php?mod=new15\">Добавить новость</a>";
 echo"<a href=\"adm_panel.php?mod=teh_news\">Добавить техническую новость</a>";
 //echo"<a href=\"adm_panel.php?mod=16\">Библиотека</a>";
 
-echo'<hr/> <a href="adm_panel.php?mod=quests">&#187; Квесты (ежедневные и недельные)</a>';
+echo'<hr/> <a href="adm_panel.php?mod=world_boss">&#187; Мировой Босс (появление, сила, HP, награды)</a>';
+echo' <a href="adm_panel.php?mod=quests">&#187; Квесты (ежедневные и недельные)</a>';
 echo' <a href="adm_panel.php?mod=promos">&#187; Акции и рейты</a>';
 echo' <a href="adm_panel.php?mod=bonuses">&#187; Бонусы и промокоды</a>';
 echo' <a href="adm_panel.php?mod=images">&#187; Замена любых картинок сайта</a>';
@@ -1316,17 +1317,6 @@ mysql_query("INSERT INTO `news` SET
         `text` = '$_POST[text]',
         `nick` = '$log',`time`='".date("d.m.y")."'");
 
-$text = $_POST['text'];
-$title = $_POST['name'];
-$gameId = 1192;
-$secKey = "b31a7a15d8ccdcdb78f478e109dee0cfb29cc1f9";
-$sign = $gameId.$text.$title.$secKey;
-$sign = sha1($sign);
-$url = "http://vigre.su/xml/index.php?game_id=1192&command=news";
-$url .= "&data=".urlencode($text);
-$url .= "&title=".urlencode($title);
-$url .= "&sign=".urlencode($sign);
-$response = file_get_contents($url);
 echo'Статья '.$_POST['name'].' написана!<br/>';
 echo'Заголовок: <b>'.$_POST['name'].'!</b><br/>';
 echo'Текст: <b>'.$_POST['text'].'!</b><br/>';
@@ -1588,6 +1578,11 @@ break;
 case 'images':
 include_once($path . 'inc/adm_modules.php');
 lin2_adm_images();
+break;
+
+case 'world_boss':
+include_once($path . 'inc/adm_modules.php');
+lin2_adm_world_boss();
 break;
 }
 

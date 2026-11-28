@@ -1,5 +1,5 @@
 /*
- * Miniage — page changes without reloads (AJAX).
+ * LIN2.LOL — page changes without reloads (AJAX).
  *
  * Progressive enhancement: without this file (or in a browser without fetch) every link and form works the old way.
  * Same-origin links and forms are fetched in the background, the new page replaces the old one inside <body>

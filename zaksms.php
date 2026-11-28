@@ -74,7 +74,7 @@ echo "<hr/> ";
 
 
 /*
-if ($_SERVER[HTTP_HOST]=="line-age.mobi"){
+if ($_SERVER[HTTP_HOST]=="LIN2.LOL"){
 
 //echo"<b><p><font color=yellow>Заказ CoL через WebMoney</font></p></b>";
 
@@ -104,7 +104,7 @@ if ($_SERVER[HTTP_HOST]=="line-age.mobi"){
 
 }else{
 echo"<b><font color=grey>Заказ через СМС работает только с адреса:</font></b><br/>";
-echo ' <a href="http://line-age.mobi">line-age.mobi</a> '; // 
+echo ' <a href="http://LIN2.LOL">LIN2.LOL</a> '; // 
 
 }
 */

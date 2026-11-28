@@ -27,11 +27,11 @@ echo "\n" . "<head><meta http-equiv='content-type' content='application/xhtml+xm
 ";
 echo "\n" . '
 <meta name="keywords" content="
-l2war.mobi,l2war.mobi,онлайн,игра,lineage,wap,бесплатно,играть,линейдж 2 онлайн,l2 ОНЛАЙН,битвы,атака,бои,осады,la2,warriors,mmorpg,l2,www.l2war.mobi,онлайн lineage 2,l2 jykfqy,wap.l2war.mobi,онлайн игра,www.l2war.mobi,грэн каин,wap.l2war.mobi,buhf,jykfqy,,tcgkfnyj,jcfls,buhfnm,Lineage,lineage,новинка,2013,хит игра
+LIN2.LOL,lin2.lol,мрачные миры,онлайн,игра,lineage,wap,бесплатно,играть,линейдж 2 онлайн,l2 ОНЛАЙН,битвы,атака,бои,осады,la2,warriors,mmorpg,l2,онлайн lineage 2,онлайн игра,грэн каин,Lineage,lineage,хит игра
 " />
 <meta name="description" content="
-Miniage - Один мир созданный с максимально реалистичном оформлением , создана игровая история, в которую каждый из вас найдет своё место , поставить свою цель стать одним из лучших .. борьба за дворянство , в которую побеждает лишь один , и он становиться дворянином ,и владетелям смертельной короной , битвы на осадах в которых каждый до последнего вздоха стоит перед своим замком , или же с всех силах идет захватывать , мир в котором ты найдешь не только лишь классный игровой процесс , но и верных друзей с которыми будешь сражаться , общаться или же соревноваться ,Осады , Замки , Дворянство , Уникальные снаряжения в магазинах , ваши уже знакомые классы персонажей из Lineage , умения , звания , рейтинги и много другое ты найдешь у нас ... Miniage новая эпоха линеек !
-" /><title>'.$log.' | miniage </title>';
+Мрачные миры (LIN2.LOL) — браузерная онлайн-RPG с атмосферным тёмным фэнтези оформлением, осадами замков, кланами, мировым боссом, ареной PvP, ремёслами и знакомыми классами героев!
+" /><title>'.(!empty($log) ? htmlspecialchars((string)$log, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').' | LIN2.LOL' : 'Мрачные миры | LIN2.LOL').'</title>';
 
 
 /*опции настройка тем. Если есть, то выбранную включаем, нету, стандарт*/
@@ -41,14 +41,15 @@ if (empty($user_opt['theme'])){$style = 'osn';}else{$style = $user_opt['theme'];
 echo "\n" . '<link rel="stylesheet" href="/theme/'.$style.'.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/osn.css" type="text/css" />';
 /* fantasy theme: theme/fantasy.css goes LAST (it overrides osn.css), ajax.js = page changes without reloads,
-   battle.js = animated battle screen.  The old look is in git history (commit 7c23752: this file, zag.php, nogi.php,
-   foot_pic.php, foot_inf.php, chat2.php, battle.php, pk.php, combat.php, fight.php). */
+   battle.js = animated battle screen. */
 include_once dirname(__FILE__) . '/lin2_ui.php';
+include_once dirname(__FILE__) . '/world_boss.php';
 echo "\n" . '<meta name="viewport" content="width=device-width, initial-scale=1" />';
 echo "\n" . '<link rel="stylesheet" href="' . lin2_ui_asset('fantasy.css') . '" type="text/css" />';
 echo "\n" . '<script type="text/javascript" src="' . lin2_ui_asset('ajax.js') . '" defer="defer"></script>';
 echo "\n" . '<script type="text/javascript" src="' . lin2_ui_asset('battle.js') . '" defer="defer"></script>';
 echo "\n" . '<script type="text/javascript" src="' . lin2_ui_asset('blocks.js') . '" defer="defer"></script>';
+echo "\n" . '<script type="text/javascript" src="' . lin2_ui_asset('wb_notify.js') . '" defer="defer"></script>';
 /*------------------------------------------------------------------------------------------------------*/
 
 
@@ -56,13 +57,13 @@ echo "\n" . '<script type="text/javascript" src="' . lin2_ui_asset('blocks.js') 
 
 echo "\n" . '</head><body>';
 /* frame of every page: dark window, copper title bar with the title of the page, one table cell for the content.
-   The title is the page's own $textl ('Магазин', 'Инвентарь' ...); «miniage ru» when a page has none.
+   The title is the page's own $textl ('Магазин', 'Инвентарь' ...); «LIN2.LOL» when a page has none.
    The small square cross (top right) leads to the main menu; the menu itself and the guest pages do not need it.
    The single-cell table is deliberate: the old pages print stray </div> tags and a table cell keeps them from
    closing the frame. inc/nogi.php closes it. */
 $lx_title = isset($textl) ? trim((string)$textl) : '';
 if ($lx_title === '') {
-    $lx_ribbon = 'miniage <i>ru</i>';
+    $lx_ribbon = 'LIN2.<i>LOL</i>';
     $lx_size = '';
 } else {
     $lx_ribbon = htmlspecialchars($lx_title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -70,6 +71,7 @@ if ($lx_title === '') {
     $lx_size = $lx_len > 22 ? ' xs' : ($lx_len > 14 ? ' s' : '');
 }
 $lx_script = isset($_SERVER['SCRIPT_NAME']) ? basename((string)$_SERVER['SCRIPT_NAME']) : '';
+$lx_is_splash = (empty($user_id) && $lx_script === 'index.php' && empty($_GET['mod']));
 $lx_close = (!empty($user_id) && $lx_script !== 'index.php' && $lx_script !== 'main.php')
     ? '<a class="lx-x" href="/?" title="В меню"></a>' : '';
 $lx_mail = '';
@@ -88,9 +90,10 @@ if (!empty($user_id) && !empty($log)) {
     $lx_mr_badge = $lx_mr_tot > 0 ? '<i class="bd">' . ($lx_mr_tot > 99 ? '99+' : $lx_mr_tot) . '</i>' : '';
     $lx_mail = '<a class="lx-mail" href="' . $lx_mr_href . '" title="Почта' . ($lx_mr_tot > 0 ? ' (+' . $lx_mr_tot . ')' : '') . '">' . $lx_mr_badge . '</a>';
 }
+$lx_wb_alert = lin2_wb_top_alert_html($user_id, $lx_script);
 echo '
-<div class="lx-app" id="lx-app">
-<div class="lx-banner-wrap">' . $lx_mail . '<div class="lx-banner' . $lx_size . '"><b>' . $lx_ribbon . '</b></div></div>' . $lx_close . '
+<div class="lx-app' . ($lx_is_splash ? ' lx-guest-splash' : '') . '" id="lx-app">
+<div class="lx-banner-wrap">' . $lx_mail . '<div class="lx-banner' . $lx_size . '"><b>' . $lx_ribbon . '</b></div></div>' . $lx_close . $lx_wb_alert . '
 <table class="lx-frame" cellspacing="0" cellpadding="0"><tr><td class="centertd">';
 ///////////////////
 }

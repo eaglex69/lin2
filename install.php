@@ -1,6 +1,6 @@
 <?php
 /**
- * Установщик игры Miniage (l2war.mobi) для PHP 8.
+ * Установщик игры Мрачные миры (LIN2.LOL) для PHP 8.
  *
  * Откройте этот файл в браузере один раз после загрузки игры на сервер (http://ваш-сайт/install.php).
  * Установщик:
@@ -887,7 +887,7 @@ function lin2i_csrf_ok()
 function lin2i_form_page($vals, $errors, $checks, $conflict)
 {
     $blocked = lin2i_has_fail($checks);
-    $b = '<h1>Установка игры</h1><p class="lead">Miniage (l2war.mobi). Установщик проверит сервер, создаст таблицы в базе MySQL, '
+    $b = '<h1>Установка игры</h1><p class="lead">Мрачные миры (LIN2.LOL). Установщик проверит сервер, создаст таблицы в базе MySQL, '
         . 'заведёт администратора и сохранит настройки. Это займёт меньше минуты.</p>';
 
     $b .= '<h2>Проверка сервера</h2>' . lin2i_checks_html($checks);

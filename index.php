@@ -5,7 +5,7 @@ define('PROTECTOR', 1);
 
 $headmod = 'index';//фикс. места
 
-$textl='Miniage';
+$textl='Мрачные миры';
 include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
@@ -27,89 +27,99 @@ $news = mysql_fetch_array($asd);
 switch($_GET['mod']){
 default:
 
-
-
-echo'<div class="menu">';
-
-if (isset($_GET['error']))
-{ echo'Пароль или логин неверен.</center><br/><hr>'; }
-if (isset($_GET['exit']))
-{ echo'<font color=red>Вы успешно покинули игру! Враги не дремлют, а друзья ждут вас в игре! Возвращайтесь поскорей</font></center><br/><hr>'; }
-
-echo'<center><img src="pic/глфон.png"  >&nbsp;<br/><br/></center>';
-
-
-echo "<center>
-Официальная группа | Вконтакте <br/>
-  <a href=\"http://vk.com/miniage\"><img src='pic/ico_vk.png' alt='vk'/></a> 
-
-</center>"; 
-
-
-
-		
-		$msg = mysql_fetch_assoc($asd);
-		$msgcol = mysql_num_rows($asd);
-
-		
-
-
-$newstext  = nl2br((string)$msg['text']);
-
-
- if (strlen($newstext)>600)
-  {
-      $newstext = substr ($newstext, 0,strpos ($newstext, " ", 600));
-	echo "<span style=\"color:grey;\"> $newstext ... </span><a href=\"news_index.php?\">[читать дальше]</a>";
-
-  }
-  else {
-
-echo "<span style=\"color:grey;\"> $newstext </span>\n";}
-
-
-echo '</div><br/></span>';
-////////////////////////////////////////////////////////////////////////
-
-
-
-
-if (isset($_GET['error']))
-{ echo'<hr/></div><div class="head"><span style=color:red;>Пароль или логин введены не правильно.</span></div><div class="menu">'; }
-
 $in_chat = mysql_query("SELECT igra FROM option_game WHERE id = 1");
-$iiii =mysql_fetch_array ($in_chat);
-if ($iiii['igra']=='off'){
-
-include($path.'inc/endmain.php');
-	exit;
-}else{
-echo '<hr/>';
-echo'<center><form method="post" action="enter.php">';
-echo "<b><span style=color:#FFffcc;>Ник:</span></b><br/>";
-echo "<input name=\"log\" maxlength=\"20\" title=\"nick\" emptyok=\"true\"/><br/>";
-echo "<b><span style=color:#FFffcc;>Пароль:</span></b><br/><a href=\"password.php\"><small>Забыли пароль?</small></a><br/>";
-echo "<input name=\"pas\"  type=\"password\"  maxlength=\"20\" title=\"password\" emptyok=\"true\"/><br/>";
-echo'<input name="mem" type="checkbox" value="1" /> Запомнить меня<br/>';
-echo '<input class="button_medium2" class="button" type="submit" value="Войти"/></form><br/></center>';
-
-
-echo'<center>';
-echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-echo "<center><a href=\"account.php?\">Регистрация </b></a>";
-
-echo "<a href=\"index.php?mod=about\"> Об игре </a>";
-echo "<a href=\"index.php?mod=stats\"> Статистика </a>";
-echo'</center>';
-
-
-$Y_god = date("Y");
-
-
-
-include($path.'inc/endmain.php');
-
+$iiii = mysql_fetch_array($in_chat);
+if ($iiii['igra'] == 'off') {
+    echo '<div class="lx-hint">Сервер временно закрыт на техническое обслуживание. Загляните чуть позже!</div>';
+    include($path . 'inc/endmain.php');
+    exit;
 }
+
+$hasErr = isset($_GET['error']);
+$hasExit = isset($_GET['exit']);
+$openModal = ($hasErr || !empty($_GET['login']));
+$flagAsset = lin2_ui_asset('fantasy/flag-banner.png');
+$warAsset  = lin2_ui_asset('fantasy/cls-warrior.jpg');
+$magAsset  = lin2_ui_asset('fantasy/cls-mage.jpg');
+$rogAsset  = lin2_ui_asset('fantasy/cls-rogue.jpg');
+$fxScript  = lin2_ui_asset('login_fx.js');
+
+echo '<div class="mm-splash lx-mm-splash" id="mm-splash">';
+echo '<canvas class="mm-fx-canvas" id="mm-fx-canvas" data-flag-src="' . $flagAsset . '"></canvas>';
+echo '<button type="button" class="mm-audio-btn" id="mm-audio-btn" title="Фоновая музыка"><span class="mm-aud-ic"></span></button>';
+echo '<audio id="mm-bgm" src="/theme/audio/dark_worlds.wav" loop="loop" preload="auto" autoplay="autoplay"></audio>';
+
+echo '<div class="mm-content">';
+echo '<h1 class="mm-sr-title">Мрачные миры</h1>';
+echo '<div class="mm-crest-spacer"></div>';
+
+if ($hasExit) {
+    echo '<div class="mm-notice">Вы покинули игру. Тьма сгущается — возвращайтесь скорее!</div>';
+}
+
+echo '<div class="mm-sub">Браузерная онлайн-RPG</div>';
+echo '<div class="mm-div"><span></span><i></i><span></span></div>';
+
+echo '<div class="mm-classes">';
+echo '<a class="mm-cls-card active" href="account.php?cls=warrior" data-cls="warrior" data-lx="off">'
+    . '<span class="mm-cls-frame"><img src="' . $warAsset . '" alt="Воин" /></span>'
+    . '<span class="mm-cls-lbl"><i class="mm-ci sw"></i> Воин</span>'
+    . '</a>';
+echo '<a class="mm-cls-card" href="account.php?cls=mage" data-cls="mage" data-lx="off">'
+    . '<span class="mm-cls-frame"><img src="' . $magAsset . '" alt="Маг" /></span>'
+    . '<span class="mm-cls-lbl"><i class="mm-ci fl"></i> Маг</span>'
+    . '</a>';
+echo '<a class="mm-cls-card" href="account.php?cls=rogue" data-cls="rogue" data-lx="off">'
+    . '<span class="mm-cls-frame"><img src="' . $rogAsset . '" alt="Разбойник" /></span>'
+    . '<span class="mm-cls-lbl"><i class="mm-ci sw"></i> Разбойник</span>'
+    . '</a>';
+echo '</div>';
+
+echo '<div class="mm-tag">Выбери свой путь в мире теней</div>';
+echo '<div class="mm-div"><span></span><i></i><span></span></div>';
+
+echo '<div class="mm-actions">';
+echo '<a class="mm-btn mm-btn-gold" id="mm-start-btn" href="account.php?">'
+    . '<span class="mm-btn-gem l"></span><span class="mm-btn-gem r"></span>'
+    . '<span class="mm-swords-ic"></span><span>НАЧАТЬ ИГРУ</span>'
+    . '</a>';
+echo '<button type="button" class="mm-btn mm-btn-iron" id="mm-login-toggle">'
+    . '<span class="mm-btn-gem l"></span><span class="mm-btn-gem r"></span>'
+    . '<span class="mm-user-ic"></span><span>ВОЙТИ В АККАУНТ</span>'
+    . '</button>';
+echo '</div>';
+
+echo '<div class="mm-restore-wrap"><a class="mm-restore" href="password.php">Восстановить доступ</a></div>';
+echo '</div>';
+
+// Модальное окно входа в аккаунт
+echo '<div class="mm-modal' . ($openModal ? ' open' : '') . '" id="mm-login-modal">';
+echo '<div class="mm-modal-box">';
+echo '<button type="button" class="mm-modal-x" id="mm-login-close" title="Закрыть">&times;</button>';
+echo '<div class="mm-modal-title">Войти в аккаунт</div>';
+if ($hasErr) {
+    echo '<div class="mm-err">Пароль или логин введены неправильно.</div>';
+}
+echo '<form method="post" action="enter.php" data-lx="off">';
+echo '<label class="mm-lbl">Логин (ник или ID):</label>';
+echo '<input class="mm-inp" name="log" maxlength="20" title="nick" autocomplete="username" />';
+echo '<label class="mm-lbl">Пароль:</label>';
+echo '<input class="mm-inp" name="pas" type="password" maxlength="20" title="password" autocomplete="current-password" />';
+echo '<label class="mm-chk"><input name="mem" type="checkbox" value="1" checked="checked" /> Запомнить меня</label>';
+echo '<input class="mm-submit" type="submit" value="Войти в мир" />';
+echo '<div class="mm-modal-foot"><a href="password.php">Забыли пароль?</a> &middot; <a href="account.php?">Создать аккаунт</a></div>';
+echo '</form>';
+echo '</div></div>';
+
+echo '</div>';
+echo '<div class="mm-under-links lx-mm-under">'
+    . '<a href="index.php?mod=about">Об игре</a> &middot; '
+    . '<a href="index.php?mod=stats">Статистика</a> &middot; '
+    . '<a href="http://LIN2.LOL">LIN2.LOL</a>'
+    . '</div>';
+echo '<script type="text/javascript" src="' . $fxScript . '"></script>';
+
+include($path . 'inc/endmain.php');
 break;
 
 
@@ -205,7 +215,7 @@ case 'about':
 echo'<div class="gameBorder">';
 echo'<div class="menu">';
 echo "
-<font color=#FFffcc>  Miniage - Один мир созданный с максимально реалистичном оформлением , создана игровая история, в которую каждый из вас найдет своё место , поставить свою цель стать одним из лучших .. борьба за дворянство , в которую побеждает лишь один , и он становиться дворянином ,и владетелям смертельной короной , битвы на осадах в которых каждый до последнего вздоха стоит перед своим замком , или же с всех силах идет захватывать , мир в котором ты найдешь не только лишь классный игровой процесс , но и верных друзей с которыми будешь сражаться , общаться или же соревноваться ,Осады , Замки , Дворянство , Уникальные снаряжения в магазинах , ваши уже знакомые классы персонажей из Lineage , умения , звания , рейтинги и много другое ты найдешь у нас ... Miniage новая эпоха линеек !</center></b></font><hr/></div>";
+<font color=#FFffcc>  Мрачные миры (LIN2.LOL) — мир, созданный с максимально атмосферным оформлением и живой игровой историей, в которой каждый найдёт своё место и цель стать одним из лучших: борьба за дворянство, эпические осады замков, клановые войны, Глобальный Босс, уникальное снаряжение, знакомые классы персонажей, умения, звания, рейтинги и многое другое ждёт тебя на <a href=\"http://LIN2.LOL\">LIN2.LOL</a>!</center></b></font><hr/></div>";
 echo'<div class="inoy">';
 
 echo"<a href=\"index.php\"> Назад</a></div>";

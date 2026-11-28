@@ -34,7 +34,7 @@ echo '<br/>';
 $reqop = mysql_query("SELECT id FROM `opros` WHERE `id` >= '0'");
 $opr = mysql_num_rows($reqop);
 
-echo"<div class=inoy><a href=\"http://vigre.su/vote?game_id=1192\">Проголосавать!</a>";
+echo"<div class=inoy><a href=\"http://LIN2.LOL\">Проголосовать на LIN2.LOL!</a>";
 echo "<a href=\"?mod=sp\">Уже проголосовали!  <font color=#484848>[$opr]</font></a></div>"; 
 
 

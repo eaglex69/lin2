@@ -46,7 +46,7 @@ if (isset($_GET['new_bl'])){
 
 mysql_query ("UPDATE block SET text='$_POST[text]',cena='$_POST[cena]' WHERE usr='$_POST[usr]' LIMIT 1"); // пишем данные игрока с новой суммой
 
-//http://l-nw.ru/search.php?nick=Angel-Sky&go=go
+//http://LIN2.LOL/search.php?nick=Angel-Sky&go=go
 echo "
 <p><b>
 	<font color=red>Блок редактирован! </font><br/> <br/>

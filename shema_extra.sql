@@ -136,3 +136,60 @@ CREATE TABLE IF NOT EXISTS `lin2_bonus_claims` (
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;
 
+-- --------------------------------------------------------
+-- Мировой (Глобальный) Босс (world_boss.php, inc/world_boss.php, adm_panel.php)
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `lin2_wb_state` (
+  `id` int(11) NOT NULL DEFAULT '1',
+  `boss_name` varchar(120) NOT NULL DEFAULT 'Глобальный Босс',
+  `boss_hp` bigint(20) NOT NULL DEFAULT '30000000',
+  `boss_max_hp` bigint(20) NOT NULL DEFAULT '30000000',
+  `boss_atk` int(11) NOT NULL DEFAULT '1000',
+  `spawn_interval_sec` int(11) NOT NULL DEFAULT '10800',
+  `max_energy` int(11) NOT NULL DEFAULT '30',
+  `regen_sec` int(11) NOT NULL DEFAULT '120',
+  `status` varchar(16) NOT NULL DEFAULT 'alive',
+  `cycle_id` int(11) NOT NULL DEFAULT '1',
+  `spawned_at` int(11) NOT NULL DEFAULT '0',
+  `next_spawn_at` int(11) NOT NULL DEFAULT '0',
+  `last_killer` varchar(40) NOT NULL DEFAULT '',
+  `hit_adena` bigint(20) NOT NULL DEFAULT '5000',
+  `hit_exp` bigint(20) NOT NULL DEFAULT '1500',
+  `kill_adena` bigint(20) NOT NULL DEFAULT '250000',
+  `kill_exp` bigint(20) NOT NULL DEFAULT '50000',
+  `kill_col` int(11) NOT NULL DEFAULT '10',
+  `kill_gold` int(11) NOT NULL DEFAULT '1',
+  `kill_votecoin` int(11) NOT NULL DEFAULT '0',
+  `kill_item_shop_id` int(11) NOT NULL DEFAULT '0',
+  `top1_adena` bigint(20) NOT NULL DEFAULT '500000',
+  `top1_col` int(11) NOT NULL DEFAULT '25',
+  `lasthit_col` int(11) NOT NULL DEFAULT '15',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `lin2_wb_users` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usr` varchar(40) NOT NULL DEFAULT '',
+  `energy` int(11) NOT NULL DEFAULT '30',
+  `energy_ts` int(11) NOT NULL DEFAULT '0',
+  `cycle_id` int(11) NOT NULL DEFAULT '1',
+  `cycle_dmg` bigint(20) NOT NULL DEFAULT '0',
+  `cycle_hits` int(11) NOT NULL DEFAULT '0',
+  `all_dmg` bigint(20) NOT NULL DEFAULT '0',
+  `all_kills` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;
+
+CREATE TABLE IF NOT EXISTS `lin2_wb_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `cycle_id` int(11) NOT NULL DEFAULT '1',
+  `usr` varchar(40) NOT NULL DEFAULT '',
+  `dmg` bigint(20) NOT NULL DEFAULT '0',
+  `boss_dmg` int(11) NOT NULL DEFAULT '0',
+  `is_kill` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;
+
+

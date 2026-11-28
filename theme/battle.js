@@ -1,5 +1,5 @@
 /*
- * Miniage — animated battle screen.
+ * LIN2.LOL — animated battle screen.
  *
  * Works on the markup printed by inc/lin2_ui.php (.lx-bt, .lx-side with data-hp / data-max, .lx-card, .lx-atk ...).
  * Click on the round attack button (or a skill) -> the sword swings at once, the request runs in the background, then:

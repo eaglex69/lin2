@@ -1,5 +1,5 @@
 /*
- * Miniage / Lineage II WAP — "Dark Gothic RPG" theme edition
+ * LIN2.LOL / Lineage II WAP — "Dark Gothic RPG" theme edition
  * Restyled to match the dark RPG reference UI:
  *   - Deep matte charcoal-espresso stone ground (tx-bg.jpg, #130e0f .. #241c1d)
  *   - Dark smoky espresso-umber panels, cards & skill/item rows (tx-panel.jpg, #1d1515 .. #2b2120)
@@ -1142,3 +1142,438 @@ html.lx-busy .lx-app{opacity:.76;-webkit-transition:opacity .2s .15s;transition:
   .lx-who .nm1{font-size:15.5px}
   .lx-who .c2 b{font-size:13.5px}
 }
+
+/* ===== 15. World Boss (Глобальный Босс) + Top Alert + "Мрачные миры" Login Splash ======================= */
+.lx-tile .ic.g-boss{background-image:url(fantasy/g-boss.png);background-size:cover;border-radius:6px}
+
+/* Верхнее глобальное уведомление о появлении Мирового Босса для всех игроков */
+.lx-wb-slot{margin:0;padding:0}
+.lx-wb-slot:empty{display:none}
+a.lx-wb-alert,a.lx-wb-alert:link,a.lx-wb-alert:visited{
+  display:flex;align-items:center;gap:10px;margin:6px 8px 2px;padding:7px 10px;border-radius:7px;text-decoration:none;
+  background:linear-gradient(90deg,#2a1013 0%,#1a1316 55%,#271316 100%);
+  border:1px solid #c94c44;
+  box-shadow:0 0 0 1px #110b0c,0 4px 14px rgba(0,0,0,.78),0 0 16px rgba(214,62,52,.28);
+  animation:lx-wb-pulse 2.4s ease-in-out infinite;
+}
+a.lx-wb-alert:hover{border-color:#efd095;box-shadow:0 0 0 1px #110b0c,0 0 20px rgba(235,180,100,.42)}
+@keyframes lx-wb-pulse{
+  0%,100%{box-shadow:0 0 0 1px #110b0c,0 4px 14px rgba(0,0,0,.78),0 0 12px rgba(214,62,52,.22)}
+  50%{box-shadow:0 0 0 1px #110b0c,0 4px 16px rgba(0,0,0,.85),0 0 22px rgba(230,82,66,.48)}
+}
+.lx-wb-ava{width:38px;height:38px;border-radius:6px;border:1px solid #d4af68;flex-shrink:0;margin:0;object-fit:cover}
+.lx-wb-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lx-wb-tag{display:flex;align-items:center;gap:5px;font:700 12.5px/1.15 'Cormorant SC',Georgia,serif;letter-spacing:.05em;color:#f5d58e;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-wb-ic{display:inline-block;width:13px;height:13px;flex-shrink:0;background:url(fantasy/ic-sword.png) center/contain no-repeat}
+.lx-wb-mini-bar{display:block;height:6px;border-radius:4px;background:#0e0c0f;border:1px solid #3a2325;overflow:hidden}
+.lx-wb-mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#b72820,#ea4b3c);border-radius:3px}
+.lx-wb-sub{font:600 11px/1.15 "Noto Sans",sans-serif;color:#d6c8c0}
+.lx-wb-go{
+  flex-shrink:0;padding:5px 10px;border-radius:5px;font:700 11.5px/1 'Cormorant SC',serif;letter-spacing:.04em;
+  color:#24130b;background:linear-gradient(180deg,#edd2a8,#be9163);border:1px solid #f7e3be;box-shadow:0 2px 6px rgba(0,0,0,.65);
+}
+
+/* Страница Глобального Босса (world_boss.php — по прикрепленному макету) */
+.wb-wrap{margin:4px 0 10px}
+.wb-toast{
+  display:none;margin:0 0 8px;padding:7px 10px;border-radius:6px;font:600 12px/1.35 "Noto Sans",sans-serif;
+  background:#19231c;border:1px solid #3d8b54;color:#9df0b2;text-align:center;
+}
+.wb-toast.show{display:block}
+.wb-toast.err{background:#281517;border-color:#a84141;color:#ffb4b4}
+
+.wb-top-card,.wb-me-card{
+  position:relative;padding:11px 13px;margin:0 0 10px;border-radius:9px;
+  background:linear-gradient(180deg,#161a21 0%,#12151b 100%);
+  border:1px solid #282e38;
+  box-shadow:0 6px 18px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.wb-top-card{display:flex;align-items:center;gap:12px}
+.wb-c{position:absolute;width:7px;height:7px;pointer-events:none;border-color:rgba(168,178,195,.32);border-style:solid}
+.wb-c.tl{top:5px;left:5px;border-width:1px 0 0 1px;border-top-left-radius:2px}
+.wb-c.tr{top:5px;right:5px;border-width:1px 1px 0 0;border-top-right-radius:2px}
+.wb-c.bl{bottom:5px;left:5px;border-width:0 0 1px 1px;border-bottom-left-radius:2px}
+.wb-c.br{bottom:5px;right:5px;border-width:0 1px 1px 0;border-bottom-right-radius:2px}
+
+.wb-top-ava{
+  width:56px;height:56px;border-radius:8px;padding:2px;flex-shrink:0;
+  background:linear-gradient(145deg,#dec07c,#7a5b2b);
+  box-shadow:0 2px 8px rgba(0,0,0,.8);
+}
+.wb-top-ava img{display:block;width:100%;height:100%;margin:0;border-radius:6px;object-fit:cover;border:1px solid #151210}
+.wb-top-info{flex:1 1 auto;min-width:0}
+.wb-boss-title{
+  font:700 16.5px/1.15 'Cormorant SC',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;
+  color:#e5c683;margin:0 0 7px;text-shadow:0 1px 3px rgba(0,0,0,.9);
+}
+.wb-boss-bar{
+  height:11px;border-radius:6px;background:#0d1015;border:1px solid #262b35;overflow:hidden;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.85);
+}
+.wb-boss-bar i{
+  display:block;height:100%;border-radius:5px;
+  background:linear-gradient(90deg,#bd2f26 0%,#e04538 100%);
+  box-shadow:0 0 10px rgba(224,69,56,.45);
+  transition:width .32s cubic-bezier(.22,.8,.26,1);
+}
+.wb-boss-nums{
+  margin-top:5px;font:700 11.5px/1.2 'Nunito',"Noto Sans",monospace;color:#c9d0da;letter-spacing:.03em;
+}
+
+.wb-stage-outer{position:relative;margin:0 0 38px}
+.wb-stage{
+  position:relative;border-radius:10px;overflow:hidden;
+  background:#0d0d11;border:1px solid #2a2f3a;
+  box-shadow:0 8px 24px rgba(0,0,0,.84),inset 0 0 28px rgba(0,0,0,.7);
+}
+.wb-stage .wb-c{z-index:3}
+.wb-art{display:block;width:100%;height:auto;aspect-ratio:3 / 2;object-fit:cover;margin:0;border:0;transition:transform .2s,filter .35s}
+.wb-stage.is-dead .wb-art{filter:grayscale(.85) brightness(.38)}
+.wb-stage.hit .wb-art{animation:wb-shake .28s ease-out}
+@keyframes wb-shake{
+  0%{transform:scale(1)}
+  25%{transform:translate(-4px,2px) scale(1.015);filter:brightness(1.32)}
+  55%{transform:translate(4px,-2px) scale(1.01)}
+  100%{transform:translate(0,0) scale(1)}
+}
+.wb-tri{
+  position:absolute;left:50%;top:10.5%;transform:translateX(-50%);z-index:3;pointer-events:none;
+  width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:13px solid #f2dc98;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(245,205,115,.65));
+  animation:wb-bob 1.5s ease-in-out infinite;
+}
+@keyframes wb-bob{
+  0%,100%{transform:translate(-50%,0)}
+  50%{transform:translate(-50%,5px)}
+}
+.wb-floats{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.wb-flt{
+  position:absolute;top:40%;transform:translateX(-50%);font:800 24px/1 'Nunito',"Noto Sans",sans-serif;
+  color:#ffd984;text-shadow:0 2px 4px #000,0 0 14px rgba(255,140,40,.85);white-space:nowrap;
+  animation:wb-float-up 1.1s ease-out forwards;
+}
+.wb-flt.crit{font-size:28px;color:#ff6b57;text-shadow:0 2px 5px #000,0 0 18px rgba(255,70,50,.95)}
+@keyframes wb-float-up{
+  0%{opacity:0;transform:translate(-50%,8px) scale(.82)}
+  18%{opacity:1;transform:translate(-50%,-4px) scale(1.06)}
+  100%{opacity:0;transform:translate(-50%,-46px) scale(.96)}
+}
+.wb-dead-overlay{
+  position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px;text-align:center;background:radial-gradient(circle,rgba(12,10,14,.55),rgba(8,8,11,.82));
+}
+.wb-dead-badge{
+  padding:5px 14px;border-radius:5px;font:700 16px/1.2 'Cormorant SC',serif;letter-spacing:.08em;
+  color:#f2d18c;background:rgba(36,16,18,.88);border:1px solid #b87e4a;margin-bottom:6px;
+}
+.wb-dead-sub{font:600 12.5px/1.45 "Noto Sans",sans-serif;color:#dfd6ce}
+.wb-dead-sub b{color:#ff847c}
+
+a.wb-atk-btn,a.wb-atk-btn:link,a.wb-atk-btn:visited{
+  position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);z-index:5;
+  width:68px;height:68px;padding:4px;box-sizing:border-box;border-radius:14px;display:block;text-decoration:none;
+  background:#12151c;border:2px solid #d5b46b;
+  box-shadow:0 6px 18px rgba(0,0,0,.9),0 0 16px rgba(215,72,56,.32);
+  transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;
+}
+a.wb-atk-btn:hover{box-shadow:0 6px 20px rgba(0,0,0,.95),0 0 24px rgba(235,180,95,.55);border-color:#f2d68e}
+a.wb-atk-btn:active,a.wb-atk-btn.swing{transform:translateX(-50%) scale(.92)}
+a.wb-atk-btn.off{filter:grayscale(.85) opacity(.58)}
+.wb-atk-in{
+  display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:9px;
+  background:linear-gradient(180deg,#de4637 0%,#b4281c 100%);
+  border:1px solid rgba(255,190,175,.32);
+  box-shadow:inset 0 1px 1px rgba(255,220,210,.35),inset 0 -3px 6px rgba(60,8,5,.65);
+}
+.wb-atk-in img{width:38px;height:38px;margin:0;border:0;display:block;transition:transform .2s}
+a.wb-atk-btn.swing .wb-atk-in img{transform:rotate(-26deg) scale(1.12)}
+
+.wb-me-hpbox{
+  display:flex;align-items:center;gap:12px;padding:8px 11px;border-radius:8px;
+  background:#0f1319;border:1px solid #232934;
+}
+.wb-me-track{
+  flex:1 1 auto;height:11px;border-radius:6px;background:#171c24;border:1px solid #29303d;overflow:hidden;
+}
+.wb-me-track i{
+  display:block;height:100%;border-radius:5px;
+  background:linear-gradient(90deg,#20a55a 0%,#3ad97c 100%);
+  box-shadow:0 0 8px rgba(58,217,124,.4);
+  transition:width .28s ease;
+}
+.wb-me-hptxt{flex-shrink:0;font:700 12px/1 'Nunito',"Noto Sans",sans-serif;color:#aeb7c4}
+.wb-me-hptxt b{color:#3ddc84;font-weight:800}
+
+.wb-warn-line{
+  margin:9px 0 8px;text-align:center;font:600 11.5px/1.35 "Noto Sans",sans-serif;color:#9ea7b5;
+}
+.wb-warn-tri{
+  display:inline-flex;align-items:flex-end;justify-content:center;width:14px;height:12px;margin-right:4px;
+  vertical-align:-1px;background:#f2c938;color:#141008;font:900 9.5px/11px "Noto Sans",sans-serif;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+.wb-warn-line b{color:#f06262;font-weight:700}
+
+.wb-en-row{
+  display:flex;align-items:center;justify-content:space-between;padding-top:6px;
+  border-top:1px solid rgba(120,132,152,.14);font:600 12.5px/1.2 "Noto Sans",sans-serif;color:#9ca5b4;
+}
+.wb-en-lbl small{color:#7f8a9a;font-size:11px;margin-left:4px}
+.wb-en-lbl small b{color:#e6c680}
+.wb-en-val{font:800 14px/1 'Nunito',"Noto Sans",sans-serif;color:#cfd7e3;display:flex;align-items:center;gap:5px}
+.wb-bolt{
+  display:inline-block;width:12px;height:15px;flex-shrink:0;
+  background:linear-gradient(180deg,#ffe47a,#e8a61c);
+  clip-path:polygon(60% 0,15% 55%,48% 55%,34% 100%,86% 42%,53% 42%);
+  filter:drop-shadow(0 0 4px rgba(245,195,59,.55));
+}
+
+.wb-heal-row{margin-top:8px;text-align:center}
+a.wb-heal-btn,a.wb-heal-btn:link,a.wb-heal-btn:visited{
+  display:inline-block;padding:5px 14px;border-radius:5px;text-decoration:none;
+  font:700 12px/1.2 "Noto Sans",sans-serif;color:#a8f5c2;
+  background:linear-gradient(180deg,#1c3b28,#13291c);border:1px solid #3c8c59;
+}
+a.wb-heal-btn:hover{border-color:#6de096;color:#fff}
+
+.wb-rank-row{
+  display:flex;align-items:center;justify-content:space-between;padding:5px 2px;
+  border-bottom:1px solid rgba(120,96,86,.18);font-size:12.5px;
+}
+.wb-rank-row:last-child{border-bottom:0}
+.wb-rk{font-weight:700}
+.wb-rdmg{font:700 12px 'Nunito',"Noto Sans",sans-serif;color:#e7c888}
+.wb-rdmg small{color:#9d8e84;font-weight:600}
+.wb-rew-list{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cfc3b8}
+.wb-rew-item b{color:#eed199}
+
+/* ===== Страница входа «МРАЧНЫЕ МИРЫ» (index.php гостевой экран) ========================================== */
+#lx-app.lx-guest-splash{padding-top:0;background:#07070a;border-color:#2b2118}
+#lx-app.lx-guest-splash>.lx-banner-wrap{display:none}
+#lx-app.lx-guest-splash td.centertd{padding:0 !important}
+#lx-app.lx-guest-splash .lx-foot{display:none}
+
+.mm-splash{
+  position:relative;width:100%;aspect-ratio:620 / 938;min-height:610px;
+  background:#09090c url(fantasy/login-scene.jpg) center top / 100% 100% no-repeat;
+  overflow:hidden;user-select:none;box-sizing:border-box;
+}
+.mm-fx-canvas{
+  position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;
+}
+.mm-sr-title{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;
+}
+button.mm-audio-btn{
+  position:absolute !important;top:12px;right:12px;z-index:6;
+  width:34px !important;height:34px !important;min-width:0 !important;min-height:0 !important;
+  margin:0 !important;padding:0 !important;border-radius:50% !important;
+  display:flex !important;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(circle,#2b2119,#130e0b) !important;border:1px solid #a87f47 !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.85) !important;
+}
+button.mm-audio-btn .mm-aud-ic{
+  display:block;width:14px;height:14px;position:relative;
+  background:linear-gradient(180deg,#f5d896,#b98438);
+  clip-path:polygon(10% 34%,36% 34%,68% 10%,68% 90%,36% 66%,10% 66%);
+  opacity:.55;
+}
+button.mm-audio-btn.on{border-color:#f2cb78 !important;box-shadow:0 0 12px rgba(242,195,95,.55),0 2px 8px rgba(0,0,0,.85) !important}
+button.mm-audio-btn.on .mm-aud-ic{opacity:1}
+button.mm-audio-btn.on:after{
+  content:"";position:absolute;right:6px;top:50%;width:5px;height:10px;margin-top:-5px;
+  border-right:2px solid #f2cb78;border-radius:50%;
+}
+
+.mm-content{
+  position:relative;z-index:3;width:100%;height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;padding:0 9% 13%;
+}
+.mm-crest-spacer{flex:0 0 27.5%;width:100%}
+
+.mm-notice{
+  margin:0 0 5px;padding:4px 10px;border-radius:4px;font:600 11px/1.25 "Noto Sans",sans-serif;
+  background:rgba(32,14,14,.86);border:1px solid #9e4742;color:#f5c6be;text-align:center;
+}
+.mm-sub{
+  font:600 14.5px/1.2 'Cormorant SC',Georgia,serif;letter-spacing:.04em;color:#f1e8d8;
+  text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.95);margin-bottom:4px;text-align:center;
+}
+.mm-div{
+  display:flex;align-items:center;justify-content:center;width:72%;max-width:260px;margin:2px 0 8px;
+}
+.mm-div span{
+  flex:1 1 auto;height:1px;
+  background:linear-gradient(90deg,rgba(212,168,92,0),rgba(218,174,98,.85),rgba(212,168,92,0));
+}
+.mm-div i{
+  display:block;width:7px;height:7px;margin:0 6px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#ffe29e,#b77c28);border:1px solid #432808;
+  box-shadow:0 0 6px rgba(240,190,95,.6);
+}
+
+/* 3 карточки классов (Воин / Маг / Разбойник) */
+.mm-classes{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;max-width:348px;margin:2px 0 8px;
+}
+a.mm-cls-card,a.mm-cls-card:link,a.mm-cls-card:visited{
+  position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;
+  transition:transform .16s ease,filter .16s ease;
+}
+a.mm-cls-card:hover{transform:translateY(-2px)}
+.mm-cls-frame{
+  position:relative;width:100%;aspect-ratio:1 / 1.03;padding:3px;box-sizing:border-box;
+  border-radius:6px 6px 10px 10px;
+  background:linear-gradient(160deg,#cfa265 0%,#634625 48%,#2d1e12 100%);
+  box-shadow:0 4px 12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,232,185,.45);
+}
+a.mm-cls-card.active .mm-cls-frame{
+  background:linear-gradient(160deg,#ffe09c 0%,#c98c32 50%,#6d4312 100%);
+  box-shadow:0 0 14px rgba(242,184,75,.55),0 4px 12px rgba(0,0,0,.92);
+}
+.mm-cls-frame img{
+  display:block;width:100%;height:100%;margin:0;border-radius:4px 4px 8px 8px;object-fit:cover;
+  border:1px solid #120d09;
+}
+.mm-cls-lbl{
+  position:relative;margin-top:-7px;z-index:2;width:94%;padding:3px 4px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  text-align:center;border-radius:3px;
+  background:linear-gradient(180deg,#2a231d 0%,#15110e 100%);
+  border:1px solid #8c6a3e;
+  box-shadow:0 3px 7px rgba(0,0,0,.9);
+  font:700 11.5px/1.15 'Cormorant SC',Georgia,serif;color:#efe2ca;white-space:nowrap;
+}
+a.mm-cls-card.active .mm-cls-lbl{border-color:#e4b665;color:#fff2d2}
+.mm-ci{display:inline-block;width:12px;height:12px;position:relative;flex-shrink:0;background:center/contain no-repeat}
+.mm-ci.sw{background-image:url(fantasy/ic-sword-gold.png)}
+.mm-ci.sw:before{content:"";position:absolute;inset:0;background:url(fantasy/ic-sword-gold.png) center/contain no-repeat;transform:scaleX(-1)}
+.mm-ci.fl{
+  background:radial-gradient(circle at 50% 65%,#fff3b0 0,#f59d2a 48%,#b8340c 90%);
+  clip-path:polygon(50% 0,82% 38%,92% 72%,68% 100%,32% 100%,8% 72%,18% 38%);
+}
+
+.mm-tag{
+  margin-top:3px;font:italic 600 15px/1.2 Georgia,'Times New Roman',serif;color:#f0dca8;
+  text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.95);text-align:center;
+}
+
+/* Гексагональные фэнтези-кнопки НАЧАТЬ ИГРУ и ВОЙТИ В АККАУНТ */
+.mm-actions{
+  display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:336px;margin-top:4px;
+}
+a.mm-btn,a.mm-btn:link,a.mm-btn:visited,button.mm-btn{
+  position:relative;width:100% !important;min-width:0 !important;margin:0 !important;padding:0 24px !important;box-sizing:border-box;
+  display:flex !important;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-decoration:none;
+  font:700 18px/1 'Cormorant SC',Georgia,serif !important;letter-spacing:.06em;text-transform:uppercase;
+  clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);
+  transition:filter .15s ease,transform .12s ease;
+}
+a.mm-btn:hover,button.mm-btn:hover{filter:brightness(1.12)}
+a.mm-btn:active,button.mm-btn:active{transform:scale(.98)}
+
+a.mm-btn-gold,a.mm-btn-gold:link,a.mm-btn-gold:visited{
+  height:54px !important;font-size:19.5px !important;color:#fff0cc !important;
+  background:linear-gradient(180deg,#d89e43 0%,#9e631b 48%,#6c3d0c 100%) !important;
+  border:2px solid #f0c775 !important;
+  text-shadow:0 2px 4px rgba(20,8,0,.95),0 0 10px rgba(255,196,90,.35) !important;
+  box-shadow:inset 0 1px 1px rgba(255,240,195,.65),inset 0 -3px 8px rgba(42,18,2,.85) !important;
+}
+button.mm-btn-iron{
+  height:46px !important;font-size:15.5px !important;color:#dfd3be !important;
+  background:linear-gradient(180deg,#383b42 0%,#1f2227 52%,#14161a 100%) !important;
+  border:2px solid #8c724d !important;
+  text-shadow:0 2px 4px #000 !important;
+  box-shadow:inset 0 1px 1px rgba(220,210,195,.25),inset 0 -3px 8px rgba(0,0,0,.85) !important;
+}
+.mm-btn-gem{
+  position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#ffe29e,#a76b1e);border:1px solid #3a2005;pointer-events:none;
+}
+.mm-btn-gem.l{left:12px}
+.mm-btn-gem.r{right:12px}
+.mm-swords-ic{
+  display:inline-block;width:22px;height:22px;position:relative;flex-shrink:0;
+  background:url(fantasy/ic-sword-gold.png) center/contain no-repeat;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.85));
+}
+.mm-swords-ic:before{
+  content:"";position:absolute;inset:0;
+  background:url(fantasy/ic-sword-gold.png) center/contain no-repeat;
+  transform:scaleX(-1);
+}
+.mm-user-ic{
+  display:inline-block;width:15px;height:15px;position:relative;flex-shrink:0;
+  background:
+    radial-gradient(circle at 50% 30%,#cbb48c 0 3.6px,transparent 4px),
+    radial-gradient(ellipse at 50% 98%,#cbb48c 0 6.5px,transparent 7px);
+}
+
+.mm-restore-wrap{margin-top:10px;text-align:center}
+a.mm-restore,a.mm-restore:link,a.mm-restore:visited{
+  font:600 13.5px/1.2 Georgia,'Cormorant SC',serif;color:#e4c785;text-decoration:none;
+  border-bottom:1px solid rgba(228,199,133,.68);padding-bottom:2px;
+  text-shadow:0 2px 5px #000;
+}
+a.mm-restore:hover{color:#fff0c4;border-bottom-color:#fff0c4}
+
+.mm-under-links{
+  padding:8px 10px 10px;background:#0a090c;border-top:1px solid #2a1f18;
+  font:600 11px/1.3 "Noto Sans",sans-serif;color:#8e7e6e;text-align:center;
+}
+.mm-under-links a,
+.mm-under-links a:link,
+.mm-under-links a:visited{color:#c9ac7c;text-decoration:none}
+.mm-under-links a:hover{color:#f5deb0;text-decoration:underline}
+
+/* Модальное окно входа поверх портала Мрачные миры */
+.mm-modal{
+  position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;
+  padding:18px;box-sizing:border-box;background:rgba(5,5,8,.82);backdrop-filter:blur(3px);
+}
+.mm-modal.open{display:flex}
+.mm-modal-box{
+  position:relative;width:100%;max-width:310px;padding:20px 16px 15px;border-radius:8px;box-sizing:border-box;
+  background:linear-gradient(180deg,#1f1816 0%,#130f0e 100%);
+  border:1px solid #c99c58;
+  box-shadow:0 0 0 2px #0c0908,0 14px 34px rgba(0,0,0,.95),0 0 24px rgba(210,152,72,.25);
+  user-select:text;
+}
+button.mm-modal-x{
+  position:absolute !important;top:8px;right:8px;
+  width:26px !important;height:26px !important;min-width:0 !important;min-height:0 !important;
+  margin:0 !important;padding:0 !important;border-radius:4px !important;border:1px solid #6b5239 !important;
+  background:#241b17 !important;color:#e7cfa6 !important;font-size:17px !important;line-height:24px !important;cursor:pointer;
+}
+.mm-modal-title{
+  font:700 18px/1.2 'Cormorant SC',Georgia,serif;color:#f0d293;text-align:center;margin:0 22px 10px;
+  letter-spacing:.05em;text-transform:uppercase;
+}
+.mm-err{
+  margin:0 0 10px;padding:6px 8px;border-radius:4px;background:rgba(120,24,24,.38);
+  border:1px solid #b54545;color:#ffbcbc;font-size:12px;text-align:center;
+}
+.mm-lbl{display:block;margin:6px 0 3px;font:600 12px/1.2 "Noto Sans",sans-serif;color:#d6c4b0}
+input.mm-inp{
+  display:block;width:100% !important;box-sizing:border-box;margin:0 !important;padding:8px 10px !important;border-radius:4px !important;
+  background:#0e0b0b !important;border:1px solid #69503a !important;color:#f5ece2 !important;font-size:14px !important;
+}
+input.mm-inp:focus{outline:none;border-color:#dfb26c !important;box-shadow:0 0 8px rgba(223,178,108,.35) !important}
+.mm-chk{display:flex;align-items:center;gap:6px;margin:9px 0 11px;font-size:12px;color:#bfb0a2;cursor:pointer}
+input[type=submit].mm-submit{
+  display:block !important;width:100% !important;min-width:0 !important;height:42px !important;margin:0 !important;border-radius:5px !important;cursor:pointer;
+  font:700 16px/1 'Cormorant SC',Georgia,serif !important;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff1cf !important;background:linear-gradient(180deg,#cf953d 0%,#8c5314 100%) !important;
+  border:1px solid #f0c775 !important;box-shadow:0 3px 10px rgba(0,0,0,.75) !important;
+}
+.mm-modal-foot{margin-top:10px;text-align:center;font-size:12px;color:#9d8d7e}
+.mm-modal-foot a{color:#e2be7e}
+
+@media (max-width:390px){
+  .mm-content{padding:0 7% 12%}
+  .mm-sub{font-size:13px}
+  .mm-tag{font-size:13.5px}
+  a.mm-btn-gold,a.mm-btn-gold:link,a.mm-btn-gold:visited{height:48px;font-size:17.5px}
+  button.mm-btn-iron{height:42px;font-size:14px}
+}
+

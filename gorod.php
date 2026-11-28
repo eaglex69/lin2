@@ -125,6 +125,7 @@ if (empty($as)){$as=0;}
 //----------------------------------------------------------------------//
 echo lin2_ui_sub('Куда пойти');
 echo lin2_ui_tiles(array(
+array('world_boss.php?', 'g-boss', 'Мировой босс', array('cls'=>'hot')),
 array('gorod.php?pl=shop_zone', 'g-scales', 'Торговая площадь'),
 array('promo.php?', 'g-gift', 'Акции и бонусы'),
 array('lotomy.php?', 'g-casino', 'Казино'),

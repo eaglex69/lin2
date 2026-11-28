@@ -293,7 +293,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'golova',
-        `name` = 'Newbie Helmet of l2war.mobi',
+        `name` = 'Newbie Helmet of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -307,7 +307,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'weapon',
-        `name` = 'Newbie Weapon of l2war.mobi',
+        `name` = 'Newbie Weapon of LIN2.LOL',
         `cena` = '60',
         `patt` = '1500',
         `matt` = '1500',
@@ -321,7 +321,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'shit',
-        `name` = 'Newbie Shield of l2war.mobi',
+        `name` = 'Newbie Shield of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -335,7 +335,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'ruki',
-        `name` = 'Newbie Gloves of l2war.mobi',
+        `name` = 'Newbie Gloves of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -349,7 +349,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'body',
-        `name` = 'Newbie Body of l2war.mobi',
+        `name` = 'Newbie Body of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -363,7 +363,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'pants',
-        `name` = 'Newbie Gaunt of l2war.mobi',
+        `name` = 'Newbie Gaunt of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -377,7 +377,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'nogi',
-        `name` = 'Newbie Boots of l2war.mobi',
+        `name` = 'Newbie Boots of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -392,7 +392,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'amulet',
-        `name` = 'Newbie Neklace of l2war.mobi',
+        `name` = 'Newbie Neklace of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -406,7 +406,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'poyas',
-        `name` = 'Newbie Earring of l2war.mobi',
+        `name` = 'Newbie Earring of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -420,7 +420,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'rpoyas',
-        `name` = 'Newbie Earring of l2war.mobi',
+        `name` = 'Newbie Earring of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -435,7 +435,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'kolco',
-        `name` = 'Newbie Ring of l2war.mobi',
+        `name` = 'Newbie Ring of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',
@@ -450,7 +450,7 @@ mysql_query("INSERT INTO
         `item` SET
         `usr` = '$_POST[nick]',
         `tip` = 'rkolco',
-        `name` = 'Newbie Ring of l2war.mobi',
+        `name` = 'Newbie Ring of LIN2.LOL',
         `cena` = '60',
         `patt` = '0',
         `matt` = '0',

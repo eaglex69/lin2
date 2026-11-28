@@ -15,7 +15,7 @@ include($path.'inc/zag.php');
 
 @ini_set('max_execution_time', 0);
 
-$mail_arr = array('KraToS' => 'admin@l2war.mobi','Freya-war' => 'Timon273@mail.ru'); // add your mails
+$mail_arr = array('KraToS' => 'admin@lin2.lol','Freya-war' => 'Timon273@mail.ru'); // add your mails
 
 
 

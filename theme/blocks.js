@@ -1,5 +1,5 @@
 /*
- * Miniage — blocks.
+ * LIN2.LOL — blocks.
  *
  * The old pages print loose text, links, pictures and forms straight onto the page. This script puts every such group into a
  * block (div.lx-blk, look: theme/fantasy.css), so that no information stands on the bare background. Runs of loose nodes are split at

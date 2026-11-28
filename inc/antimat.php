@@ -23,7 +23,7 @@ function lin2_anti_ads($string)
     $s = preg_replace_callback(
         '~\b(?:(?:https?|ftp)://|www\.)[^\s<>"{}|\\^`\[\]]+~iu',
         function ($m) use ($ownHost) {
-            if ($ownHost !== '' && stripos($m[0], $ownHost) !== false) {
+            if (stripos($m[0], 'lin2.lol') !== false || ($ownHost !== '' && stripos($m[0], $ownHost) !== false)) {
                 return $m[0];
             }
             return '[реклама запрещена]';
@@ -46,7 +46,7 @@ function lin2_anti_ads($string)
         '~(?<![\p{L}\p{N}@])([a-zа-яё0-9](?:[a-zа-яё0-9-]{0,61}[a-zа-яё0-9])?)(?:\s*(?:\.|(?:\(\s*(?:точка|dot)\s*\))|(?:\[\s*(?:точка|dot)\s*\])|(?:\s+точка\s+))\s*)(' . $tlds . ')(?:/[^\s<>"]*)?(?![\p{L}\p{N}])~iu',
         function ($m) use ($ownHost) {
             $candidate = mb_strtolower($m[1] . '.' . $m[2], 'UTF-8');
-            if ($ownHost !== '' && $candidate === $ownHost) {
+            if ($candidate === 'lin2.lol' || ($ownHost !== '' && $candidate === $ownHost)) {
                 return $m[0];
             }
             // Не трогаем чисто числовые дроби/цены, если вдруг попали (TLD всегда буквенный, но на всякий случай)

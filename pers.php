@@ -257,7 +257,7 @@ $go[] = array('kill_ob.php', 'Обмен Coin Of Luck за убийство');
 if ($udata['dostup'] >= 4) {$go[] = array('adm_panel.php?mod=red&nick='.rawurlencode($log), 'Редакт');}
 $go[] = array('/index.php?mod=exit', 'Выход');
 echo lin2_ui_go($go);
-echo lin2_ui_panel('Официальная группа', '<a href="http://vk.com/miniage">Вконтакте</a>', 'in');
+echo lin2_ui_panel('Официальный сайт', '<a href="http://LIN2.LOL">LIN2.LOL</a>', 'in');
 }else
 if($_GET['act']=='shmot'){
 // ---- снаряжение: что надето ----

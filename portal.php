@@ -113,7 +113,7 @@ break;
 case 'city':
 $udata['money']=$udata['money']-$mag['cena'];
 mysql_query("UPDATE `users` SET `money` = '$udata[money]' WHERE `usr` = '$log'");
-// ЗАПИСАТЬ ЮЗЕРУ КООРДИНАТЫ ГОРОДА	http://l3n.ru/to_world.php?
+// ЗАПИСАТЬ ЮЗЕРУ КООРДИНАТЫ ГОРОДА	http://LIN2.LOL/to_world.php?
 mysql_query("UPDATE `mesto` SET `mesto` = '$mag[name]',`page`='0' WHERE `usr` = '$log'");
 // ////////////////////////////////
 
