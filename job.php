@@ -88,15 +88,15 @@ if ($tab !== 'epic') {
                 $claimed = !empty($claims[$qid]);
                 $locked = ((int)$udata['lvl'] < $minLvl);
 
-                $body .= '<div style="padding:8px 2px;border-bottom:1px solid rgba(185,145,84,.16);">';
+                $body .= '<div style="padding:8px 2px;border-bottom:1px solid rgba(110,84,76,.22);">';
                 $body .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">';
-                $body .= '<b style="color:#f4d898;font-size:13px;">' . lin2_ui_h($row['title']) . '</b>';
+                $body .= '<span><span style="color:#de7074;font-weight:700;font-size:12px;margin-right:5px;">[ Ур. ' . $minLvl . '+ ]</span><b style="color:#f0e7de;font-size:13.5px;">' . lin2_ui_h($row['title']) . '</b></span>';
                 if ($claimed) {
                     $body .= '<span class="lx-qdone">&#10003; Получено</span>';
                 } elseif ($locked) {
-                    $body .= '<span style="font-size:11px;color:#b99a74;">с ' . $minLvl . ' ур.</span>';
+                    $body .= '<span style="font-size:11px;color:#de7074;">с ' . $minLvl . ' ур.</span>';
                 } else {
-                    $body .= '<span style="font-size:11px;color:#d8c39a;">' . number_format($displayCur, 0, '', ' ') . ' / ' . number_format($target, 0, '', ' ') . '</span>';
+                    $body .= '<span style="font-size:11px;color:#a5968d;">' . number_format($displayCur, 0, '', ' ') . ' / ' . number_format($target, 0, '', ' ') . '</span>';
                 }
                 $body .= '</div>';
 

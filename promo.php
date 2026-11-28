@@ -50,9 +50,9 @@ $uEsc = mysql_real_escape_string($log);
 if (!empty($promos)) {
     foreach ($promos as $p) {
         $pid = (int)$p['id'];
-        $promoBody .= '<div style="padding:8px 2px;border-bottom:1px solid rgba(185,145,84,.16);">';
+        $promoBody .= '<div style="padding:8px 2px;border-bottom:1px solid rgba(110,84,76,.22);">';
         $promoBody .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">';
-        $promoBody .= '<b style="color:#f4d898;font-size:13px;">' . lin2_ui_h($p['title']) . '</b>';
+        $promoBody .= '<b style="color:#f0e7de;font-size:13.5px;">' . lin2_ui_h($p['title']) . '</b>';
         if (!empty($p['badge'])) {
             $promoBody .= '<span class="lx-qchip">' . lin2_ui_h($p['badge']) . '</span>';
         }
@@ -116,10 +116,10 @@ if ($qb && mysql_num_rows($qb) > 0) {
         $locked = ((int)$udata['lvl'] < (int)$b['min_lvl']);
         $exhausted = ((int)$b['max_claims'] > 0 && (int)$b['claims_count'] >= (int)$b['max_claims']);
 
-        $bonusBody .= '<div style="padding:8px 2px;border-bottom:1px solid rgba(185,145,84,.16);">';
+        $bonusBody .= '<div style="padding:8px 2px;border-bottom:1px solid rgba(110,84,76,.22);">';
         $bonusBody .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">';
-        $bonusBody .= '<b style="color:#f4d898;font-size:13px;">' . lin2_ui_h($b['title']) . '</b>';
-        $bonusBody .= '<span style="font-size:11px;color:#b99a74;">' . $cdLabel . '</span>';
+        $bonusBody .= '<b style="color:#f0e7de;font-size:13.5px;">' . lin2_ui_h($b['title']) . '</b>';
+        $bonusBody .= '<span style="font-size:11px;color:#de7074;font-weight:700;">' . $cdLabel . '</span>';
         $bonusBody .= '</div>';
 
         if (!empty($b['descr'])) {
