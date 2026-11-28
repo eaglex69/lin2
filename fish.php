@@ -58,8 +58,8 @@ $fish = mysql_fetch_array($req); $avto=mysql_num_rows($req);
 if ($avto > 0){
 
 
-if (isset($_GET[ns])){ $uroli = yesmp;} if (isset($_GET[vp])){ $uroli = yesmp;} if (isset($_GET[vl])){ $uroli = yesmp;}
-if ($uroli == yesmp){
+if (isset($_GET[ns])){ $uroli = 'yesmp';} if (isset($_GET[vp])){ $uroli = 'yesmp';} if (isset($_GET[vl])){ $uroli = 'yesmp';}
+if ($uroli == 'yesmp'){
 ////////////		открываем информацию о данных игрока снова 	//////////////
 //-------------------------------------
   $req1 = mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' and `id` = '$udata[id]' LIMIT 1");
@@ -122,10 +122,12 @@ $req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon'
 $mag = mysql_fetch_array($req);
 $u = explode("*",$mag[name]);
 
-if($mag[nlvl]==0){$st_ud=1;}
-if($mag[nlvl]==40){$st_ud=2;}
-if($mag[nlvl]==62){$st_ud=3;}
-if($mag[nlvl]==96){$st_ud=4;}
+// по умолчанию 1: иначе при удочке с другим nlvl (или без удочки)
+// $st_ud оставался пустым, rand(1,0) возвращал false и улов был равен нулю
+$st_ud=1;
+if($mag[nlvl]>=40){$st_ud=2;}
+if($mag[nlvl]>=62){$st_ud=3;}
+if($mag[nlvl]>=96){$st_ud=4;}
 
 //-----------------------------------
 // сколько рыбинок в итоге

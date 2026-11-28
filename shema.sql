@@ -1060,6 +1060,53 @@ CREATE TABLE IF NOT EXISTS `job_pvp` (
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `time` (планировщик эвентов)
+--
+
+CREATE TABLE IF NOT EXISTS `time` (
+  `eve_mob` bigint(15) NOT NULL DEFAULT '0',
+  `eve_pk` bigint(15) NOT NULL DEFAULT '0',
+  `eve_fish` bigint(15) NOT NULL DEFAULT '0',
+  `eve_mob_w` bigint(15) NOT NULL DEFAULT '0',
+  `eve_pk_w` bigint(15) NOT NULL DEFAULT '0',
+  `fish_log_w` bigint(15) NOT NULL DEFAULT '0'
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+INSERT INTO `time` (`eve_mob`, `eve_pk`, `eve_fish`, `eve_mob_w`, `eve_pk_w`, `fish_log_w`) VALUES
+(0, 0, 0, 0, 0, 0);
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `userquests`
+--
+
+CREATE TABLE IF NOT EXISTS `userquests` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usr` varchar(15) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `quest` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `status` varchar(15) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `user_kill`
+--
+
+CREATE TABLE IF NOT EXISTS `user_kill` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usr` varchar(15) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `quest` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `city` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `killing` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `karma`
 --
 

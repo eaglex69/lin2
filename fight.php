@@ -348,66 +348,20 @@ if($mudar==2){$bonus=1;$kuda='по туловищу';}
 if($mudar==3){$bonus=0.70;$kuda='по ногам';}
 
 
-#********************************#
-if($mob[lovk]<$udata[lovk]){
-$ms_l=rand(1,100);
-$mshans_lovk=round(($udata[lovk]-$mob[lovk])*5);
-}
-#********************************#
+// у стражей нет колонок umin/umax/krit/lovk, а у игрока prot/pgolova/pbody/pnogi -
+// старая формула давала rand(0,0) и страж всегда наносил ровно 0 урона
+if ($udata[klas]=="wizard") {$uron = $mob[matt]; $protect = $udata[mdef];} // маг атака против маг защиты
+else {$uron = $mob[patt]; $protect = $udata[pdef];} // физ атака против физ защиты
 
-if($_POST[block]!=$mudar and ($mob[lovk]>=$udata[lovk] or $ms_l>$mshans_lovk)){
-/////protect//////////////////////////////
-//////////////////////////////////////////////////////
-switch($mudar){
-case '1':
-$protect=round(($udata[prot]+$udata[pgolova])/3);
-break;
-case '2':
-$protect=round(($udata[prot]+$udata[pbody])/3);
-break;
-case '3':
-$protect=round(($udata[prot]+$udata[pnogi])/3);
-break;
-}
-//////////////////////////////////////////////////////
-/////////////////////////////////////////////////////
-//////////////////////////////////////////////////////
-$uron=rand($mob[umin],$mob[umax]);
+if($_POST[block]!=$mudar){
 
-$krit=rand(1,100);
-if($krit<=$mob[krit]){
-
-$makrit=rand(1,100);
-if($makrit<=$udata[antikrit]){
-
-$msg=rand(0,2);
-if($msg=="0"){$sms="$mob[name] наносит крит-удар $kuda, но ты блокируешь!";}
-if($msg=="1"){$sms="$mob[name] бьёть крит-удар $kuda, но ты угинаешься!";}
-if($msg=="2"){$sms="$mob[name] наносит крит-удар $kuda, но ты отпрыгиваешь!";}
-
-mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battle',timer='$timer'");
-
-}else{
-$mno=round(($uron/100)*$mob[ukrit]);
-$uron=$uron+$mno;
-$uron=$uron-$protect;
 $uron=round($uron*$bonus);
-if($uron<=0){$uron=round(0,1);}
-$newhp=$udata[hp]-$uron;
-
-mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$log'");
-
-$msg=rand(0,2);
-if($msg=="0"){$sms="$mob[name] наносит крит-удар $kuda! -$uron";}
-if($msg=="1"){$sms="$mob[name] бьёт крит-удар $kuda! -$uron";}
-if($msg=="2"){$sms="$mob[name] наносит крит-удар $kuda! -$uron";}
-
-mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battle',timer='$timer'");
-}
-}else{
 $uron=$uron-$protect;
-$uron=round($uron*$bonus);
-if($uron<=0){$uron=round(0,1);}
+if($uron<=0){$uron=0;}
+// разброс урона +-15% и анти-ваншот: один удар не больше 34% HP игрока
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($udata[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$udata[hp]-$uron;
 
 mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$log'");
@@ -418,7 +372,7 @@ if($msg=="1"){$sms="$mob[name] атакует $kuda! -$uron";}
 if($msg=="2"){$sms="$mob[name] метко бьёт $kuda! -$uron";}
 
 mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battle',timer='$timer'");
-}
+
 }else{
 $msg=rand(0,2);
 if($msg=="0"){$sms="Ты угнулся от удара!";}

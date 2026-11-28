@@ -145,10 +145,10 @@ exit;
 /////////////////////////
 $tiko = mysql_fetch_array($req2);
 ////////	// выщитуем права //	////////
-if ($tiko[tip]='errorgame'){$dostup = 4;}
-if ($tiko[tip]='errormany'){$dostup = 4;}
-if ($tiko[tip]='helpgame'){$dostup = 1;}
-if ($tiko[tip]='drugoe'){$dostup = 2;}
+if ($tiko[tip]=='errorgame'){$dostup = 4;}
+if ($tiko[tip]=='errormany'){$dostup = 4;}
+if ($tiko[tip]=='helpgame'){$dostup = 1;}
+if ($tiko[tip]=='drugoe'){$dostup = 2;}
 
 if($udata[dostup]<$dostup){
 echo'Доступ закрыт!';

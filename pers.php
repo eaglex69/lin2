@@ -372,13 +372,15 @@ echo "<br><div class=inoy><a href=\"kill_ob.php\"><font color=#ffffcc><b>Обм�
 echo'<hr/>';
 // повышение акт навыков
 
-if (empty($_POST[col])){$col = 1;}else{$col = $_POST[col];}
+// очки только целые: дробное значение (0.5) округлялось в БД обратно к
+// исходному числу очков, а статы при этом росли - бесконечная прокачка
+if (empty($_POST[col])){$col = 1;}else{$col = intval($_POST[col]);}
 if (!empty($_POST[what])){$_GET[what] = $_POST[what];}
 
 //////////////равняем пост к гет////////////////
 
 if(is_numeric($col)==TRUE) {
-if($col>=0 && $udata[skill]>=$col){
+if($col>=1 && $udata[skill]>=$col){
 
 
 

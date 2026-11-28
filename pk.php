@@ -51,7 +51,7 @@ if($he[hp]<=0 or ($pk[ltime]+150)<$time){
 mysql_query("UPDATE users SET loses = '$nloses',hp='0' WHERE usr = '$log'");//пишем данные в плэера
 mysql_query("UPDATE regenerator SET last = '$time' WHERE usr = '$log'");//сбиваем регенерацию
 mysql_query("DELETE FROM `pk` WHERE usr='$log'");//чистим логи
-mysql_query("DELETE FROM `pk_log` WHERE usr='$log'");//чистим логи
+mysql_query("DELETE FROM `log` WHERE usr='$log' and place='pk'");//чистим логи боя
 
 $reqm = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
 $mm = mysql_fetch_array($reqm);
@@ -97,7 +97,7 @@ if($he[hp]<=0){
 mysql_query("UPDATE `users` SET `money` = '$he[money]' WHERE `usr` = '$my[enemy]'");
 mysql_query("UPDATE users SET exp='$nexp',money='$nmoney' WHERE usr = '$log'");//пишем данные в плэера
 mysql_query("DELETE FROM `pk` WHERE usr='$log'");//чистим логи
-mysql_query("DELETE FROM `pk_log` WHERE usr='$log'");//чистим логи
+mysql_query("DELETE FROM `log` WHERE usr='$log' and place='pk'");//чистим логи боя
 
 $reqm = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
 $mm = mysql_fetch_array($reqm);

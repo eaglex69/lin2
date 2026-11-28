@@ -80,14 +80,11 @@ if($shans<=30){
 
 if(empty($coldrop)){$coldrop = 1;}
 
-$req = mysql_query("SELECT * FROM `mdrop`");
-$rezdrop=mysql_num_rows($req);
-$drop=rand(1,$rezdrop);
-
-//if ($udata[dostup]>4){$drop = 11;}
-
-$req = mysql_query("SELECT * FROM `mdrop` WHERE `id` = '$drop' LIMIT 1");
+// случайная строка напрямую: id в mdrop идут с пропусками,
+// поэтому rand(1,count) попадал на несуществующий id и ресурс не выдавался
+$req = mysql_query("SELECT * FROM `mdrop` ORDER BY RAND() LIMIT 1");
 $drops = mysql_fetch_array($req);
+if(!empty($drops)){
 
 
 //if ($drops[lat_name] != "FestivalAdena"){ // если не фестивальки то даём ресурс
@@ -128,6 +125,8 @@ mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` 
 }
 $rez_res = " Выпало:<b> $drops[name] х$coldrop </b><br/>";
 }
+
+}else{$rez_res = 0;}
 
 }
 else{$rez_res = 0;}
