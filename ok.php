@@ -271,8 +271,15 @@ if ($udata[klas]=="fighert") {$uron = $udata[patt]-$pk[pdef];}  // если во
 
 If ($uron<0){$uron=0;} // если урон в минуса то он равен 0 иначе плюсует без этого кода
 
+// разброс урона +-15% и анти-ваншот: один удар не может снять больше 34% HP противника
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($pk[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
+
 $pkmoney=round($pk[money]/100);
+If ($pkmoney<1){$pkmoney=1;} // rand(1,0) даёт ошибку
 $pkmon=rand(1,$pkmoney); // щитаем сколько забрать денег
+If ($pkmon>$pk[money]){$pkmon=$pk[money];}
 
 if ($pk[hp]>$uron){
 

@@ -1048,6 +1048,18 @@ CREATE TABLE IF NOT EXISTS `job_mob` (
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `job_pvp`
+--
+
+CREATE TABLE IF NOT EXISTS `job_pvp` (
+  `usr` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `kill` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `data` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `karma`
 --
 

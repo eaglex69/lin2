@@ -22,7 +22,8 @@ exit;
 }*/
 
 $col=$_GET[col];
-$alm=$_POST[alm];
+$alm=intval($_POST[alm]); // кол-во CoL всегда целое положительное
+if($alm<0){$alm=0;}
 
 switch($_GET[mod]){
 
@@ -749,7 +750,7 @@ if($udata[klas]=="fighert"){
 $mp=80 + $all ; $hp=120 + $all;
 }
 //тестинг автоматической смены титула
-$titul=Дворянин;
+$titul='Дворянин';
 if ($udata[res]=="2"){
 mysql_query("UPDATE `users` SET `titul` = '$titul' WHERE `usr` = '$log' ");
 mysql_query("INSERT INTO
@@ -769,7 +770,7 @@ mysql_query("INSERT INTO
 }
 //конец
 //Тестинг выдачи Героя
-$titul1=Герой;
+$titul1='Герой';
 if ($udata[res]=="9"){
 mysql_query("UPDATE `users` SET `titul` = '$titul1' WHERE `usr` = '$log' ");
 mysql_query("INSERT INTO

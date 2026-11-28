@@ -201,14 +201,17 @@ if ($mpbaf<0){echo "Недостаточно маны<br/>";
 // echo"<br/><a href=\"baf.php?&nick=$nick\">Назад</a>";
 }else{
 
+// значения по умолчанию, что бы не ловить неопределённые переменные
+$tt=0; $bafat=0; $pmdef=0; $bafhp=0; $bafmp=0;
+
 // баф на атаку
-if ($magiya[tip]=="bafat"){$tt=1800; $bafmatt=$magiya[uron]*$usr[patt]/100; $bafpatt=$magiya[uron]*$usr[matt]/100; $bafat=($bafmatt+$bafpatt)/2; $sms="баф на атаку. Сила +$magiya[uron]. Каст отнял $magiya[mp] MP";}
+if ($magiya[tip]=="bafat"){$tt=1800; $bafpatt=$magiya[uron]*$usr[patt]/100; $bafmatt=$magiya[uron]*$usr[matt]/100; $bafat=round(($bafmatt+$bafpatt)/2); $sms="баф на атаку. Сила +$magiya[uron]. Каст отнял $magiya[mp] MP";}
 // баф на защиту
-if ($magiya[tip]=="pmdef"){$tt=1800; $pdef=$magiya[uron]*$usr[pdef]/100; $mdef=$magiya[uron]*$usr[mdef]/100; $pmdef=($pdef+$mdef)/2; $sms="баф на защиту. Сила +$magiya[uron]. Каст отнял $magiya[mp] MP";}
+if ($magiya[tip]=="pmdef"){$tt=1800; $bpdef=$magiya[uron]*$usr[pdef]/100; $bmdef=$magiya[uron]*$usr[mdef]/100; $pmdef=round(($bpdef+$bmdef)/2); $sms="баф на защиту. Сила +$magiya[uron]. Каст отнял $magiya[mp] MP";}
 //баф на защ и атаку
 if ($magiya[tip]=="bafzat"){$tt=1800; 
-$bafmatt=$magiya[uron]*$usr[patt]/100; $bafpatt=$magiya[uron]*$usr[matt]/100; $bafat=($bafmatt+$bafpatt)/2; 
-$pdef=$magiya[uron]*$usr[pdef]/100; $mdef=$magiya[uron]*$usr[mdef]/100; $pmdef=($pdef+$mdef)/2; 
+$bafpatt=$magiya[uron]*$usr[patt]/100; $bafmatt=$magiya[uron]*$usr[matt]/100; $bafat=round(($bafmatt+$bafpatt)/2); 
+$bpdef=$magiya[uron]*$usr[pdef]/100; $bmdef=$magiya[uron]*$usr[mdef]/100; $pmdef=round(($bpdef+$bmdef)/2); 
 $sms="баф на атаку и защиту. Сила +$magiya[uron]. Каст отнял $magiya[mp] MP";}
 // баф на пополнение ХП
 if ($magiya[tip]=="bafhp"){$bafhp=$magiya[uron]; $tt=0; $sms="баф на жизни. Сила +$magiya[uron]. Каст отнял $magiya[mp] MP";}
@@ -257,6 +260,9 @@ $pdef=$pmdef+$usr[pdef];
 $mdef=$pmdef+$usr[mdef];
 $nhp=$bafhp+$usr[hp];
 $nmp=$bafmp+$usr[mp];
+// не даём лечить выше максимума
+if ($nhp>$usr[hpall]){$nhp=$usr[hpall];}
+if ($nmp>$usr[mpall]){$nmp=$usr[mpall];}
 
 
 

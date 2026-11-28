@@ -105,7 +105,7 @@ mysql_query("DELETE FROM `tmp` WHERE usr='$log'");//чистим логи
 mysql_query("INSERT INTO log SET usr='$log',text='Вы проиграли бой с $mob[name]!',kto='system',place='battle',timer='$timer'"); // пишем что вы проиграли
 
 //питомци
-if($pit[status]==on){
+if($pit[status]=='on'){
 if($pit[hp]<=0){
 mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 }
@@ -148,7 +148,7 @@ if($mob[hp]<=0){
 
 $nwins=$udata[wins]+1;
 //питы
-if($pit[status]==on){
+if($pit[status]=='on'){
 if($pit[hp]<=0){
 mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'  and `status` = 'on'");
 }else{
@@ -173,17 +173,11 @@ $coldrop=$col[$n];//+сила
 $shans=rand(1,100);
 if($shans<=45){
 
-$req = mysql_query("SELECT * FROM `mdrop` WHERE `id` >= '0' and `id` < '61' ");
-$rezdrop=mysql_num_rows($req);
-$drop=rand(1,$rezdrop);
-
-
-
-$req = mysql_query("SELECT * FROM `mdrop` WHERE `id` = '$drop' LIMIT 1");
+$req = mysql_query("SELECT * FROM `mdrop` WHERE `id` >= '0' and `id` < '61' ORDER BY RAND() LIMIT 1");
 $drops = mysql_fetch_array($req);
 
 
-if ($drops[lat_name] != "FestivalAdena"){ // если не фестивальки то даём ресурс
+if (!empty($drops) and $drops[lat_name] != "FestivalAdena"){ // если не фестивальки то даём ресурс
 ///////////////////
 
 //--------пишем для рецептов---------
@@ -245,6 +239,7 @@ $iddr=rand(0,$cdr);
 $req = mysql_query("SELECT * FROM `mdrop` WHERE `id` = '$drop[$iddr]' LIMIT 1");
 $drop = mysql_fetch_array($req);
 
+if(!empty($drop)){
 if(empty($coldropsp)){$coldrop = 1;}else{$coldrop = $coldropsp;}
 if ($drop[lat_name] == "FestivalAdena"){$coldrop = 1;}
 if ($drop[lat_name] == "Ключ"){$coldrop = 1;}
@@ -281,7 +276,7 @@ mysql_query("INSERT INTO
 $nk=$rs[kol]+$coldrop;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = '$drop[lat_name]'");
 }
-//}
+}
 }
 if ($mob[sm]==0){$mob[sm]=100;} // сделано так, потому, что создано половина мобов с рандом 0. Потом переписан бал рандом, мобов лень переписывать хД (iNoY.GM)
 $smshans=rand(1,100);
@@ -350,7 +345,7 @@ $nik=$usr[usr];
 $ptexp=$usr[exp]+$mob[exp]/$pat;
 $pspwin=$mob[exp]/10;
 $psp=$pspwin/$pat+$usr[sp];
-$pmon=$usr[money]+$mob[money]/$pat;
+$pmon=$usr[money]+(empty($nmoney)?0:$mob[money]/$pat);
 	mysql_query("UPDATE users SET exp='$ptexp',sp='$psp',money='$pmon' WHERE usr = '$nik'");} // в пати
 
 
@@ -535,7 +530,7 @@ exit;
 }
 }
 function pit($log,$pas,$pit,$udata){
-if($pit[status]==on){
+if($pit[status]=='on'){
 if($pit[hp]<=0){
 mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 }
@@ -547,7 +542,7 @@ timer($log);
 lose($log,$pas,$m,$pit,$ass,$a,$mob,$udata);
 win($log,$pas,$m,$mob,$ass,$pit,$a,$udata,$usr,$p);
 pit($log,$pas,$pit,$udata);
-if($pit[status]==on){
+if($pit[status]=='on'){
 echo"<b>$pit[name]:</b> ($pit[hp]/$pit[hpall])<br/>";
 }
 if ($mob[hp]>=0){
@@ -861,6 +856,10 @@ if ($udata[klas]=="fighert") {$mobdef = $mob[pdef];} // защита физ
 $uron=$uron-$mobdef;
 
 if($uron<=0){$uron=round(0,1);}
+// разброс урона ±15% и анти-ваншот: один удар не может снять больше 34% HP моба
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($mob[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newmob=$mob[hp]-$uron;
 
 
@@ -903,6 +902,10 @@ $uron=round($uron*$bonus);
 $uron=$uron-$mobdef;
 
 if($uron<=0){$uron=round(0,1);}
+// разброс урона ±15% и анти-ваншот: один удар не может снять больше 34% HP моба
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($mob[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newmob=$mob[hp]-$uron;
 
 $msg=rand(0,2);
@@ -981,7 +984,7 @@ mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battl
 }}
 ///////////////////////
 //////////////////////////
-if($pit[status]==on){
+if($pit[status]=='on'){
 ///////////////////////////
 ////////////////////////////
 

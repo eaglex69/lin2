@@ -210,16 +210,16 @@ if ($i==2) {$mesto="2"; $col=120;}
 if ($i==3) {$mesto="3"; $col=80;}
 if ($i==3){$br="<hr/><br/><br/>";}
 if (empty($mag[usr])){$mag[usr]="Пусто";}
-$msg = ".:: <b>$magmob[usr]</b> победитель недельного эвента <font color=#8B475D>\"Убийца монстров\"</font> занявший $mesto место от $date . Награда $col Coin of Luck $br ";
+$msg = ".:: <b>$mag[usr]</b> победитель недельного эвента <font color=#8B475D>\"Убийца монстров\"</font> занявший $mesto место от $date . Награда $col Coin of Luck $br ";
 mysql_query("INSERT INTO event_w SET data='$date',text='$msg'"); // пишем что победитель и место
-mysql_query("DELETE FROM `eve_mob` WHERE `usr` = '$mag[usr]'");//удаляем первого
+mysql_query("DELETE FROM `eve_mob_w` WHERE `usr` = '$mag[usr]'");//удаляем первого
 $time = date("H:i d.m.y");
 $msg = ".:: <b>$mag[usr]</b> победитель недельного эвента <font color=#8B475D>\"Убийца монстров\"</font> занявший $mesto место от $date . Награда $col Coin of Luck! ";
 mysql_query("INSERT INTO `msg_r` SET `user_from` = 'Система', `user_to` = '$mag[usr]', `time` = '$time', `read` = 1, `mail_msg` = '$msg'"); // отправляем сообщение
 $requ = mysql_query("SELECT * FROM `users` WHERE `usr`='$mag[usr]'");
 $usr = mysql_fetch_array($requ);
 $colmob=$usr[almaz]+$col; // плюсуем награду к тому что есть
-mysql_query("UPDATE `users` SET `almaz` = '$colmob' WHERE `usrmob` = '$mag[usr]'");// даем награды за приз места
+mysql_query("UPDATE `users` SET `almaz` = '$colmob' WHERE `usr` = '$mag[usr]'");// даем награды за приз места
 $i++;}
 mysql_query("DELETE FROM `eve_mob_w`");//чистим логи всех участников
 }
@@ -449,7 +449,7 @@ global $log;
 
 $req=mysql_query("SELECT * FROM log WHERE usr = '$log' and place='$tlog' ORDER BY id DESC LIMIT 6");
 $avto = mysql_num_rows($req);
-if($avto=1){
+if($avto==1){
 echo'<div class="logtext">';
 While($ilok = mysql_fetch_assoc($req))
 {
@@ -661,33 +661,45 @@ mysql_query("DELETE FROM `color_akk` WHERE `id` = '$col[id]' LIMIT 1");
 //////////////////////БАФЫ/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 function baf(){
 global $log,$udata;
-$time=time()+5;
+$time=time();
 ///////
-$req = mysql_query("SELECT * FROM `baf` WHERE `time`<='$time' and `usr`='$log' LIMIT 1");
+$req = mysql_query("SELECT * FROM `baf` WHERE `time`<='$time' and `usr`='$log'");
 $avto=mysql_num_rows($req);
 
 if($avto>=1){
 
+$patt=$udata[patt];
+$matt=$udata[matt];
+$pdef=$udata[pdef];
+$mdef=$udata[mdef];
+
+// снимаем каждый просроченный баф отдельно, иначе статы бафа остаются навсегда
 while ($mag = mysql_fetch_array($req)){
 
+$patt=$patt-$mag[bafat];
+$matt=$matt-$mag[bafat];
+$pdef=$pdef-$mag[pmdef];
+$mdef=$mdef-$mag[pmdef];
 
+mysql_query("DELETE FROM `baf` WHERE `id` = '$mag[id]' LIMIT 1");
+}
 
-$patt=$udata[patt]-$mag[bafat];
-$matt=$udata[matt]-$mag[bafat];
-$pdef=$udata[pdef]-$mag[pmdef];
-$mdef=$udata[mdef]-$mag[pmdef];
-
+if($patt<0){$patt=0;}
+if($matt<0){$matt=0;}
+if($pdef<0){$pdef=0;}
+if($mdef<0){$mdef=0;}
 
 mysql_query("UPDATE `users` SET
          `patt` = '$patt',
          `matt` = '$matt',
          `pdef` = '$pdef',
          `mdef` = '$mdef' WHERE usr = '$log'");
-          
-          
-mysql_query("DELETE FROM `baf` WHERE `usr` = '$log'");
 
-}}}
+$udata[patt]=$patt;
+$udata[matt]=$matt;
+$udata[pdef]=$pdef;
+$udata[mdef]=$mdef;
+}}
 ////////////////////////
 
 

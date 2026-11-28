@@ -68,7 +68,7 @@ $gt='nogi';
 break;
 }
 echo"$tip: ";
-$req = mysql_query("SELECT id,name FROM `pit_item` WHERE `usr` = '$pit[usr]' and `tip`='$gt' and `image`='yes'");
+$req = mysql_query("SELECT id,name FROM `pit_item` WHERE `usr` = '$pit[usr]' and `tip`='$gt' and `pit`='$pit[id]' and `image`='yes'");
 $avto=mysql_num_rows($req);
 if($avto==0){
 echo"Пусто<br/>";

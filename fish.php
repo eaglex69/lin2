@@ -78,8 +78,7 @@ echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
 echo "<div class=inoy><a href=\"/inventar.php?mod=res&tip=elexirs\">Искать эликсир</a></div>";
 
 include($path.'inc/down.php');
-
-
+exit;
 }
 }
 //-----------------------------------
@@ -95,6 +94,10 @@ if ($ur == $uro)
 
 if ($udata[klas]=="wizard") {$uron = $udata[matt];} // если маг, то маг атака работает
 if ($udata[klas]=="fighert") {$uron = $udata[patt];} // если воин, то физ атака работает
+
+// анти-ваншот: один удар не может снять больше 34% HP рыбки
+$maxuron=max(1,round($fish[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 
 $ur = $fish[hp]-$uron;
 if ($ur <=0) { // убил рыбку
@@ -160,7 +163,7 @@ $date = date("d.m.Y");
 $times = date("H:i");
 
 $datans = date("H:i-w");
-if ($datans !== '00:00-0' or $datans !== '23:59-0' or $datans !== '00:01-0'){
+if ($datans != '00:00-0' and $datans != '23:59-0' and $datans != '00:01-0'){
 
 // записуем в рейтинги недели для мобов
 $reqev = mysql_query("SELECT * FROM `fish_log_w` WHERE `ids` = '$udata[id]' and `usr` = '$log'");
@@ -179,7 +182,7 @@ mysql_query("INSERT INTO fish_log_w SET usr='$log',ids='$udata[id]',skoko='$co'"
 $date = date("d.m.Y");
 $times = date("H:i");
 $data1 = date("H:i");
-if ($data1 !== '00:25' or $data1 !== '00:24' or $data1 !== '00:26'){
+if ($data1 != '00:25' and $data1 != '00:24' and $data1 != '00:26'){
 // записуем в рейтинги недели для мобов
 $reqev = mysql_query("SELECT * FROM `fish_log` WHERE `ids` = '$udata[id]' and `usr` = '$log'");
 ////////////////////////////
@@ -204,10 +207,10 @@ $reqev = mysql_query("SELECT * FROM job_fish WHERE `usr` = '$log' Limit 1");
 $jm = mysql_fetch_array($reqev);
 if(mysql_num_rows($reqev)>=1){ // если уже участвует  то дописываем
 if ($jm[kill]!=='off'){ // если уже получил вознагр то табла не созд
-$kill=$jm[kill]+$co; if ($kill>1000){$kill=1000;}
+$kill=$jm[kill]+$co; if ($kill>10000){$kill=10000;}
 mysql_query("UPDATE job_fish SET `kill` = '$kill' WHERE `usr` = '$log' Limit 1");}} // дописываем +1 к количеству
 else{ // если нет игрока в рейтинге то создаем ему
-mysql_query("INSERT INTO job_fish SET `usr` = '$log', `kill`='1', `data`='no'"); // создаем таблицу юзеру
+mysql_query("INSERT INTO job_fish SET `usr` = '$log', `kill`='$co', `data`='no'"); // создаем таблицу юзеру
 }}
 //-----------------------------------------------------------------------------
 

@@ -22,8 +22,10 @@ include($path.'inc/zag.php');
 
 
 
-$time=date("H:i:w");
-if($time>"21:00:0" && $time<"23:00:0"){}else{
+// осада: только воскресенье (w=0) с 21:00 до 23:00, сравниваем числами, а не строками
+$den=date("w");
+$chas=(int)date("G");
+if($den=="0" && $chas>=21 && $chas<23){}else{
 echo"<p> Осада доступна с 21,00 до 23,00 каждого воскресенья ! Иди готовься к бою. </p><hr/>";
 echo"<a href=\"to_gorod.php?\">В город</a><br/>";
 include($path.'inc/down.php');exit;
@@ -119,7 +121,7 @@ echo"<b>$mob[name]</b><br/>";
 echo"Уровень: $mob[lvl]<br/>";
 echo"Жизни: $mob[hp]/$mob[hpall]<br/>";
 echo"P.Att: $mob[patt]<br/>";
-echo"M.Att: $mob[patt]<br/>";
+echo"M.Att: $mob[matt]<br/>";
 echo"P.Def: $mob[pdef]<br/>";
 echo"M.Def: $mob[mdef]<br/>";
 
@@ -140,6 +142,8 @@ if ($udata[klas]=="wizard") {$uron = $udata[matt];} // если маг, то м�
 if ($udata[klas]=="fighert") {$uron = $udata[patt];} // если воин, то физ атака работает
 
 $uron=rand(1,25)+$uron;
+// один игрок не может снести ворота с пары ударов
+if($uron>1000){$uron=1000;}
 
 $zamok[vorota]=$zamok[vorota]-$uron;
 if($zamok[vorota]<0){$zamok[vorota]=0;}
@@ -218,7 +222,9 @@ mysql_query("UPDATE `users` SET `almaz` = '$ncol' WHERE `usr`='$udata[usr]'");
 $req = mysql_query("SELECT * FROM `zamok` WHERE `city` = '$udata[city]'");
 $zavt = mysql_num_rows($req);
 if ($zavt>0){
-mysql_query("UPDATE `zamok` SET `clan` = '$udata[clan]' WHERE `city`='$udata[city]'");}
+// после захвата ворота чинятся и стража поднимается, иначе следующая осада начнётся с пустым замком
+mysql_query("UPDATE `zamok` SET `clan` = '$udata[clan]',`vorota` = '20000' WHERE `city`='$udata[city]'");
+mysql_query("UPDATE `guards` SET `status` = 'on',`hp` = `hpall` WHERE `city` = '$udata[city]'");}
 else{
 mysql_query("INSERT INTO
         `zamok` SET

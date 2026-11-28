@@ -193,7 +193,10 @@ echo "
 
 $res=explode('|',$kr[res]);
 // приравнюем номер профы
-//if ($udata[prof]=='Artisan'){$prof = 1;}	if ($udata[prof]=='Warsmith'){$prof = 2;}	if ($udata[prof]=='Maestro'){$prof = 3;}
+$prof = 0;
+if ($udata[prof]=='Artisan'){$prof = 1;}
+if ($udata[prof]=='Warsmith'){$prof = 2;}
+if ($udata[prof]=='Maestro'){$prof = 3;}
 if ($kr[profa]==1){$pr = 'Artisan';}	if ($kr[profa]==2){$pr = 'Warsmith';}	if ($kr[profa]==3){$pr = 'Maestro';}
 //-----------------
 echo "<hr/>
@@ -216,6 +219,14 @@ case 'kraft_yes';
 $avtokr=mysql_num_rows($reqkr);			$kr = mysql_fetch_array($reqkr);
 		
 if($avtokr==0){echo'<font color=red><p> Доступ закрыт! </p></font>';include($path.'inc/down.php');exit;} // проверка чей рецепт
+
+// те же проверки, что и на странице рецепта - иначе крафт делался прямой ссылкой
+$prof = 0;
+if ($udata[prof]=='Artisan'){$prof = 1;}
+if ($udata[prof]=='Warsmith'){$prof = 2;}
+if ($udata[prof]=='Maestro'){$prof = 3;}
+if($prof<$kr[profa]){echo'<font color=red><p> Нужна профессия! </p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;}
+if($udata[lvl]<$kr[lvl]){echo'<font color=red><p> Маленький уровень! </p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;}
 
 
 	$req = mysql_query("SELECT * FROM `shop` WHERE `id`='$kr[idd]' LIMIT 1");

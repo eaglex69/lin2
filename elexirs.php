@@ -13,7 +13,8 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-$_GET[id] = $_POST[result];
+$_GET[id] = intval($_POST[result]);
+$_POST[col] = intval($_POST[col]);
 
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$_GET[id]'");
 
@@ -32,6 +33,12 @@ exit;
 
 if($_POST[col]<0){
 echo'<p>Вводите положительное значение!</p>';
+include($path.'inc/down.php');
+exit;
+}
+
+if($mag[what]!='hp' and $mag[what]!='mp'){
+echo'<p>Этот элексир использовать нельзя!</p>';
 include($path.'inc/down.php');
 exit;
 }

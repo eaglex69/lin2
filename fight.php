@@ -63,7 +63,7 @@ mysql_query("INSERT INTO
         `timeout` = '$time'");
 
 //питы
-if($pit[status]==on){
+if($pit[status]=='on'){
 if($pit[hp]<=0){
 mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 }
@@ -84,7 +84,7 @@ if($mob[hp]<=0){
 $nwins=$udata[wins]+1;
 $nexp=$udata[exp]+$mob[exp]+$mob[lvl];
 //питы
-if($pit[status]==on){
+if($pit[status]=='on'){
 if($pit[hp]<=0){
 mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 }else{
@@ -127,7 +127,7 @@ exit;
 }
 function pit(){
 global $log,$pas,$pit,$udata;
-if($pit[status]==on){
+if($pit[status]=='on'){
 if($pit[hp]<=0){
 mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 }
@@ -140,7 +140,7 @@ lose();
 win();
 pit();
 if(!empty($pit[id])){
-if($pit[status]==on){
+if($pit[status]=='on'){
 echo"<b>$pit[name]:</b> ($pit[hp]/$pit[hpall])<br/>";
 }}
 echo"<b>$mob[name]:</b> ($mob[hp]/$mob[hpall])<br/>";
@@ -279,6 +279,10 @@ if ($udata[klas]=="fighert") {$mobdef = $mob[pdef];} // защита физ
 $uron=$uron-$mobdef;
 
 if($uron<=0){$uron=round(0,1);}
+// разброс урона ±15% и анти-ваншот: один удар не может снять больше 34% HP моба
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($mob[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newmob=$mob[hp]-$uron;
 
 if ($udata[hp]>=$udata[hpall]){}else{
@@ -313,6 +317,10 @@ $uron=round($uron*$bonus);
 $uron=$uron-$mobdef;
 
 if($uron<=0){$uron=round(0,1);}
+// разброс урона ±15% и анти-ваншот: один удар не может снять больше 34% HP моба
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($mob[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newmob=$mob[hp]-$uron;
 
 $msg=rand(0,2);
@@ -421,7 +429,7 @@ mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battl
 }
 ///////////////////////
 //////////////////////////
-if($pit[status]==on){
+if($pit[status]=='on'){
 ///////////////////////////
 ////////////////////////////
 

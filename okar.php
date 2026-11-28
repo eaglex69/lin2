@@ -76,7 +76,7 @@ mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='На слабых н�
 header ('Location: arena.php?');exit;
 }
 
-if($pk[hp]<0){
+if($pk[hp]<=0){
 $textl='Битва';
 mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Персонаж $pk[usr] убит!',kto='user',place='battle',timer='$timer',new='1'");
 header ('Location: arena.php?');exit;
@@ -142,6 +142,14 @@ if ($pk[klas]=="fighert") {$uron2 = round(($pk[patt]-$udata[pdef])/3);}  // ес
 If ($uron<0){$uron=0;} // если урон в минуса то он равен 0 иначе плюсует без этого кода
 If ($uron2<0){$uron2=0;} // если урон в минуса то он равен 0 иначе плюсует без этого кода
 
+// разброс урона +-15% и анти-ваншот: один удар не может снять больше 34% HP противника
+$uron=round($uron*rand(85,115)/100);
+$uron2=round($uron2*rand(85,115)/100);
+$maxuron=max(1,round($pk[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
+$maxuron2=max(1,round($udata[hpall]*0.34));
+if($uron2>$maxuron2){$uron2=$maxuron2;}
+
 
 
 // тот, кто атакует 
@@ -173,7 +181,7 @@ $aren2=$pk[arenawins]+1;
 $nwin2=$pk[wins]+1;
 
 
-mysql_query("UPDATE users SET wins = '$nwin2',arenawins = '$aren2', 'WHERE `usr` = '$pk[usr]'");
+mysql_query("UPDATE users SET wins = '$nwin2',arenawins = '$aren2' WHERE `usr` = '$pk[usr]'");
 mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вас убил в ответной атаке $pk[usr]! Урон -$uron2!',kto='enemy',place='battle',timer='$timer',new='1'");
 }
 ///////////////////////////////////////////////////////////////////////

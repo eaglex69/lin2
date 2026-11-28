@@ -37,7 +37,7 @@ $time=time();
 $losetime=$my[ltime]+300;
 
 if(empty($pk[ltime])){$pk[ltime]=9290842337;}
-if($udata[hp]<=0 or $time>$losetime or $my[pk]==lose){
+if($udata[hp]<=0 or $time>$losetime or $my[pk]=='lose'){
 $nloses=$udata[arenaloses]+1;
 if($he[hp]<=0 or ($pk[ltime]+300)<$time){
 @ mysql_query("UPDATE arena SET pk = 'lose' WHERE usr = '$he[usr]'");
@@ -61,7 +61,7 @@ global $log,$pas,$my,$pk,$he,$udata;
 
 $time=time();
 if(empty($pk[ltime])){$pk[ltime]=0;}
-if(($he[hp]<=0 or ($pk[ltime]+300)<$time or $my[pk]==win) or (empty($pk[usr]) and $udata[hp]>0)){
+if(($he[hp]<=0 or ($pk[ltime]+300)<$time or $my[pk]=='win') or (empty($pk[usr]) and $udata[hp]>0)){
 
 $nwins=$udata[arenawins]+1;
 $exp=round($he[hpall]/4);
@@ -103,15 +103,19 @@ echo"<a href=\"combat.php?r=$rand\">Обновить</a>";
 include($path.'inc/down.php');exit;
 }elseif($my[xod]=='wait' and $pk[xod]=='wait'){
 ////хз///////
-if($my[udar]==1){$bonus=1.25;$kuda='в голову';}
-if($my[udar]==2){$bonus=1;$kuda='в грудь';}
-if($my[udar]==3){$bonus=0.75;$kuda='по ногам';}
+// у каждого бойца свой бонус за зону удара, иначе второй затирал первого
+$mybonus=1;$mykuda='в грудь';
+if($my[udar]==1){$mybonus=1.25;$mykuda='в голову';}
+if($my[udar]==2){$mybonus=1;$mykuda='в грудь';}
+if($my[udar]==3){$mybonus=0.75;$mykuda='по ногам';}
 
-if($pk[udar]==1){$bonus=1.25;$kuda='в голову';}
-if($pk[udar]==2){$bonus=1;$kuda='в грудь';}
-if($pk[udar]==3){$bonus=0.75;$kuda='по ногам';}
+$hebonus=1;$hekuda='в грудь';
+if($pk[udar]==1){$hebonus=1.25;$hekuda='в голову';}
+if($pk[udar]==2){$hebonus=1;$hekuda='в грудь';}
+if($pk[udar]==3){$hebonus=0.75;$hekuda='по ногам';}
 ///////////////////
-if($my[tip]==mag){
+if($my[tip]=='mag'){
+$bonus=$mybonus;$kuda=$mykuda;
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$my[mag]' and `usr` = '$log' LIMIT 1");
 $mag = mysql_fetch_array($req);
 
@@ -130,8 +134,13 @@ $mag[uron]=$maghp[$mag[lvl]];//+урон
 
 $uron=$mag[uron];
 
-$uron=$uron-$he[prot];
-if($uron<=0){$uron=round(0,1);}
+// защита зависит от класса кастера, как и в бою с мобами
+if ($udata[klas]=="wizard") {$hedef = $he[mdef];} else {$hedef = $he[pdef];}
+$uron=$uron-$hedef;
+if($uron<=0){$uron=0;}
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($he[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$he[hp]-$uron;
 
 mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$pk[usr]'");
@@ -142,30 +151,24 @@ mysql_query("UPDATE `users` SET `mp` = '$newmp',`hp` = '$newhp' WHERE `usr` = '$
 mysql_query("INSERT INTO log SET usr='$log',text='Ты используешь $mag[name] $pk[usr]! -$uron',kto='user',place='combat',timer='$timer'");
 mysql_query("INSERT INTO log SET usr='$pk[usr]',text='$log использует $mag[name]! -$uron',kto='enemy',place='combat',timer='$timer'");
 }else{
-if($my[udar]==$pk[block] and $pk[tip]==ataka){
+$bonus=$mybonus;$kuda=$mykuda;
+if($my[udar]==$pk[block] and $pk[tip]=='ataka'){
 mysql_query("INSERT INTO log SET usr='$log',text='Ты бьёшь $kuda $pk[usr], но он блокировал!',kto='user',place='combat',timer='$timer'");
 mysql_query("INSERT INTO log SET usr='$pk[usr]',text='$log бьёт тебя $kuda, но ты блокируешь!',kto='enemy',place='combat',timer='$timer'");
 
 }else{
 
-$uron=round($udata[umin],$udata[umax])+$udata[sila];
+// колонок umin/umax/sila/prot в users нет - считаем по классу, как в бою с мобами
+if ($udata[klas]=="wizard") {$uron = $udata[matt]; $heprotect = $he[mdef];}
+else {$uron = $udata[patt]; $heprotect = $he[pdef];}
+
 $uron=round($uron*$bonus);
-////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////
-switch($my[udar]){
-case '1':
-$heprotect=round(($he[prot]+$he[pgolova])/3);
-break;
-case '2':
-$heprotect=round(($he[prot]+$he[pbody])/3);
-break;
-case '3':
-$heprotect=round(($he[prot]+$he[pnogi])/3);
-break;
-}
 
 $uron=$uron-$heprotect;
-if($uron<=0){$uron=round(0,1);}
+if($uron<=0){$uron=0;}
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($he[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$he[hp]-$uron;
 mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$pk[usr]'");
 
@@ -173,7 +176,8 @@ mysql_query("INSERT INTO log SET usr='$log',text='Ты бьёшь $pk[usr] $kuda
 mysql_query("INSERT INTO log SET usr='$pk[usr]',text='$log бьёт тебя $kuda! -$uron',kto='enemy',place='combat',timer='$timer'");
 }
 }
-if($pk[tip]==mag){
+if($pk[tip]=='mag'){
+$bonus=$hebonus;$kuda=$hekuda;
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$pk[mag]' and `usr` = '$pk[usr]' LIMIT 1");
 $mag = mysql_fetch_array($req);
 
@@ -192,8 +196,12 @@ $mag[uron]=$maghp[$mag[lvl]];//+урон
 
 $uron=$mag[uron];
 
-$uron=$uron-$udata[prot];
-if($uron<=0){$uron=round(0,1);}
+if ($he[klas]=="wizard") {$mydef = $udata[mdef];} else {$mydef = $udata[pdef];}
+$uron=$uron-$mydef;
+if($uron<=0){$uron=0;}
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($udata[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$udata[hp]-$uron;
 mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$log'");
 $newmp=$he[mp]-$mag[mp];
@@ -203,29 +211,22 @@ mysql_query("UPDATE `users` SET `mp` = '$newmp',`hp` = '$newhp' WHERE `usr` = '$
 mysql_query("INSERT INTO log SET usr='$pk[usr]',text='Ты используешь $mag[name] $log! -$uron',kto='user',place='combat',timer='$timer'");
 mysql_query("INSERT INTO log SET usr='$log',text='$pk[usr] использует $mag[name]! -$uron',kto='enemy',place='combat',timer='$timer'");
 }else{
-if($pk[udar]==$my[block] and $my[tip]==ataka){
+$bonus=$hebonus;$kuda=$hekuda;
+if($pk[udar]==$my[block] and $my[tip]=='ataka'){
 mysql_query("INSERT INTO log SET usr='$pk[usr]',text='Ты бьёшь $kuda $log, но он блокировал!',kto='user',place='combat',timer='$timer'");
 mysql_query("INSERT INTO log SET usr='$log',text='$pk[usr] бьёт тебя $kuda, но ты блокируешь!',kto='enemy',place='combat',timer='$timer'");
 }else{
 
-$uron=round($he[umin],$he[umax])+$he[sila];
+if ($he[klas]=="wizard") {$uron = $he[matt]; $protect = $udata[mdef];}
+else {$uron = $he[patt]; $protect = $udata[pdef];}
+
 $uron=round($uron*$bonus);
-////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////
-switch($pk[udar]){
-case '1':
-$protect=round(($udata[prot]+$udata[pgolova])/3);
-break;
-case '2':
-$protect=round(($udata[prot]+$udata[pbody])/3);
-break;
-case '3':
-$protect=round(($udata[prot]+$pro[pnogi])/3);
-break;
-}
 
 $uron=$uron-$protect;
-if($uron<=0){$uron=round(0,1);}
+if($uron<=0){$uron=0;}
+$uron=round($uron*rand(85,115)/100);
+$maxuron=max(1,round($udata[hpall]*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$udata[hp]-$uron;
 
 mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$log'");
@@ -307,7 +308,7 @@ log_msg($tlog='combat');
 function ataka(){
 global $log,$pas,$my,$pk,$udata,$_POST;
 
-if($my[xod]==wait){
+if($my[xod]=='wait'){
 header ("Location: combat.php?");exit;
 }
 if(empty($_POST[udar]) or empty($_POST[block])){
@@ -325,7 +326,7 @@ header ("Location: combat.php?");exit;
 function mag(){
 global $log,$pas,$my,$pk,$udata;
 $timer=time()+300;
-if($my[xod]==wait){
+if($my[xod]=='wait'){
 header ("Location: combat.php?");exit;
 }
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$_GET[id]' and `usr` = '$log' LIMIT 1");

@@ -524,9 +524,7 @@ include($path.'inc/down.php');exit;
 mysql_query("UPDATE
         `pit` SET
         `usr` = '".mysql_real_escape_string($_POST[usr])."' WHERE `usr` = '$log' and `id`='$_GET[id]'");
-        
-         mysql_query("DELETE FROM `pit` WHERE `usr` = '$log' and `id`='$_GET[id]'");
-         
+
          echo'Ваш питомец передан!<br/>';
          
          $time = date("H:i d.m.y");
@@ -567,28 +565,20 @@ $req = mysql_query("SELECT * FROM `pit_item` WHERE `usr` = '$pit[usr]' and `pit`
 $avto=mysql_num_rows($req);
 if($avto>0){
 
+// у питомца есть только hp/hpall/sila/prot - снимаем ровно то, что давали вещи
 While($mag = mysql_fetch_array($req))
 {
 
-$pit['umin']=$pit['umin']-$mag['umin'];
-$pit['umax']=$pit['umax']-$mag['umax'];
-
-$pit['pgolova']=$pit['pgolova']-$mag['pgolova'];
-$pit['pbody']=$pit['pbody']-$mag['pbody'];
-$pit['pnogi']=$pit['pnogi']-$mag['pnogi'];
-
 $pit['hpall']=$pit['hpall']-$mag['hp'];
-$pit['krit']=$pit['krit']-$mag['krit'];
-$pit['ukrit']=$pit['ukrit']-$mag['ukrit'];
-$pit['antikrit']=$pit['antikrit']-$mag['antikrit'];
 $pit['sila']=$pit['sila']-$mag['sila'];
-$pit['lovk']=$pit['lovk']-$mag['lovk'];
+$pit['prot']=$pit['prot']-$mag['prot'];
 
 }
-mysql_query("UPDATE `pit` SET
-         `sila` = '$pit[sila]',
-         `prot` = '$pit[lovk]'
-          WHERE `lord`='$log' and `id`='$_GET[id]' LIMIT 1");
+
+if($pit['hpall']<1){$pit['hpall']=1;}
+if($pit['sila']<0){$pit['sila']=0;}
+if($pit['prot']<0){$pit['prot']=0;}
+if($pit['hp']>$pit['hpall']){$pit['hp']=$pit['hpall'];}
 
 mysql_query("UPDATE pit_item SET image = 'not',`pit`='0' WHERE `usr` = '$pit[usr]' and `pit`='$_GET[id]' and `image`='yes'");
 }
@@ -610,9 +600,7 @@ mysql_query("UPDATE
         `exp` = '$pit[exp]',
         `sila` = '$pit[sila]',
         `prot` = '$pit[prot]' WHERE `id`='$_GET[id]'");
-        
-         mysql_query("DELETE FROM `pit `id`='$_GET[id]'");
-        
+
           $time = date("H:i d.m.y");
 $text = 'Игрок '.$log.' забрал своего питомца '.$pit['name'];
 mysql_query("INSERT INTO `msg_r` SET `user_from` = 'Зверовод', `user_to` = '$pit[usr]', `time` = '$time', `read` = 1, `mail_msg` = '$text'");
