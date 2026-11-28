@@ -77,10 +77,34 @@ case 'ud':
 
 if (isset($_GET[t])){
 
-if ($_GET[t]==1){$name='Baby Duck Rod';$patt=10; $matt=10; $nlvl=0;$cena=50;}
-if ($_GET[t]==2){$name='Albatross Rod';$patt=100; $matt=100; $nlvl=40;$cena=100;}
-if ($_GET[t]==3){$name='Pelican Rod';$patt=300; $matt=300; $nlvl=62;$cena=150;}
-if ($_GET[t]==4){$name='KingFisher Rod';$patt=650; $matt=610; $nlvl=96;$cena=210;}
+$t=intval($_GET[t]);
+if ($t==1){$name='Baby Duck Rod';$patt=10; $matt=10; $nlvl=0;$cena=50;}
+if ($t==2){$name='Albatross Rod';$patt=100; $matt=100; $nlvl=40;$cena=100;}
+if ($t==3){$name='Pelican Rod';$patt=300; $matt=300; $nlvl=62;$cena=150;}
+if ($t==4){$name='KingFisher Rod';$patt=650; $matt=610; $nlvl=96;$cena=210;}
+
+// без проверки любой ?f=ud&t=9 давал бесплатную пустую удочку:
+// $cena не задавалась, almaz-'' == almaz, и в item уходила строка без имени
+if ($t<1 or $t>4){
+echo "<p><font color=#ff4040><b>Такой удочки нет.</b></font></p></div>";
+echo"<div class=inoy><a href=\"?f=ud\"> К удочкам </a></div>";
+break;
+}
+
+// удочку выше своего уровня всё равно не надеть (dress.php), не даём слить CoL
+if ($udata[lvl] < $nlvl){
+echo "<p><font color=#ff4040><b>$name требует $nlvl уровня.</b></font></p></div>";
+echo"<div class=inoy><a href=\"?f=ud\"> К удочкам </a></div>";
+break;
+}
+
+// вторая такая же удочка бесполезна - она не складывается и не продаётся дороже
+$est = mysql_num_rows(mysql_query("SELECT `id` FROM `item` WHERE `usr` = '$log' and `ruka`='fish' and `name` = '$name' LIMIT 1"));
+if ($est > 0){
+echo "<p><font color=#ff4040><b>$name у Вас уже есть.</b></font></p></div>";
+echo"<div class=inoy><a href=\"?f=ud\"> К удочкам </a></div>";
+break;
+}
 
 $colnew=$udata[almaz]-$cena;
 if ($colnew>=0){
@@ -96,7 +120,7 @@ mysql_query("INSERT INTO
         `matt` = '$matt',
         `pdef` = '0',
         `mdef` = '0',
-        `time` = '$mag[time]',
+        `time` = '0',
         `soul` = '0',
         `spirit` = '0',
         `nlvl` = '$nlvl',
@@ -229,6 +253,7 @@ echo "<div class=inoy><a href=\"?\">Рыбак</a></div>";
 
 
 include($path.'inc/down.php');
+exit; // иначе ниже печатался второй "В город" и второй подвал
 
 
 break;

@@ -57,7 +57,11 @@ $req = mysql_query("SELECT * FROM `fish` WHERE `usr` = '$log' LIMIT 1");
 $fish = mysql_fetch_array($req); $avto=mysql_num_rows($req);
 if ($avto > 0){
 
+// класс удочки зафиксирован в момент заброса (колонка `lvl` строки рыбки).
+// Так нельзя забросить дешёвой удочкой, а подсечь дорогой ради х4 улова.
+$st_ud=$fish[lvl]; if($st_ud<1){$st_ud=1;} if($st_ud>4){$st_ud=4;}
 
+$uroli = '';
 if (isset($_GET[ns])){ $uroli = 'yesmp';} if (isset($_GET[vp])){ $uroli = 'yesmp';} if (isset($_GET[vl])){ $uroli = 'yesmp';}
 if ($uroli == 'yesmp'){
 ////////////		открываем информацию о данных игрока снова 	//////////////
@@ -84,16 +88,28 @@ exit;
 //-----------------------------------
 ///////////////////////////////////////////////////////////////////////////////////////
  
-$ur = rand(1,3); if (isset($_GET[ns])){ $uro = 1;} if (isset($_GET[vp])){ $uro = 2;} if (isset($_GET[vl])){ $uro = 3;}
+$ur = rand(1,3); $uro = 0;
+if (isset($_GET[ns])){ $uro = 1;} if (isset($_GET[vp])){ $uro = 2;} if (isset($_GET[vl])){ $uro = 3;}
 
-if ($ur == $uro)
+// угадал направление - подсечка прошла (1 шанс из 3). Не угадал - удочка даёт
+// второй шанс тем больший, чем она дороже: +10% за класс, итого 43%..60%
+$podsek = 0;
+if ($uro > 0){
+  if ($ur == $uro){ $podsek = 1; }
+  elseif (rand(1,100) <= $st_ud*10){ $podsek = 1; }
+}
+
+if ($podsek == 1)
 {
 
 
 ///////////////////////////////////////////////////////////////////////////////
 
+$uron = 0;
 if ($udata[klas]=="wizard") {$uron = $udata[matt];} // если маг, то маг атака работает
-if ($udata[klas]=="fighert") {$uron = $udata[patt];} // если воин, то физ атака работает
+elseif ($udata[klas]=="fighert") {$uron = $udata[patt];} // если воин, то физ атака работает
+else {$uron = max($udata[patt],$udata[matt]);} // класс не задан - берём лучшую атаку
+if ($uron < 1) {$uron = 1;} // иначе рыбку нельзя убить в принципе
 
 // анти-ваншот: один удар не может снять больше 34% HP рыбки
 $maxuron=max(1,round($fish[hpall]*0.34));
@@ -117,18 +133,8 @@ $st=3;}
 elseif($udata[lvl]>=160){
 $st=3;}
 //------------------------------
-// рыбок от уровня удки
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes' and `ruka`='fish'");
-$mag = mysql_fetch_array($req);
-$u = explode("*",$mag[name]);
-
-// по умолчанию 1: иначе при удочке с другим nlvl (или без удочки)
-// $st_ud оставался пустым, rand(1,0) возвращал false и улов был равен нулю
-$st_ud=1;
-if($mag[nlvl]>=40){$st_ud=2;}
-if($mag[nlvl]>=62){$st_ud=3;}
-if($mag[nlvl]>=96){$st_ud=4;}
-
+// рыбок от класса удочки: $st_ud уже взят из строки рыбки (зафиксирован
+// при забросе), поэтому повторно читать `item` не нужно
 //-----------------------------------
 // сколько рыбинок в итоге
 $co_n = rand(1,$st);
@@ -150,7 +156,7 @@ mysql_query("INSERT INTO
         `give` = '0',
         `kol` = '$co',
         `cena` = '10000'");
-$nk=$rs[kol]+$co;
+$nk=$co; // строки ещё не было, значит в сумке ровно улов
 }else{
 $nk=$rs[kol]+$co;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = 'fish'");
@@ -229,6 +235,7 @@ echo "<a href=\"/gorod.php\">В город</a></div>";
 
 
 include($path.'inc/down.php');
+exit; // иначе ниже дорисовывался ещё и экран берега со вторым подвалом
 
 }
 else { // записуем данные новое ХП
@@ -240,7 +247,7 @@ echo "<p> <font color=#f4d06e>Нанесли урон рыбке </font><font co
 
 }
 }
-else
+elseif ($uro > 0) // промах показываем только если игрок реально тянул
 {
 $fishno = rand(1,3);
 if ($fishno == 1) {$fh45555 = "Рыбка уклонилась...";}
@@ -258,7 +265,7 @@ $avto=mysql_num_rows($req);
 
 if ($avto > 0){ 
 
-$t = $fish[time]-$tim;
+$t = $fish[time]-$tim; if($t<0){$t=0;} // показывал отрицательные секунды
 
 
 echo "Осталось рыбачить: $t сек <br/>";
@@ -282,6 +289,7 @@ echo "<a href=\"?vl\">Влево </a></div>";
 
 
 include($path.'inc/down.php');
+exit; // идёт вываживание - экран "Забросить" ниже рисовать нельзя
 
 }
 
@@ -294,7 +302,16 @@ $avto=mysql_num_rows($req);
 if ($avto > 0){ 
 
 // -- если ловить тогда ---//
-if (isset($_GET[go])){ $fs=rand(1,2);
+if (isset($_GET[go])){
+
+// класс удочки, с которой забрасываем: 1..4
+$st_ud=1;
+if($fish[nlvl]>=40){$st_ud=2;}
+if($fish[nlvl]>=62){$st_ud=3;}
+if($fish[nlvl]>=96){$st_ud=4;}
+
+// дорогая удочка забрасывается удачнее: 50% у Baby Duck, 65% у KingFisher
+$fs = 1; if (rand(1,100) <= 45+$st_ud*5){ $fs = 2; }
 
 
 // -забираем наживку---
@@ -308,6 +325,7 @@ echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
 echo "<div class=inoy><a href=\"/fishing.php\">Рыбак</a></div>";
 
 include($path.'inc/down.php');
+exit; // без exit заброс шёл дальше и рыбка ловилась вообще без наживки
 
 }else{
 $nk=$rs[kol]-1;
@@ -323,30 +341,52 @@ mysql_query("DELETE FROM `res` WHERE `id` = '$rs[id]' LIMIT 1");
 
 
 
-if ($fs == 2){ // один шанс из трёх удачно закинуть наживку
+if ($fs == 2){ // половина забросов удачна
 
+// потолок рыбки по уровню игрока (прежние значения таблицы)
 if($udata[lvl]<20){
-$hp=1444; $mp=17;}
+$hpmax=1444; $mpmax=17;}
 elseif($udata[lvl]>=20 and $udata[lvl]<40){
-$hp=2133; $mp=26;}
+$hpmax=2133; $mpmax=26;}
 elseif($udata[lvl]>=40 and $udata[lvl]<52){
-$hp=4511; $mp=41;}
+$hpmax=4511; $mpmax=41;}
 elseif($udata[lvl]>=52 and $udata[lvl]<62){
-$hp=6213; $mp=66;}
+$hpmax=6213; $mpmax=66;}
 elseif($udata[lvl]>=62 and $udata[lvl]<76){
-$hp=9223; $mp=82;}
-elseif($udata[lvl]>=76){
-$hp=25000; $mp=99;}
+$hpmax=9223; $mpmax=82;}
+else{
+$hpmax=25000; $mpmax=99;}
 
-$time=time()+90;
+// Раньше HP рыбки брались прямо из таблицы и не зависели от силы игрока:
+// на 20 ур. это 1444 HP при 81 атаки, то есть 18 попаданий (~54 подсечки)
+// и 918 MP при запасе в 260 - рыбалка была непроходима на любом уровне.
+// Теперь размер рыбки считается от реальной атаки: 4-7 попаданий всегда.
+$myatt = 0;
+if ($udata[klas]=="wizard"){ $myatt = $udata[matt]; }
+elseif ($udata[klas]=="fighert"){ $myatt = $udata[patt]; }
+else { $myatt = max($udata[patt],$udata[matt]); }
+if ($myatt < 1){ $myatt = 1; }
 
-mysql_query("INSERT INTO fish SET usr='$log',time='$time',hp='$hp',mp='$mp',hpall='$hp',lvl='$udata[lvl]'");
+$hp = $myatt * rand(4,7);
+if ($hp > $hpmax){ $hp = $hpmax; } // крупнее табличного потолка рыбка не бывает
+if ($hp < 50){ $hp = 50; }
+
+// цена подсечки - доля от запаса маны, иначе низкие уровни не вытягивали
+$mp = round($udata[mpall]*0.03);
+if ($mp > $mpmax){ $mp = $mpmax; }
+if ($mp < 1){ $mp = 1; }
+
+// $st_ud (класс удочки) посчитан выше, пишем его в `lvl` строки рыбки
+$time=time()+180; // 90 секунд не хватало даже на то, чтобы прокликать бой
+
+mysql_query("INSERT INTO fish SET usr='$log',time='$time',hp='$hp',mp='$mp',hpall='$hp',lvl='$st_ud'");
 
 echo "<font color=#f4d06e> Рыбка клюнула... </font><hr/>";
 
 echo "<div class=inoy><a href=\"?\">Ловить</a></div>";
 
 include($path.'inc/down.php');
+exit; // рыбка уже на крючке, предлагать "Забросить" нельзя
 
 
 }else{
@@ -362,6 +402,7 @@ echo "<font color=#f4d06e> $tt </font><hr/>";
 echo "<div class=inoy><a href=\"?go\">Забросить</a></div>";
 echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
 include($path.'inc/down.php');
+exit; // наживка уже потрачена, второй экран с кнопкой не нужен
 
 }}
 //--------- удочка одета предложение что делать----------//

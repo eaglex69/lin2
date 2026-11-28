@@ -2676,6 +2676,7 @@ INSERT INTO `mdrop` (`id`, `name`, `lat_name`, `tip`, `what`, `give`, `cena`) VA
 (9, 'Animal Bone', 'AnimalBone', 'res', 'res', '0', 300),
 (10, 'Adamantite Nugget', 'AdamantiteNugget', 'res', 'res', '0', 500),
 (11, 'Recipe: XXXX', 'recipe', 'rec', 'rec', '0', 1200),
+(12, 'Varnish', 'Varnish', 'res', 'res', '0', 400),
 (13, 'Asofe', 'Asofe', 'res', 'res', '0', 600),
 (14, 'Beast Bone', 'BeastBone', 'res', 'res', '0', 900),
 (15, 'Blue Diamond Fragment', 'BlueDiamondFragment', 'res', 'res', '0', 900),
