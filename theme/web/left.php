@@ -4,7 +4,7 @@
 <div id="main">  
   <ul id="navigationMenu">  
   <li>  
-  <a class="m_home " href="/?"><span>На главную</span></a>  
+  <a class="m_home " href="/to_gorod.php?"><span>Город</span></a>  
   </li>  
    
   <li>  

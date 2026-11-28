@@ -39,11 +39,8 @@ if(!empty($udata['clan']) and $in_battle=='0'){
 echo"<img src='pic/main/flags.png' alt='*'/> <a href=\"clanroom.php?\">Комната клана</a><br/>";
 }
 
-echo"<img src='pic/main/home.gif' alt='*'/> <a href='main.php?'>Моё меню</a><br/>";
-
-echo"<img src='pic/main/general.png' alt='*'/> <a href='index.php?'>Главная</a><br/>";
+echo"<img src='pic/main/home.png' alt='*'/> <a href='../to_gorod.php?'>Город</a><br/>";
 echo'</div>';
 
-include($path.'inc/nogi.php');
 include($path.'inc/end.php');
 ?>

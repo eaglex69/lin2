@@ -1,727 +1,457 @@
-<?
+<?php
 defined('PROTECTOR') or die('Error: restricted access');
 
-
-if ($user_id=='1'){
-if(empty($header)){
-
-// загружаем страницу автонастроек aden
-    include($path.'inc/avtoopt.php');
-   
-//    include($path.'inc/antimat.php'); // антимат
-//////////////////////////////////
-																																													
-////////////////////////////////////////////////////////
-echo'<div class="gameBorder"><div class="fon">';
-
-$t=time();
-
-////////////////эвенты //////////////
-domin_eve_mob();
-domin_eve_pk();
-domin_eve_mob_w();
-domin_eve_pk_w();
-domin_eve_fish_w();
-domin_eve_fish();
-
-
-
-
-
-////////////////////////////////////
-
-mysql_query("DELETE FROM `anti_pk` WHERE `time` <= '$t'"); // Anti PK чистим прошедшие
-mysql_query("DELETE FROM `vip` WHERE `time` <= '$t'"); // ВИП акаунты чистим прошедшие
-
-
-//-----			ЗАДАНИЯ			------------
-$date = date("d.m.Y");
-mysql_query("DELETE FROM `job_mob` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим МОБЫ
-mysql_query("DELETE FROM `job_fish` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим РЫБЫ
-mysql_query("DELETE FROM `job_pvp` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим PvP
-mysql_query("DELETE FROM `job_col` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим CoL
-
-	
-//-----------------------------------------------------------------------------------------
-// если мёрв выполнить																	 //
-$reqin = mysql_query("SELECT * FROM `smert` WHERE `usr`='$log' and `life`='no'");		 //
-$magia = mysql_num_rows($reqin);
-if ($magia!=0) 
-{
-$magia = mysql_fetch_array($reqin);
-
-
-$res = mysql_query ("UPDATE users SET
-        hp='$magia[hp]',
-        mp='$magia[mp]'
-		 WHERE usr='$log' LIMIT 1");
-
-
-$adres = $_SERVER['SCRIPT_NAME'];
-
-
-
-
-if($adres!="/baf.php" && $adres!="/adm_panel.php" && $adres!="/res.php" && $adres!="/chat.php" && $adres!="/main.php" && $adres!="/index.php" && $adres!="/pers.php" && $adres!="/online.php" && $adres!="/forum/*" && $adres!="/msg.php"){
-
-echo'<div class="menu">';
-
-echo"<b> Вы убиты!</b>";
-echo"<br/> Выберите способ воскрешения.<br/>";
-
-$exp = $udata[exp]*0.005;
-$exp2 = $udata[exp]*0.002;
-
-if ($udata[lvl]<=9)	{echo"<br/><a href=\"res.php?mod=11\">Воскреснуть </a> <br/> До 9 уровня Вас воскрешают без потери опыта.";}else{
-	echo"<br/><a href=\"res.php?mod=1\">Воскреснуть самому. Утеря ".number_format($exp, 0, ',', ' ')." EXP </a>";
-	echo"<br/><a href=\"res.php?mod=2\">Заплатить целителю 200`000 Аден.  Утеря ".number_format($exp2, 0, ',', ' ')." EXP </a>";}
-
-	
-	
-echo "</div>";
-
-
-
-include($path.'inc/down.php');
-exit;}
-
-echo "</div>";
-}																						 //
-//else {echo " Вы живы <hr/>";} // нет значения											 //
-//-----------------------------------------------------------------------------------------
-	
-	
-	
-/////////////////////////////////////////////////////////////////////////////////////////////
-// запись Смерти юзера
-$reqin = mysql_query("SELECT * FROM `smert` WHERE `usr`='$log' and `life`='no'");		 //
-$magia = mysql_num_rows($reqin);
-if ($udata[hp]<=0 and $magia==0)
-{
-$res = mysql_query ("INSERT INTO `smert` SET
-        `usr` = '$log',
-        `hp` = '$udata[hp]',
-        `mp` = '$udata[mp]',
-        `life` = 'no',
-        `kom`='Убил моб'");
-$loses=$udata[loses];
-
-$ress = mysql_query ("UPDATE users SET
-        loses='$loses',
-        hp='$udata[hp]'
-		 WHERE usr='$log' LIMIT 1");
-}
-////////////////////////////////////////////////////////////////////////////////////////////////
-// загрузка из функции /////////
-mysql_query("DELETE FROM `paty` WHERE `act` = 'kill' && `act2` = 'kill'"); // чистим пати
-
-/////////////////////
-include($path.'inc/lvl.php');
-
-
-echo'<div class="head">';
-
-
-include($path.'inc/opit.php');
-
-if ($exp>100) 
-{
-$lvlplus="<font color=red>+</font>";
-$exp=100;
-}
-
-$req222 = mysql_query("SELECT * FROM `color_akk` WHERE `usr` = '$log' LIMIT 1"); // защита от нескольких акк
-$avto=mysql_num_rows($req222);
-if($avto==1){
-$col = mysql_fetch_array($req222);
-echo '<font color="#'.$col[color].'"><b>'.$log.' </b></font>'; 
-}else{
-echo '<font color="#ffffcc">'.$log.' | </font>';}
-echo '<font color="#ffffcc">'.$udata[lvl].'  ур.  '.$lvlplus.'</font> <font color=#ffffff></font><br/>';
-
-
-if ($udata[hp]>=0){
-$hprez=$udata[hp]/$udata[hpall]*100;
-$mprez=$udata[mp]/$udata[mpall]*100;
-
-if ($hprez>100) {$hprez=100;};
-if ($mprez>100) {$mprez=100;};
-} else {$udata[hp]=0; $hprez=0;}
-
-
-
-// полоса жизней
-//echo '<div style="border:0px solid #330000;background:#282828 url(../theme/pic/fon.png) repeat-x top;height:9px;width:100%;border-radius:1px;"><div style="background:#990000 url(../theme/pic/hp.png) repeat-x top;height:9px;border-radius:1px;width:'.$hprez.'%;"> </div></div>';
-echo "
-<div style='height:15px;background: #330000 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px; position: relative;'>
-<div style='height:15px;background: #990000 url(../theme/pic/hp.gif) repeat-x top;width:$hprez%;font-size: 11px; position: relative;'><div style='position: static;'><p align='left'><nobr>&nbsp;&nbsp;HP&nbsp;&nbsp;&nbsp;&nbsp;$udata[hp]/$udata[hpall]</nobr></p></div></div></div>";
-
-
-// полоса маны
-//echo '<div style="border:0px solid #000066;background:#282828 url(../theme/pic/fon.png) repeat-x top;height:9px;width:100%;border-radius:1px;"><div style="background:#3333FF url(../theme/pic/mp.png) repeat-x top;height:9px;border-radius:1px;width:'.$mprez.'%;"> </div></div>';
-echo "
-<div style='height:15px;background: #000066 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px;position: relative;'>
-<div style='height:15px;background: #3333FF url(../theme/pic/mp.gif) repeat-x top;width:$mprez%;font-size: 11px; position: relative;'><div style='position: static;'><p align='left'><nobr>&nbsp;&nbsp;MP&nbsp;&nbsp;&nbsp;&nbsp;$udata[mp]/$udata[mpall]</nobr></p></div></div></div>";
-
-
-// отображает опыт старая
-//echo '<br/><div style="background:1px #999999;height:2px;"><div style="background-color:#9900FF;height:2px;width:'.$exp.'%;"></div></div>';
-
-// отображает опыт
-echo '
-<div style="height:15px;background: #757575 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px; position: relative;">
-<div style="height:15px;background: #B300FF url(../theme/pic/exp.gif) repeat-x top;width:'.$exp.'%;font-size: 11px; position: relative;"><div style="position: static;"><NOBR><p align="left">&nbsp;&nbsp;EXP&nbsp;&nbsp;&nbsp;&nbsp;'.$exp.'%</p></NOBR></div></div></div>';
-echo "<br/></div>";
-
-
-
-
-///////////////////////////////////////////////////////////
-
-//-------оплатить разблок-----------------
-if (isset($_GET[block_del])){
-$req = mysql_query("SELECT * FROM `block` WHERE `usr` = '$log' LIMIT 1");
-$avto = mysql_num_rows($req);
-if ($avto == 1) {
-  
-  $ban = mysql_fetch_array($req);    
-
-  if ($ban[cena]>0){
-  
-$colnew = $udata[almaz]-$ban[cena];
-
-if ($colnew >=0)
-{
-
-mysql_query ("UPDATE users SET almaz='$colnew' WHERE usr='$log' LIMIT 1"); // пишем данные игрока с новой суммой
-
-mysql_query("DELETE FROM `block` WHERE `usr` = '$log'"); //удаляем блок
-
-echo "<p><b><font color=green>Блок снят</font></b></p>";
-
-}else
-{
-echo "<div class=dot><p><b><font color=#ff4040>Недостаточно Coin of Luck</font></b></p></div>";
-}
-
-}}
-}
-
-//------------------------------------------------
-$adres = $_SERVER['SCRIPT_NAME'];
-if($adres!="/adm_panel.php" && $adres!="/main.php" && $adres!="/search.php" && $adres!="/auto.php" && $adres!="/index.php" && $adres!="/pers.php" && $adres!="/online.php" && $adres!="/tiket.php"){
-
-// если игрок заблочен
-$req = mysql_query("SELECT * FROM `block` WHERE `usr` = '$log' LIMIT 1");
-// //////////////////////////
-$avto = mysql_num_rows($req);
-if ($avto == 1) {
-    $ban = mysql_fetch_array($req);    
-    if($ban[ban_time]<$t){
-    mysql_query("DELETE FROM `block` WHERE `usr` = '$log'");
-    }else{
-	echo "<div class=menu>";
-
-    echo"<font color=#ff4040>Ваш персонаж был Заблокирован!</font></b><br/>
-	<font color=#f4d06e>Кем:<b></font><a href=\"search.php?nick=$ban[log]&amp;go=go\"><font color=#ffffcc> $ban[log]</a><br/>
-	<font color=#f4d06e>Причина:</b></font> <font color=#ffffcc>$ban[text]!</font><font color=#f4d06e> <br/>Осталось: ";
-$ban[ban_time]=$ban[ban_time]-time();
-if($ban[ban_time]<60){
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>сек.";
-}elseif($ban[ban_time]>60 and $ban[ban_time]<3600){
-$ban[ban_time]=round($ban[ban_time]/60);
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>мин.";
-}else{$ban[ban_time]=round($ban[ban_time]/3600);
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>часов";}
-echo "</font></b>"; 
-
- if ($ban[cena]>0){
- echo "<br/><font color=#f4d06e> Цена разбл: - <font color=#ffffcc>$ban[cena] CoL</font>";
- echo'<div class=inoy> <a href="?block_del">&#187; Оплатить</a> </div>';
-}
-
-echo "<hr/><p><font color=#f4d06e>Если вы считаете, что заблокированны несправедливо, можете обратится в \"Поддержку\"!</p></font><hr/></b></div></div></center>";
- include($path.'inc/downmain.php');exit;}}
-
-
-
-
-// если игрок заблочен
-$ip=htmlspecialchars(stripslashes($_SERVER['REMOTE_ADDR']));
-$req = mysql_query("SELECT * FROM `block_ip` WHERE `ip` = '$ip' LIMIT 1");
-// //////////////////////////
-$avto = mysql_num_rows($req);
-if ($avto == 1) {
-    $ban = mysql_fetch_array($req);    
-    if($ban[ban_time]<$t){
-    mysql_query("DELETE FROM `block_ip` WHERE `ip` = '$ip'");
-    }else{
-	echo "<div class=menu>";
-
-    echo"<font color=#f4d06e>Ваш персонаж был Заблокирован!</font></b><br/>
-	<font color=#f4d06e>Кем:<b></font><a href=\"search.php?nick=$ban[log]&amp;go=go\"><font color=#ffffcc> $ban[log]</a><br/>
-	<font color=#f4d06e>Причина:</b></font> <font color=#ffffcc>$ban[text]!</font> <br/><font color=#f4d06e>Осталось: ";
-$ban[ban_time]=$ban[ban_time]-time();
-if($ban[ban_time]<60){
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>сек.";
-}elseif($ban[ban_time]>60 and $ban[ban_time]<3600){
-$ban[ban_time]=round($ban[ban_time]/60);
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>мин.";
-}else{$ban[ban_time]=round($ban[ban_time]/3600);
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>часов";}
-echo "</font></b>"; 
-
- if ($ban[cena]>0){
- echo "<br/><font color=#f4d06e> Цена разбл: - <font color=#ffffcc>$ban[cena] CoL</font>";
- echo'<div class=inoy> <a href="?block_del">&#187; Оплатить</a> </div>';
-}
-
-echo "<hr/><p><font color=#f4d06e>Если вы считаете, что заблокированны несправедливо, можете обратится в \"Поддержку\"!</p></font><hr/></b></div></div></center>";
- include($path.'inc/downmain.php');exit;}}
- }
-
-
-
-
-
-//--------	----------	 админка	---------------------
-
-
-///////////////////////////////////
-$wm = mysql_num_rows(mysql_query("SELECT * FROM `zakaz_col_wm`"));// новые заявки пополнения WebMoney
-if ($wm!==0){$wm1="+$wm";}
-
-if($udata[dostup]>=4){
-
-if($udata[dostup]==5){$gmsilka = '<a href="/gm/"><font color=#ffffcc>GM '.$wm1.'</font></a> 		<font color=#af9878>| ';}
-
-$tk7 = mysql_query("SELECT * FROM `tiket_tm` WHERE news != ''");
-$avt = mysql_num_rows($tk7);
-
-/////////////////////////////////////////////////////////////////////////////////////
-// щитаем количество постов новых													//
-if ($avt>=1){																		//
-While($tk = mysql_fetch_array($tk7))												//
-{																					//
-$rez = $tk[news] + $rez;															//
-}}																					//
-if ($rez>0){$rezl = "(+$rez)";}														//
-
-echo "<div class=admin><center>";
-echo' '.$gmsilka.'
-
-
-   
-
-<a href="/adm_chat.php?"><font color=#ffffcc>АЧ</a> 		<font color=#af9878>|  
-
-<a href="/adm_panel.php?"><font color=#ffffcc>АП</a> 		<font color=#af9878>|  
-<a href="/tiket_adm.php"><font color=#ffffcc>ЦП '.$rezl.'</a> 	<br/>
-</b>';
-echo "</center></div></div>";
-}
-
-if($udata[dostup]==2 or $udata[dostup]==3){
-echo "<div class=admin><center>";
-
-echo'	<a href="/mod_panel.php?"><font color=#ffffcc>МД-П</a> <font color=#af9878>| 
-		<a href="/adm_chat.php?"><font color=#ffffcc>Адм-Чат</a> <font color=#af9878>|	
-		<a href="/tiket_adm.php"><font color=#ffffcc>ЦП '.$rezl.'</a>
-		';	//
-																					//
-echo "</center></div></div>";																//
-}
-if($udata[time]<3600*24*7){
-if($udata[dostup]<1 or $udata[usr]=='Ultimate'){
-$frazy = mysql_fetch_array(mysql_query('SELECT * FROM `text` ORDER BY RAND() LIMIT 1'));
-}}							//
-///////////////////////////////////////////////////////////////////////////////////////////
-
-$reqac = mysql_query("SELECT * FROM `academy` WHERE `student` = '$log' LIMIT 1");
-$ac = mysql_num_rows($reqac); 
-
-if($ac>0){
-if($udata[lvl]>72){
-$reqclan = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($reqclan);
-$clanrep=$clan[rep]+1;
-mysql_query("UPDATE clan SET rep = '$clanrep' WHERE lider = '$udata[clan]' LIMIT 1");
-mysql_query("UPDATE users SET clan = '' WHERE usr = '$log' LIMIT 1");
-mysql_query("DELETE FROM academy WHERE student = '$log' LIMIT 1");
-}
-}   
-
-
-if($udata[dostup] > 4){
-$reqac = mysql_query("SELECT * FROM `item` WHERE `time` >1");
-$ac = mysql_num_rows($reqac); 
-if($ac>0){
-mysql_query("DELETE FROM `item` WHERE `time`  >1 ");
-}}
-
-
-$reqis = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
-    $prov = mysql_fetch_array($reqis);    
-
-if($prov[place]=="chat" or $prov[place]=="forum_in" or $prov[place]=="tchat" or $prov[place]=="msg"){
-
-
-// если игрок забанен
-$req = mysql_query("SELECT * FROM `ban` WHERE `usr` = '$log' LIMIT 1");
-// //////////////////////////
-$avto = mysql_num_rows($req);
-if ($avto == 1) {
-    $ban = mysql_fetch_array($req);    
-    if($ban[ban_time]<$t){
-    mysql_query("DELETE FROM `ban` WHERE `usr` = '$log'");
-    }else{
-echo'<div class="foot"><center>';
-    echo"<font color=#f4d06e>Ваш персонаж был забанен!</font></b><br/> <font color=#f4d06e>Причина:</font> <font color=#ffffcc>$ban[text]!</font> <br/><font color=#f4d06e>Осталось: ";
-$ban[ban_time]=$ban[ban_time]-time();
-if($ban[ban_time]<60){
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>сек.";
-}elseif($ban[ban_time]>60 and $ban[ban_time]<3600){
-$ban[ban_time]=round($ban[ban_time]/60);
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>мин.";
-}else{$ban[ban_time]=round($ban[ban_time]/3600);
-echo "<font color=#ffffcc>$ban[ban_time] <font color=#f4d06e>часов";}
-echo "</b>"; 
-echo "<br/><br/>Вам закрыт доступ в Почту, Чат и Форум.<br/><br/>";
- include($path.'inc/down.php');exit;}}}
-//////////////////////////////////////////////////////////////////////////////////////////////
-
-
-/////////////////////////////////////////////////////////
-
-
-if($inpk=='1' and $headmod != 'pk'){
-echo'<div class="info" align="center">';
-echo"<a href=\"pk.php?\"><b>В бой</b></a>";
-echo'</div>';
-}
-if($inar=='1' and $headmod != 'combat'){
-echo'<div class="info" align="center">';
-echo"<a href=\"combat.php?\"><b>В бой</b></a>";
-echo'</div>';
-}
-$q = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `user_from`!='Система' AND `user_from`!='Рассылка от администрации' AND `read` = '1';");
-$new_mail = mysql_result($q, 0);
-if($new_mail > 0){
-echo'<div class=silka>';
-echo"<center><a href=\"/msg.php?mod=read\"><img src=\"pic/roz/смс.png\" alt=\"\"><font color=#f4d06e> Сообщения <font color=#ff4040>+$new_mail </font></b></a></div></div>";
-echo"</div>";}
-
-$qras = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `user_from`='Рассылка от администрации' AND `read` = '1';");
-$new_ras = mysql_result($qras, 0);
-if($new_ras > 0){
-echo'<div class=silka>';
-echo"<center><a href=\"/msg.php?mod=ras\"><img src=\"pic/roz/смс.png\" alt=\"\"><font color=#f4d06e> Рассылки <font color=#ff4040>+$new_ras </font></b></a></div></div>";
-echo"</div>";}
-
-$qsys = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `user_from`='Система' AND `read` = '1';");
-$new_sys = mysql_result($qsys, 0);
-if($new_sys > 0){
-echo'<div class=silka>';
-echo"<center><a href=\"/msg.php?mod=sys\"><img src=\"pic/roz/смс.png\" alt=\"\"><font color=#f4d06e> Системные <font color=#ff4040>+$new_sys </font></b></a></div></div>";
-echo"</div>";}
-
-
-
-
-
-////////////		Вернуться в бой 	//////////////
-//-------------------------------------
-$adres = $_SERVER['SCRIPT_NAME'];
-if($adres!="/battle.php" and $in_battle=='1'){ 
-echo'<div class=silka><div class="info" align="center"><div style="font-size: 13px;border-bottom		:#000033 solid  1px; padding		: 1% 1% 1% 1%; width:200px;">';
-echo"<a href=\"/battle.php\"><font color=#f4d06e>&#187 Вы находитесь в бою &#171 </font></b></a></div></div>";
-echo"</div>";}
-///////////////////////////////////////////////////////////////////////////////
-
-
-////////////		Мой питомец	//////////////
-//-------------------------------------
-$pita345 = mysql_query("SELECT id,hp,hpall,lvl,name,lasteda FROM `pit` WHERE `usr` = '$log' and `status`='on'");
-$avtopit = mysql_num_rows($pita345);     
-$adres = $_SERVER['SCRIPT_NAME'];
-if($avtopit==1 and $adres!="/pit.php"  and $adres!="/pitomec.php"){ $pit = mysql_fetch_array($pita345);
-if ($pit[hp]>=0){
-$hprezpit=$pit[hp]/$pit[hpall]*100;
-
-if ($hprezpit>100) {$hprezpit=100;};
-} else {$pit[hp]<=0; $hprezpit=0;}
-
-		echo "<div class=\"paty\"><div style=margin-left:7px;><b> Питомец  с <a href=\"/pit.php?mod=mypit\">$pit[name]</a> - $pit[lvl] ур.</b><br/>";
-
-echo '<span style="top:9px;left:2%;color:#FF6633;"> <b>HP:</b>    '.$pit[hp].' / '.$pit[hpall].'</span>&nbsp;&nbsp;';
-echo '<span style=color:orange;>';
-		$pit[lasteda]=$pit[lasteda]-time();
-if($pit[lasteda]<60){
-echo "[$pit[lasteda] сек.]<br/>";
-}elseif($pit[lasteda]>60 and $pit[lasteda]<3600){
-$pit[lasteda]=round($pit[lasteda]/60);
-echo "[$pit[lasteda] мин.]<br/>";
-}else{
-$pit[lasteda]=round($pit[lasteda]/3600);
-echo "[$pit[lasteda] ч.]<br/>";
-}
-echo '</span>';
-
-echo '<div style="border:1px solid #330000;font-size: 9px;background:1px #282828;height:10px;width:120px;"><div style="background-color:#990000;height:10px;width:'.$hprezpit.'%;"></div></div>';
-echo "</div></div>";
-}
-
-
-///////////////////////////////////////////////////////////////////////////////
-
-
-//--------озеро----------
-$adres = $_SERVER['SCRIPT_NAME']; $avto = mysql_num_rows(mysql_query("SELECT * FROM `fish` WHERE `usr` = '$log' LIMIT 1"));
-if($adres!="/fish.php" && $adres!="/adm_panel.php" && $adres!="/res.php" && $avto==1){
-echo'<div class=silka align="center"><div style="font-size: 13px;border-bottom:#000033 solid  1px; padding: 1% 1% 1% 1%; width:200px;">';
-echo"<a href=\"/fish.php\"><span style=color:#f4d06e;>&#187 Вернуться к рыбалке &#171 </span></a></div></div>";}
-//----------------------------------
-
-
-
-////////////		Навыки игрока показ 	//////////////
-//-------------------------------------
-$adres = $_SERVER['SCRIPT_NAME'];
-if($adres!="/pers.php"){
-  if($udata[skill]>0){echo"<div><div class=\"info\"><div class=silka><a href=\"/pers.php?\"><font color=#ffffcc>&#187 Активные навыки </font><font color=#ff4040>+".$udata[skill]."</font></a></b></div></div>";}
-}
-  //-------------------------------------
-///////////////////////////////////////////////////////////////////////////////
-		
-	//-----Создание анкеты---------
-		$ank = mysql_query("SELECT * FROM `anketa` WHERE `nik` = '$log'");
-		$ank=mysql_num_rows($ank);
-	
-		if($ank == 0)
-		{
-		echo " <div class=\"info\"><div class=silka><a href=\"/anketa.php?&go=4\"><font color=#ffffcc>&#187 Создать анкету</font></a></div></div>";
-		}
-
-	//------------------------------//------------------------
-	
-	// -------- Приглашения в клан ----------------
-	$req = mysql_query("SELECT * FROM `invite` WHERE `usr` = '$log'");
-	$inv=mysql_num_rows($req);
-
-	if($inv > 0)
-		{
-		echo " <div class=\"info\"><div class=silka><b><a href=\"index.php?mod=inv\"><font color=silver>&#187 Приглашения в клан </font><font color=grey> +$inv </font></a></div></div>";
-		}
-	
-	//------------------------------//------------------------
-// -------- Приглашения замуж----------------
-$req = mysql_query("SELECT * FROM `zamuj` WHERE `usr` = '$log'");
-$avto=mysql_num_rows($req);
-if($avto>=1){
-echo'<div class="info">';
-echo"<a href=\"zayavka.php\">Предложение замуж</a>";
-
-echo'</div>';
-}
-/*
-$adres = $_SERVER['SCRIPT_NAME'];
-if ($udata[dostup]<4 && $adres!="/chat.php"){
-echo "<hr/><p><font color=red>Приносим свои извенения. Проводятся технические работы по обновлению магазинов! Но Вы можете пока пообщаться в нашем <a href=\"chat.php\"><b>чате</b> !</a></p></font><hr/></b></div></div></center>";
- include($path.'inc/end.php');exit;}
-*/
-
-$adres = $_SERVER['SCRIPT_NAME'];
-if($adres!="/paty.php" && $adres!="/forum.php"){
-	
-		// ---- Пати ------
-// Создавший (usr)
-
-	// приглашение
-		$paty = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act` = 'no'");
-		$avto=mysql_num_rows($paty);
-	if ($avto>=1){
-		$usr = mysql_fetch_array($paty);
-
-echo "<div class=\"paty\"><font color=#f4d06e>Вам предлогает пати <a href=\"search.php?nick=$usr[usr]&amp;go=go\">$usr[usr]</a> </b><br/>";
-echo "<p> <a href=\"paty.php?&pt=yes\">Согласен</a></b> | ";
-echo " <a href=\"paty.php?&pt=kill\">Отказатся</a></b></p></div>";
-}else{
-
-
-
-		$pgl = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act` != 'kill'");
-		$avt=mysql_num_rows($pgl);
-		
-
-		if($avt >= 1)
-		{
-		$pgl = mysql_fetch_array($pgl);
-		$u = mysql_query("SELECT * FROM `users` WHERE `usr` = '$pgl[usr2]'");
-		$usr = mysql_fetch_array($u);
-if ($usr[hp]>=0){
-$php=$usr[hp]/$usr[hpall]*100;
-$pmp=$usr[mp]/$usr[mpall]*100;
-
-if ($hprez>100) {$hprez=100;};
-if ($mprez>100) {$mprez=100;};
-} else { $php=0;}
-
-		$pgl2 = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act2` = 'yes' Limit 1");
-		$avt2=mysql_num_rows($pgl2);
-if ($avt2>=1){
-
-		echo "<div class=\"paty\"></b></font> <font color=#ffffcc>Пати с <a href=\"search.php?nick=$usr[usr]&amp;go=go\"><font color=#f4d06e>$usr[usr]</a> - <font color=#f4d06e>$usr[lvl] ур.</b><br/>";
-echo '</center>	<span style="top:9px;left:2%;color:#ff4040;"> HP:</b>    '.$usr[hp].' / '.$usr[hpall].'</span><div style="border:1px solid #990000;font-size: 9px;background:1px #282828;height:10px;width:120px;"><div style="background-color:#990000;height:10px;width:'.$php.'%;"></div></div>';
-echo '			<span style="top:9px;left:2%;color:skyblue;"> MP:</b>    '.$usr[mp].' / '.$usr[mpall].'</span><div style="border:1px solid #3333FF;font-size: 9px;background:1px #282828;height:10px;width:120px;"><div style="background-color:#3333FF;height:10px;width:'.$pmp.'%;"></div></div>';
-		echo "<div class=\"silka\"> <a href=\"paty.php?&pt=kill\">Покинуть пати</a></b></div></div>";
-		}else { 
-		if ($pgl[act2]=="kill"){$sm="<font color=#ff4040> Игрок отказался от участия в пати.</font>";}else{$sm="Игроку выслано приглашение.";}
-echo "<div class=\"paty\"><font color=#f4d06e></b></font> <font color=#ffffcc>Пати с <a href=\"search.php?nick=$usr[usr]&amp;go=go\"><font color=#f4d06e>$usr[usr]</a> - $usr[lvl] ур.</b><br/>";
-echo " $sm";
-		echo "<div class=\"silka\"> <a href=\"paty.php?&pt=kill\">Покинуть пати</a></b></div></div>";
-}
- }
-}
- 
- 
- ////////////////////
- 	// приглашение
-		$paty2 = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act2` = 'no'");
-		$avto2=mysql_num_rows($paty2);
-	if ($avto2>=1){
-		$usr = mysql_fetch_array($paty2);
-	
-	if ($usr[usr]=='***'){
-echo "<div class=\"paty\">Вам предлогали пати! </b><br/>";
-echo "<font color=#ff4040>Игрок отказался от учасия.</font> <br/>";
-echo " <div class=silka><a href=\"paty.php?&pt=kill\">Отказатся так же</a></b></div></div>";
-}else{
-
-echo "<div class=\"paty\">Вам предлогает пати <a href=\"search.php?nick=$usr[usr]&amp;go=go\"><font color=#ffffcc>$usr[usr]</a> </b><br/>";
-echo "<p> <a href=\"paty.php?&pt=yes\"><font color=#ffffcc>Согласен</a></b> <font color=#f4d06e>| ";
-echo " <a href=\"paty.php?&pt=kill\"><font color=#ffffcc>Отказатся</a></b></p></div>";}
-}else{
-
-// принявший (usr2)		
-		$p = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act2` != 'kill'");
-		$avt=mysql_num_rows($p);
-		
-
-		if($avt >= 1)
-		{
-		$p = mysql_fetch_array($p);
-		$u = mysql_query("SELECT * FROM `users` WHERE `usr` = '$p[usr]'");
-		$usr = mysql_fetch_array($u);
-if ($usr[hp]>=0){
-$php=$usr[hp]/$usr[hpall]*100;
-$pmp=$usr[mp]/$usr[mpall]*100;
-
-if ($hprez>100) {$hprez=100;};
-if ($mprez>100) {$mprez=100;};
-} else { $php=0;}
-
-		$pgl2 = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act` = 'yes' Limit 1");
-		$avt2=mysql_num_rows($pgl2);
-if ($avt2>=1){
-
-		echo "<div class=\"paty\"></b></font><font color=#ffffcc> Пати с <a href=\"search.php?nick=$usr[usr]&amp;go=go\"><font color=#f4d06e>$usr[usr]</a> - <font color=#f4d06e>$usr[lvl] ур.</b><br/>";
-echo '</center>	<span style="top:9px;left:2%;color:#ff4040;"> HP:</b>    '.$usr[hp].' / '.$usr[hpall].'</span><div style="border:1px solid #990000;font-size: 9px;background:1px #282828;height:10px;width:120px;"><div style="background-color:#990000;height:10px;width:'.$php.'%;"></div></div>';
-echo '			<span style="top:9px;left:2%;color:skyblue;"> MP:</b>    '.$usr[mp].' / '.$usr[mpall].'</span><div style="border:1px solid #3333FF;font-size: 9px;background:1px #282828;height:10px;width:120px;"><div style="background-color:#3333FF;height:10px;width:'.$pmp.'%;"></div></div>';
-		echo "<div class=\"silka\"> <a href=\"paty.php?&pt=kill\">Покинуть пати</a></b></div></div>";
-		}else { 
-		if ($p[act]=="kill"){$sm="<font color=#ff4040> Игрок отказался от участия в пати.</font>";}else{echo "Игроку выслано приглашение.";}
-echo "<div class=\"paty\"></font> <font color=#ffffcc>Пати с <a href=\"search.php?nick=$usr[usr]&amp;go=go\"><font color=#f4d06e>$usr[usr]</a> - $usr[lvl] ур.</b><br/>";
-echo " $sm";
-		echo "<div class=\"silka\"> <b><a href=\"paty.php?&pt=kill\">Покинуть пати</a></b></div></div>";
-}
- }
-
-}
-}
-////////////////////////////////////////////////////////////////
-color_akk();
-baf();
-////////////////////////////////////////////////////************************************************
-
-$req = mysql_query("SELECT * FROM `baf` WHERE `usr` = '$log'");
-$avto = mysql_num_rows($req);
-if($avto>=1){
-
-
-While($aur = mysql_fetch_array($req))
-{
-
-if ($aur[tip]=='bafkrit'){$tip="Критов";}
-if ($aur[tip]=='bafat'){$tip="Атаки";}
-if ($aur[tip]=='bafzash'){$tip="Защиты";}
-if ($aur[tip]=='bafzat'){$tip="Защиты и Атаки";}
-
-if ($aur[tip]=='5kad'){$tip="  <img src=\"pic/baff.png\" >	  ";}
-if ($aur[tip]=='40kad'){$tip=" <img src=\"pic/baff.png\" > ";}
-if ($aur[tip]=='300'){$tip=" <img src=\"pic/baff.png\" > ";}
-if ($aur[tip]=='4001'){$tip=" <img src=\"pic/baff.png\" > ";}
-if ($aur[tip]=='4002'){$tip=" <img src=\"pic/baff.png\" > ";}
-if ($aur[tip]=='4003'){$tip=" <img src=\"pic/baff.png\" > ";}
-
-if ($aur[tip]=='200kad'){$tip=" <img src=\"pic/baff.png\" > ";}
-if ($aur[tip]=='200'){$tip=" <img src=\"pic/baff.png\" > ";}
-
-
-echo'<div class="info">';
-echo"  $tip  </b>";
-
-$aur[time]=$aur[time]-time();
-if($aur[time]<60){
-if ($aur[time]<=0){$aur[time]=0;}
-echo "  $aur[time] сек.";
-}else{
-$aur[time]=round($aur[time]/60);
-echo "  $aur[time] мин.";
-}
-echo' </div>';
-}
-}
-	
-//-------------------лог бафов--------------------------
-$req = mysql_query("SELECT * FROM `baf_log` WHERE `usr` = '$log'");
-$avto = mysql_num_rows($req);
-if($avto>=1){
-While($baf = mysql_fetch_array($req))
-{
-echo "<div class=dot>$baf[text]</div>";
-
-mysql_query("DELETE FROM `baf_log` WHERE usr='$log'");//чистим логи
-
-}}
-///////*************************************************
-
-
-
-echo'<div class="menu"></b></a>';
-
-
-
-// онлайн считает
-include($path.'inc/avto_online.php');
-//интервал между загрузкой страниц
-include($path.'inc/interval.php');
-
-
-
-
-////////////		открываем информацию о данных игрока снова 	//////////////
-//-------------------------------------
-  $req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' and `id` = '$udata[id]' LIMIT 1");
-  $udata = mysql_fetch_assoc($req);
-//-------------------------------------
-///////////////////////////////////////////////////////////////////////////////
-
-
-
-
-}}
-else
-{
-echo "<div class=gameBorder><div class=menu><br/><b>Ошибка!Вы не авторизованы!</b><br/><br/><div class=silka><a href='index.php'>Авторизуйтесь</a></div></div>";include($path.'inc/end.php');exit;
+if ($user_id == '1') {
+    if (empty($header)) {
+        if (file_exists($path . 'inc/avtoopt.php')) {
+            include($path . 'inc/avtoopt.php');
+        }
+
+        echo '<div class="gameBorder"><div class="fon">';
+
+        $t = time();
+
+        // Эвенты
+        domin_eve_mob();
+        domin_eve_pk();
+        domin_eve_mob_w();
+        domin_eve_pk_w();
+        domin_eve_fish_w();
+        domin_eve_fish();
+
+        mysql_query("DELETE FROM `anti_pk` WHERE `time` <= '$t'");
+        mysql_query("DELETE FROM `vip` WHERE `time` <= '$t'");
+
+        // Задания
+        $date = date("d.m.Y");
+        mysql_query("DELETE FROM `job_mob` WHERE `data` != '$date' and `data` != 'no'");
+        mysql_query("DELETE FROM `job_fish` WHERE `data` != '$date' and `data` != 'no'");
+        mysql_query("DELETE FROM `job_pvp` WHERE `data` != '$date' and `data` != 'no'");
+        mysql_query("DELETE FROM `job_col` WHERE `data` != '$date' and `data` != 'no'");
+
+        // Если мёртв
+        $reqin = mysql_query("SELECT * FROM `smert` WHERE `usr`='$log' and `life`='no'");
+        $magia = mysql_num_rows($reqin);
+        if ($magia != 0) {
+            $magia = mysql_fetch_array($reqin);
+            $res = mysql_query("UPDATE users SET hp='$magia[hp]', mp='$magia[mp]' WHERE usr='$log' LIMIT 1");
+            $adres = $_SERVER['SCRIPT_NAME'];
+
+            if ($adres != "/baf.php" && $adres != "/adm_panel.php" && $adres != "/res.php" && $adres != "/chat.php" && $adres != "/main.php" && $adres != "/index.php" && $adres != "/pers.php" && $adres != "/online.php" && $adres != "/forum/*" && $adres != "/msg.php") {
+                echo '<div class="menu">';
+                echo '<div class="error">Вы убиты! Выберите способ воскрешения:</div>';
+                $exp = $udata['exp'] * 0.005;
+                $exp2 = $udata['exp'] * 0.002;
+                echo '<div class="inoy">';
+                if ($udata['lvl'] <= 9) {
+                    echo '<a href="res.php?mod=11">Воскреснуть (до 9 уровня без потери опыта)</a>';
+                } else {
+                    echo '<a href="res.php?mod=1">Воскреснуть самому (утеря ' . number_format($exp, 0, ',', ' ') . ' EXP)</a>';
+                    echo '<a href="res.php?mod=2">Заплатить целителю 200`000 Аден (утеря ' . number_format($exp2, 0, ',', ' ') . ' EXP)</a>';
+                }
+                echo '</div></div>';
+                include($path . 'inc/down.php');
+                exit;
+            }
+        }
+
+        // Запись смерти юзера
+        $reqin = mysql_query("SELECT * FROM `smert` WHERE `usr`='$log' and `life`='no'");
+        $magia = mysql_num_rows($reqin);
+        if ($udata['hp'] <= 0 && $magia == 0) {
+            $res = mysql_query("INSERT INTO `smert` SET `usr` = '$log', `hp` = '$udata[hp]', `mp` = '$udata[mp]', `life` = 'no', `kom`='Убил моб'");
+            $loses = $udata['loses'];
+            $ress = mysql_query("UPDATE users SET loses='$loses', hp='$udata[hp]' WHERE usr='$log' LIMIT 1");
+        }
+
+        mysql_query("DELETE FROM `paty` WHERE `act` = 'kill' && `act2` = 'kill'");
+
+        include($path . 'inc/lvl.php');
+        include($path . 'inc/opit.php');
+
+        $lvlplus = '';
+        if ($exp > 100) {
+            $lvlplus = '<span class="hud-lvl-up">+</span>';
+            $exp = 100;
+        }
+        $exp_num = round($exp, 1);
+
+        if ($udata['hp'] >= 0 && $udata['hpall'] > 0) {
+            $hprez = ($udata['hp'] / $udata['hpall']) * 100;
+            $mprez = ($udata['mpall'] > 0) ? ($udata['mp'] / $udata['mpall']) * 100 : 0;
+            if ($hprez > 100) { $hprez = 100; }
+            if ($mprez > 100) { $mprez = 100; }
+        } else {
+            $udata['hp'] = 0;
+            $hprez = 0;
+            $mprez = 0;
+        }
+
+        // Имя (с поддержкой color_akk)
+        $req222 = mysql_query("SELECT * FROM `color_akk` WHERE `usr` = '$log' LIMIT 1");
+        $avto = mysql_num_rows($req222);
+        if ($avto == 1) {
+            $col = mysql_fetch_array($req222);
+            $name_html = '<span class="hud-name" style="color:#' . htmlspecialchars($col['color']) . ';">' . htmlspecialchars($log) . '</span>';
+        } else {
+            $name_html = '<span class="hud-name">' . htmlspecialchars($log) . '</span>';
+        }
+
+        $adena_fmt = number_format((float)$udata['money'], 0, ',', ' ');
+        $col_fmt = number_format((float)$udata['almaz'], 0, ',', ' ');
+
+        echo '<div class="hud-card">';
+        echo '  <div class="hud-top">';
+        echo '    <div class="hud-identity">';
+        echo '      <a href="/pers.php?">' . $name_html . '</a>';
+        echo '      <span class="hud-lvl">' . intval($udata['lvl']) . ' ур. ' . $lvlplus . '</span>';
+        echo '    </div>';
+        echo '    <div class="hud-currencies">';
+        echo '      <span class="currency-pill adena" title="Адена">' . $adena_fmt . ' Аден</span>';
+        echo '      <span class="currency-pill col" title="Coin of Luck">' . $col_fmt . ' CoL</span>';
+        echo '    </div>';
+        echo '  </div>';
+        echo '  <div class="hud-bars">';
+        echo '    <div class="stat-bar"><div class="stat-bar-fill hp" style="width:' . round($hprez, 2) . '%;"></div><div class="stat-bar-label"><span>HP</span><span>' . intval($udata['hp']) . '/' . intval($udata['hpall']) . '</span></div></div>';
+        echo '    <div class="stat-bar"><div class="stat-bar-fill mp" style="width:' . round($mprez, 2) . '%;"></div><div class="stat-bar-label"><span>MP</span><span>' . intval($udata['mp']) . '/' . intval($udata['mpall']) . '</span></div></div>';
+        echo '    <div class="stat-bar"><div class="stat-bar-fill exp" style="width:' . round($exp, 2) . '%;"></div><div class="stat-bar-label"><span>EXP</span><span>' . $exp_num . '%</span></div></div>';
+        echo '  </div>';
+        echo '</div>';
+
+        // Оплатить разблок
+        if (isset($_GET['block_del'])) {
+            $req = mysql_query("SELECT * FROM `block` WHERE `usr` = '$log' LIMIT 1");
+            $avto = mysql_num_rows($req);
+            if ($avto == 1) {
+                $ban = mysql_fetch_array($req);
+                if ($ban['cena'] > 0) {
+                    $colnew = $udata['almaz'] - $ban['cena'];
+                    if ($colnew >= 0) {
+                        mysql_query("UPDATE users SET almaz='$colnew' WHERE usr='$log' LIMIT 1");
+                        mysql_query("DELETE FROM `block` WHERE `usr` = '$log'");
+                        echo '<div class="ok">Блок снят</div>';
+                    } else {
+                        echo '<div class="error">Недостаточно Coin of Luck</div>';
+                    }
+                }
+            }
+        }
+
+        // Проверка блокировки аккаунта / IP
+        $adres = $_SERVER['SCRIPT_NAME'];
+        if ($adres != "/adm_panel.php" && $adres != "/main.php" && $adres != "/search.php" && $adres != "/auto.php" && $adres != "/index.php" && $adres != "/pers.php" && $adres != "/online.php" && $adres != "/tiket.php") {
+            $req = mysql_query("SELECT * FROM `block` WHERE `usr` = '$log' LIMIT 1");
+            $avto = mysql_num_rows($req);
+            if ($avto == 1) {
+                $ban = mysql_fetch_array($req);
+                if ($ban['ban_time'] < $t) {
+                    mysql_query("DELETE FROM `block` WHERE `usr` = '$log'");
+                } else {
+                    echo '<div class="menu"><div class="error">Ваш персонаж был заблокирован!</div>';
+                    echo 'Кем: <a href="search.php?nick=' . $ban['log'] . '&amp;go=go">' . $ban['log'] . '</a><br/>';
+                    echo 'Причина: ' . $ban['text'] . '<br/>Осталось: ';
+                    $rem = $ban['ban_time'] - time();
+                    if ($rem < 60) {
+                        echo $rem . ' сек.';
+                    } elseif ($rem < 3600) {
+                        echo round($rem / 60) . ' мин.';
+                    } else {
+                        echo round($rem / 3600) . ' часов';
+                    }
+                    if ($ban['cena'] > 0) {
+                        echo '<br/>Цена разблокировки: ' . $ban['cena'] . ' CoL';
+                        echo '<div class="inoy"><a href="?block_del">Оплатить</a></div>';
+                    }
+                    echo '<hr/><p>Если вы считаете, что заблокированы несправедливо, обратитесь в <a href="/tiket.php">Поддержку</a>.</p></div></div></div>';
+                    include($path . 'inc/downmain.php');
+                    exit;
+                }
+            }
+
+            $ip = htmlspecialchars(stripslashes($_SERVER['REMOTE_ADDR']));
+            $req = mysql_query("SELECT * FROM `block_ip` WHERE `ip` = '$ip' LIMIT 1");
+            $avto = mysql_num_rows($req);
+            if ($avto == 1) {
+                $ban = mysql_fetch_array($req);
+                if ($ban['ban_time'] < $t) {
+                    mysql_query("DELETE FROM `block_ip` WHERE `ip` = '$ip'");
+                } else {
+                    echo '<div class="menu"><div class="error">Ваш IP был заблокирован!</div>';
+                    echo 'Кем: <a href="search.php?nick=' . $ban['log'] . '&amp;go=go">' . $ban['log'] . '</a><br/>';
+                    echo 'Причина: ' . $ban['text'] . '<br/>Осталось: ';
+                    $rem = $ban['ban_time'] - time();
+                    if ($rem < 60) {
+                        echo $rem . ' сек.';
+                    } elseif ($rem < 3600) {
+                        echo round($rem / 60) . ' мин.';
+                    } else {
+                        echo round($rem / 3600) . ' часов';
+                    }
+                    if ($ban['cena'] > 0) {
+                        echo '<br/>Цена разблокировки: ' . $ban['cena'] . ' CoL';
+                        echo '<div class="inoy"><a href="?block_del">Оплатить</a></div>';
+                    }
+                    echo '<hr/><p>Если вы считаете, что заблокированы несправедливо, обратитесь в <a href="/tiket.php">Поддержку</a>.</p></div></div></div>';
+                    include($path . 'inc/downmain.php');
+                    exit;
+                }
+            }
+        }
+
+        // Админ / Модер панель
+        $wm = mysql_num_rows(mysql_query("SELECT * FROM `zakaz_col_wm`"));
+        $wm1 = ($wm !== 0) ? " +$wm" : "";
+
+        $tk7 = mysql_query("SELECT * FROM `tiket_tm` WHERE news != ''");
+        $avt = mysql_num_rows($tk7);
+        $rez = 0;
+        if ($avt >= 1) {
+            while ($tk = mysql_fetch_array($tk7)) {
+                $rez = $tk['news'] + $rez;
+            }
+        }
+        $rezl = ($rez > 0) ? " (+$rez)" : "";
+
+        if ($udata['dostup'] >= 4) {
+            echo '<div class="admin-bar">';
+            if ($udata['dostup'] == 5) {
+                echo '<a href="/gm/">GM' . $wm1 . '</a>';
+            }
+            echo '<a href="/adm_chat.php?">АЧ</a>';
+            echo '<a href="/adm_panel.php?">АП</a>';
+            echo '<a href="/tiket_adm.php">ЦП' . $rezl . '</a>';
+            echo '</div>';
+        } elseif ($udata['dostup'] == 2 || $udata['dostup'] == 3) {
+            echo '<div class="admin-bar">';
+            echo '<a href="/mod_panel.php?">МД-П</a>';
+            echo '<a href="/adm_chat.php?">Адм-Чат</a>';
+            echo '<a href="/tiket_adm.php">ЦП' . $rezl . '</a>';
+            echo '</div>';
+        }
+
+        // Академия
+        $reqac = mysql_query("SELECT * FROM `academy` WHERE `student` = '$log' LIMIT 1");
+        $ac = mysql_num_rows($reqac);
+        if ($ac > 0 && $udata['lvl'] > 72) {
+            $reqclan = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
+            $clan = mysql_fetch_array($reqclan);
+            $clanrep = $clan['rep'] + 1;
+            mysql_query("UPDATE clan SET rep = '$clanrep' WHERE lider = '$udata[clan]' LIMIT 1");
+            mysql_query("UPDATE users SET clan = '' WHERE usr = '$log' LIMIT 1");
+            mysql_query("DELETE FROM academy WHERE student = '$log' LIMIT 1");
+        }
+
+        if ($udata['dostup'] > 4) {
+            $reqac = mysql_query("SELECT * FROM `item` WHERE `time` >1");
+            if (mysql_num_rows($reqac) > 0) {
+                mysql_query("DELETE FROM `item` WHERE `time` >1 ");
+            }
+        }
+
+        // Бан чата/форума/почты
+        $reqis = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
+        $prov = mysql_fetch_array($reqis);
+        if ($prov['place'] == "chat" || $prov['place'] == "forum_in" || $prov['place'] == "tchat" || $prov['place'] == "msg") {
+            $req = mysql_query("SELECT * FROM `ban` WHERE `usr` = '$log' LIMIT 1");
+            if (mysql_num_rows($req) == 1) {
+                $ban = mysql_fetch_array($req);
+                if ($ban['ban_time'] < $t) {
+                    mysql_query("DELETE FROM `ban` WHERE `usr` = '$log'");
+                } else {
+                    echo '<div class="error">Ваш персонаж был забанен! Причина: ' . $ban['text'] . '. Осталось: ';
+                    $rem = $ban['ban_time'] - time();
+                    if ($rem < 60) { echo $rem . ' сек.'; }
+                    elseif ($rem < 3600) { echo round($rem / 60) . ' мин.'; }
+                    else { echo round($rem / 3600) . ' часов'; }
+                    echo '<br/>Вам закрыт доступ в Почту, Чат и Форум.</div>';
+                    include($path . 'inc/down.php');
+                    exit;
+                }
+            }
+        }
+
+        // Уведомления и активные статусы
+        echo '<div class="alert-stack">';
+
+        if ($inpk == '1' && $headmod != 'pk') {
+            echo '<a class="alert-banner danger" href="pk.php?"><span>⚔ Вы в PvP-бою!</span><span>Вернуться в бой →</span></a>';
+        }
+        if ($inar == '1' && $headmod != 'combat') {
+            echo '<a class="alert-banner danger" href="combat.php?"><span>⚔ Идёт бой на арене!</span><span>В бой →</span></a>';
+        }
+        if ($adres != "/battle.php" && $in_battle == '1') {
+            echo '<a class="alert-banner danger" href="/battle.php"><span>⚔ Вы находитесь в бою!</span><span>Продолжить →</span></a>';
+        }
+
+        $q = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `user_from`!='Система' AND `user_from`!='Рассылка от администрации' AND `read` = '1';");
+        $new_mail = mysql_result($q, 0);
+        if ($new_mail > 0) {
+            echo '<a class="alert-banner info" href="/msg.php?mod=read"><span>✉ Новые сообщения</span><span class="loc-badge hot">+' . $new_mail . '</span></a>';
+        }
+
+        $qras = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `user_from`='Рассылка от администрации' AND `read` = '1';");
+        $new_ras = mysql_result($qras, 0);
+        if ($new_ras > 0) {
+            echo '<a class="alert-banner info" href="/msg.php?mod=ras"><span>📢 Рассылка администрации</span><span class="loc-badge hot">+' . $new_ras . '</span></a>';
+        }
+
+        $qsys = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `user_from`='Система' AND `read` = '1';");
+        $new_sys = mysql_result($qsys, 0);
+        if ($new_sys > 0) {
+            echo '<a class="alert-banner info" href="/msg.php?mod=sys"><span>🔔 Системные уведомления</span><span class="loc-badge">+' . $new_sys . '</span></a>';
+        }
+
+        $avto_fish = mysql_num_rows(mysql_query("SELECT * FROM `fish` WHERE `usr` = '$log' LIMIT 1"));
+        if ($adres != "/fish.php" && $adres != "/adm_panel.php" && $adres != "/res.php" && $avto_fish == 1) {
+            echo '<a class="alert-banner success" href="/fish.php"><span>🎣 Рыбалка активна</span><span>Вернуться к озеру →</span></a>';
+        }
+
+        if ($adres != "/pers.php" && $udata['skill'] > 0) {
+            echo '<a class="alert-banner success" href="/pers.php?"><span>✨ Доступны очки навыков</span><span class="loc-badge">+' . $udata['skill'] . '</span></a>';
+        }
+
+        $ank = mysql_num_rows(mysql_query("SELECT * FROM `anketa` WHERE `nik` = '$log'"));
+        if ($ank == 0) {
+            echo '<a class="alert-banner" href="/anketa.php?&go=4"><span>📝 Заполните анкету персонажа</span><span>Создать →</span></a>';
+        }
+
+        $inv = mysql_num_rows(mysql_query("SELECT * FROM `invite` WHERE `usr` = '$log'"));
+        if ($inv > 0) {
+            echo '<a class="alert-banner info" href="/index.php?mod=inv"><span>🛡 Приглашения в клан</span><span class="loc-badge">+' . $inv . '</span></a>';
+        }
+
+        $zamuj_cnt = mysql_num_rows(mysql_query("SELECT * FROM `zamuj` WHERE `usr` = '$log'"));
+        if ($zamuj_cnt >= 1) {
+            echo '<a class="alert-banner info" href="/zayavka.php"><span>💍 Предложение руки и сердца</span><span>Открыть →</span></a>';
+        }
+
+        echo '</div>';
+
+        // Питомец
+        $pita345 = mysql_query("SELECT id,hp,hpall,lvl,name,lasteda FROM `pit` WHERE `usr` = '$log' and `status`='on'");
+        $avtopit = mysql_num_rows($pita345);
+        if ($avtopit == 1 && $adres != "/pit.php" && $adres != "/pitomec.php") {
+            $pit = mysql_fetch_array($pita345);
+            if ($pit['hp'] >= 0 && $pit['hpall'] > 0) {
+                $hprezpit = ($pit['hp'] / $pit['hpall']) * 100;
+                if ($hprezpit > 100) { $hprezpit = 100; }
+            } else {
+                $hprezpit = 0;
+            }
+            $pit_rem = $pit['lasteda'] - time();
+            if ($pit_rem < 60) { $pit_time = $pit_rem . ' сек.'; }
+            elseif ($pit_rem < 3600) { $pit_time = round($pit_rem / 60) . ' мин.'; }
+            else { $pit_time = round($pit_rem / 3600) . ' ч.'; }
+
+            echo '<div class="paty">';
+            echo '🐾 Питомец <a href="/pit.php?mod=mypit"><b>' . $pit['name'] . '</b></a> (' . $pit['lvl'] . ' ур.) · Сытость: ' . $pit_time;
+            echo '<div class="stat-bar" style="margin-top:5px;"><div class="stat-bar-fill hp" style="width:' . round($hprezpit, 2) . '%;"></div><div class="stat-bar-label"><span>HP питомца</span><span>' . $pit['hp'] . '/' . $pit['hpall'] . '</span></div></div>';
+            echo '</div>';
+        }
+
+        // Пати
+        if ($adres != "/paty.php" && $adres != "/forum.php") {
+            $paty = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act` = 'no'");
+            if (mysql_num_rows($paty) >= 1) {
+                $usr = mysql_fetch_array($paty);
+                echo '<div class="paty">Вам предлагает пати <a href="search.php?nick=' . $usr['usr'] . '&amp;go=go">' . $usr['usr'] . '</a> — <a href="paty.php?&pt=yes">Согласен</a> | <a href="paty.php?&pt=kill">Отказаться</a></div>';
+            } else {
+                $pgl = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act` != 'kill'");
+                if (mysql_num_rows($pgl) >= 1) {
+                    $pgl = mysql_fetch_array($pgl);
+                    $usr = mysql_fetch_array(mysql_query("SELECT * FROM `users` WHERE `usr` = '$pgl[usr2]'"));
+                    $php = ($usr['hp'] >= 0 && $usr['hpall'] > 0) ? min(100, ($usr['hp'] / $usr['hpall']) * 100) : 0;
+                    $pmp = ($usr['mp'] >= 0 && $usr['mpall'] > 0) ? min(100, ($usr['mp'] / $usr['mpall']) * 100) : 0;
+                    $pgl2 = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act2` = 'yes' Limit 1");
+                    if (mysql_num_rows($pgl2) >= 1) {
+                        echo '<div class="paty">Пати с <a href="search.php?nick=' . $usr['usr'] . '&amp;go=go"><b>' . $usr['usr'] . '</b></a> (' . $usr['lvl'] . ' ур.) · <a href="paty.php?&pt=kill">Покинуть</a>';
+                        echo '<div class="hud-bars" style="margin-top:5px;">';
+                        echo '<div class="stat-bar"><div class="stat-bar-fill hp" style="width:' . round($php, 2) . '%;"></div><div class="stat-bar-label"><span>HP</span><span>' . $usr['hp'] . '/' . $usr['hpall'] . '</span></div></div>';
+                        echo '<div class="stat-bar"><div class="stat-bar-fill mp" style="width:' . round($pmp, 2) . '%;"></div><div class="stat-bar-label"><span>MP</span><span>' . $usr['mp'] . '/' . $usr['mpall'] . '</span></div></div>';
+                        echo '</div></div>';
+                    } else {
+                        $sm = ($pgl['act2'] == "kill") ? '<span style="color:#fca5a5;">Игрок отказался от участия в пати.</span>' : 'Игроку выслано приглашение.';
+                        echo '<div class="paty">Пати с <a href="search.php?nick=' . $usr['usr'] . '&amp;go=go">' . $usr['usr'] . '</a> (' . $usr['lvl'] . ' ур.) · ' . $sm . ' <a href="paty.php?&pt=kill">Покинуть</a></div>';
+                    }
+                }
+            }
+
+            $paty2 = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act2` = 'no'");
+            if (mysql_num_rows($paty2) >= 1) {
+                $usr = mysql_fetch_array($paty2);
+                if ($usr['usr'] == '***') {
+                    echo '<div class="paty">Вам предлагали пати, но игрок отказался. <a href="paty.php?&pt=kill">Закрыть</a></div>';
+                } else {
+                    echo '<div class="paty">Вам предлагает пати <a href="search.php?nick=' . $usr['usr'] . '&amp;go=go"><b>' . $usr['usr'] . '</b></a> — <a href="paty.php?&pt=yes">Согласен</a> | <a href="paty.php?&pt=kill">Отказаться</a></div>';
+                }
+            } else {
+                $p = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act2` != 'kill'");
+                if (mysql_num_rows($p) >= 1) {
+                    $p = mysql_fetch_array($p);
+                    $usr = mysql_fetch_array(mysql_query("SELECT * FROM `users` WHERE `usr` = '$p[usr]'"));
+                    $php = ($usr['hp'] >= 0 && $usr['hpall'] > 0) ? min(100, ($usr['hp'] / $usr['hpall']) * 100) : 0;
+                    $pmp = ($usr['mp'] >= 0 && $usr['mpall'] > 0) ? min(100, ($usr['mp'] / $usr['mpall']) * 100) : 0;
+                    $pgl2 = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act` = 'yes' Limit 1");
+                    if (mysql_num_rows($pgl2) >= 1) {
+                        echo '<div class="paty">Пати с <a href="search.php?nick=' . $usr['usr'] . '&amp;go=go"><b>' . $usr['usr'] . '</b></a> (' . $usr['lvl'] . ' ур.) · <a href="paty.php?&pt=kill">Покинуть</a>';
+                        echo '<div class="hud-bars" style="margin-top:5px;">';
+                        echo '<div class="stat-bar"><div class="stat-bar-fill hp" style="width:' . round($php, 2) . '%;"></div><div class="stat-bar-label"><span>HP</span><span>' . $usr['hp'] . '/' . $usr['hpall'] . '</span></div></div>';
+                        echo '<div class="stat-bar"><div class="stat-bar-fill mp" style="width:' . round($pmp, 2) . '%;"></div><div class="stat-bar-label"><span>MP</span><span>' . $usr['mp'] . '/' . $usr['mpall'] . '</span></div></div>';
+                        echo '</div></div>';
+                    } else {
+                        $sm = ($p['act'] == "kill") ? '<span style="color:#fca5a5;">Игрок отказался от участия в пати.</span>' : 'Игроку выслано приглашение.';
+                        echo '<div class="paty">Пати с <a href="search.php?nick=' . $usr['usr'] . '&amp;go=go">' . $usr['usr'] . '</a> (' . $usr['lvl'] . ' ур.) · ' . $sm . ' <a href="paty.php?&pt=kill">Покинуть</a></div>';
+                    }
+                }
+            }
+        }
+
+        color_akk();
+        baf();
+
+        // Активные бафы
+        $req = mysql_query("SELECT * FROM `baf` WHERE `usr` = '$log'");
+        if (mysql_num_rows($req) >= 1) {
+            while ($aur = mysql_fetch_array($req)) {
+                $tip = '✦ Бафф';
+                if ($aur['tip'] == 'bafkrit') { $tip = '✦ Бафф Критов'; }
+                if ($aur['tip'] == 'bafat') { $tip = '✦ Бафф Атаки'; }
+                if ($aur['tip'] == 'bafzash') { $tip = '✦ Бафф Защиты'; }
+                if ($aur['tip'] == 'bafzat') { $tip = '✦ Бафф Защиты и Атаки'; }
+
+                $rem = $aur['time'] - time();
+                if ($rem < 60) {
+                    if ($rem <= 0) { $rem = 0; }
+                    $rem_str = $rem . ' сек.';
+                } else {
+                    $rem_str = round($rem / 60) . ' мин.';
+                }
+                echo '<div class="info">' . $tip . ' — <b>' . $rem_str . '</b></div>';
+            }
+        }
+
+        // Лог бафов
+        $req = mysql_query("SELECT * FROM `baf_log` WHERE `usr` = '$log'");
+        if (mysql_num_rows($req) >= 1) {
+            while ($baf = mysql_fetch_array($req)) {
+                echo '<div class="dot">' . $baf['text'] . '</div>';
+            }
+            mysql_query("DELETE FROM `baf_log` WHERE usr='$log'");
+        }
+
+        echo '<div class="menu">';
+
+        include($path . 'inc/avto_online.php');
+        if (file_exists($path . 'inc/interval.php')) {
+            include($path . 'inc/interval.php');
+        }
+
+        $req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' and `id` = '$udata[id]' LIMIT 1");
+        $udata = mysql_fetch_assoc($req);
+    }
+} else {
+    echo '<div class="gameBorder"><div class="menu"><div class="error">Ошибка! Вы не авторизованы!</div><div class="silka"><a href="/index.php">Авторизоваться</a></div></div></div>';
+    include($path . 'inc/end.php');
+    exit;
 }
 ?>

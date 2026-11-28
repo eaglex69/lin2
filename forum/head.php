@@ -31,7 +31,7 @@ echo "</b>";
 
 echo "<br/><br/>Вам закрыт доступ в Почту, Чат и Форум.<br/><br/>";
 
-echo"<a href=\"../index.php?\"><b>Главная</b></a><br/><br/>";
+echo"<a href=\"../to_gorod.php?\"><b>Город</b></a><br/><br/>";
 
  include($path.'inc/end.php');exit;}}
 ////////////////////////////////////////////

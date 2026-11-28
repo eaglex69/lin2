@@ -15,20 +15,16 @@ switch($_GET[mod]){
 
 default:
 
-echo "<font color=#f4d06e> Рейтинги игроков: </font><br/><br/>";
-if ($udata[dostup]>=0){
-}
-
-
-echo"<div align=left>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=lvl\"><img src=\"pic/соп.png\" > Рейтинг самых опытных</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=matt\"><img src=\"pic/fata.png\" > Рейтинг самых сильных по M.Atk</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=patt\"><img src=\"pic/fata.png\" > Рейтинг самых сильных по P.Atk</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=mdef\"><img src=\"pic/pdeeef.png\" > Рейтинг самых сильных по M.Def</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=pdef\"><img src=\"pic/pdeeef.png\" > Рейтинг самых сильных по P.Def</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=glad\"><img src=\"pic/sspvp.png\" > Рейтинг самых сильных в PvP</a><hr/>";
-echo "</div>";
-echo"<br/><div class=silka><a href=\"index.php?\">Назад</a></div>";
+echo '<div class="title">Зал Славы — Рейтинги игроков</div>';
+echo '<div class="loc-grid">';
+echo '  <a class="loc-card" href="rating.php?mod=lvl"><span class="loc-icon">⭐</span><span class="loc-body"><span class="loc-title">Самые опытные</span><span class="loc-sub">Топ по уровню</span></span></a>';
+echo '  <a class="loc-card" href="rating.php?mod=matt"><span class="loc-icon purple">🔮</span><span class="loc-body"><span class="loc-title">Сильнейшие M.Atk</span><span class="loc-sub">Магическая атака</span></span></a>';
+echo '  <a class="loc-card" href="rating.php?mod=patt"><span class="loc-icon red">⚔</span><span class="loc-body"><span class="loc-title">Сильнейшие P.Atk</span><span class="loc-sub">Физическая атака</span></span></a>';
+echo '  <a class="loc-card" href="rating.php?mod=mdef"><span class="loc-icon blue">🛡</span><span class="loc-body"><span class="loc-title">Лучшие по M.Def</span><span class="loc-sub">Магическая защита</span></span></a>';
+echo '  <a class="loc-card" href="rating.php?mod=pdef"><span class="loc-icon">🛡</span><span class="loc-body"><span class="loc-title">Лучшие по P.Def</span><span class="loc-sub">Физическая защита</span></span></a>';
+echo '  <a class="loc-card featured" href="rating.php?mod=glad"><span class="loc-icon red">🔥</span><span class="loc-body"><span class="loc-title">Лучшие в PvP</span><span class="loc-sub">Бойцы арены</span></span></a>';
+echo '</div>';
+echo '<div class="silka"><a href="gorod.php?pl=events">← В город</a></div>';
 break;
 
 case 'adena':

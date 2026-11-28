@@ -71,15 +71,16 @@ echo"</font></b><br/>";
 
 //	статус 
 if (!empty($udata[status])){
-echo "<small><img src=\"pic/pers.png\" ><font color=#af9878><i> $udata[status] </i></center></font></small>";
-echo '</div>';
+echo "<div class=\"dot\" style=\"margin-top:6px;\">💬 <i>$udata[status]</i></div>";
 }
 
 			if (is_file('foto/'.$udata[usr].'.gif'))
 				{
-					echo'<br/><img src="foto/'.$udata[usr].'.gif" alt="foto" style="margin-right:10px;border:2px solid #383838"/><br/><br/>';
-				} else 	{
-							echo"<br/><img src='pic/avatar/$udata[storona]/$kl/$udata[pol]/$st.png' style='margin-right:10px;border:2px solid #383838'/><br/><br/>";
+					echo'<div style="text-align:center;margin:10px 0;"><img src="foto/'.$udata[usr].'.gif" alt="foto" style="border-radius:10px;border:2px solid var(--border-gold);max-width:140px;"/></div>';
+				} elseif (is_file("pic/avatar/$udata[storona]/$kl/$udata[pol]/$st.png")) {
+							echo"<div style=\"text-align:center;margin:10px 0;\"><img src='pic/avatar/$udata[storona]/$kl/$udata[pol]/$st.png' style='border-radius:10px;border:2px solid var(--border-gold);max-width:140px;'/></div>";
+						} else {
+							echo"<div style=\"text-align:center;margin:10px 0;\"><img src='theme/glava.jpg' alt='Аватар' style='border-radius:10px;border:2px solid var(--border-gold);max-width:120px;'/></div>";
 						}
 						
 	echo "<hr/>";
@@ -498,11 +499,7 @@ echo '<input class="button" type="submit" value="Повысить" /></form><hr/
 
 
 
-echo "<center>
-Официальная группа | Вконтакте<br/>
-  <a href=\"http://vk.com/miniage\"><img src='pic/ico_vk.png' alt='vk'/></a> 
-
-</center><hr/>";
+echo "<div style=\"text-align:center;margin:8px 0;\"><a class=\"btn-ghost-sm\" href=\"http://vk.com/miniage\" target=\"_blank\">Официальная группа ВКонтакте</a></div><hr/>";
 
 if($udata[dostup] >= 4)
 {

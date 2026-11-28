@@ -444,16 +444,15 @@ header ('Location: index.php?');exit;
 break;
 
 case 'choose':
-echo '<div class="title">Выбор персонажа</div>';
 $id_pers = abs(intval($_GET['id']));
 $mypers = mysql_query("SELECT * FROM `users` WHERE `id` = '$id_pers' AND `account` = '$uid'");
 if(mysql_num_rows($mypers)){
     mysql_query("UPDATE `account` SET `active` = '$id_pers' WHERE `id` = '$uid'");
-    
-    echo "<center><div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-    echo '<a href="index.php"><div class="slot_menu">Продолжить...</div></a>';
-    
+    echo '<div class="title">Выбор персонажа</div>';
+    echo '<div class="ok">Персонаж выбран! Добро пожаловать в город.</div>';
+    echo '<div style="text-align:center;margin:12px 0;"><a class="btn-primary-sm" href="gorod.php">Войти в город →</a></div>';
 }else{
+    echo '<div class="title">Выбор персонажа</div>';
     echo '<div class="error">ОШИБКА! Этот персонаж либо не найден либо он принадлежит не вам!</div>';
     break;
 }
@@ -466,10 +465,14 @@ $all_pers = mysql_query("SELECT * FROM `users` WHERE `account` = '$uid'");
 if(!mysql_num_rows($all_pers)){
     echo '<div class="error">У вас нет ни одного персонажа. - <a href="office.php?a=new">Создать</a></div>'; break;
 }
+echo '<div class="pers-grid">';
 while($pers = mysql_fetch_assoc($all_pers)){
-echo "<center><div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-  echo '<center><a href="office.php?a=choose&amp;id='.$pers['id'].'">'.$pers['usr'].'</a>Ур: '.$pers['lvl']. '</a> Клас: '.$pers['storona'].'</div>';  
-};
+  echo '<a class="pers-card" href="office.php?a=choose&amp;id='.$pers['id'].'">';
+  echo '  <span><b>'.htmlspecialchars($pers['usr']).'</b> · <span style="color:var(--text-muted);font-size:12px;">'.htmlspecialchars($pers['storona']).'</span></span>';
+  echo '  <span class="hud-lvl">'.$pers['lvl'].' ур.</span>';
+  echo '</a>';
+}
+echo '</div>';
 echo '<a href="office.php"><div class="back">Кабинет ['.$account['nick'].']</div></a>';
 break;
 
