@@ -39,6 +39,7 @@ if($udata['klas']=="fighert"){$kl="f";$kln="Воин";}
 
 
 //картинка клана 
+$pic = ''; // без клана переменная оставалась неопределённой
 if(!empty($udata['clan'])){
 $req = mysql_query("SELECT `emblema` FROM `clan` WHERE `lider` = '$udata[clan]'");
 $wh = mysql_fetch_array($req);
@@ -53,36 +54,99 @@ if ($udata['st']==2) {$sta='Рыцарь';}
 if ($udata['st']==3) {$sta='Маркиз';}
 
 
-echo"<br/>$pic <font color=#f4d06e> $log  <font color=#f4d06e></b> [$sta]  ";
-if ($udata['st']<3)
-{echo "<a href=\"st.php\">[+]</a>";}
+/* ------------------------------------------------------------------
+   Карточка персонажа: ник и уровень в шапке, две колонки ромбов с
+   экипировкой по бокам от фигуры, ниже блок характеристик.
+   Вёрстка под /theme/quest.css.
+   ------------------------------------------------------------------ */
 
-echo "<font color='#ffffcc'><br/>";
-
-if($udata['storona']=="ork"){echo"Орк</b> ";}
-if($udata['storona']=="elf"){echo"Cветлый Эльф</b> ";}
-if($udata['storona']=="darkelf"){echo"Темный Эльф</b> ";}
-if($udata['storona']=="human"){echo"Человек</b> ";}
-if($udata['storona']=="gnom"){echo"Гном</b> ";}
-if($udata['storona']=="kamael"){echo"Камаэль</b> ";}
-
-echo $kln;
-echo"</font></b><br/>";
-
-//	статус 
-if (!empty($udata['status'])){
-echo "<small><img src=\"pic/pers.png\" ><font color=#af9878><i> $udata[status] </i></center></font></small>";
-echo '</div>';
+// что на персонаже надето
+$worn = array();
+$reqw = mysql_query("SELECT `tip`, `name` FROM `item` WHERE `usr` = '$log' AND `image` = 'yes'");
+while ($w = mysql_fetch_assoc($reqw)) {
+	if (!isset($worn[$w['tip']])) { $worn[$w['tip']] = $w['name']; }
 }
 
-			if (is_file('foto/'.$udata['usr'].'.gif'))
-				{
-					echo'<br/><img src="foto/'.$udata['usr'].'.gif" alt="foto" style="margin-right:10px;border:2px solid #383838"/><br/><br/>';
-				} else 	{
-							echo"<br/><img src='pic/avatar/$udata[storona]/$kl/$udata[pol]/$st.png' style='margin-right:10px;border:2px solid #383838'/><br/><br/>";
-						}
-						
-	echo "<hr/>";
+// слоты: слева от фигуры и справа
+$slots_l = array('golova' => 'Шлем',  'amulet' => 'Амулет', 'body'  => 'Броня',
+                 'ruki'   => 'Перчатки', 'plash' => 'Плащ');
+$slots_r = array('weapon' => 'Оружие', 'shit'  => 'Щит',   'pants' => 'Поножи',
+                 'nogi'   => 'Сапоги', 'kolco' => 'Кольцо');
+
+function pers_slot($tip, $podpis, $worn)
+{
+	$est  = isset($worn[$tip]);
+	$name = $est ? htmlspecialchars($worn[$tip]) : 'пусто';
+	$cls  = $est ? 'q-slot pc-slot full' : 'q-slot pc-slot';
+	$txt  = $est ? mb_substr($worn[$tip], 0, 9, 'UTF-8') : $podpis;
+	return '<a class="' . $cls . '" href="inventar.php?mod=item&amp;o=' . $tip . '"'
+	     . ' title="' . $podpis . ': ' . $name . '">'
+	     . '<span class="l">' . htmlspecialchars($txt) . '</span></a>';
+}
+
+// картинка персонажа
+if (is_file('foto/' . $udata['usr'] . '.gif')) {
+	$figura = 'foto/' . $udata['usr'] . '.gif';
+} else {
+	$figura = "pic/avatar/$udata[storona]/$kl/$udata[pol]/$st.png";
+}
+
+// раса
+$rasy = array('ork' => 'Орк', 'elf' => 'Светлый Эльф', 'darkelf' => 'Тёмный Эльф',
+              'human' => 'Человек', 'gnom' => 'Гном', 'kamael' => 'Камаэль');
+$rasa = isset($rasy[$udata['storona']]) ? $rasy[$udata['storona']] : '';
+
+// проценты для полос
+$hpall = max(1, intval($udata['hpall']));
+$mpall = max(1, intval($udata['mpall']));
+$php_  = min(100, max(0, round(intval($udata['hp']) * 100 / $hpall)));
+$pmp_  = min(100, max(0, round(intval($udata['mp']) * 100 / $mpall)));
+
+echo '<div class="pc">';
+
+// --- шапка ---
+echo '<div class="pc__head">';
+echo $pic . '<b>' . htmlspecialchars($log) . '</b>';
+echo '<span class="pc__sub">' . intval($udata['lvl']) . ' уровень, ' . $kln;
+if ($rasa != '') { echo ' · ' . $rasa; }
+echo '</span>';
+echo '<span class="pc__st">[' . $sta . ']';
+if ($udata['st'] < 3) { echo ' <a href="st.php">+</a>'; }
+echo '</span>';
+echo '</div>';
+
+// --- слоты и фигура ---
+echo '<div class="pc__body">';
+echo '<div class="pc__col">';
+foreach ($slots_l as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn); }
+echo '</div>';
+echo '<div class="pc__fig"><img src="' . $figura . '" alt="' . htmlspecialchars($log) . '"/></div>';
+echo '<div class="pc__col">';
+foreach ($slots_r as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn); }
+echo '</div>';
+echo '</div>';
+
+// --- статус строкой ---
+if (!empty($udata['status'])) {
+	echo '<div class="pc__status"><i>' . htmlspecialchars($udata['status']) . '</i></div>';
+}
+
+// --- характеристики ---
+echo '<div class="pc__stats">';
+echo '<div class="pc__stats-t">Характеристики</div>';
+echo '<div class="q-bar"><i style="width:' . $php_ . '%"></i><b>HP ' . intval($udata['hp']) . ' / ' . $hpall . '</b></div>';
+echo '<div class="q-bar mp"><i style="width:' . $pmp_ . '%"></i><b>MP ' . intval($udata['mp']) . ' / ' . $mpall . '</b></div>';
+echo '<table class="pc__grid"><tr>';
+echo '<td>Физ. атака<em>'  . intval($udata['patt']) . '</em></td>';
+echo '<td>Физ. защита<em>' . intval($udata['pdef']) . '</em></td></tr><tr>';
+echo '<td>Маг. атака<em>'  . intval($udata['matt']) . '</em></td>';
+echo '<td>Маг. защита<em>' . intval($udata['mdef']) . '</em></td></tr><tr>';
+echo '<td>Побед<em>'       . intval($udata['wins']) . '</em></td>';
+echo '<td>Поражений<em>'   . intval($udata['loses']) . '</em></td>';
+echo '</tr></table>';
+echo '</div>';
+
+echo '</div>';
 
 ////////////////////	VIP AKK //////////////////////	
 $reqvip = mysql_query("SELECT * FROM `vip` WHERE `usr` = '$log' LIMIT 1");

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Тема «Пергамент» — страницы движка</title>
+<link rel="stylesheet" href="osn.css"/>
+<link rel="stylesheet" href="quest.css"/>
+</head>
+<body>
+
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+  <td class="lt1"></td>
+  <td height="48">
+    <table width="100%" border="0" cellpadding="0" cellspacing="0"><tr>
+      <td class="t1">&nbsp;</td>
+      <td height="48" width="232" align="center" valign="middle" class="tc"><div><font color="#af9878"><b>miniage <b>ru</b></b></font></div></td>
+      <td class="t1">&nbsp;</td>
+    </tr></table>
+  </td>
+  <td class="rt1">&nbsp;</td>
+</tr>
+<tr>
+  <td width="19" class="l">&nbsp;</td>
+  <td class="centertd">
+
+<!-- ======== КАРТОЧКА ПЕРСОНАЖА (pers.php) ======== -->
+<div class="pc">
+  <div class="pc__head">
+    <b>Талеан</b>
+    <span class="pc__sub">32 уровень, Маг · Тёмный Эльф</span>
+    <span class="pc__st">[Рыцарь] <a href="#">+</a></span>
+  </div>
+  <div class="pc__body">
+    <div class="pc__col">
+      <a class="q-slot pc-slot full" href="#" title="Шлем"><span class="l">Шлем тьмы</span></a>
+      <a class="q-slot pc-slot" href="#" title="Амулет"><span class="l">Амулет</span></a>
+      <a class="q-slot pc-slot full" href="#" title="Броня"><span class="l">Доспех D</span></a>
+      <a class="q-slot pc-slot" href="#" title="Перчатки"><span class="l">Перчатки</span></a>
+      <a class="q-slot pc-slot" href="#" title="Плащ"><span class="l">Плащ</span></a>
+    </div>
+    <div class="pc__fig"><img src="ui/class2.png" alt="персонаж" style="max-height:200px"/></div>
+    <div class="pc__col">
+      <a class="q-slot pc-slot full" href="#" title="Оружие"><span class="l">Посох</span></a>
+      <a class="q-slot pc-slot" href="#" title="Щит"><span class="l">Щит</span></a>
+      <a class="q-slot pc-slot full" href="#" title="Поножи"><span class="l">Поножи D</span></a>
+      <a class="q-slot pc-slot" href="#" title="Сапоги"><span class="l">Сапоги</span></a>
+      <a class="q-slot pc-slot full" href="#" title="Кольцо"><span class="l">Кольцо</span></a>
+    </div>
+  </div>
+  <div class="pc__status"><i>Тени помнят всё</i></div>
+  <div class="pc__stats">
+    <div class="pc__stats-t">Характеристики</div>
+    <div class="q-bar"><i style="width:72%"></i><b>HP 512 / 710</b></div>
+    <div class="q-bar mp"><i style="width:40%"></i><b>MP 268 / 670</b></div>
+    <table class="pc__grid">
+      <tr><td>Физ. атака<em>120</em></td><td>Физ. защита<em>48</em></td></tr>
+      <tr><td>Маг. атака<em>214</em></td><td>Маг. защита<em>61</em></td></tr>
+      <tr><td>Побед<em>37</em></td><td>Поражений<em>12</em></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======== ОБЫЧНАЯ СТРАНИЦА ДВИЖКА ======== -->
+<div class="zagolovok">Окрестности Гирана</div>
+
+<div class="menu">
+  <font color="#f4d06e">Опыт :</font> <font color="#ffffcc">1 204 338</font><br/>
+  <font color="#f4d06e">Аден :</font> <font color="#ffffcc">87 410</font><br/>
+  <font color="grey">Последний вход: вчера в 21:40</font>
+</div>
+
+<div class="silka">
+  <a href="#">Охотиться на монстров</a>
+  <a href="#">Торговая лавка</a>
+  <a href="#">Кузница и ремёсла</a>
+  <a href="#">Отправиться в путь</a>
+</div>
+
+<div class="q-tabs">
+  <a href="#" class="on">Один</a><a href="#">Группа</a><a href="#">Наёмники</a>
+</div>
+
+<div class="dot">
+  <font color="red">Внимание!</font> До осады замка осталось <font color="#ffffcc">2 часа</font>.
+  <font color="lime">Клан готов.</font>
+</div>
+
+<hr/>
+
+<div class="chat2">
+  <div class="chattext">[Торг] Продам Varnish x20, недорого</div>
+  <div class="logtext">Вы получили 450 опыта и 120 адена</div>
+  <div class="pkboy">Игрок Dagger убил вас в Диких землях</div>
+  <div class="paty">Группа: Талеан, Мирра, Корвин</div>
+</div>
+
+<p>
+  <form><input class="text" type="text" value="Имя героя"/>
+  <input type="submit" value="Войти в бой"/>
+  <input class="btn2" type="submit" value="Отступить"/>
+  <input class="btn3" type="submit" value="Атаковать босса"/></form>
+</p>
+
+<div class="pic"><a href="#">Регистрация</a><a href="#">Статистика</a></div>
+
+<div class="q-head">Инвентарь</div>
+<p style="text-align:center">
+  <span class="q-slot"><img src="ui/i_potion.png" alt=""/><span class="n">12</span></span>
+  <span class="q-slot"><img src="ui/i_herb.png" alt=""/><span class="n">4</span></span>
+  <span class="q-slot"><img src="ui/i_wood.png" alt=""/><span class="n">31</span></span>
+  <span class="q-slot"><img src="ui/i_crystal.png" alt=""/><span class="n">2</span></span>
+  <span class="q-slot"><img src="ui/i_bag.png" alt=""/></span>
+  <span class="q-slot"></span>
+</p>
+
+<div class="q-row">Задание: принести 10 шкур волка — <b>7 / 10</b></div>
+
+<div class="foot">miniage ru &nbsp;·&nbsp; онлайн 137</div>
+
+  </td>
+  <td width="19" class="r">&nbsp;</td>
+</tr>
+<tr>
+  <td class="lb"></td><td class="bb"></td><td class="rb"></td>
+</tr>
+</table>
+
+</body>
+</html>
