@@ -18,8 +18,13 @@
 
 class KCAPTCHA{
 
+	// Явное объявление: динамические свойства устарели с PHP 8.2.
+	var $keystring;
+
 	// generates keystring and image
-	function KCAPTCHA(){
+	// Было: function KCAPTCHA() - конструктор в стиле PHP 4,
+	// в PHP 8 перестал вызываться при new.
+	function __construct(){
 
 		require(dirname(__FILE__).'/kcaptcha_config.php');
 		$fonts=array();
@@ -105,7 +110,7 @@ class KCAPTCHA{
 									$py=$sy+$y;
 									if($py>$height) break;
 									for($px=min($left,$width-1);$px>$left-200 && $px>=0;$px-=1){
-						        		$color=imagecolorat($img, $px, $py) & 0xff;
+						        		$color=imagecolorat($img, (int)$px, (int)$py) & 0xff;
 										if($color+$opacity<170){ // 170 - threshold
 											if($shift>$left-$px){
 												$shift=$left-$px;
@@ -125,7 +130,7 @@ class KCAPTCHA{
 				}else{
 					$shift=1;
 				}
-				imagecopy($img, $font, $x-$shift, $y, $m['start'], 1, $m['end']-$m['start'], $fontfile_height);
+				imagecopy($img, $font, (int)($x-$shift), (int)$y, (int)$m['start'], 1, (int)($m['end']-$m['start']), (int)$fontfile_height);
 				$x+=$m['end']-$m['start']-$shift;
 			}
 		}while($x>=$width-10); // while not fit in canvas
@@ -134,10 +139,10 @@ class KCAPTCHA{
 		$white=imagecolorallocate($font, 255, 255, 255);
 		$black=imagecolorallocate($font, 0, 0, 0);
 		for($i=0;$i<(($height-30)*$x)*$white_noise_density;$i++){
-			imagesetpixel($img, mt_rand(0, $x-1), mt_rand(10, $height-15), $white);
+			imagesetpixel($img, mt_rand(0, (int)$x-1), mt_rand(10, (int)$height-15), $white);
 		}
 		for($i=0;$i<(($height-30)*$x)*$black_noise_density;$i++){
-			imagesetpixel($img, mt_rand(0, $x-1), mt_rand(10, $height-15), $black);
+			imagesetpixel($img, mt_rand(0, (int)$x-1), mt_rand(10, (int)$height-15), $black);
 		}
 
 		
@@ -150,7 +155,7 @@ class KCAPTCHA{
 		imagefilledrectangle($img2, 0, 0, $width-1, $height-1, $background);		
 		imagefilledrectangle($img2, 0, $height, $width-1, $height+12, $foreground);
 		$credits=empty($credits)?$_SERVER['HTTP_HOST']:$credits;
-		imagestring($img2, 2, $width/2-imagefontwidth(2)*strlen($credits)/2, $height-2, $credits, $background);
+		imagestring($img2, 2, (int)($width/2-imagefontwidth(2)*strlen($credits)/2), (int)($height-2), $credits, $background);
 
 		// periods
 		$rand1=mt_rand(750000,1200000)/10000000;
@@ -176,10 +181,13 @@ class KCAPTCHA{
 				if($sx<0 || $sy<0 || $sx>=$width-1 || $sy>=$height-1){
 					continue;
 				}else{
-					$color=imagecolorat($img, $sx, $sy) & 0xFF;
-					$color_x=imagecolorat($img, $sx+1, $sy) & 0xFF;
-					$color_y=imagecolorat($img, $sx, $sy+1) & 0xFF;
-					$color_xy=imagecolorat($img, $sx+1, $sy+1) & 0xFF;
+					// дробная часть $sx и $sy нужна ниже для сглаживания,
+					// поэтому к целым приводим только в вызовах GD
+					$isx=(int)$sx; $isy=(int)$sy;
+					$color=imagecolorat($img, $isx, $isy) & 0xFF;
+					$color_x=imagecolorat($img, $isx+1, $isy) & 0xFF;
+					$color_y=imagecolorat($img, $isx, $isy+1) & 0xFF;
+					$color_xy=imagecolorat($img, $isx+1, $isy+1) & 0xFF;
 				}
 
 				if($color==255 && $color_x==255 && $color_y==255 && $color_xy==255){
@@ -209,7 +217,7 @@ class KCAPTCHA{
 					$newblue=$newcolor0*$foreground_color[2]+$newcolor*$background_color[2];
 				}
 
-				imagesetpixel($img2, $x, $y, imagecolorallocate($img2, $newred, $newgreen, $newblue));
+				imagesetpixel($img2, (int)$x, (int)$y, imagecolorallocate($img2, (int)$newred, (int)$newgreen, (int)$newblue));
 			}
 		}
 		

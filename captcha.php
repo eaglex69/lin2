@@ -14,8 +14,15 @@
 */
 
 class KCAPTCHA {
+    // Свойство объявлено явно: с PHP 8.2 создание свойств на лету
+    // объявлено устаревшим, а в PHP 9 станет ошибкой.
+    var $keystring;
+
     // generates keystring and image
-    function KCAPTCHA() {
+    // Было: function KCAPTCHA() - конструктор в стиле PHP 4.
+    // В PHP 8 такой метод больше не конструктор: объект создавался бы
+    // пустым, и капча молча перестала бы работать.
+    function __construct() {
         ////////////////////////////////////////////////////////////
         // Настройки CAPTCHA                                      //
         ////////////////////////////////////////////////////////////
@@ -113,7 +120,7 @@ class KCAPTCHA {
                                     if ($py > $height)
                                         break;
                                     for ($px = min($left, $width - 1); $px > $left - 12 && $px >= 0; $px -= 1) {
-                                        $color = imagecolorat($img, $px, $py) & 0xff;
+                                        $color = imagecolorat($img, (int)$px, (int)$py) & 0xff;
                                         if ($color + $opacity < 190) {
                                             if ($shift > $left - $px) {
                                                 $shift = $left - $px;
@@ -132,7 +139,7 @@ class KCAPTCHA {
                 } else {
                     $shift = 1;
                 }
-                imagecopy($img, $font, $x - $shift, $y, $m['start'], 1, $m['end'] - $m['start'], $fontfile_height);
+                imagecopy($img, $font, (int)($x - $shift), (int)$y, (int)$m['start'], 1, (int)($m['end'] - $m['start']), (int)$fontfile_height);
                 $x += $m['end'] - $m['start'] - $shift;
             }
         } while ($x >= $width - 10); // while not fit in canvas
@@ -144,7 +151,7 @@ class KCAPTCHA {
         imagefilledrectangle($img2, 0, 0, $width - 1, $height - 1, $background);
         imagefilledrectangle($img2, 0, $height, $width - 1, $height + 12, $foreground);
         $credits = empty($credits) ? $_SERVER['HTTP_HOST'] : $credits;
-        imagestring($img2, 2, $width / 2 - imagefontwidth(2) * strlen($credits) / 2, $height - 2, $credits, $background);
+        imagestring($img2, 2, (int)($width / 2 - imagefontwidth(2) * strlen($credits) / 2), (int)($height - 2), $credits, $background);
         // periods
         $rand1 = mt_rand(750000, 1200000) / 10000000;
         $rand2 = mt_rand(750000, 1200000) / 10000000;
@@ -167,10 +174,14 @@ class KCAPTCHA {
                 if ($sx < 0 || $sy < 0 || $sx >= $width - 1 || $sy >= $height - 1) {
                     continue;
                 } else {
-                    $color = imagecolorat($img, $sx, $sy) & 0xFF;
-                    $color_x = imagecolorat($img, $sx + 1, $sy) & 0xFF;
-                    $color_y = imagecolorat($img, $sx, $sy + 1) & 0xFF;
-                    $color_xy = imagecolorat($img, $sx + 1, $sy + 1) & 0xFF;
+                    // $sx и $sy намеренно дробные: ниже из них берётся
+                    // дробная часть для сглаживания. GD принимает только
+                    // целые, поэтому приводим прямо в вызовах.
+                    $isx = (int)$sx; $isy = (int)$sy;
+                    $color = imagecolorat($img, $isx, $isy) & 0xFF;
+                    $color_x = imagecolorat($img, $isx + 1, $isy) & 0xFF;
+                    $color_y = imagecolorat($img, $isx, $isy + 1) & 0xFF;
+                    $color_xy = imagecolorat($img, $isx + 1, $isy + 1) & 0xFF;
                 }
                 if ($color == 255 && $color_x == 255 && $color_y == 255 && $color_xy == 255) {
                     continue;
@@ -193,7 +204,7 @@ class KCAPTCHA {
                     $newgreen = $newcolor0 * $foreground_color[1] + $newcolor * $background_color[1];
                     $newblue = $newcolor0 * $foreground_color[2] + $newcolor * $background_color[2];
                 }
-                imagesetpixel($img2, $x, $y, imagecolorallocate($img2, $newred, $newgreen, $newblue));
+                imagesetpixel($img2, (int)$x, (int)$y, imagecolorallocate($img2, (int)$newred, (int)$newgreen, (int)$newblue));
             }
         }
         ob_start();
