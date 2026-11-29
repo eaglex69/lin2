@@ -19,7 +19,7 @@ $pt=$_GET[pt];
 if($udata[lvl]<21){				
 echo "<p>Пати будет доступно с 21 уровня!</p>";
 echo "<a href=\"/\">Назад</a><br/>";
-include($path.'inc/down.php');
+include($path.'inc/down.php');exit; // без exit пати работало и ниже 21 уровня
 }
 
 

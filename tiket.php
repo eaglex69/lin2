@@ -142,8 +142,8 @@ break;
 
 case "sendok":
 
-if ($tematik == "nohelp") {echo "Вы не выбрали подходящий Вам раздел!"; include($path.'inc/down.php');}
-if($udata[lvl]<"5"){echo"В Центр-Помощи можно писать только с 5 уровня."; include($path.'inc/down.php');}
+if ($tematik == "nohelp") {echo "Вы не выбрали подходящий Вам раздел!"; include($path.'inc/down.php');exit;} // без exit тикет создавался и без выбранного раздела
+if($udata[lvl]<"5"){echo"В Центр-Помощи можно писать только с 5 уровня."; include($path.'inc/down.php');exit;} // без exit ограничение по уровню не действовало
 
 if ($_SERVER['HTTP_X_FORWARDED_FOR'])
 { $ip=htmlspecialchars(stripslashes($_SERVER['HTTP_X_FORWARDED_FOR'])); }
