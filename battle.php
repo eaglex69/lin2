@@ -954,7 +954,7 @@ if ($udata[klas]=="wizard") {$mobdef = $udata[mdef];} // защита маг
 if ($udata[klas]=="fighert") {$mobdef = $udata[pdef];} // защита физ
 
 //////////////////////////////////////////////////////
-if (empty($bonus)){$bomus = 1;}
+if (empty($bonus)){$bonus = 1;} // была опечатка $bomus - значение по умолчанию не применялось
 ///////////////////////////////////////////////////
 $uron=round($uron*$bonus);
 

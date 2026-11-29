@@ -38,7 +38,7 @@ echo'У вас бой на арене!';
 include($path.'inc/down.php');exit;
 }
 ///////////////
-$id="$_GET[id]";
+$id=intval($_GET[id]);
 if(empty($_GET[k])){
 /////////////////////////////////////////////////////
 ////////////////////////
@@ -65,7 +65,17 @@ mysql_query("INSERT INTO log SET usr='$log',text='Монстр $mob[name] уже
 header ('Location: okrestnosti.php?');exit; 
 }
 
-mysql_query("UPDATE `mobs` SET `status` = 'battle',`oponent`='$log' WHERE `city` = '$udata[city]' and `location`='$udata[location]' and `id`='$id' LIMIT 1");
+// В таблице mobs нет колонок city и location (место хранится в okra),
+// поэтому UPDATE молча падал с Unknown column и моб никогда не
+// помечался занятым. Проверка $mob[status]=='battle' выше читает
+// строку до этого UPDATE, так что одного моба могли бить сразу
+// несколько игроков, и каждый получал полный опыт, адену и дроп.
+// Метим по id с условием status='on': строку займёт ровно один
+// игрок, остальных разворачиваем обратно в окрестности.
+mysql_query("UPDATE `mobs` SET `status` = 'battle',`oponent`='$log' WHERE `id`='$id' and `status`='on' LIMIT 1");
+if (mysql_affected_rows()<1){
+header ('Location: okrestnosti.php?');exit;
+}
 
 mysql_query("INSERT INTO `tmp` SET `usr` = '$log',`mob` = '$id',`location`='$udata[location]',`city` = '$udata[city]',`ltime`='$time'");
 
