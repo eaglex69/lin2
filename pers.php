@@ -273,7 +273,9 @@ echo"Питомец: <b><a href=\"pit.php?id=$pit[id]\">$pit[name]</a></b><br/>"
 }
 if ($udata['prof']=='' or $udata['prof']=='no'){$udata['prof']='Нет';}
 echo "<img src=\"pic/prof.png\" > <font color=#f4d06e>Проффесия: <font color=#ffffcc>$udata[prof]</font><br/>";
-if ($udata['titul']=='' or $udata['titul']=='no')
+/* Колонки titul в таблице users нет, поэтому проверяем через empty():
+   иначе PHP 8 пишет в страницу "Undefined array key". */
+if (empty($udata['titul']) or $udata['titul']=='no')
 {$udata['titul']='Нет';}
 echo"<img src=\"pic/prof.png\" > <font color=#f4d06e>Титул: <font color=#ffffcc>$udata[titul]</font><br/><br/>";
 
@@ -445,7 +447,6 @@ echo'<sub>Нет подарков</sub>';
 $q = mysql_query("SELECT * FROM `gifts` WHERE `id_user` = '$udata[id]' ORDER BY time DESC LIMIT 4");
 while ($f = mysql_fetch_array($q))
 {
-$a = mysql_fetch_array(mysql_query("SELECT * FROM `user` WHERE `id` = '$f[ot_id]' LIMIT 1"));
 echo" <img src='/gifts/".$f['id_gifts'].".gif' width='32' height='32'  alt='' class='icon'/> ";
 }
 echo "</td></tr></table>";

@@ -434,8 +434,13 @@ $item = mysql_fetch_array($req);
 mysql_query("DELETE FROM `bazar_wmr` WHERE `usr`='$log' and `id`='".intval($_GET['id'])."' LIMIT 1");
 if(mysql_affected_rows()!=1){echo'Этот лот уже снят с продажи!';include($path.'inc/down.php');exit;}
 
+/* Вещь возвращается владельцу в инвентарь, в таблицу `item`.
+   Раньше здесь стояло `pit_item` - таблица вещей питомца, где нет
+   колонок ruka, patt, matt, pdef, mdef, time, soul и spirit. Запрос
+   целиком не выполнялся, а лот к этому моменту уже снят с продажи -
+   вещь пропадала безвозвратно. */
 mysql_query("INSERT INTO
-        `pit_item` SET
+        `item` SET
         `usr` = '$log',
         `tip` = '$item[tip]',
         `ruka` = '$item[ruka]',

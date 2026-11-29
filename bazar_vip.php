@@ -239,18 +239,20 @@ mysql_query("INSERT INTO
         `usr` = '$log',
         `city` = '$udata[city]',
         `baz_tip` = 'pit',
+        /* У вещи питомца свой набор полей: prot, hp, sila, rasa.
+           Раньше сюда переписывались поля обычной вещи (ruka, patt,
+           matt, pdef, mdef, time, soul, spirit), которых в pit_item
+           нет, - в лот уходили пустые значения, а настоящие свойства
+           терялись. Числовые колонки лота переиспользуем под свойства
+           питомцевой вещи и так же читаем их при покупке. */
         `tip` = '$item[tip]',
-        `ruka` = '$item[ruka]',
         `name` = '$item[name]',
         `cena` = '$item[cena]',
         `mycena` = '$_POST[mycena]',
-        `patt` = '$item[patt]',
-        `matt` = '$item[matt]',
-        `pdef` = '$item[pdef]',
-        `mdef` = '$item[mdef]',
-        `time` = '$item[time]',
-        `soul` = '$item[soul]',
-        `spirit` = '$item[spirit]',
+        `rasa` = '$item[rasa]',
+        `pdef` = '$item[prot]',
+        `patt` = '$item[hp]',
+        `matt` = '$item[sila]',
         `nlvl` = '$item[nlvl]'");
 
         mysql_query("DELETE FROM `pit_item` WHERE usr='$log' and `image`='not' and `id`='$_GET[id]'");
@@ -299,8 +301,13 @@ $item = mysql_fetch_array($req);
 mysql_query("DELETE FROM `bazar_vip` WHERE `usr`='$log' and `id`='".intval($_GET['id'])."' LIMIT 1");
 if(mysql_affected_rows()!=1){echo'Этот лот уже снят с продажи!';include($path.'inc/down.php');exit;}
 
+/* Вещь возвращается владельцу в инвентарь, в таблицу `item`.
+   Раньше здесь стояло `pit_item` - таблица вещей питомца, в которой
+   нет колонок ruka, patt, matt, pdef, mdef, time, soul и spirit.
+   Запрос целиком не выполнялся, а лот к этому моменту уже удалён из
+   `bazar_vip` - вещь пропадала у игрока безвозвратно. */
 mysql_query("INSERT INTO
-        `pit_item` SET
+        `item` SET
         `usr` = '$log',
         `tip` = '$item[tip]',
         `ruka` = '$item[ruka]',
@@ -506,23 +513,20 @@ include($path.'inc/down.php');exit;
 $udata['almaz']=$udata['almaz']-$item['mycena'];//mony
 
         
+        /* Вставка перечисляла umin, umax, pgolova, pbody, pnogi, krit,
+           ukrit, antikrit и lovk - таких колонок в pit_item нет, и в
+           лоте их тоже не было. Запрос не выполнялся целиком, а лот к
+           этому моменту уже удалён: купленная вещь пропадала, деньги
+           списывались. Переносим поля, которые действительно есть. */
         mysql_query("INSERT INTO
         `pit_item` SET
         `usr` = '$log',
         `tip` = '$item[tip]',
         `name` = '$item[name]',
         `cena` = '$item[cena]',
-        `umin` = '$item[umin]',
-        `umax` = '$item[umax]',
-        `pgolova` = '$item[pgolova]',
-        `pbody` = '$item[pbody]',
-        `pnogi` = '$item[pnogi]',
-        `hp` = '$item[hp]',
-        `krit` = '$item[krit]',
-        `ukrit` = '$item[ukrit]',
-        `antikrit` = '$item[antikrit]',
-        `sila` = '$item[sila]',
-        `lovk` = '$item[lovk]',
+        `prot` = '$item[pdef]',
+        `hp` = '$item[patt]',
+        `sila` = '$item[matt]',
         `rasa` = '$item[rasa]',
         `nlvl` = '$item[nlvl]',
         `image` = 'not'");

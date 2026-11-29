@@ -284,18 +284,23 @@ $avto=mysql_num_rows($req);
 if($avto==1){
 $mag = mysql_fetch_array($req);
 
+/* Строка прочитана в $mag, а вставлялся $item - другая переменная,
+   здесь пустая. Вдобавок колонки patt, matt, pdef, mdef и time взяты
+   от обычной вещи, в `pit_item` их нет, поэтому запрос не выполнялся,
+   а следующий DELETE уже уносил вещь. Теперь переносим настоящие поля
+   питомцевой вещи из $mag. */
 mysql_query("INSERT INTO
         `pit_item` SET
         `usr` = '".mysql_real_escape_string($_POST['komu'])."',
-        `tip` = '$item[tip]',
-        `name` = '$item[name]',
-        `cena` = '$item[cena]',
-        `patt` = '$item[patt]',
-        `matt` = '$item[matt]',
-        `pdef` = '$item[pdef]',
-        `mdef` = '$item[mdef]',
-        `time` = '$item[time]',
-        `nlvl` = '$item[nlvl]',
+        `pit` = '$mag[pit]',
+        `tip` = '$mag[tip]',
+        `name` = '$mag[name]',
+        `cena` = '$mag[cena]',
+        `prot` = '$mag[prot]',
+        `hp` = '$mag[hp]',
+        `sila` = '$mag[sila]',
+        `rasa` = '$mag[rasa]',
+        `nlvl` = '$mag[nlvl]',
         `image` = 'not'");
         
         mysql_query("DELETE FROM `pit_item` WHERE usr='$log' and `image`='not' and `id`='$_GET[id]'");

@@ -13,12 +13,8 @@ include($path.'inc/core.php');
 $req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
 ////////////////////////////
 $mestouser = mysql_fetch_array($req);
-if($mestouser['city']==1){
-/////////место
-$req = mysql_query("SELECT incity FROM `world` WHERE `city` = '$udata[city]' and `x`='$mestouser[x]' and `y`='$mestouser[y]' LIMIT 1");
-////////////////////////////
-$world = mysql_fetch_array($req);
-}
+/* Здесь был запрос к таблице `world`, которой нет в схеме; его
+   результат нигде не использовался, поэтому убран. */
 
 mysql_query("UPDATE `mesto` SET `city` = '0',`page` = '0' WHERE `usr` = '$log'");     
 header("Location: gorod.php?");exit;
