@@ -699,7 +699,7 @@ echo"<a href=\"index.php?mod=inv&amp;id=$_GET[id]&amp;go=ok\">Принять</a>
 echo"<a href=\"index.php?mod=inv&amp;id=$_GET[id]&amp;go=no\">Отказаться</a><br/>";
 echo"<a href=\"index.php?mod=inv\">Назад</a>";
 }else{
-if($_GET['go']==ok){
+if($_GET['go']=='ok'){
 if(!empty($udata['clan'])){
 echo'Вы уже находитесь в клане!';
 include"inc/down.php";exit;
@@ -711,7 +711,7 @@ mysql_query("UPDATE `users` SET `clan`='$inv[clan]' WHERE `usr` = '$log'");
 
 echo"Приглашение принято.Вы вступили в клан $clan[name]!<br/>";
 
-}elseif($_GET['go']==no){
+}elseif($_GET['go']=='no'){
 
 mysql_query("DELETE FROM `invite` WHERE usr='$log' and `id`='$_GET[id]'");
 

@@ -25,6 +25,8 @@ define('VGR_CORE_INT_VOTE_STATUS_BONUS_RECEIVED', 2);
 //Соединение с БД голосований
 static $vgrInt_SQLLink;
 
+include_once(dirname(__FILE__).'/../inc/mysql_compat.php');
+
 /**
  * Выводит форматированное сообщение с помощью echo
  * Используется для журналирования работы роботов

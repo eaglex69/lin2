@@ -27,7 +27,7 @@ echo"<a href=\"shoppit.php?o=golova\">Отдел шлемов</a>";
 echo"<a href=\"shoppit.php?o=body\">Отдел доспехов</a>";
 echo"<a href=\"shoppit.php?o=nogi\">Отдел сапог</a></div>";
 }else{
-if($_GET['o']!=weapon && $_GET['o']!=golova && $_GET['o']!=body && $_GET['o']!=nogi){
+if($_GET['o']!='weapon' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='nogi'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;
@@ -91,7 +91,7 @@ echo"<b>$mag[name]</b><br/>
 echo"<a href=\"shoppit.php?\">Назад</a>";
 break;
 case 'sell':
-if($_GET['act']==ask){
+if($_GET['act']=='ask'){
 echo'Вы действительно хотите купить эту вещь?<br/>';
 echo"<a href=\"shoppit.php?mod=sell&amp;id=$_GET[id]\">Да</a><br/>";
 echo"<a href=\"shoppit.php?\">Нет</a>";

@@ -159,7 +159,7 @@ echo '<input name="gold"/><br/>';
 echo '<input type="submit" value="Перевести"/></form>';
 echo"<font color=lime> Стоимость перевода 1 Coin of luck составляет 150`000  Аден.</font><br/><br/>";
 
-}elseif($_GET['act']==go){
+}elseif($_GET['act']=='go'){
 if($_POST['komu']==$log){
 echo'Себе передавать Coin of Luck нельзя!<br/>';
 echo"<a href=\"bank.php?\">Назад</a>";
@@ -238,7 +238,7 @@ echo '<b>Сколько:</b><br/>';
 echo '<input name="gold"/><br/>';
 
 echo '<input type="submit" value="Продолжить"/></form>';
-}elseif($_GET['act']==go){
+}elseif($_GET['act']=='go'){
 if($_POST['komu']==$log){
 echo'Себе передавать Адену нельзя!<br/>';
 echo"<a href=\"bank.php?\">Назад</a>";

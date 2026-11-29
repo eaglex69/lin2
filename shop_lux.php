@@ -73,7 +73,7 @@ echo"<a href=\"shop_lux.php?mod=b&amp;o=pants\">Отдел штанов</a></div
 echo"<br/> <div class=inoy><a href=\"gorod.php?pl=shop_zone\">В город</a></div>";
 
 }else{
-if($_GET['o']!=shit && $_GET['o']!=golova && $_GET['o']!=body && $_GET['o']!=poyas && $_GET['o']!=plash&& $_GET['o']!=pants && $_GET['o']!=ruki && $_GET['o']!=nogi){
+if($_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='poyas' && $_GET['o']!='plash'&& $_GET['o']!='pants' && $_GET['o']!='ruki' && $_GET['o']!='nogi'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;

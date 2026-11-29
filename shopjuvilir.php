@@ -30,7 +30,7 @@ echo"<a href=\"shopjuvilir.php?mod=mag&amp;o=rkolco\">Правые кольца<
 break;
 
 case 'mag':
-if($_GET['o']!=amulet && $_GET['o']!=kolco&& $_GET['o']!=rkolco){
+if($_GET['o']!='amulet' && $_GET['o']!='kolco'&& $_GET['o']!='rkolco'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;

@@ -174,7 +174,7 @@ echo"<a href=\"pit.php?mod=item&amp;o=nogi\">Сапоги</a>";
 echo"</div><br/>";
 echo"<div class=inoy><a href=\"pit.php?mod=mypit\">Назад</a></div>";
 }else{
-if($_GET['o']!=weapon && $_GET['o']!=golova && $_GET['o']!=body && $_GET['o']!=nogi){
+if($_GET['o']!='weapon' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='nogi'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;

@@ -67,7 +67,7 @@ echo"<a href=\"bazar.php?mod=sell&amp;tip=item\">Продать вещи</a>";
 echo"<a href=\"bazar.php?mod=sell&amp;tip=res\">Продать ресурсы</a>";
 echo"<a href=\"bazar.php?mod=sell&amp;tip=pit\">Продать вещи питомцев</a>";
 echo "</div>";
-}elseif($_GET['tip']==item){
+}elseif($_GET['tip']=='item'){
 $req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `image`='not'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -124,7 +124,7 @@ echo"Вещь $item[name] выставлена на продажу за $_POST[m
 echo"Нет такой вещи<br/>";
 }
 }}
-}elseif($_GET['tip']==res){
+}elseif($_GET['tip']=='res'){
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -197,7 +197,7 @@ echo"Нет ресурсов!<br/>";
 }
 }
 }
-}elseif($_GET['tip']==pit){
+}elseif($_GET['tip']=='pit'){
 $req = mysql_query("SELECT * FROM `pit_item` WHERE `usr` = '$log' and `image`='not'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -271,7 +271,7 @@ echo "<p> <font color=grey> &#160 Забрать с продажи &#160 </font>
 While($best = mysql_fetch_array($b))
 {
 echo"<div class=dot> $i. <a href=\"bazar.php?mod=info&amp;tip=$best[baz_tip]&amp;id=$best[id]\">$best[name]</a> ";
-if($best['baz_tip']==res){echo" ($best[kol] штук - $best[mycena] Аден)";}
+if($best['baz_tip']=='res'){echo" ($best[kol] штук - $best[mycena] Аден)";}
 else{echo" ($best[mycena] Аден)";}
 echo" <a href=\"bazar.php?mod=back&amp;tip=$best[baz_tip]&amp;id=$best[id]\">[забрать]</a></div>";
 $i++;
@@ -279,7 +279,7 @@ $i++;
 }else{
 echo"Нет вещей на продаже<br/>";
 }
-}elseif($_GET['tip']==pit and !empty($_GET['id'])){
+}elseif($_GET['tip']=='pit' and !empty($_GET['id'])){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `usr` = '$log' and `id`='$_GET[id]' and `city` = '$udata[city]'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -316,7 +316,7 @@ echo"Вещь $item[name] забрана с продажи!<br/>";
 echo"Нет такой вещи<br/>";
 }
 }
-elseif($_GET['tip']==item and !empty($_GET['id'])){
+elseif($_GET['tip']=='item' and !empty($_GET['id'])){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `usr` = '$log' and `id`='$_GET[id]' and `city` = '$udata[city]'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -352,7 +352,7 @@ echo"Вещь $item[name] забрана с продажи!<br/>";
 }else{
 echo"Нет такой вещи<br/>";
 }
-}elseif($_GET['tip']==res and !empty($_GET['id'])){
+}elseif($_GET['tip']=='res' and !empty($_GET['id'])){
 
 $req = mysql_query("SELECT * FROM `bazar` WHERE `usr` = '$log' and `id`='$_GET[id]' and city = '$udata[city]' LIMIT 1");
 ////////////////////////////
@@ -403,7 +403,7 @@ if(empty($_GET['id'])){
 echo'Невыбрана вещь для покупки!';
 include($path.'inc/down.php');exit;
 }
-if($_GET['tip']==item){
+if($_GET['tip']=='item'){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `id`='$_GET[id]' and `city` = '$udata[city]'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -478,7 +478,7 @@ echo"Вещь $item[name] куплена за $item[mycena] монет!<br/>";
 }else{
 echo"Нет такой вещи<br/>";
 }
-}elseif($_GET['tip']==pit){
+}elseif($_GET['tip']=='pit'){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `id`='$_GET[id]' and `city` = '$udata[city]'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -556,7 +556,7 @@ echo"Вещь $item[name] куплена за $item[mycena] монет!<br/>";
 }else{
 echo"Нет такой вещи<br/>";
 }
-}elseif($_GET['tip']==res){
+}elseif($_GET['tip']=='res'){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `id`='$_GET[id]' and `city` = '$udata[city]' LIMIT 1");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -638,7 +638,7 @@ echo'Ошибка!<br/>';
 echo"<hr/><div class=silka><a href=\"bazar.php?\">Назад</a></div>";
 break;
 case 'info':
-if($_GET['tip']==res){
+if($_GET['tip']=='res'){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `id`='$_GET[id]' and `city` = '$udata[city]'");
 
 $avto=mysql_num_rows($req);
@@ -666,7 +666,7 @@ echo"<b>$mag[name]</b><br/>
 Тип: $tip<br/>
 Количество: $mag[kol]<br/>
 ";
-}elseif($_GET['tip']==pit){
+}elseif($_GET['tip']=='pit'){
 $req = mysql_query("SELECT * FROM `bazar` WHERE `id`='$_GET[id]' and `city` = '$udata[city]'");
 
 $avto=mysql_num_rows($req);

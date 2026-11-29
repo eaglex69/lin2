@@ -104,7 +104,7 @@ $priv = mysql_fetch_array($reqch);
 
 if($avtoch>0) { //делаем двойное условие
 				// если есть таблицы почта включена
-		if($priv['privat']==no && $udata['dostup']<2){				
+		if($priv['privat']=='no' && $udata['dostup']<2){				
 echo "<p>Игрок закрыл свою почту!</p>";
 
 echo "<a href=\"msg.php?mod=write_message\">Назад</a><br/>";
@@ -179,7 +179,7 @@ $priv = mysql_fetch_array($reqch);
 
 if($avtoch>0) { //делаем двойное условие
 				// если есть таблицы почта включена
-		if($priv['privat']==no && $udata['dostup']<2){				
+		if($priv['privat']=='no' && $udata['dostup']<2){				
 echo "<p>Игрок закрыл свою почту!</p>";
 
 echo "<a href=\"msg.php?mod=write_message\">Назад</a><br/>";
@@ -715,7 +715,7 @@ $priv = mysql_fetch_array($reqch);
 
 if($avtoch>0) { //делаем двойное условие
 				// если есть таблицы почта включена
-		if($priv['privat']==no && $udata['dostup']<2){				
+		if($priv['privat']=='no' && $udata['dostup']<2){				
 echo "<p>Игрок закрыл свою почту!</p>";
 
 echo "<a href=\"msg.php?mod=write_message\">Назад</a><br/>";

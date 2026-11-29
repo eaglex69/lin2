@@ -21,7 +21,7 @@ switch($_GET['go']) {
 
 default:
 
-if($_GET['act']!=deluser and $_GET['act']!=mag){
+if($_GET['act']!='deluser' and $_GET['act']!='mag'){
 
 
 echo "<form action=\"search.php?go=go\" method=\"post\">Введите ник:<br/>";
@@ -33,26 +33,26 @@ echo "<input type=\"submit\" value=\"Найти\" /></form>";
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////// Доступно только с правами выше 3 //////////////////////////////////////////////////////
-if($_GET['act']==deluser && $udata['dostup']>3){
+if($_GET['act']=='deluser' && $udata['dostup']>3){
 echo'Удалить игрока игрока <b>'.$nick.'</b><br/>';
 echo'<a href="adm_panel.php?mod=deluser&nick='.$nick.' ">Удалить</a><br/>';
 echo'<a href="search.php?nick='.$nick.'&go=go">Не удалять</a><br/>';
 }
 
 
-if($_GET['act']==mag && $udata['dostup']>3){
+if($_GET['act']=='mag' && $udata['dostup']>3){
 
 echo " Умения игрока <b>$nick</b> <br/><br/>";
 
-if($_GET['activ']==yes){
+if($_GET['activ']=='yes'){
 
 mysql_query("UPDATE `mag` SET `activ` = 'yes' WHERE  id = '$_GET[id]'");} // скил активен
 
-if($_GET['activ']==no){
+if($_GET['activ']=='no'){
 
 mysql_query("UPDATE `mag` SET `activ` = 'no' WHERE  id = '$_GET[id]'");}	//скил отключ
 
-if($_GET['activ']==del){
+if($_GET['activ']=='del'){
 
 if (!empty($_POST['result'])){
 $ressave = mysql_query("DELETE FROM `mag` WHERE id = '$_POST[result]'");	//удаляем скил

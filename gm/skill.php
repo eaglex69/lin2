@@ -19,7 +19,7 @@ $date = time();
 $timeout = $date - $taim;
 ////////////////
 
-if ($udata['dostup']==5 or $log == Ultimate){
+if ($udata['dostup']==5 or $log == 'Ultimate'){
 
 switch($_GET['mod']){
 
@@ -32,7 +32,7 @@ echo' <a href="skill.php?mod=spisok">Все скилы </a>';
 echo "</div>";
 
 ///////////////////// сохраняем изменения ///////////////////////
-if ($_GET['mod']==save)
+if ($_GET['mod']=='save')
 	{
 	
 if(!empty($_GET['skill']))  {$_POST['skill']=$_GET['skill'];}

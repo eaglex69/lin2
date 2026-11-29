@@ -119,11 +119,11 @@ if($lider==1){
 if (empty($clan['zam'])) {echo "<p><font color=grey>Заместитель клана не назначен</font></p><hr/>";}else{echo "<p><font color=grey>Заместитель клана <b>$clan[zam]</b></font></p><hr/>";}
 
 
-if ($_GET['z']!=yes){
+if ($_GET['z']!='yes'){
 echo"<div class=inoy><a href=\"home.php?mod=zam&z=yes\">Назначить</a>";
 echo"<a href=\"home.php?mod=zam&z=del\">Убрать</a></div>";}
 
-			if ($_GET['z']==yes) // назначаем
+			if ($_GET['z']=='yes') // назначаем
 				{
 				if (empty($_POST['zam']))	{ //если кто зам не введенно то вводим
 				echo "<form action=\"home.php?mod=zam&z=yes\" method=\"POST\">";
@@ -148,7 +148,7 @@ echo"<a href=\"home.php?mod=zam&z=del\">Убрать</a></div>";}
 
 				}
 
-if ($_GET['z']==del){// удаляем
+if ($_GET['z']=='del'){// удаляем
 mysql_query("UPDATE clan SET zam='' WHERE `lider` = '$log'");
 echo"<font color=#ff4040><p>У Вас теперь нет заместителя клана!</b></p></font>";
 }

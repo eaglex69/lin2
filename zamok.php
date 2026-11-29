@@ -12,7 +12,7 @@ place_city();
 place_okr();
 place_tower();
 include($path.'inc/core.php');
-if($_GET['mod']==taran or $_GET['mod']==ok){
+if($_GET['mod']=='taran' or $_GET['mod']=='ok'){
 $header=TRUE;
 }else{
 $textl='Замок';
@@ -60,10 +60,10 @@ echo'<b>Ворота (прочность: '.$zamok['vorota'].')</b><br/>';
 }
 While($mob = mysql_fetch_array($req))
 {
-if($mob['status']==on){
+if($mob['status']=='on'){
 echo"<a href=\"zamok.php?mod=ok&amp;id=$mob[id]\">$mob[name]($mob[hp]/$mob[hpall])</a> [<a href=\"zamok.php?mod=info&amp;id=$mob[id]\">?</a>]<br/>";
 }
-elseif($mob['status']==battle){
+elseif($mob['status']=='battle'){
 $r = mysql_query("SELECT * FROM `tmp_zamok` WHERE `city` = '$udata[city]' AND `usr`='$mob[oponent]' LIMIT 1");
 $m = mysql_fetch_array($r);
 $d = time();
@@ -82,7 +82,7 @@ echo"<a href=\"zamok.php?mod=ok&amp;id=$mob[id]\">$mob[name]($mob[hpall]/$mob[hp
 echo"<b><a href=\"zamok.php?mod=info&amp;id=$mob[id]\">$mob[name]($mob[hp]/$mob[hpall])</a> против <a href=\"search.php?nick=$mob[oponent]&amp;go=go\">$mob[oponent]</a></b><br/>";
 }
 }
-elseif($mob['status']==off){
+elseif($mob['status']=='off'){
 $d = time();
 if($d>=($mob['oponent']+$mob['time'])){
 
@@ -175,7 +175,7 @@ header ("Location: zamok.php?");exit;
 }
 ///////////////////////////// 
 $mob = mysql_fetch_array($req);
-if($mob['status']==battle or $mob['status']==off){
+if($mob['status']=='battle' or $mob['status']=='off'){
 header ("Location: zamok.php?");exit;
 }
 mysql_query("UPDATE `guards` SET `status` = 'battle',`oponent`='$log' WHERE `city` = '$udata[city]' and `id`='$id' LIMIT 1");

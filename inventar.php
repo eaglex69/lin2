@@ -269,7 +269,7 @@ case 'item':
 
 echo "<p> <font color=#f4d06e><b> &#160 Инвентарь: &#160 </b></font> </p> </div><hr/>";
 
-if($_GET['o']!=shit && $_GET['o']!=golova && $_GET['o']!=body && $_GET['o']!=rpoyas && $_GET['o']!=poyas && $_GET['o']!=plash && $_GET['o']!=pants && $_GET['o']!=ruki && $_GET['o']!=nogi && $_GET['o']!=amulet && $_GET['o']!=kolco && $_GET['o']!=rkolco && $_GET['o']!=weapon){
+if($_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='rpoyas' && $_GET['o']!='poyas' && $_GET['o']!='plash' && $_GET['o']!='pants' && $_GET['o']!='ruki' && $_GET['o']!='nogi' && $_GET['o']!='amulet' && $_GET['o']!='kolco' && $_GET['o']!='rkolco' && $_GET['o']!='weapon'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;
@@ -309,7 +309,7 @@ echo"<a href=\"inventar.php?mod=pits&amp;o=golova\">Шлемы <font color=#ffff
 echo"<a href=\"inventar.php?mod=pits&amp;o=body\">Доспехи <font color=#ffffcc>($body)</font></a>";
 echo"<a href=\"inventar.php?mod=pits&amp;o=nogi\">Сапоги <font color=#ffffcc>($nogi)</font></a></div>";
 }else{
-if($_GET['o']!=weapon && $_GET['o']!=golova && $_GET['o']!=body && $_GET['o']!=nogi){
+if($_GET['o']!='weapon' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='nogi'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;
@@ -404,16 +404,16 @@ $avto=mysql_num_rows($req);
 if($avto>=1){
 While($mag = mysql_fetch_array($req))
 {
-if ($udata['klas']=="wizard") {$k=2; $name=Spiritshot;}
-if ($udata['klas']=="fighert") {$k=1; $name=Soulshot;}
-if($mag['nlvl']==0) $gr=NG;
-if($mag['nlvl']==20) $gr=D;
-if($mag['nlvl']==40) $gr=C;
-if($mag['nlvl']==52) $gr=B;
-if($mag['nlvl']==62) $gr=A;
-if($mag['nlvl']==76) $gr=S;
-if($mag['nlvl']==91) $gr=R;
-if($mag['nlvl']==111) $gr=R111;
+if ($udata['klas']=="wizard") {$k=2; $name='Spiritshot';}
+if ($udata['klas']=="fighert") {$k=1; $name='Soulshot';}
+if($mag['nlvl']==0) $gr='NG';
+if($mag['nlvl']==20) $gr='D';
+if($mag['nlvl']==40) $gr='C';
+if($mag['nlvl']==52) $gr='B';
+if($mag['nlvl']==62) $gr='A';
+if($mag['nlvl']==76) $gr='S';
+if($mag['nlvl']==91) $gr='R';
+if($mag['nlvl']==111) $gr='R111';
 echo"<img src=\"pic/skr/$k/$mag[nlvl].jpeg\" align='left' width='32' height='32' alt='' style='margin-right:10px;border:1px solid #383838'/>$name $gr</a>
  ($mag[kol] штук)";
 echo " Для оружия $mag[nlvl] ур.<br/>";
@@ -477,7 +477,7 @@ echo "<div class=inoy>";
 echo"<a href=\"inventar.php?mod=res&amp;tip=res\">Ресурсы <font color=#ffffcc>($res)</font></a> ";
 echo"<a href=\"inventar.php?mod=res&amp;tip=elexirs\">Элексиры <font color=#ffffcc>($elexir)</font></a> ";
 echo"<a href=\"inventar.php?mod=res&amp;tip=scroll\">Свитки <font color=#ffffcc>($scroll)</font></a> </div>";
-}elseif($_GET['tip']==res){
+}elseif($_GET['tip']=='res'){
 
 echo "<p> 	 Ресурсы	</p></div><hr/>";
 
@@ -523,7 +523,7 @@ echo "</p></center>";
 }else{
 echo"<b>Нет ресурсов</b><br/>";
 }
-}elseif($_GET['tip']==elexirs){
+}elseif($_GET['tip']=='elexirs'){
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `tip`='elexir'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -547,7 +547,7 @@ echo "<input type='submit' name='ok' value='Использовать' /><hr/></d
 }else{
 echo"<b>Нет элексиров</b><br/>";
 }
-}elseif($_GET['tip']==scroll){
+}elseif($_GET['tip']=='scroll'){
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `tip`='scroll'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -566,7 +566,7 @@ echo"<b>Ошибка, доступ закрыт!</b><br/>";
 echo"<br/><a href=\"inventar.php?\">Назад</a>";
 break;
 case 'info':
-if($_GET['act']==res or $_GET['act']==elexir or $_GET['act']==scroll){
+if($_GET['act']=='res' or $_GET['act']=='elexir' or $_GET['act']=='scroll'){
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$_GET[id]'");
 $avto=mysql_num_rows($req);
 if($avto==0){
@@ -724,7 +724,7 @@ echo "
 }
 
 
-}elseif($_GET['act']==aura){
+}elseif($_GET['act']=='aura'){
 $req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);

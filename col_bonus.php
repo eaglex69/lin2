@@ -82,7 +82,7 @@ break;
 case "color_akk";
 
 
-if ($_GET['d']==del && $_GET['y']!==yes){// удаление после подтверждения
+if ($_GET['d']=='del' && $_GET['y']!=='yes'){// удаление после подтверждения
 echo "<p><font color=#f4d06e>Вы уверены что хотите удалить цветной аккаунт?</font><br/>
 <a href=\"col_bonus.php?mod=color_akk&d=del&y=yes\"><font color=#ff4040>Да</font></a> |
 <a href=\"col_bonus.php?mod=color_akk\"><font color=#f4d06e>Нет</font></a>
@@ -90,7 +90,7 @@ echo "<p><font color=#f4d06e>Вы уверены что хотите удали�
 }
 
 
-if ($_GET['d']==del && $_GET['y']==yes){// удаление после подтверждения
+if ($_GET['d']=='del' && $_GET['y']=='yes'){// удаление после подтверждения
 $req222 = mysql_query("SELECT * FROM `color_akk` WHERE `usr` = '$log' LIMIT 1"); // защита от нескольких акк
 $avto=mysql_num_rows($req222);
 if($avto==1){
@@ -199,7 +199,7 @@ break;
 /////// VIP акаунты /////
 case "vip_akk";
 
-if ($_GET['d']==del && $_GET['y']!==yes){// удаление после подтверждения
+if ($_GET['d']=='del' && $_GET['y']!=='yes'){// удаление после подтверждения
 echo "<p><font color=#f4d06e>Вы уверены что хотите удалить VIP акаунт?</font><br/>
 <a href=\"col_bonus.php?mod=vip_akk&d=del&y=yes\"><font color=#ff4040>Да</font></a> |
 <a href=\"col_bonus.php?mod=vip_akk\"><font color=#f4d06e>Нет</font></a>
@@ -207,7 +207,7 @@ echo "<p><font color=#f4d06e>Вы уверены что хотите удали�
 }
 
 
-if ($_GET['d']==del && $_GET['y']==yes){// удаление после подтверждения
+if ($_GET['d']=='del' && $_GET['y']=='yes'){// удаление после подтверждения
 $req222 = mysql_query("SELECT * FROM `vip` WHERE `usr` = '$log' LIMIT 1"); // защита от нескольких акк
 $avto=mysql_num_rows($req222);
 if($avto==1){

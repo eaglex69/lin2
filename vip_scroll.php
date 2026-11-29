@@ -48,28 +48,28 @@ echo "<input type='submit' name='ok' value=' Точить ' /></font></form> ";
 echo"<div class=inoy><a href=\"col_bonus.php?\"><font color=red>  Отказаться  </font></a></div>";
 }else{
 if(
-$_GET['tip']!=golova and 
-$_GET['tip']!=body and 
-$_GET['tip']!=nogi and 
-$_GET['tip']!=shit and 
-$_GET['tip']!=amulet and 
-$_GET['tip']!=ruki and 
-$_GET['tip']!=plash and
-$_GET['tip']!=poyas and 
-$_GET['tip']!=rpoyas and 
-$_GET['tip']!=kolco and 
-$_GET['tip']!=rkolco
+$_GET['tip']!='golova' and 
+$_GET['tip']!='body' and 
+$_GET['tip']!='nogi' and 
+$_GET['tip']!='shit' and 
+$_GET['tip']!='amulet' and 
+$_GET['tip']!='ruki' and 
+$_GET['tip']!='plash' and
+$_GET['tip']!='poyas' and 
+$_GET['tip']!='rpoyas' and 
+$_GET['tip']!='kolco' and 
+$_GET['tip']!='rkolco'
 ){
 echo'Ошибка, доступ закрыт!';
 include($path.'inc/down.php');
 exit;
 }
 // пишем если кольцо, амулет или серёжка то маг иначе физ защита
-if($_GET['tip']==amulet or $_GET['tip']==kolco or $_GET['tip']==rkolco or$_GET['tip']==poyas or $_GET['tip']==rpoyas) {$_GET['what'] = mdef;}else{$_GET['what'] = pdef;}
+if($_GET['tip']=='amulet' or $_GET['tip']=='kolco' or $_GET['tip']=='rkolco' or$_GET['tip']=='poyas' or $_GET['tip']=='rpoyas') {$_GET['what'] = 'mdef';}else{$_GET['what'] = 'pdef';}
 
 
 
-if($_GET['what']!=pdef and $_GET['what']!=mdef){
+if($_GET['what']!='pdef' and $_GET['what']!='mdef'){
 echo'Ошибка, доступ закрыт!';
 include($path.'inc/down.php');
 exit;

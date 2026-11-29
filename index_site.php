@@ -570,7 +570,7 @@ echo"<a href=\"index.php?mod=inv&amp;id=$_GET[id]&amp;go=ok\">Принять</a>
 echo"<a href=\"index.php?mod=inv&amp;id=$_GET[id]&amp;go=no\">Отказаться</a><br/>";
 echo"<a href=\"index.php?mod=inv\">Назад</a>";
 }else{
-if($_GET['go']==ok){
+if($_GET['go']=='ok'){
 if(!empty($udata['clan'])){
 echo'Вы уже находитесь в клане!';
 include"inc/down.php";exit;
@@ -580,7 +580,7 @@ mysql_query("UPDATE `users` SET `clan`='$inv[clan]' WHERE `usr` = '$log'");
 
 echo"Приглашение принято.Вы вступили в клан $clan[name]!<br/>";
 
-}elseif($_GET['go']==no){
+}elseif($_GET['go']=='no'){
 
 mysql_query("DELETE FROM `invite` WHERE usr='$log' and `id`='$_GET[id]'");
 
@@ -595,7 +595,7 @@ break;
 case 'quests':
 
 echo "<b><font color=grey><p> Книга заданий: </p></font></b><hr/>";
-if($_GET['act']==start){
+if($_GET['act']=='start'){
 $req = mysql_query("SELECT * FROM `userquests` WHERE `usr` = '$log' and `status`='start'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -633,7 +633,7 @@ echo"<br/><font color=#A0A0A0>Осталось убить: $quest[killing] шт.
 
 }
 
-}elseif($_GET['act']==complete){
+}elseif($_GET['act']=='complete'){
 $req = mysql_query("SELECT * FROM `userquests` WHERE `usr` = '$log' and `status`='complete'");
 ////////////////////////////
 $avto=mysql_num_rows($req);

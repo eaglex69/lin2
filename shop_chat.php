@@ -61,7 +61,7 @@ echo"<br/><a href=\"shop_chat.php?\">Назад</a>";
 echo "</div>";
 
 }else{
-if($_GET['o']!=grocery && $_GET['o']!=shit && $_GET['o']!=golova && $_GET['o']!=body && $_GET['o']!=poyas && $_GET['o']!=rpoyas && $_GET['o']!=kolco && $_GET['o']!=rkolco && $_GET['o']!=amulet && $_GET['o']!=plash && $_GET['o']!=ruki && $_GET['o']!=nogi && $_GET['o']!=pants){
+if($_GET['o']!='grocery' && $_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='poyas' && $_GET['o']!='rpoyas' && $_GET['o']!='kolco' && $_GET['o']!='rkolco' && $_GET['o']!='amulet' && $_GET['o']!='plash' && $_GET['o']!='ruki' && $_GET['o']!='nogi' && $_GET['o']!='pants'){
 echo'Ошибка!';
 include($path.'inc/down.php');
 exit;

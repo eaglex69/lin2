@@ -126,12 +126,12 @@ echo"<p>Выберите что повысить:</p><hr/>";
 echo"<div class=inoy><a href=\"scroll.php?tip=$_GET[tip]&amp;what=pdef&amp;id=$_GET[id]\">P.Def</a>";
 echo"<a href=\"scroll.php?tip=$_GET[tip]&amp;what=mdef&amp;id=$_GET[id]\">M.Def</a></div>";
 }else{
-if($_GET['tip']!=golova and $_GET['tip']!=body and $_GET['tip']!=nogi and $_GET['tip']!=shit and $_GET['tip']!=plash and $_GET['tip']!=ruki and $_GET['tip']!=poyas){
+if($_GET['tip']!='golova' and $_GET['tip']!='body' and $_GET['tip']!='nogi' and $_GET['tip']!='shit' and $_GET['tip']!='plash' and $_GET['tip']!='ruki' and $_GET['tip']!='poyas'){
 echo'Ошибка, доступ закрыт!';
 include($path.'inc/down.php');
 exit;
 }
-if($_GET['what']!=pdef and $_GET['what']!=mdef){
+if($_GET['what']!='pdef' and $_GET['what']!='mdef'){
 echo'Ошибка, доступ закрыт!';
 include($path.'inc/down.php');
 exit;

@@ -31,7 +31,7 @@ $col = mysql_fetch_array($req);
 mysql_query("DELETE FROM `bazar_col` WHERE `id`='".intval($_GET['id'])."' LIMIT 1");
 if(mysql_affected_rows()!=1){echo'Этот лот уже купили!';include($path.'inc/down.php');exit;}
 
-if ($_GET['mod']==del){
+if ($_GET['mod']=='del'){
 
 
 //--------------------------------------------------------------------

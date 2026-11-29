@@ -69,6 +69,9 @@ $db_user = "db1466666825";
 $db_table = "db1466666825";
 $db_pass = "12345";
 if (file_exists($path.'inc/config.php')) { include($path.'inc/config.php'); }
+// Функции mysql_* удалены в PHP 7.0. Слой совместимости объявляет их
+// заново поверх mysqli; на PHP 5 он ничего не делает.
+include($path.'inc/mysql_compat.php');
 $connect = @ mysql_connect($db_host, $db_user, $db_pass) or die('Проводятся технические работы. Зайдите через день с ув.Саша');
 @ mysql_select_db($db_table) or die('Нет соединения с БД.');
 @ mysql_query("SET NAMES 'utf8'", $connect);

@@ -33,20 +33,20 @@ While($mag = mysql_fetch_array($req))
 {
 $requ = mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' ");
 $udata = mysql_fetch_array($requ);
-if ($udata['klas']=="wizard") {$k=2; $name=Spiritshot;}
-if ($udata['klas']=="fighert") {$k=1; $name=Soulshot;}
+if ($udata['klas']=="wizard") {$k=2; $name='Spiritshot';}
+if ($udata['klas']=="fighert") {$k=1; $name='Soulshot';}
 
 echo" <img src=\"pic/skr/$k/$mag[nlvl].jpeg\" alt=\"*\"/>";
 echo " <label><input type='radio' name='result' value='$mag[id]' /></label>\n";
 
-if($mag['nlvl']==0) $gr=NG;
-if($mag['nlvl']==20) $gr=D;
-if($mag['nlvl']==40) $gr=C;
-if($mag['nlvl']==52) $gr=B;
-if($mag['nlvl']==62) $gr=A;
-if($mag['nlvl']==76) $gr=S;
-if($mag['nlvl']==91) $gr=R;
-if($mag['nlvl']==111) $gr=R111;
+if($mag['nlvl']==0) $gr='NG';
+if($mag['nlvl']==20) $gr='D';
+if($mag['nlvl']==40) $gr='C';
+if($mag['nlvl']==52) $gr='B';
+if($mag['nlvl']==62) $gr='A';
+if($mag['nlvl']==76) $gr='S';
+if($mag['nlvl']==91) $gr='R';
+if($mag['nlvl']==111) $gr='R111';
 echo "$name";
 echo "<br/> &#160   Грейд вещи:  $gr (для оружия $mag[nlvl] ур.)<br/>";
 echo "&#160   Цена:  $mag[cena] Coin of Luck <hr/>";

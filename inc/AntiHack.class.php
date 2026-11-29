@@ -128,16 +128,16 @@ class AntiHack {
                   }
             }
 
-             if ((!$key || $key == '' || $value === null || isset($key{$this->arraykey})) || ($getarr === 'files' && !is_uploaded_file($input[$key]['tmp_name'])))continue;
+             if ((!$key || $key == '' || $value === null || isset($key[$this->arraykey])) || ($getarr === 'files' && !is_uploaded_file($input[$key]['tmp_name'])))continue;
               
              if (!is_array($value)) {
-                   if (isset($value{$this->arrayvalue}))continue;
+                   if (isset($value[$this->arrayvalue]))continue;
                     
                    $result[$this->__cleaning($key, 'key', $getarr)] = $this->__cleaning($value, 'value', $getarr);
              }
              else {
                    foreach($value as $item => $field) {
-                          if ($field === '' || $field === null || isset($item{$this->arraykey}) || isset($field{$this -> arrayvalue}))continue;
+                          if ($field === '' || $field === null || isset($item[$this->arraykey]) || isset($field[$this -> arrayvalue]))continue;
                           
                           $value[$this->__cleaning($item, 'key', $getarr)] = $this->__cleaning($field, 'value', $getarr);
                    }

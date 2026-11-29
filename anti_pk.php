@@ -21,7 +21,7 @@ default:
 
 
 
-if (isset($_GET['del']) && $_GET['del']!==yes){ // удаление после подтверждения
+if (isset($_GET['del']) && $_GET['del']!=='yes'){ // удаление после подтверждения
 echo "<p><font color=#ff4040>Вы уверены что хотите удалить Анти-ПК акаунт? CoL не вернуться.</font><br/>
 <a href=\"anti_pk.php?del=yes\"><font color=#ff4040>Да</font></a> |
 <a href=\"anti_pk.php?\"><font color=#f4d06e>Нет</font></a>
@@ -29,7 +29,7 @@ echo "<p><font color=#ff4040>Вы уверены что хотите удали�
 }
 
 
-if ($_GET['del']==yes){// удаление после подтверждения
+if ($_GET['del']=='yes'){// удаление после подтверждения
 $req222 = mysql_query("SELECT * FROM `anti_pk` WHERE `usr` = '$log' LIMIT 1"); // защита от нескольких акк
 $avto=mysql_num_rows($req222);
 if($avto==1){

@@ -115,9 +115,9 @@ $req = mysql_query("SELECT * FROM `$_POST[tip]` where `usr`='$_POST[nick]'");
 $avto=mysql_num_rows($req);
 if($avto==1){echo"Игрок уже в бане(блоке)!";include($path.'inc/down.php');exit;}
 
-if($_POST['times']==sec){$_POST['time']=$_POST['time'];}
-if($_POST['times']==min){$_POST['time']=$_POST['time']*60;}
-if($_POST['times']==cha){$_POST['time']=$_POST['time']*3600;}
+if($_POST['times']=='sec'){$_POST['time']=$_POST['time'];}
+if($_POST['times']=='min'){$_POST['time']=$_POST['time']*60;}
+if($_POST['times']=='cha'){$_POST['time']=$_POST['time']*3600;}
 
 $time_ban=time()+$_POST['time'];
 

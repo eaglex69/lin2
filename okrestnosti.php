@@ -62,7 +62,7 @@ default:
 
 if ($mestouser['page'] == "" || $mestouser['page'] < 0 || $mestouser['page'] == "0") {$mestouser['page'] = 0;}
 
-if ($_GET['mod']==go){ // вперёд
+if ($_GET['mod']=='go'){ // вперёд
 $viso = mysql_num_rows(mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]'"));
 $puslap = floor($viso/10);
 
@@ -73,7 +73,7 @@ mysql_query ("UPDATE mesto SET  page = '$mestouser[page]' WHERE usr='$log' LIMIT
 //$mestouser = mysql_fetch_array($req);
 
 }
-if ($_GET['mod']==back){ // назад
+if ($_GET['mod']=='back'){ // назад
 if ($mestouser['page']>0){$mestouser['page'] = $mestouser['page'] - 1;}
 mysql_query ("UPDATE mesto SET  page = '$mestouser[page]' WHERE usr='$log' LIMIT 1"); // пишем данные
 
@@ -133,7 +133,7 @@ $color2='#cc9966';
 $color='#f4d06e';
 $color2='#cc9966';
 }
-if($mob['status']==on)
+if($mob['status']=='on')
 {
 //ok$mob[id]
 //ok.php?id=$mob[id]<img src=\"pic/mob.png\" alt=\"pic\"/>
@@ -142,7 +142,7 @@ echo " <a href=\"ok$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=
 echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
 echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
 }
-else if($mob['status']==battle){
+else if($mob['status']=='battle'){
 
 
 $r = mysql_query("SELECT * FROM `tmp` WHERE `city` = '$udata[city]' AND `usr`='$mob[oponent]' LIMIT 1");
@@ -164,7 +164,7 @@ echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
 echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\">[i]</a></td></tr></table>";
 }
 }
-elseif($mob['status']==off){
+elseif($mob['status']=='off'){
 $d = time();
 if($d>=($mob['oponent']+$mob['time'])){
 
@@ -325,7 +325,7 @@ echo'<div class="event">';
 $req = mysql_query("SELECT * FROM world WHERE `city` = '$udata[city]' and `y` = '$mestouser[y]' and `x`='$mestouser[x]' and `portal`='1' LIMIT 1");
 $do=mysql_num_rows($req);
 if($do==1){
-if($_GET['act']==city){
+if($_GET['act']=='city'){
 
 // открытие и запись координат города 
 $cit = mysql_query("SELECT * FROM citys WHERE `city` = '$udata[city]' LIMIT 1");
@@ -337,7 +337,7 @@ echo"Вы прибыли в город.<br/>";
 echo"<a href=\"gorod.php?\">Далее</a>";
 echo'</div>';
 include($path.'inc/down.php');exit;
-}elseif($_GET['act']==loc){
+}elseif($_GET['act']=='loc'){
 $req = mysql_query("SELECT * FROM world WHERE `city` = '$udata[city]' and `id` = '$_GET[id]' and `portal`='1' LIMIT 1");
 $do=mysql_num_rows($req);
 if($do==1){

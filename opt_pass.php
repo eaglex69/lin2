@@ -25,7 +25,7 @@ switch($_GET['mod']){
 default:
 ////////////////////////////////////////////////////////////////////////////////
 					//  СОХРАНЯЕМ НАСТРОЙКИ //
-if ($_GET['mod']==save){
+if ($_GET['mod']=='save'){
 
 
 $psstar = md5(htmlspecialchars(stripslashes(addslashes($_POST['psstar']))));

@@ -5,6 +5,7 @@ $dbhost="localhost";
 $dbname="l2warmobi_server";
 $dbuser="l2warmobi_server";
 $dbpass="200990";
+include(dirname(__FILE__).'/inc/mysql_compat.php');
 $lin=mysql_connect($dbhost,$dbuser,$dbpass) or die("Не могу подключиться к серверу БД");
 mysql_select_db($dbname,$lin) or die("Не могу подключиться к БД");
 mysql_query("SET NAMES utf8");

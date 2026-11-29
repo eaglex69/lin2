@@ -41,7 +41,7 @@ switch($_GET['mod']){
 default:
 
 //-----------------Добавляем рецепт в книгу-----------------------------------------------------------------
-if ($_GET['mod']==go){
+if ($_GET['mod']=='go'){
 
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");
 $recept = mysql_fetch_array($req); // открыли рецепт
