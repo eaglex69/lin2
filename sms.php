@@ -74,7 +74,12 @@ $time2 = date("H:i d.m.y");
 mysql_query("INSERT INTO `sms` SET `num` = '$from', `day` = '$time2', `god` = '$cost', `text` = '$clear_msg', `tel` = '$short_number'");
 
 
-$req = mysql_query("SELECT * FROM `users` WHERE `udata0` = '".$_GET['clear_msg']."'");
+// Колонок udata0/udata38 в users нет - это схема другого движка.
+// Начисление за оплаченную SMS молча падало с Unknown column:
+// игрок платил, провайдер подтверждал, а Coin of Luck не приходили.
+// udata0 = usr, udata38 = almaz (Coin of Luck). Ник ещё и экранируем.
+$nick_sms = mysql_real_escape_string($_GET['clear_msg']);
+$req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$nick_sms'");
 $kol = mysql_fetch_array($req);
 
 
@@ -128,13 +133,15 @@ $kol_coin = $kol_coin*1.5;
 
 $kol_coin = (int) $kol_coin;
 
-$coin = $kol['udata38'] + $kol_coin;
+$coin = $kol['almaz'] + $kol_coin;
 
 
 
 if($cost > 0){
 
-mysql_query("UPDATE `users` SET `udata38`='$coin' WHERE `udata0`='".$_GET['clear_msg']."'");
+// Начисляем атомарно (almaz = almaz + N), а не чтением-записью:
+// два платежа подряд иначе затирали друг друга.
+mysql_query("UPDATE `users` SET `almaz`=`almaz`+'$kol_coin' WHERE `usr`='$nick_sms'");
 
 mysql_query("INSERT INTO `msg_r` SET `user_from` = 'Система', `user_to` = '".$_GET['clear_msg']."', `time` = '$time2', `read` = 1, `mail_msg` = 'Вам зачислено ".$kol_coin." Монет Удачи'");
 

@@ -44,7 +44,8 @@ case 'pay':
 			exit;
 		}else{ 
 			//пароль верный
-			mysql_query("UPDATE `users` SET `udata38` =`udata38`+ '$coin' WHERE `udata0` = '$log'");
+			// То же самое: udata38/udata0 не существуют, оплата уходила в никуда.
+			mysql_query("UPDATE `users` SET `almaz` =`almaz`+ '$coin' WHERE `usr` = '$log'");
 			file_put_contents("data/pay.dat", date('Y-m-d') .' / '. $log .' / '. $coin ."\r\n", FILE_APPEND);	
 			echo  "Персонажу ". $log ." зачислено ". $coin ." Coin of Luck. Платеж осуществлен сервисом www.smsbill.com.ua";		
 		}
