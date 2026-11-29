@@ -97,7 +97,7 @@ class KCAPTCHA {
             // draw text
             $x = 1;
             for ($i = 0; $i < $length; $i++) {
-                $m = $font_metrics[$this->keystring{$i}];
+                $m = $font_metrics[$this->keystring[$i]];
                 $y = mt_rand(-$fluctuation_amplitude, $fluctuation_amplitude) + ($height - $fontfile_height) / 2 + 2;
                 if ($no_spaces) {
                     $shift = 0;

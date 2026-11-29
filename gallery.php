@@ -1,4 +1,4 @@
-<?
+<?php
 
 define('PROTECTOR', 1);
 $headmod = 'gallery';//фикс. места
@@ -377,7 +377,7 @@ mysql_query("INSERT INTO `gallery` SET `koment` = '".mysql_real_escape_string($_
  <input type="submit" value="Загрузить">
 </form>
 
-<?
+<?php
 
 break;
 

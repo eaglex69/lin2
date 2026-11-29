@@ -1,4 +1,4 @@
-<?
+<?php
 define('PROTECTOR', 1);
 $headmod = 'add_blog';//фикс. места
 $textl='Добавление блога';

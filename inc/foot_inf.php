@@ -1,4 +1,4 @@
-<?
+<?php
 echo "</table></table></div></div></div></div><span style=text-align:center;>";
 ///////////////////////////////////////////////////////////
 

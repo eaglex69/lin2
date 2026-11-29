@@ -166,42 +166,52 @@ if ($step === 1) {
     $rows = array();
     $fatal = false;
 
-    // PHP: движку нужны mysql_*, удалённые в PHP 7
-    if (version_compare(PHP_VERSION, '7.0', '>=')) {
-        $rows[] = array('r', 'PHP ' . PHP_VERSION,
-            'Движок использует функции <code>mysql_*</code>, удалённые в PHP 7. '
-          . 'Игра не запустится. Нужен PHP 5.6 или ниже, либо перевод кода на mysqli.');
-        $fatal = true;
-    } elseif (version_compare(PHP_VERSION, '5.3', '<')) {
+    // Движок переведён на PHP 8: старые mysql_* подменяются слоем
+    // inc/mysql_compat.php поверх mysqli, поэтому годится и 5.3, и 8.x.
+    if (version_compare(PHP_VERSION, '5.3', '<')) {
         $rows[] = array('r', 'PHP ' . PHP_VERSION, 'Слишком старая версия, нужна хотя бы 5.3.');
         $fatal = true;
     } else {
         $rows[] = array('g', 'PHP ' . PHP_VERSION, 'Подходит.');
     }
 
-    // короткие теги: весь движок начинается с <?
-    if (!ini_get('short_open_tag')) {
-        $rows[] = array('r', 'short_open_tag', 'Выключен, а почти все файлы движка начинаются с '
-          . '<code>&lt;?</code> вместо <code>&lt;?php</code>. Страницы отдадут исходный код '
-          . 'прямо в браузер, включая доступы к базе. Включите в php.ini: '
-          . '<code>short_open_tag = On</code>.');
-        $fatal = true;
+    // Слой совместимости обязателен на PHP 7 и новее.
+    if (!file_exists('inc/mysql_compat.php')) {
+        if (version_compare(PHP_VERSION, '7.0', '>=')) {
+            $rows[] = array('r', 'inc/mysql_compat.php',
+                'Файл отсутствует. На PHP 7 и новее без него движок не работает: '
+              . 'функции <code>mysql_*</code> из ядра удалены. Загрузите файл из сборки.');
+            $fatal = true;
+        } else {
+            $rows[] = array('y', 'inc/mysql_compat.php',
+                'Файл отсутствует. На этой версии PHP не обязателен, но при переезде '
+              . 'на PHP 7 или 8 движок без него не запустится.');
+        }
     } else {
-        $rows[] = array('g', 'short_open_tag', 'Включён.');
+        $rows[] = array('g', 'inc/mysql_compat.php', 'На месте.');
     }
 
-    foreach (array('mysqli' => true, 'mysql' => false, 'session' => true,
+    // Короткие теги переведены в <?php, так что это уже не критично.
+    if (!ini_get('short_open_tag')) {
+        $rows[] = array('g', 'short_open_tag',
+            'Выключен. Это нормально: все файлы движка открываются полным '
+          . '<code>&lt;?php</code>.');
+    } else {
+        $rows[] = array('g', 'short_open_tag', 'Включён. На работу не влияет.');
+    }
+
+    foreach (array('mysqli' => true, 'session' => true,
                    'mbstring' => false, 'gd' => false) as $ext => $req) {
         if (extension_loaded($ext)) {
             $rows[] = array('g', $ext, 'Установлено.');
         } elseif ($req) {
-            $rows[] = array('r', $ext, 'Не установлено, без него установщик работать не может.');
+            $note = ($ext === 'mysqli')
+                ? 'Не установлено. На нём работают и установщик, и весь движок.'
+                : 'Не установлено, без него установщик работать не может.';
+            $rows[] = array('r', $ext, $note);
             $fatal = true;
         } else {
-            $note = ($ext === 'mysql')
-                ? 'Не установлено. Установщику не нужно, но сам движок работает именно на нём.'
-                : 'Не установлено. Не критично, но часть функций может не работать.';
-            $rows[] = array('y', $ext, $note);
+            $rows[] = array('y', $ext, 'Не установлено. Не критично, но часть функций может не работать.');
         }
     }
 

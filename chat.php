@@ -91,7 +91,7 @@ function InsertSmile(SmileId)
 }
 // -->
 </script>
-<?
+<?php
 
 echo'<div class="hid" align="left">';
 
@@ -124,7 +124,7 @@ echo '<div align="left"><input class="button_medium3" class="button" type="submi
 <input class="button_medium4" type="button" value="" onclick="xhs('id123')" />
 <table id="id123" style="display: none;">
 
-<? 
+<?php 
 
 //----------------------------------------
 $dir = opendir ("pic/smiles");
@@ -156,8 +156,8 @@ if ($i==200){echo "</tr><tr>";}
 
 
 ?>
-    <td style="cursor: pointer;" class="dot" onclick='InsertSmile("<?echo":$smkod";?>")'><img src='/pic/smiles/<?echo"$a[$i]";?>' title="<?echo":$smkod";?>" height='30' width='30' alt='<?echo"$smkod";?>' / ></td>
-<?
+    <td style="cursor: pointer;" class="dot" onclick='InsertSmile("<?php echo":$smkod";?>")'><img src='/pic/smiles/<?php echo"$a[$i]";?>' title="<?php echo":$smkod";?>" height='30' width='30' alt='<?php echo"$smkod";?>' / ></td>
+<?php
 
 }
 echo "</tr>";

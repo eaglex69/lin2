@@ -1,4 +1,4 @@
-<?
+<?php
 // Парная часть мёртвого gk.php, из того же чужого движка:
 //   - колонки udata0/udata8/udata9/udata20/udata23/udata37 в users
 //     отсутствуют, поэтому каждый запрос падал с Unknown column;

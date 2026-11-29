@@ -1,4 +1,4 @@
-<?
+<?php
 define('PROTECTOR', 1);
 $headmod = 'zayavka';//фикс. места
 $textl='Предложения замуж';

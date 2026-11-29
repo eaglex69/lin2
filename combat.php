@@ -1,4 +1,4 @@
-<?
+<?php
 define('PROTECTOR', 1);
 
 if($_GET['mod']=='ataka' or $_GET['mod']=='mag'){

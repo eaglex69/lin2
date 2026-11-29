@@ -1,4 +1,4 @@
-<?
+<?php
 
 
 $tm = time(); // time

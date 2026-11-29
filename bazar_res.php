@@ -1,4 +1,4 @@
-<?
+<?php
 define('PROTECTOR', 1);
 $headmod = 'bazar';//фикс. места
 $textl='Базар ресурсов';

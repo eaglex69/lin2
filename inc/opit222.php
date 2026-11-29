@@ -1,4 +1,4 @@
-<?
+<?php
 defined('PROTECTOR') or die('Error: restricted access');
 
 if($udata['lvl']=="0"){ $exp=round($udata['exp']*100/200);}

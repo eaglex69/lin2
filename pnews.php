@@ -1,4 +1,4 @@
-<?
+<?php
 if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
 {
 $_GET['page'] = 0;

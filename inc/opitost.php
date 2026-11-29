@@ -1,4 +1,4 @@
-﻿<?
+﻿<?php
 if($udata['lvl']=="0"){ $exp=round($udata['exp']*100/67);}
 if($udata['lvl']=="1"){ $exp=round((($udata['exp']-67)/(296))*100,2);}
 if($udata['lvl']=="2"){ $exp=round((($udata['exp']-296)/(805-296))*100,2);}

@@ -1,4 +1,4 @@
-<?
+<?php
 
 
 $asd = $mysql->num_rows($mysql->query("SELECT * FROM lvl")); // сколько уровней

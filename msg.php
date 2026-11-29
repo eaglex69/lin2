@@ -623,7 +623,7 @@ function InsertSmile(SmileId)
 // -->
 </script>
 
-<?
+<?php
 
 
 
@@ -652,7 +652,7 @@ echo "<textarea name=\"text\" rows=5 cols=15 wrap=\"off\"></textarea><br/><input
 
 
 </form>
-<?
+<?php
 
 //----------------------------------------
 $dir = opendir ("pic/smiles");
@@ -684,8 +684,8 @@ if ($i==200){echo "</tr><tr>";}
 
 
 ?>
-    <td style="cursor: pointer;" class="dot" onclick='InsertSmile("<?echo":$smkod";?>")'><img src='/pic/smiles/<?echo"$a[$i]";?>' title="<?echo":$smkod";?>" height='20' width='20' alt='<?echo"$smkod";?>' / ></td>
-<?
+    <td style="cursor: pointer;" class="dot" onclick='InsertSmile("<?php echo":$smkod";?>")'><img src='/pic/smiles/<?php echo"$a[$i]";?>' title="<?php echo":$smkod";?>" height='20' width='20' alt='<?php echo"$smkod";?>' / ></td>
+<?php
 
 }
 echo "</tr>";
