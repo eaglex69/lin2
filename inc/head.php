@@ -20,7 +20,10 @@ header('Content-type: text/html; charset=UTF-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo "\n" . '<!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN" "http://www.wapforum.org/DTD/xhtml-mobile10.dtd">';
 echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru">';
-echo "\n" . "<head><meta http-equiv='content-type' content='application/xhtml+xml; charset=utf-8'/>
+/* Без этой строки телефон рисует страницу в виртуальные 980px и
+   уменьшает её целиком: вёрстка выглядит мелкой и разъезжается. */
+echo "\n" . "<head><meta name='viewport' content='width=device-width, initial-scale=1'/>
+<meta http-equiv='content-type' content='application/xhtml+xml; charset=utf-8'/>
 <meta name='google-site-verification' content='SLDULLi_vnVsXEtqnTJY2D_WJLeyyIEpEv3ij-WF-OY' />
 <meta name='google-site-verification' content='bp9g83Rt2lovVNjvxSP27NrFKSPOftVsi_FRmkyjuWQ' />
 <meta name='yandex-verification' content='53feb7d73bbd3a08' />
@@ -54,24 +57,27 @@ if ($style !== 'osn') {
 
 echo "\n" . '</head><body>
 <script src="theme/fon.gif"></script>';
+/* Рамка страницы. Здесь было две поломки разметки, из-за которых
+   таблицу перекашивало в любом браузере:
+     1) перед таблицей стоял бесхозный <td> вне всякой таблицы;
+     2) у открывающего <table ...> не было закрывающей скобки, и
+        следующая строка <tr> уезжала к нему в атрибуты.
+   Теперь таблица открыта правильно, строки закрыты. */
 echo '
-
-<td valign="top" width="100%">
-
-<table width="100%" cellpadding="0" 
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
 <tr>
 <td class="lt1"></td>
 <td height="48">
  <table width="100%" border="0" cellpadding="0" cellspacing="0">
  <tr>
  <td class="t1">&nbsp;</td>
- <td height="48" width="232" align="center" valign="middle" class="tc"><div><font color=#af9878><b>miniage <b>ru</b></div>
-</td>
+ <td height="48" width="232" align="center" valign="middle" class="tc"><div><font color=#af9878><b>miniage <b>ru</b></b></font></div></td>
  <td class="t1">&nbsp;</td>
  </tr>
  </table>
 </td>
 <td class="rt1">&nbsp;</td>
+</tr>
 <tr>
 <td width="19" class="l">&nbsp;</td>
 <td class="centertd">';

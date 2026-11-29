@@ -1,18 +1,35 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Тема Sphere — страницы движка</title>
+<title>Тема Sphere — настоящая разметка движка</title>
+<!-- Верх и низ рамки скопированы из inc/head.php и inc/nogi.php,
+     блоки — как их печатает inc/zag.php. -->
 <link rel="stylesheet" href="osn.css"/><link rel="stylesheet" href="sphere.css"/>
 </head><body>
-<table width="100%" cellpadding="0" cellspacing="0">
-<tr><td class="lt1"></td>
-<td height="42"><table width="100%" cellpadding="0" cellspacing="0"><tr>
-<td class="t1">&nbsp;</td>
-<td height="42" width="230" align="center" class="tc"><b>miniage <b>ru</b></b></td>
-<td class="t1">&nbsp;</td></tr></table></td>
-<td class="rt1">&nbsp;</td></tr>
-<tr><td width="13" class="l">&nbsp;</td><td class="centertd">
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td class="lt1"></td>
+<td height="48">
+ <table width="100%" border="0" cellpadding="0" cellspacing="0">
+ <tr>
+ <td class="t1">&nbsp;</td>
+ <td height="48" width="232" align="center" valign="middle" class="tc"><div><font color=#af9878><b>miniage <b>ru</b></b></font></div></td>
+ <td class="t1">&nbsp;</td>
+ </tr>
+ </table>
+</td>
+<td class="rt1">&nbsp;</td>
+</tr>
+<tr>
+<td width="19" class="l">&nbsp;</td>
+<td class="centertd">
+<div class="gameBorder"><div class="fon">
+
+<div class="head"><font color=#af9878><b>Талеан</b></font><br/>
+<font color="#f4d06e">32 уровень</font> <font color="grey">·</font> <font color="#ffffcc">Маг</font></div>
+
 <div class="pc"><div class="pc__head"><b>Талеан</b><span class="pc__sub">32 уровень, Маг · Тёмный Эльф · [Рыцарь] <a href="st.php">+</a></span></div><div class="pc__body"><div class="pc__col"><a class="pc-slot full" href="snyat.php?tip=golova" title="Шлем: Шлем тьмы — снять"><span class="l">Шлем тьмы</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=amulet" title="Амулет: пусто"><span class="l">Амулет</span></a><a class="pc-slot full" href="snyat.php?tip=body" title="Доспех: Доспех D — снять"><span class="l">Доспех D</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=ruki" title="Перчатки: пусто"><span class="l">Перчатки</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=plash" title="Плащ: пусто"><span class="l">Плащ</span></a></div><div class="pc__fig"><img src="pic/avatar/darkelf/m/m/C.png" alt="Талеан"/></div><div class="pc__col"><a class="pc-slot full" href="snyat.php?tip=weapon" title="Оружие: Посох мрака — снять"><span class="l">Посох мрак</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=shit" title="Щит: пусто"><span class="l">Щит</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=pants" title="Штаны: пусто"><span class="l">Штаны</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=nogi" title="Сапоги: пусто"><span class="l">Сапоги</span></a><a class="pc-slot full" href="snyat.php?tip=kolco" title="Кольцо: Кольцо силы — снять"><span class="l">Кольцо сил</span></a></div></div><div class="pc__extra"><a class="pc-slot" href="inventar.php?mod=item&amp;o=poyas" title="Левая серьга: пусто"><span class="l">Левая серьга</span></a><a class="pc-slot full" href="snyat.php?tip=rpoyas" title="Правая серьга: Серьга — снять"><span class="l">Серьга</span></a><a class="pc-slot" href="inventar.php?mod=item&amp;o=rkolco" title="Второе кольцо: пусто"><span class="l">Второе кольцо</span></a></div><div class="pc__status"><i>Тени помнят всё</i></div><div class="pc__stats"><div class="pc__stats-t">Характеристики</div><div class="s-bar"><i style="width:72%"></i><b>HP 512 / 710</b></div><div class="s-bar mp"><i style="width:40%"></i><b>MP 268 / 670</b></div><table class="pc__grid"><tr><td>Физ. атака<em>120</em></td><td>Физ. защита<em>48</em></td></tr><tr><td>Маг. атака<em>214</em></td><td>Маг. защита<em>61</em></td></tr><tr><td>Побед<em>37</em></td><td>Поражений<em>12</em></td></tr></table></div></div>
+
 <div class="zagolovok">Окрестности Гирана</div>
 
 <div class="menu">
@@ -21,39 +38,45 @@
 <font color="grey">Последний вход: вчера в 21:40</font>
 </div>
 
-<div class="silka">
-<a href="#">Охотиться на монстров</a>
-<a href="#">Торговая лавка</a>
-<a href="#">Кузница и ремёсла</a>
-<a href="#">Отправиться в путь</a>
-</div>
+<div class="silka"><a href="#">Охотиться на монстров</a></div>
+<div class="silka"><a href="#">Торговая лавка</a></div>
+<div class="info"><div class="silka"><a href="#"><font color="#ffffcc">&#187; Активные навыки </font><font color="#ff4040">+3</font></a></div></div>
+<div class="inoy"> <a href="#">&#187; Оплатить</a> </div>
 
-<div class="dot"><font color="red">Внимание!</font> До осады замка осталось
-<font color="#ffffcc">2 часа</font>. <font color="lime">Клан готов.</font></div>
+<div class="dot"><p><b><font color="#ff4040">Недостаточно Coin of Luck</font></b></p></div>
 
-<span class="s-orn"></span>
+<div class="paty"><font color="#f4d06e">Пати с <a href="#">Мирра</a> - 30 ур.</font><br/>
+<div class="silka"><a href="#">Покинуть пати</a></div></div>
 
 <div class="chat2">
 <div class="chattext">[Торг] Продам Varnish x20, недорого</div>
 <div class="logtext">Вы получили 450 опыта и 120 адена</div>
 <div class="pkboy">Игрок Dagger убил вас в Диких землях</div>
-<div class="paty">Группа: Талеан, Мирра, Корвин</div>
 </div>
 
 <hr/>
-<form><input class="text" type="text" value="Имя героя"/>
+<form action="#">
+<input class="text" type="text" value="Имя героя"/><br/>
 <input type="submit" value="Войти в бой"/>
-<input class="btn2" type="submit" value="Отступить"/></form>
+<input class="button_medium" type="submit" value="Кнопка 194px"/>
+<input class="button_medium3" type="submit" value="73px"/>
+</form>
 
 <p style="text-align:center">
-<span class="s-slot"><span class="n">12</span></span>
-<span class="s-slot"><span class="n">4</span></span>
-<span class="s-slot"></span>
-<span class="s-orb"></span><span class="s-orb v2"></span>
-</p>
+<span class="s-slot"><span class="n">12</span></span><span class="s-slot"></span>
+<span class="s-orb"></span><span class="s-orb v2"></span></p>
 
-<div class="foot">miniage ru &nbsp;·&nbsp; онлайн 137</div>
-</td><td width="13" class="r">&nbsp;</td></tr>
-<tr><td class="lb"></td><td class="bb"></td><td class="rb"></td></tr>
+<div class="pic"><a href="#">Регистрация</a></div>
+<div class="event">Событие: нашествие гоблинов</div>
+<div class="foot"><center>miniage ru &nbsp;·&nbsp; онлайн 137</center></div>
+
+</div></td>
+<td class="r"></td>
+</tr>
+<tr>
+<td class="lb"></td>
+<td valign="top" class="bb"></td>
+<td class="rb"></td>
+</tr>
 </table>
 </body></html>

@@ -32,8 +32,6 @@
    Основа
    ------------------------------------------------------------------ */
 
-html{ background: #1b140e; }
-
 body{
   margin: 0;
   padding: 0;
@@ -45,16 +43,20 @@ body{
   background-size: 160px 160px;
 }
 
-/* лист с лёгким затемнением по краям, как на макете набора */
-body::before{
-  content: "";
-  position: fixed; inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(120% 80% at 50% 40%,
-              rgba(0,0,0,0) 45%, rgba(26,16,8,.45) 100%);
+/* затемнение по краям листа. Раньше это был слой body::before с
+   position:fixed, а всем прямым детям body приходилось выдавать
+   position:relative - на табличной вёрстке движка это смещало
+   ячейки. Теперь то же самое делает фон на html. */
+html{
+  background:
+    radial-gradient(120% 80% at 50% 40%, rgba(0,0,0,0) 45%, rgba(26,16,8,.45) 100%),
+    #1b140e;
+  background-attachment: fixed;
 }
-body > *{ position: relative; z-index: 1; }
+
+/* ничто не должно вылезать за край узкого экрана */
+img{ max-width: 100%; height: auto; }
+td, .centertd, .menu, .dot, .block{ overflow-wrap: break-word; word-wrap: break-word; }
 
 a{ color: #7a2318; text-decoration: none; border-bottom: 1px dotted rgba(122,35,24,.5); }
 a:hover{ color: #a8321f; border-bottom-color: rgba(168,50,31,.8); }
@@ -78,18 +80,22 @@ small{ font-size: 11.5px; }
   box-shadow: inset 0 0 44px rgba(62,45,32,.35);
 }
 
+/* Размеры ячеек рамки задаёт сам движок: в inc/head.php стоят
+   width="19" и height="48", а в osn.css - высота низа 22px. Свои
+   размеры здесь задавать нельзя: колонка таблицы берёт максимум из
+   ячеек, и рамка разъезжается. Поэтому только фон. */
 .t1, .bb{
-  background: url(s/edge_h.png) repeat-x center / auto 100%;
-  height: 13px;
+  background: url(s/edge_h.png) repeat-x center top;
+  background-size: auto 100%;
 }
 .l, .r{
-  background: url(s/edge_v.png) repeat-y center / 100% auto;
-  width: 13px;
+  background: url(s/edge_v.png) repeat-y left top;
+  background-size: 100% auto;
 }
-.lt1{ background: url(s/c_tl.png) no-repeat left top / contain;  width: 28px; height: 28px; }
-.rt1{ background: url(s/c_tr.png) no-repeat right top / contain; width: 28px; height: 28px; }
-.lb { background: url(s/c_bl.png) no-repeat left bottom / contain;  width: 28px; height: 28px; }
-.rb { background: url(s/c_br.png) no-repeat right bottom / contain; width: 28px; height: 28px; }
+.lt1{ background: url(s/c_tl.png) no-repeat right bottom; background-size: 100% 100%; }
+.rt1{ background: url(s/c_tr.png) no-repeat left bottom;  background-size: 100% 100%; }
+.lb { background: url(s/c_bl.png) no-repeat right top;    background-size: 100% 100%; }
+.rb { background: url(s/c_br.png) no-repeat left top;     background-size: 100% 100%; }
 
 /* шапка с названием игры */
 .tc{
@@ -227,8 +233,9 @@ input, select, textarea{
   background: none;
   background-color: transparent;
   border-style: solid;
-  border-width: 12px 16px;
+  border-width: 9px 11px;
   border-image: url(s/input.png) 26 34 26 34 fill stretch;
+  max-width: 100%;
   border-radius: 0;
   padding: 1px 4px;
   box-sizing: border-box;
@@ -582,4 +589,152 @@ font[color="yellow"], font[color="#ffff00"]{ color: #7d6410 !important; }
   .pc__fig img{ max-height: 190px; }
   .pc__head b{ font-size: 17px; }
   .pc__grid td{ font-size: 11px; }
+}
+
+/* ==================================================================
+   Классы, которые движок реально печатает.
+   Первая версия темы была написана под каркас из inc/head.php, но
+   внутриигровые страницы собирает inc/zag.php, а он даёт совсем
+   другие обёртки: gameBorder, fon, head, info, admin, lich, event.
+   Без этих правил osn.css оставлял тёмные блоки и жёсткие размеры
+   поверх пергамента, из-за чего вёрстка и разъезжалась.
+   ================================================================== */
+
+.gameBorder{
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+}
+.fon{
+  background: none;
+  padding: 0;
+}
+
+/* шапка с картинкой из /pic: у неё жёсткая высота 115px и фон,
+   которого может не быть — отдаём ей плашку набора */
+.head{
+  height: auto;
+  min-height: 0;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  text-align: center;
+  background: url(s/parch.png) repeat;
+  background-size: 160px 160px;
+  border: 2px solid var(--s-bronze-dk);
+  box-shadow: inset 0 0 0 1px rgba(201,162,87,.3);
+  color: var(--s-ink);
+}
+.head a{ color: #7a2318; }
+
+.info{
+  margin: 4px 0;
+  padding: 0;
+  background: none;
+  color: var(--s-ink);
+}
+
+.event{
+  margin: 6px 0;
+  padding: 6px 2px;
+  border-top: 1px dotted rgba(62,45,32,.55);
+  border-bottom: 1px dotted rgba(62,45,32,.55);
+}
+
+.lich{
+  margin: 6px 0;
+  text-align: center;
+}
+.lich img{ margin: 2px; }
+
+/* .admin a в osn.css залит тёмным #1F1F1F и серым текстом */
+.admin a, .adm a{
+  background: none;
+  color: var(--s-gold);
+  text-indent: 0;
+  width: auto;
+}
+
+/* .silka a в osn.css: display:table, text-indent:5px, width:100% */
+.silka a, .adm a, .down a, .down2 a, .inoy a{
+  display: block;
+  width: auto;
+  text-indent: 0;
+  box-sizing: border-box;
+}
+.silka a:hover, .adm a:hover, .down a:hover, .down2 a:hover, .inoy a:hover{
+  background: none;
+}
+.inoy img, .silka img{ vertical-align: middle; margin-right: 4px; }
+
+/* .pic a в osn.css прибит к 194x19 и картинке /1.gif */
+.pic a{
+  width: auto;
+  height: auto;
+  background: none;
+  display: block;
+  margin: 5px 0;
+  padding: 9px 22px;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: bold;
+  color: var(--s-gold);
+  text-shadow: 0 1px 2px #2b0b08;
+  border: 0;
+  border-width: 9px 22px;
+  border-style: solid;
+  border-image: url(s/btn.png) 18 44 18 44 fill stretch;
+}
+.pic a:hover{ filter: brightness(1.15); color: #fff3d2; }
+
+.foot{
+  border: 0;
+  border-top: 2px solid rgba(62,45,32,.4);
+}
+
+/* длинные строки статистики не должны выпирать за край */
+.pc__grid td{ white-space: normal; }
+
+/* таблицы движка объявлены width:100% в osn.css — пусть не ломают поля */
+.centertd table{ max-width: 100%; }
+
+/* ------------------------------------------------------------------
+   Жёсткие размеры из osn.css.
+   Там кнопки прибиты к картинкам: button_medium - 194x24, medium2 -
+   92x23, medium3 - 73x25, medium4 - 30x25, плюс свой background-image
+   и тёмная заливка. С рамкой из набора такие размеры рвут кнопку,
+   поэтому их нужно снять явно.
+   ------------------------------------------------------------------ */
+
+a.button_medium,  input.button_medium,
+a.button_medium2, input.button_medium2,
+a.button_medium3, input.button_medium3,
+a.button_medium4, input.button_medium4{
+  width: auto;
+  min-width: 0;
+  height: auto;
+  background-image: none;
+  background-color: transparent;
+  display: inline-block;
+  box-sizing: border-box;
+  color: var(--s-gold);
+  border: 0;
+  border-width: 9px 22px;
+  border-style: solid;
+  border-image: url(s/btn.png) 18 44 18 44 fill stretch;
+  padding: 8px 14px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* osn.css: hr прибит к 280px и картинке, .inf - к высоте 20px,
+   select - к 26px */
+hr{ width: 100%; }
+.inf{ height: auto; }
+select{ height: auto; }
+
+/* osn.css задаёт .silka a:hover тёмную заливку и отступ текста */
+.silka a:hover, .adm a:hover, .inoy a:hover, .down a:hover, .down2 a:hover{
+  text-indent: 0;
+  background: none;
 }

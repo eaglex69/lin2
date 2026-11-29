@@ -4,4 +4,6 @@
 <tr>
 <td class="lb"></td>
 <td valign="top" class="bb"></td>
-<td class="rb"></td></table>
+<td class="rb"></td>
+</tr>
+</table>
