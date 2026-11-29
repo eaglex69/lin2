@@ -1,0 +1,585 @@
+/* ==================================================================
+   Тема «Sphere» — пергамент, бронзовые рамы, алые кнопки.
+   Собрана из присланного набора интерфейса: спрайты в theme/s/,
+   края нарезаны под border-image, поэтому элементы тянутся на любую
+   ширину без искажения уголков.
+
+   Грузится ПОСЛЕ theme/osn.css и перебивает его правила.
+   Отдельная задача файла — перекрасить 1611 тегов <font color>,
+   рассчитанных на чёрный фон: править их по одному в 159 файлах
+   нереально, цвета переопределяются селекторами по атрибуту.
+   ================================================================== */
+
+:root{
+  --s-parch:     #bda989;
+  --s-parch-dk:  #9f8561;
+  --s-ink:       #2f2114;
+  --s-ink-soft:  #5b4631;
+  --s-bronze:    #71543c;
+  --s-bronze-dk: #3e2d20;
+  --s-gold:      #f0dcae;
+  --s-gold-dk:   #c9a257;
+  --s-red:       #8e1719;
+  --s-red-lt:    #b8302a;
+  --s-red-dk:    #3e1613;
+  --s-dark:      #211912;
+  --s-dark2:     #16120e;
+  --s-green:     #2d6b28;
+  --s-blue:      #1f4e8c;
+}
+
+/* ------------------------------------------------------------------
+   Основа
+   ------------------------------------------------------------------ */
+
+html{ background: #1b140e; }
+
+body{
+  margin: 0;
+  padding: 0;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--s-ink);
+  background: #2a1f16 url(s/parch.png) repeat;
+  background-size: 160px 160px;
+}
+
+/* лист с лёгким затемнением по краям, как на макете набора */
+body::before{
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(120% 80% at 50% 40%,
+              rgba(0,0,0,0) 45%, rgba(26,16,8,.45) 100%);
+}
+body > *{ position: relative; z-index: 1; }
+
+a{ color: #7a2318; text-decoration: none; border-bottom: 1px dotted rgba(122,35,24,.5); }
+a:hover{ color: #a8321f; border-bottom-color: rgba(168,50,31,.8); }
+hr{
+  border: 0; height: 3px; margin: 9px 0;
+  background: linear-gradient(to right,
+    rgba(62,45,32,0), rgba(62,45,32,.75) 12%, rgba(201,162,87,.6) 50%,
+    rgba(62,45,32,.75) 88%, rgba(62,45,32,0));
+}
+img{ border: 0; }
+small{ font-size: 11.5px; }
+
+/* ------------------------------------------------------------------
+   Каркас движка: таблица-рамка из inc/zag.php и inc/nogi.php
+   ------------------------------------------------------------------ */
+
+.centertd{
+  background: url(s/parch.png) repeat;
+  background-size: 160px 160px;
+  padding: 8px 10px 12px;
+  box-shadow: inset 0 0 44px rgba(62,45,32,.35);
+}
+
+.t1, .bb{
+  background: url(s/edge_h.png) repeat-x center / auto 100%;
+  height: 13px;
+}
+.l, .r{
+  background: url(s/edge_v.png) repeat-y center / 100% auto;
+  width: 13px;
+}
+.lt1{ background: url(s/c_tl.png) no-repeat left top / contain;  width: 28px; height: 28px; }
+.rt1{ background: url(s/c_tr.png) no-repeat right top / contain; width: 28px; height: 28px; }
+.lb { background: url(s/c_bl.png) no-repeat left bottom / contain;  width: 28px; height: 28px; }
+.rb { background: url(s/c_br.png) no-repeat right bottom / contain; width: 28px; height: 28px; }
+
+/* шапка с названием игры */
+.tc{
+  background: url(s/plaque_w.png) no-repeat center / 100% 100%;
+  color: var(--s-gold);
+  text-align: center;
+  font-weight: bold;
+  text-shadow: 0 1px 2px #2b0b08, 0 0 10px rgba(240,220,174,.25);
+  padding: 4px 10px;
+}
+.tc a, .tc b, .tc font{ color: var(--s-gold) !important; border: 0; }
+
+/* ------------------------------------------------------------------
+   Блоки
+   ------------------------------------------------------------------ */
+
+.menu, .dot, .block, .inf, .stat, .razdel, .obj, .news, .reclama{
+  position: relative;
+  margin: 8px 0;
+  padding: 9px 11px;
+  background: url(s/parch.png) repeat;
+  background-size: 160px 160px;
+  color: var(--s-ink);
+  border: 2px solid var(--s-bronze-dk);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(201,162,87,.35),
+    inset 0 2px 14px rgba(62,45,32,.3),
+    0 2px 8px rgba(20,12,6,.45);
+}
+
+/* бронзовые уголки на блоках */
+.menu::before, .menu::after, .dot::before, .dot::after,
+.block::before, .block::after{
+  content: "";
+  position: absolute;
+  width: 22px; height: 22px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.menu::before, .dot::before, .block::before{
+  left: -3px; top: -3px; background-image: url(s/c_tl.png);
+}
+.menu::after, .dot::after, .block::after{
+  right: -3px; bottom: -3px; background-image: url(s/c_br.png);
+}
+
+/* заголовок раздела — алая плашка из набора */
+.zagolovok, .zag, .title, .q-head, .s-head{
+  display: block;
+  margin: 10px 0 6px;
+  padding: 9px 26px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: .6px;
+  color: var(--s-gold);
+  text-shadow: 0 1px 2px #2b0b08;
+  border: 10px solid transparent;
+  border-image: url(s/plaque.png) 20 44 20 44 fill stretch;
+}
+
+/* ------------------------------------------------------------------
+   Ссылки-кнопки меню: .silka, .adm, .down, .down2, .inoy
+   ------------------------------------------------------------------ */
+
+.silka a, .adm a, .down a, .down2 a, .inoy a,
+a.s-btn, .s-menu a{
+  display: block;
+  margin: 5px 0;
+  padding: 9px 22px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+  color: var(--s-gold);
+  text-shadow: 0 1px 2px #2b0b08;
+  border: 0;
+  border-width: 9px 22px;
+  border-style: solid;
+  border-image: url(s/btn.png) 18 44 18 44 fill stretch;
+  transition: filter .15s;
+}
+.silka a:hover, .adm a:hover, .down a:hover, .down2 a:hover,
+.inoy a:hover, a.s-btn:hover, .s-menu a:hover{
+  filter: brightness(1.15);
+  color: #fff3d2;
+}
+.silka a:active, .adm a:active, a.s-btn:active{ filter: brightness(.92); }
+
+/* ------------------------------------------------------------------
+   Кнопки форм
+   ------------------------------------------------------------------ */
+
+input[type=submit], input[type=button], input[type=reset],
+button, .button, .button_medium, .button_medium2, .button_medium3,
+.btn, .btn2, .btn3{
+  display: inline-block;
+  margin: 4px 2px;
+  padding: 8px 20px;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--s-gold);
+  text-shadow: 0 1px 2px #2b0b08;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-width: 9px 22px;
+  border-style: solid;
+  border-image: url(s/btn.png) 18 44 18 44 fill stretch;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type=submit]:hover, button:hover, .button:hover,
+.button_medium:hover, .btn:hover{ filter: brightness(1.15); color: #fff3d2; }
+input[type=submit]:active, button:active{ filter: brightness(.92); }
+
+/* широкая кнопка на всю строку */
+.s-btn-wide, input.wide[type=submit], button.wide{
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border-image: url(s/btn_wide.png) 20 48 20 48 fill stretch;
+}
+
+/* ------------------------------------------------------------------
+   Поля ввода
+   ------------------------------------------------------------------ */
+
+input, select, textarea{
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 13px;
+  color: #f2e4c6;
+  background: none;
+  background-color: transparent;
+  border-style: solid;
+  border-width: 12px 16px;
+  border-image: url(s/input.png) 26 34 26 34 fill stretch;
+  border-radius: 0;
+  padding: 1px 4px;
+  box-sizing: border-box;
+}
+input.text, input#captcha, input.txt{ width: 100%; margin: 3px 0 6px; }
+textarea{ width: 100%; min-height: 86px; }
+input:focus, select:focus, textarea:focus{
+  outline: 0;
+  filter: brightness(1.08);
+  box-shadow: 0 0 9px rgba(201,162,87,.5);
+}
+select{
+  color: var(--s-ink);
+  background-color: #c9b795;
+  border: 2px solid var(--s-bronze-dk);
+  border-image: none;
+  padding: 7px 6px;
+  width: 100%;
+  margin: 3px 0 6px;
+}
+input[type=checkbox], input[type=radio]{
+  width: auto;
+  border: 0; border-image: none; padding: 0;
+  background: none; vertical-align: middle;
+}
+input[type=submit], input[type=button], input[type=reset]{ width: auto; }
+
+/* ------------------------------------------------------------------
+   Строки чата, логов и боя
+   ------------------------------------------------------------------ */
+
+.chat, .chat2, .chattext, .logtext, .pkboy, .paty, .opis, .sms{
+  margin: 4px 0;
+  padding: 6px 9px;
+  background: rgba(62,45,32,.14);
+  border-left: 3px solid var(--s-bronze);
+  border-radius: 2px;
+  color: var(--s-ink);
+}
+.logtext{ border-left-color: var(--s-green); }
+.pkboy{ border-left-color: var(--s-red-lt); background: rgba(142,23,25,.14); }
+.paty{ border-left-color: var(--s-blue); }
+
+/* полоса здоровья и маны */
+.s-bar{
+  position: relative;
+  height: 17px;
+  margin: 4px 0;
+  background: #2a1b12;
+  border: 1px solid var(--s-bronze-dk);
+  border-radius: 9px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.6);
+  overflow: hidden;
+}
+.s-bar i{
+  display: block; height: 100%;
+  background: linear-gradient(to bottom, #d2402f, #8e1719 60%, #5c0e10);
+  box-shadow: inset 0 1px 0 rgba(255,180,150,.4);
+}
+.s-bar.mp i{ background: linear-gradient(to bottom, #4a86d8, #1f4e8c 60%, #12325c); }
+.s-bar.xp i{ background: linear-gradient(to bottom, #d8b45a, #a97f28 60%, #6d5014); }
+.s-bar b{
+  position: absolute; inset: 0;
+  font-size: 11px; font-weight: bold; line-height: 17px; text-align: center;
+  color: #ffeec9; text-shadow: 0 1px 2px #000;
+}
+
+/* ------------------------------------------------------------------
+   Ячейка предмета
+   ------------------------------------------------------------------ */
+
+.s-slot{
+  position: relative;
+  display: inline-block;
+  width: 46px; height: 46px;
+  margin: 2px;
+  vertical-align: middle;
+  background: url(s/slot.png) no-repeat center / 100% 100%;
+  border: 0;
+  text-align: center;
+}
+.s-slot img{
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 68%; max-height: 68%;
+}
+.s-slot .n{
+  position: absolute; right: 3px; bottom: 1px;
+  font-size: 10px; font-weight: bold;
+  color: #ffeec9; text-shadow: 0 1px 2px #000;
+}
+.s-slot:hover{ filter: brightness(1.25); }
+
+/* ------------------------------------------------------------------
+   Страница персонажа: кукла с ячейками по бокам
+   ------------------------------------------------------------------ */
+
+.pc{
+  margin: 6px 0 10px;
+  padding: 3px;
+  background: url(s/parch.png) repeat;
+  background-size: 160px 160px;
+  border: 2px solid var(--s-bronze-dk);
+  box-shadow:
+    inset 0 0 0 1px rgba(201,162,87,.35),
+    0 2px 10px rgba(20,12,6,.5);
+}
+
+/* шапка: ник и уровень */
+.pc__head{
+  margin: 0 0 4px;
+  padding: 7px 10px 8px;
+  text-align: center;
+  background: linear-gradient(to bottom, #3a2a1d, #241a12);
+  border: 1px solid var(--s-bronze);
+  box-shadow: inset 0 0 0 1px rgba(201,162,87,.2);
+}
+.pc__head b{
+  display: block;
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--s-gold);
+  text-shadow: 0 2px 3px #000, 0 0 12px rgba(240,220,174,.3);
+}
+.pc__head .pc__sub{
+  display: block;
+  font-size: 11.5px;
+  color: #c2a97f;
+}
+.pc__head img{ vertical-align: middle; margin-right: 5px; }
+.pc__head a{ color: var(--s-gold); border: 0; }
+
+/* тело: колонка ячеек — фигура — колонка ячеек */
+.pc__body{
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 3px;
+  background: linear-gradient(to bottom, #2b1f17, #1c1410);
+  border: 1px solid var(--s-bronze);
+}
+.pc__col{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+/* ячейка экипировки: пустая — тёмная, занятая — с предметом и свечением */
+.pc-slot{
+  position: relative;
+  display: block;
+  width: 50px; height: 50px;
+  border: 0;
+  background: url(s/slot.png) no-repeat center / 100% 100%;
+}
+.pc-slot img{
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 74%; max-height: 74%;
+}
+.pc-slot .l{
+  position: absolute; left: 2px; right: 2px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 8px; line-height: 1.15;
+  color: #8a775c;
+  text-shadow: 0 1px 2px #000;
+  word-break: break-word;
+}
+.pc-slot.full{
+  box-shadow: 0 0 9px rgba(201,162,87,.55);
+}
+.pc-slot.full .l{ color: var(--s-gold); font-weight: bold; }
+.pc-slot:hover{ filter: brightness(1.3); }
+
+/* фигура героя */
+.pc__fig{
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  background:
+    radial-gradient(60% 50% at 50% 55%, rgba(120,80,40,.25), rgba(0,0,0,0) 72%),
+    linear-gradient(to bottom, #2e2219, #19120d);
+  border: 1px solid rgba(113,84,60,.6);
+}
+.pc__fig img{
+  max-width: 100%;
+  max-height: 232px;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.8));
+}
+
+/* два малых слота под фигурой слева, как на макете */
+.pc__extra{
+  display: flex;
+  gap: 3px;
+  padding: 3px 3px 0;
+  justify-content: flex-start;
+}
+.pc__extra .pc-slot{ width: 42px; height: 42px; }
+
+.pc__status{
+  margin: 5px 3px 0;
+  padding: 5px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--s-ink-soft);
+  background: rgba(62,45,32,.14);
+  border-left: 3px solid var(--s-bronze);
+}
+
+/* характеристики */
+.pc__stats{
+  margin: 4px 3px 3px;
+  padding: 8px 10px 7px;
+  background: linear-gradient(to bottom, #4a3421, #2e2014);
+  border: 1px solid var(--s-bronze);
+  box-shadow: inset 0 0 0 1px rgba(201,162,87,.18);
+}
+.pc__stats-t{
+  margin-bottom: 6px;
+  font-weight: bold;
+  font-size: 13px;
+  color: var(--s-gold);
+  text-shadow: 0 1px 2px #000;
+}
+.pc__grid{ width: 100%; border-spacing: 0; }
+.pc__grid td{
+  width: 50%;
+  padding: 2px 8px 2px 0;
+  font-size: 12px;
+  color: #c9b492;
+  white-space: nowrap;
+}
+.pc__grid em{
+  font-style: normal;
+  font-weight: bold;
+  color: #f3e3c0;
+  float: right;
+  padding-right: 8px;
+}
+
+/* ------------------------------------------------------------------
+   Мелочи набора
+   ------------------------------------------------------------------ */
+
+.s-orb{
+  display: inline-block;
+  width: 46px; height: 46px;
+  background: url(s/orb.png) no-repeat center / contain;
+  vertical-align: middle;
+}
+.s-orb.v2{ background-image: url(s/orb2.png); }
+
+.s-orn{
+  display: block;
+  height: 26px;
+  margin: 8px auto;
+  background: url(s/orn_ring.png) no-repeat center / auto 100%;
+}
+.s-orn.crest{ background-image: url(s/orn_crest.png); height: 30px; }
+.s-orn.arrow{ background-image: url(s/orn_arrow.png); height: 30px; }
+
+.foot{
+  margin-top: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--s-ink-soft);
+  border-top: 2px solid rgba(62,45,32,.4);
+}
+
+/* пагинатор navig2() */
+.navig a, .navig b, .str a, .str b{
+  display: inline-block;
+  min-width: 17px;
+  margin: 2px 1px;
+  padding: 3px 6px;
+  text-align: center;
+  border: 1px solid var(--s-bronze);
+  border-radius: 2px;
+  background: rgba(62,45,32,.12);
+  color: #7a2318;
+}
+.navig b, .str b{ background: var(--s-red); color: var(--s-gold); border-color: var(--s-red-dk); }
+
+/* ------------------------------------------------------------------
+   Перекраска старых цветов под пергамент.
+   В движке 1611 тегов <font color=...>, рассчитанных на чёрный фон:
+   на светлом листе они нечитаемы. Ниже они переопределяются.
+   ------------------------------------------------------------------ */
+
+font[color="#f4d06e"], font[color="#F4D06E"],
+font[color="#ffcc00"], font[color="#fc0"]{ color: #8a5a12 !important; }
+
+font[color="#ffffcc"], font[color="#FFFFCC"],
+font[color="#ffffff"], font[color="#FFFFFF"],
+font[color="white"], font[color="#fff"]{ color: var(--s-ink) !important; }
+
+font[color="#af9878"], font[color="#AF9878"],
+font[color="grey"], font[color="gray"], font[color="silver"],
+font[color="#a0a0a0"], font[color="#c2b6b2"], font[color="#999999"]{
+  color: var(--s-ink-soft) !important;
+}
+
+font[color="red"], font[color="#ff0000"], font[color="#f00"],
+font[color="#ff4040"], font[color="#9e0000"], font[color="#e12222"],
+font[color="#cc0000"]{ color: #96170f !important; }
+
+font[color="lime"], font[color="green"], font[color="#00ff00"],
+font[color="#007f46"], font[color="#6fcd72"], font[color="#47ba82"],
+font[color="#00cc00"]{ color: var(--s-green) !important; }
+
+font[color="orange"], font[color="#ff6a00"], font[color="#fbb511"],
+font[color="#ffa500"]{ color: #96550c !important; }
+
+font[color="blue"], font[color="#547ef4"], font[color="#0026ff"],
+font[color="#0000ff"], font[color="aqua"], font[color="cyan"]{
+  color: var(--s-blue) !important;
+}
+
+font[color="yellow"], font[color="#ffff00"]{ color: #7d6410 !important; }
+
+/* инлайновый style перебивает атрибут, поэтому дублируем с !important */
+[style*="color:#fff"], [style*="color: #fff"],
+[style*="color:white"], [style*="color: white"],
+[style*="color:#ffffcc"], [style*="color: #ffffcc"]{ color: var(--s-ink) !important; }
+[style*="color:#af9878"], [style*="color: #af9878"],
+[style*="color:grey"], [style*="color: grey"]{ color: var(--s-ink-soft) !important; }
+[style*="color:red"], [style*="color: red"]{ color: #96170f !important; }
+
+/* на алых кнопках и плашках текст остаётся золотым */
+.silka a font, .adm a font, .down a font, .down2 a font, .inoy a font,
+.zagolovok font, .tc font, .pc__head font, button font{
+  color: var(--s-gold) !important;
+}
+
+/* ------------------------------------------------------------------
+   Узкие экраны
+   ------------------------------------------------------------------ */
+
+@media (max-width: 400px){
+  .pc-slot{ width: 42px; height: 42px; }
+  .pc__extra .pc-slot{ width: 36px; height: 36px; }
+  .pc-slot .l{ font-size: 7px; }
+  .pc__fig img{ max-height: 190px; }
+  .pc__head b{ font-size: 17px; }
+  .pc__grid td{ font-size: 11px; }
+}

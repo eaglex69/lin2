@@ -37,7 +37,7 @@ Miniage - Один мир созданный с максимально реал�
 /*опции настройка тем. Если есть, то выбранную включаем, нету, стандарт*/
 
 $user_opt = mysql_fetch_array(mysql_query("SELECT theme FROM `options` where `usr`='$log' LIMIT 1"));
-if (empty($user_opt['theme'])){$style = 'quest';}else{$style = $user_opt['theme'];}
+if (empty($user_opt['theme'])){$style = 'sphere';}else{$style = $user_opt['theme'];}
 /* имя темы приходит из базы и подставляется прямо в HTML — чистим его,
    чтобы нельзя было подсунуть посторонний путь или разметку */
 $style = preg_replace('/[^a-zA-Z0-9_-]/', '', $style);
