@@ -70,8 +70,10 @@ echo "Вы не выбрали Shot!";}else{
 if (empty($_POST[col]) or $_POST[col]<=0){
 echo "Вы не ввели нужное количество Shot!";}else{
 
-$_GET[id]=$_POST['result'];
-$col = $_POST[col];
+// result и col приходят от пользователя: без приведения к числу
+// id подставлялся в SQL как есть (инъекция), а кол-во могло быть дробным
+$_GET[id]=intval($_POST['result']);
+$col = intval($_POST[col]);
 $col2 = $col * 100; // кол банок
 
 $req = mysql_query("SELECT * FROM `shopsoul` WHERE `id`='$_GET[id]'");

@@ -178,12 +178,14 @@ include($path.'inc/down.php');exit;
 
 
 
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `image`='not' and `id` = $_GET[id] LIMIT 1");
+// id подставлялся в SQL без кавычек - прямая инъекция
+$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `image`='not' and `id` = '".intval($_GET[id])."' LIMIT 1");
 $mag = mysql_fetch_array($req);
 ////////////////////////////
 $u = explode("*",$mag[name]);
 echo"<hr/><p><u>Передать:</u></p><img src=\"/shmot/$u[0].png\" alt=\"pic\"/> $mag[name]<br/><br/>";
 //---------------комисия товара-------------------------------------
+$kom=0; // без инициализации обычная вещь давала сравнение almaz < null
 // люкс
 $cena = mysql_fetch_array(mysql_query("SELECT cena FROM `shop_lux` WHERE `name` = '$u[0]' and `tip`='$mag[tip]' LIMIT 1"));
 if (!empty($cena[cena])){$kom = floor(($cena[cena] + $u[1]/4) * 0.01);echo " * Комисия: $kom CoL <br/><br/>";}
@@ -365,6 +367,8 @@ echo"<b>Нет ресурсов!</b><br/>";
 $req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$_POST[komu]'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
+$_POST[num]=intval($_POST[num]); // дробное кол-во (0.5) округлялось в БД:
+// у игрока оставалось 100 из 99.5, а в лот уходила 1 штука - дюп ресурсов
 if($avto=="0" or $_POST[num]<=0){
 echo'Ошибка!<br/>';
 echo"<a href=\"sklad.php?\">Назад</a>";
@@ -424,12 +428,8 @@ echo"<b>Нет такой вещи</b><br/>";
 echo"<br/><div class=silka><a href=\"sklad.php?\">Назад</a></div>";
 }elseif($_GET[act]==3){
 
-
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `image`='not' and `id` = $_GET[id] LIMIT 1");
-
-
-
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `image`='not' and `id` = $_GET[id] LIMIT 1");
+// id подставлялся в SQL без кавычек - прямая инъекция. И запрос дублировался.
+$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `image`='not' and `id` = '".intval($_GET[id])."' LIMIT 1");
 $mag = mysql_fetch_array($req);
 ////////////////////////////
 $u = explode("*",$mag[name]);
@@ -437,6 +437,7 @@ echo"<hr/><p><u>Передать:</u></p><img src=\"/shmot/$u[0].png\" alt=\"pic
 
 
 //---------------комисия товара-------------------------------------
+$kom=0; // без инициализации обычная вещь давала сравнение almaz < null
 // люкс
 $cena = mysql_fetch_array(mysql_query("SELECT cena FROM `shop_lux` WHERE `name` = '$u[0]' and `tip`='$mag[tip]' LIMIT 1"));
 if (!empty($cena[cena])){$kom = floor(($cena[cena] + $u[1]/4) * 0.01);echo " * Комисия: $kom CoL <br/><br/>";}

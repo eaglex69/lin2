@@ -284,6 +284,8 @@ echo '<b>Сколько:</b><br/>';
 echo '<input name="num"/><br/>';
 echo '<input type="submit" value="Продолжить"/></form>';
 }else{
+$_POST[num]=intval($_POST[num]); // дробное кол-во (0.5) округлялось в БД:
+// у игрока оставалось 100 из 99.5, а в лот уходила 1 штука - дюп ресурсов
 if($_POST[mycena]<=0 or $_POST[num]<=0){
 echo"Ошибка! Неправильно введённая цена или количество!";
 include($path.'inc/down.php');exit;

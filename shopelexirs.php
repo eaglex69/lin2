@@ -80,8 +80,10 @@ echo "Вы не выбрали элексир!";}else{
 if (empty($_POST[col]) or $_POST[col]<=0){
 echo "Вы не ввели нужное количество элексиров!";}else{
 
-$_GET[id]=$_POST['result'];
-$col = $_POST[col];
+// result и col приходят от пользователя: без приведения к числу
+// id подставлялся в SQL как есть (инъекция), а кол-во могло быть дробным
+$_GET[id]=intval($_POST['result']);
+$col = intval($_POST[col]);
 $col2 = $col * 1000; // кол банок
 
 $req = mysql_query("SELECT * FROM `shopelexirs` WHERE `city` != '' and `id`='$_GET[id]'");
@@ -145,7 +147,9 @@ mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$city[c
 $nk=$res[kol]+$col2;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = '$mag[lat_name]'");
 }
-mysql_query("UPDATE users SET votecoin = '$nmoney' WHERE usr = '$log'");
+// цена считается от almaz ($nmoney = almaz - cen), но списывалась из votecoin:
+// эликсиры выходили бесплатными, а votecoin затирался остатком Coin of Luck
+mysql_query("UPDATE users SET almaz = '$nmoney' WHERE usr = '$log'");
 
 echo"
 Вещь $mag[name] куплена в количестве $col2 штук!<br/>

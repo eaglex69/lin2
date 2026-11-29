@@ -309,7 +309,9 @@ $matt = 21;
 $pdef = 68;
 $mdef = 49;
 }
-mysql_query("UPDATE `users` SET `money` = `votecoin` - 5 WHERE `usr` = '$log' ");
+// было `money` = `votecoin` - 5: адена игрока затиралась значением votecoin-5,
+// а сам VoteCoin не списывался - сброс был бесплатным и стирал все деньги
+mysql_query("UPDATE `users` SET `votecoin` = `votecoin` - 5 WHERE `usr` = '$log' ");
 mysql_query("UPDATE `users` SET `hp`='$hp',`hpall`=$hp,`mp`='$mp',`mpall`='$mp',`patt` = '$patt', `matt` = '$matt', `pdef` = '$pdef', `mdef` = '$mdef' WHERE `usr` = '$log' "); 
 $skill = ($udata[lvl]*3)+($udata[res]*303);
 mysql_query("UPDATE `users` SET `skill` ='$skill' WHERE `usr` = '$log' ");

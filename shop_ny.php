@@ -68,7 +68,7 @@ case 'sell':
 
 if (empty($_POST[result])){
 echo "Вы не выбрали вещь!";include($path.'inc/down.php');exit;}
-$_GET[id]=$_POST['result'];
+$_GET[id]=intval($_POST['result']); // без intval id уходил в SQL как есть
 $req = mysql_query("SELECT * FROM `shop_ny` WHERE `id`='$_GET[id]'");
 $avto=mysql_num_rows($req);
 if($avto==0){

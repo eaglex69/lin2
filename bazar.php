@@ -146,6 +146,8 @@ echo '<b>Сколько:</b><br/>';
 echo '<input name="num"/><br/>';
 echo '<input type="submit" value="Продолжить"/></form>';
 }else{
+$_POST[num]=intval($_POST[num]); // дробное кол-во (0.5) округлялось в БД:
+// у игрока оставалось 100 из 99.5, а в лот уходила 1 штука - дюп ресурсов
 if($_POST[mycena]<=0 or $_POST[num]<=0){
 echo"Ошибка! Неправильно введённая цена или количество!";
 include($path.'inc/down.php');exit;
@@ -428,7 +430,10 @@ $req = mysql_query("SELECT * FROM `clan` WHERE `lider`='$city[clan]'");
 $clan = mysql_fetch_array($req);
 $clan[money]=$clan[money]+round(($item[mycena]/100)*4);
 
-mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$udata[clan]'");
+// налог шёл клану ПОКУПАТЕЛЯ, хотя сумма взята из казны клана-владельца
+// города: казна покупателя затиралась чужой суммой. Ниже в этом же файле
+// (строка с res) условие написано верно - через $city[clan]
+mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$city[clan]'");
 }
         
         mysql_query("DELETE FROM `bazar` WHERE `id`='$_GET[id]'");
@@ -497,7 +502,10 @@ $req = mysql_query("SELECT * FROM `clan` WHERE `lider`='$city[clan]'");
 $clan = mysql_fetch_array($req);
 $clan[money]=$clan[money]+round(($item[mycena]/100)*4);
 
-mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$udata[clan]'");
+// налог шёл клану ПОКУПАТЕЛЯ, хотя сумма взята из казны клана-владельца
+// города: казна покупателя затиралась чужой суммой. Ниже в этом же файле
+// (строка с res) условие написано верно - через $city[clan]
+mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$city[clan]'");
 }
         
         mysql_query("DELETE FROM `bazar` WHERE `id`='$_GET[id]'");
