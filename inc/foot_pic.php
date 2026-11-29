@@ -6,28 +6,32 @@ $avto_chat = mysql_num_rows(mysql_query("SELECT * FROM `chat_otv` WHERE `usr` = 
 if ($avto_chat == 0) {$chat_otvet = '4at.jpg';}else{$chat_otvet = '4at2.JPG';}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
 echo '</div></div>';
-echo '<div class="lich">
-<span style="
-border 				:1px double #af9878;
-background			: #1f1f1f;
-padding-left		: 0px;
-padding				:2% 0% 2% 0%;
-display :table;
-width :100%;
-text-align			:center;
-">';
+
+/* Нижняя панель разделов. Висит внизу экрана на каждой странице,
+   раскладка — как на макете: пять вкладок, текущая подсвечена.
+   Иконки прежние, из pic/down/, подписи добавлены. */
+
 $adres = $_SERVER['SCRIPT_NAME'];
-if($adres=="/chat.php"){$hwgm = 'height=35 width=35';}
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr>';
-echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#af9878"><a href="/?"><img src="/pic/down/menu.png" height=35 width=35 alt="Меню"/></a></td>';
-echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#af9878"><a href="/to_gorod.php?"><img src="/pic/down/c0011.jpg" height=35 width=35 alt="Город"/></a></td>';
-echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#af9878"><a href="/to_world.php?"><img src="/pic/down/okresnosti.jpg" height=35 width=35 alt="Окра"/></a></td>';
-echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#af9878"><a href="/pers.php?"><img src="/pic/down/a3.jpg" height=35 width=35 alt="Перс"/></a></td>';
-echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#af9878"><a href="/inventar.php?"><img src="/pic/down/a1.jpg" height=35 width=35 alt="Шмот"/></a></td>';
-if(!empty($udata['clan']) and $in_battle=='0'){echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#af9878"><a href="/clanroom.php?"><img src="/pic/down/klan.png" height=35 width=35 alt="Клан"/></a></td>';}
-echo '<td style="vertical-align:top;width:11%;border-right:solid;border-width:1px;color:#1f1f1f"><a href="/chat.php?"><img src="/pic/down/'.$chat_otvet.'" height=35 width=35 alt="Чат"/></a></td>';
-echo '</tr></table>';
-echo '</span></div>';
+
+$tabs = array();
+$tabs[] = array('pers.php',     '/pers.php?',      'a3.jpg',          'Герой');
+if(!empty($udata['clan']) and $in_battle=='0'){
+$tabs[] = array('clanroom.php', '/clanroom.php?',  'klan.png',        'Клан');
+}else{
+$tabs[] = array('to_world.php', '/to_world.php?',  'okresnosti.jpg',  'Окра');
+}
+$tabs[] = array('gorod.php',    '/to_gorod.php?',  'c0011.jpg',       'Город');
+$tabs[] = array('inventar.php', '/inventar.php?',  'a1.jpg',          'Сумка');
+$tabs[] = array('chat.php',     '/chat.php?',      $chat_otvet,       'Общий чат');
+
+echo '<div class="hub__tabs">';
+foreach($tabs as $t){
+$on = (strpos($adres, '/'.$t[0]) !== false) ? ' class="on"' : '';
+echo '<a'.$on.' href="'.$t[1].'">';
+echo '<b><img src="/pic/down/'.$t[2].'" height="26" width="26" alt=""/></b>';
+echo htmlspecialchars($t[3]);
+echo '</a>';
+}
+echo '</div>';
 ?>

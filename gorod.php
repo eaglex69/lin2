@@ -16,18 +16,21 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
+/* ==================================================================
+   Главная страница игры. Раскладка собрана по присланному макету:
+   строка состояния, счётчики денег, баннер события, ряд разделов,
+   сетка карточек в две колонки и нижняя панель вкладок.
+   Оформление берётся из theme/emerald.css (классы hub__*).
+   ================================================================== */
 
-
-
-
-
-
-
+$pl = isset($_GET['pl']) ? $_GET['pl'] : '';
 
 if ($udata['karma']>10) // если большая карма
 {
-echo" <center><img src='roz/karma.jpg'  width='330' height='130' alt='' style='margin-right:10px;border:1px solid #383838' class='dot'></div><hr/>";
-echo "<b><font color=#FF6A00>Стой..стой..стой... У тебя слишком большая карма, я не могу пропустить тебя в город. Иди и отмойся в окрестностьх на монстрах.</font><hr/>";
+echo "<div class=\"zagolovok\">Вход закрыт</div>";
+echo "<div class=\"menu\"><center><img src=\"roz/karma.jpg\" width=\"330\" height=\"130\" alt=\"\"/></center>";
+echo "<br/>Стой..стой..стой... У тебя слишком большая карма, я не могу пропустить тебя в город. Иди и отмойся в окрестностях на монстрах.</div>";
+echo "<div class=\"silka\"><a href=\"to_world.php?\">В окрестности</a></div>";
 
 }else{
 
@@ -36,136 +39,192 @@ $req = mysql_query("SELECT * FROM `zamok` WHERE `city` = '$udata[city]' LIMIT 1"
 
 ////////////////////////////
 $avto=mysql_num_rows($req);
+$city = array('clan'=>'not');
+$clan = array();
 if($avto==1){
 $city = mysql_fetch_array($req);
 if($city['clan']!='not'){
-echo'<div class=bt></div>';
 $req = mysql_query("SELECT * FROM `clan` WHERE `lider`='$city[clan]'");
 //////////////////
 $clan = mysql_fetch_array($req);
-echo"<font color=\"af9878\"><b><i>Город под контролем клана:</i></b> </font><a href=\"clan.php?id=$clan[id]\">$clan[name]</a>";
-echo "<br/>";
-echo "<br/>";
 }
 }
 //////////////
 $b = mysql_query("SELECT * FROM bazar WHERE `city`='$udata[city]'");
 ////////////////////////////
 $cbaz=mysql_num_rows($b);
-$req6546566 = mysql_query("SELECT `emblema` FROM `clan` WHERE `lider` = '$city[clan]'");
+$req6546566 = mysql_query("SELECT `emblema` FROM `clan` WHERE `lider` = '".$city['clan']."'");
 $wh = mysql_fetch_array($req6546566);
+$pic = '';
 if(!empty($wh['emblema'])){
-$pic = "<img src=\"/pic/clan/$wh[emblema]\" alt=\"cl\"/>";}
-////////]!='shop_z////------------------------------------	ГОРОД	------------------------------------
+$pic = "<img src=\"/pic/clan/".htmlspecialchars($wh['emblema'])."\" alt=\"cl\"/>";}
 
+/* ------ цифры для строки состояния ------------------------------- */
 
+$e0 = mysql_fetch_array(mysql_query("SELECT `exp` FROM `lvl` WHERE `lvl`='".intval($udata['lvl'])."' LIMIT 1"));
+$e1 = mysql_fetch_array(mysql_query("SELECT `exp` FROM `lvl` WHERE `lvl`='".(intval($udata['lvl'])+1)."' LIMIT 1"));
+$exp0 = isset($e0['exp']) ? (float)$e0['exp'] : 0;
+$exp1 = isset($e1['exp']) ? (float)$e1['exp'] : 0;
+if($exp1>$exp0){ $xpp = round(((float)$udata['exp']-$exp0)/($exp1-$exp0)*100); } else { $xpp = 100; }
+if($xpp<0){$xpp=0;} if($xpp>100){$xpp=100;}
 
-if($_GET['pl']!='shop_zone'){
-/*include($path.'inc/include.php');*/
+$hpp = round($udata['hp']/max(1,$udata['hpall'])*100);
+if($hpp<0){$hpp=0;} if($hpp>100){$hpp=100;}
 
-echo' <center><font color=#f4d06e><i>Город:</i><b><i> '.$udata['city'].'</i></center></b></div>';
-echo "<br/>"; 
-echo' <a href="job.php?"><center><img src="pic/gorod/Trof.png" alt=""/> Квест </font></a>';
-if($udata['klas']=="wizard"){echo' <a href="akademmag.php?"> <img src="pic/gorod/Shlem.png" alt=""/>  Акад </a>';}
-if($udata['klas']=="fighert"){echo'<a href="akademwar.php?"><img src="pic/gorod/Shlem.png" alt=""/>  Акад  </a>';}
-echo'<a href="home.php?"><img src="pic/gorod/кланс.png" alt=""/> Клан </a>';
-echo'<a href="sklad.php?"> <img src="pic/gorod/Склад.png" alt=""/> Склад </a>';
-echo'<a href="hram.php?"> <img src="pic/gorod/Загс.png" alt="">  Загс </a>';
-/*echo''.$pic.'<a href="bonus.php?">  bonus</a><br/>';*/
-$gallery =mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery`"), 0);
-echo'<a href="gallery.php?"><img src="pic/gorod/fotoa.png" alt="">  Фото </a></center>';
-if ($udata['city']=='Северный полюс') echo" <center><img src='/pic/roz/gorod.jpg'  alt='' </div>"; 
-if ($udata['city']=='Hunter Village') echo" <center><img src='/pic/town/дварвен.png'  alt='' </div>"; 
-if ($udata['city']=='Dark Elven Village') echo" <center><img src='/pic/town/даркелф.png'  alt='' </div>";  
-if ($udata['city']=='Oren Town') echo" <center><img src='/pic/town/глудио.png'  alt='' </div>"; 
-if ($udata['city']=='Orc Village') echo" <center><img src='/pic/town/орк.png'  alt='' </div>"; 
-if ($udata['city']=='Elven Village') echo" <center><img src='/pic/town/елвен.png'  alt='' </div>"; 
-if ($udata['city']=='Farm Zone') echo" <center><img src='/pic/roz/gorod.jpg' alt='' </div>"; 
-if ($udata['city']=='Rune Township') echo" <center><img src='/pic/town/рунее.png'  alt='' </div>"; 
-if ($udata['city']=='Kamael Village') echo" <center><img src='/pic/town/даркелф.png'  alt='' </div>"; 
-if ($udata['city']=='Talking Island Village') echo" <center><img src='/pic/town/хуман.png'  </div>"; 
-if ($udata['city']=='Godard Town') echo" <center><img src='/pic/town/годарт.png'  alt='' </div>"; 
-if ($udata['city']=='Gludio Village') echo" <center><img src='/pic/town/глудин.png'  alt='' </div>"; 
-if ($udata['city']=='Giran Castle Town') echo" <center><img src='/pic/town/гиран.png' alt='' </div>"; 
-if ($udata['city']=='Dwarven Village') echo" <center><img src='/pic/town/гном.png'  alt='' </div>"; 
-if ($udata['city']=='Dion Town') echo" <center><img src='/pic/town/дион.png'  alt='' </div>"; 
-if ($udata['city']=='Shtutgart Town') echo" <center><img src='/pic/town/даркелф.png'  alt='' </div>"; 
-if ($udata['city']=='Aden Castle Town') echo" <center><img src='/pic/town/аден.png'  alt='' </div>"; 
-if ($udata['city']=='Casino Royal') echo" <center><img src='/pic/roz/gorod.jpg'  alt='' style='margin-right:10px;border:1px solid #383838' class='dot'></div>"; 
-$blog =mysql_result(mysql_query("SELECT COUNT(*) FROM `blog`"), 0); 
-echo'<a href="bank.php?"><center><img src="pic/gorod/bank.png" alt=""> Банк </a>';
-echo'<a href="portal.php?"> <img src="pic/gorod/телепорт.png" alt=""> ТП </a>';
+$newmail = mysql_result(mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `read` = '1'"), 0);
+$onl     = mysql_num_rows(mysql_query("SELECT `usr` FROM `online` WHERE `laikas` > '$timeou'"));
 
-///////////////////////////////////////////////////////////////////////////////////////////////
 /////////// Сколько на арене
+$arer = 0;
 $reqav = mysql_query("SELECT * FROM `mesto` WHERE `place` = 'arena'");
-////////////////////////////
 if(mysql_num_rows($reqav)>=1)
 {
 While($arena = mysql_fetch_array($reqav))
 {
-
 $asd2 = mysql_query("SELECT laikas, usr FROM online WHERE laikas > '$timeou' and usr = '$arena[usr]'");
-$are = mysql_num_rows($asd2);
-if ($arer==1){$arer=$arer+$are;}else{$arer=$are;}
+$arer = $arer + mysql_num_rows($asd2);
 }}
-if (empty($arer)){$arer=0;}
-////////////////////////////////////////////////////////////////////////////////////////////////
 
-echo'<a href="arena.php?"> <img src="pic/gorod/пвп.png" alt=""> ПвП <font color=#ffffff></font></a>';
-echo'<a href="pitomec.php?"> <img src="pic/gorod/pitomec.png" alt=""> Пит </a>';
-echo'<a href="baf_vip.php?"> <img src="pic/gorod/baff.png" alt=""> ВИП Баф </a></center><br/>';
-$d=date('YmdHi');
-$q=mysql_query("SELECT * FROM `tot_match` WHERE `s1`='nu' and `date` > $d");
-$as=mysql_num_rows($q);
-if (empty($as)){$as=0;}
-//echo''.$pic.'<a href="/total/index.php?">  Тотализатор</a>('.$as.')<br/><br/>';
+$nick = htmlspecialchars($udata['usr']);
+$gorod = htmlspecialchars($udata['city']);
 
-//----------------------------------------------------------------------//
-echo "<br/>";
-echo "<br/>";
-echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-echo "<a href=\"gorod.php?pl=shop_zone\">Торг площадь </a>";
-echo "<a href=\"lotomy.php?\">Казино </a>";
-echo "<a href=\"to_zamok.php?\">Замок </a>"; 
-echo "<a href=\"to_world.php?\">Окра </a>"; 
-echo "<a href=\"fish.php?\">Озеро </a>";
+echo '<div class="hub">';
+
+/* ------ строка состояния ----------------------------------------- */
+
+echo '<div class="hub__top">';
+echo '<div class="hub__lvl">'.intval($udata['lvl']).'</div>';
+echo '<div class="hub__who">';
+echo '<b class="hub__name">'.$nick.'</b>';
+echo '<div class="e-bar xp"><i style="width:'.$xpp.'%"></i><b>Опыт '.$xpp.'%</b></div>';
+echo '</div>';
+echo '<a class="hub__mail" href="msg.php?" title="Почта">&#9993;'.($newmail>0 ? '<sup>'.intval($newmail).'</sup>' : '').'</a>';
+echo '</div>';
+
+echo '<div class="hub__chips">';
+echo '<div class="hub__chip">&#9876; '.number_format($udata['patt'], 0, ',', ' ').'</div>';
+echo '<div class="hub__chip">&#128737; '.number_format($udata['pdef'], 0, ',', ' ').'</div>';
+echo '<div class="hub__chip">&#10084; '.number_format($udata['hp'], 0, ',', ' ').'</div>';
+echo '</div>';
+
+/* ------ деньги ---------------------------------------------------- */
+
+echo '<div class="hub__money">';
+echo '<span>&#128176; '.number_format($udata['money'], 0, ',', ' ').'</span>';
+echo '<a href="bank.php?" class="plus" title="Банк">+</a>';
+echo '<span>&#9679; '.number_format($udata['gold'], 0, ',', ' ').'</span>';
+echo '<span class="mi">&#128100; '.intval($onl).'</span>';
+echo '</div>';
+
+/* ------ баннер: осада замка -------------------------------------- */
+
+echo '<input type="checkbox" id="hub-x" class="hub__x"/>';
+echo '<div class="hub__banner">';
+echo '<label for="hub-x" class="cl" title="Скрыть">&#215;</label>';
+echo '<h3>Осада замка</h3>';
+if(!empty($clan['name'])){
+echo '<p>'.$pic.' Город под контролем клана <b>'.htmlspecialchars($clan['name']).'</b></p>';
+}else{
+echo '<p>Замок свободен. Врата открыты для штурма!</p>';
+}
+echo '<div class="e-bar hp"><i style="width:'.$hpp.'%"></i><b>HP '.number_format($udata['hp'], 0, ',', ' ').' / '.number_format($udata['hpall'], 0, ',', ' ').'</b></div>';
+echo '<a class="go" href="to_zamok.php?">АТАКА</a>';
+echo '</div>';
+
+/* ------ ряд разделов ---------------------------------------------- */
+
+echo '<div class="hub__icons">';
+echo '<a href="job.php?"><b>&#128220;</b>Задачи</a>';
+echo '<a href="index.php?mod=news"><b>&#128226;</b>События</a>';
+echo '<a href="rating.php?"><b>&#127942;</b>Рейтинг</a>';
+echo '<a href="pitomec.php?"><b>&#128062;</b>Питомник</a>';
+echo '<a href="inventar.php?"><b>&#127890;</b>Коллекция</a>';
+echo '</div>';
+
+if($pl!='shop_zone'){
+
+/* ================= Поля сражений ================================== */
+
+echo '<div class="hub__sec">Поля Сражений</div>';
+echo '<div class="hub__cards">';
+
+echo '<a class="hub__card" href="to_world.php?"><span class="tag">Охота</span><b>Окрестности</b><i>Монстры и добыча</i></a>';
+echo '<a class="hub__card hot" href="arena.php?"><span class="tag">ПвП</span>'.($arer>0 ? '<span class="num">'.intval($arer).'</span>' : '').'<b>Арена Крови</b><i>Бои между игроками</i></a>';
+echo '<a class="hub__card" href="to_zamok.php?"><span class="tag">Осада</span><b>Замок</b><i>'.(!empty($clan['name']) ? htmlspecialchars($clan['name']) : 'Свободен').'</i></a>';
+echo '<a class="hub__card" href="job.php?"><span class="tag">Квест</span><b>Задания</b><i>Награда за работу</i></a>';
+if($udata['klas']=="wizard"){
+echo '<a class="hub__card" href="akademmag.php?"><span class="tag">Магия</span><b>Академия</b><i>Обучение заклинаниям</i></a>';}
+if($udata['klas']=="fighert"){
+echo '<a class="hub__card" href="akademwar.php?"><span class="tag">Бой</span><b>Академия</b><i>Обучение приёмам</i></a>';}
+echo '<a class="hub__card" href="fish.php?"><span class="tag">Отдых</span><b>Озеро</b><i>Рыбалка</i></a>';
+
+echo '</div>';
+
+/* ================= Город и торговля =============================== */
+
+echo '<div class="hub__sec">Город и Торговля</div>';
+echo '<div class="hub__cards">';
+
+echo '<a class="hub__card wide" href="gorod.php?pl=shop_zone"><span class="tag">Рынок</span>'.($cbaz>0 ? '<span class="num">'.intval($cbaz).'</span>' : '').'<b>Торговая площадь</b><i>Магазины, базар, лавки</i></a>';
+echo '<a class="hub__card" href="bank.php?"><span class="tag">Финансы</span><b>Банк</b><i>Вклад и перевод</i></a>';
+echo '<a class="hub__card" href="sklad.php?"><span class="tag">Хранение</span><b>Склад</b><i>Личные вещи</i></a>';
+echo '<a class="hub__card" href="home.php?"><span class="tag">Клан</span><b>Кланхолл</b><i>Свои и союзники</i></a>';
+echo '<a class="hub__card" href="hram.php?"><span class="tag">Храм</span><b>Загс</b><i>Брак и обряды</i></a>';
+echo '<a class="hub__card" href="portal.php?"><span class="tag">Дорога</span><b>Телепорт</b><i>Переход в другой город</i></a>';
+echo '<a class="hub__card" href="baf_vip.php?"><span class="tag">Усиление</span><b>ВИП Баф</b><i>Временные бонусы</i></a>';
+echo '<a class="hub__card" href="lotomy.php?"><span class="tag">Азарт</span><b>Казино</b><i>Ставка и удача</i></a>';
+echo '<a class="hub__card" href="gallery.php?"><span class="tag">Галерея</span><b>Фото</b><i>Снимки игроков</i></a>';
+
+echo '</div>';
+
+/* ------ картинка города ------------------------------------------- */
+
+$towns = array(
+'Северный полюс'         => '/pic/roz/gorod.jpg',
+'Hunter Village'         => '/pic/town/дварвен.png',
+'Dark Elven Village'     => '/pic/town/даркелф.png',
+'Oren Town'              => '/pic/town/глудио.png',
+'Orc Village'            => '/pic/town/орк.png',
+'Elven Village'          => '/pic/town/елвен.png',
+'Farm Zone'              => '/pic/roz/gorod.jpg',
+'Rune Township'          => '/pic/town/рунее.png',
+'Kamael Village'         => '/pic/town/даркелф.png',
+'Talking Island Village' => '/pic/town/хуман.png',
+'Godard Town'            => '/pic/town/годарт.png',
+'Gludio Village'         => '/pic/town/глудин.png',
+'Giran Castle Town'      => '/pic/town/гиран.png',
+'Dwarven Village'        => '/pic/town/гном.png',
+'Dion Town'              => '/pic/town/дион.png',
+'Shtutgart Town'         => '/pic/town/даркелф.png',
+'Aden Castle Town'       => '/pic/town/аден.png',
+'Casino Royal'           => '/pic/roz/gorod.jpg',
+);
+echo '<div class="hub__sec">'.$gorod.'</div>';
+if(isset($towns[$udata['city']])){
+echo '<div class="hub__town"><img src="'.htmlspecialchars($towns[$udata['city']]).'" alt=""/></div>';
+}
+
 }else{
 
-echo'<font color=#f4d06e><i>Торговая площадь города:</i><b><i> '.$udata['city'].' </b></i></div>';
-echo "<br/>";
-echo' <center><a href="shop_lux.php?"><img src="pic/gorod/magaz.png" alt=""> Люкс Магазин</font></a>';
-echo' <a href="shop_vip.php?"><img src="pic/gorod/magaz.png" alt=""> VIP Shop</a>';
-echo' <a href="shop_gold.php?"><img src="pic/gorod/magaz.png" alt=""> Gold Bar</a>';
-echo' <a href="shopsoul.php?"><img src="pic/gorod/soul.png" alt=""> SoulShots</a>';
-echo'<center> <img src="pic/gorod/torg3.png" alt=""></center>';
-echo' <a href="bazar_vip.php?"><img src="pic/gorod/magaz.png" alt=""> Базар Шмота</a>';
-$cbazvip = mysql_num_rows(mysql_query("SELECT * FROM `bazar_vip` WHERE city = '$udata[city]'"));
+/* ================= Торговая площадь =============================== */
 
-$cbazwmr = mysql_num_rows(mysql_query("SELECT * FROM `bazar_wmr` WHERE `usr`!='$log'"));
-$cbazwmrvi = mysql_num_rows(mysql_query("SELECT * FROM `bazar_wmr` WHERE `usr`='$log'"));
-$count_res = mysql_result(mysql_query("SELECT COUNT(*) FROM `sell_res` WHERE `city` = '".$udata['city']."' AND `pers_id` != '".$active."'"),0);
-echo' <a href="shop.php?"><img src="pic/gorod/magaz.png" alt=""> Магазин шмота</a>';
-echo' <a href="col_bonus.php?"><img src="pic/gorod/npc.png" alt=""> NPC </font></a></center><br/><br/>';
+echo '<div class="hub__sec">Торговая площадь</div>';
+echo '<div class="hub__cards">';
 
-echo "<br/>";
-echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-echo "<a href=\"gorod.php?\">Центр города </a>"; 
-echo' <a href="to_zamok.php?">  Замок</a><br/>';
+echo '<a class="hub__card" href="shop.php?"><span class="tag">Лавка</span><b>Магазин шмота</b><i>Оружие и броня</i></a>';
+echo '<a class="hub__card" href="shop_lux.php?"><span class="tag">Люкс</span><b>Люкс Магазин</b><i>Редкие вещи</i></a>';
+echo '<a class="hub__card" href="shop_vip.php?"><span class="tag">VIP</span><b>VIP Shop</b><i>За донат</i></a>';
+echo '<a class="hub__card" href="shop_gold.php?"><span class="tag">Слитки</span><b>Gold Bar</b><i>Обмен валюты</i></a>';
+echo '<a class="hub__card" href="shopsoul.php?"><span class="tag">Расход</span><b>SoulShots</b><i>Заряды для оружия</i></a>';
+echo '<a class="hub__card" href="bazar_vip.php?"><span class="tag">Базар</span><b>Базар шмота</b><i>Торг между игроками</i></a>';
+echo '<a class="hub__card" href="col_bonus.php?"><span class="tag">NPC</span><b>Коллекционер</b><i>Обмен ресурсов</i></a>';
+echo '<a class="hub__card wide" href="gorod.php?"><span class="tag">Назад</span><b>Центр города</b><i>Вернуться на площадь</i></a>';
+
+echo '</div>';
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
+echo '</div>';
 
 ////////////////////////
 }

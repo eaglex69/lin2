@@ -345,8 +345,14 @@ break;
 }
 include($path.'inc/end.php');
 }else{
-if($_GET['mod']=='exit'){
+if(isset($_GET['mod']) && $_GET['mod']=='exit'){
 $header=TRUE;
+}
+/* Главная страница игры — город. Игрок, зашедший на index.php без
+   раздела, сразу попадает в городской хаб (gorod.php). */
+if(!isset($_GET['mod']) || $_GET['mod']===''){
+header('Location: gorod.php');
+exit;
 }
 include($path.'inc/head.php');
 include($path.'inc/zag.php');

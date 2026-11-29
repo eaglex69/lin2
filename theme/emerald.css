@@ -1,0 +1,554 @@
+/* ==================================================================
+   Тема «Emerald» — тёмно-оливковые панели в золотой оправе,
+   зелёные и янтарные кнопки. Собрана из присланного набора,
+   спрайты в theme/g/, края нарезаны под border-image.
+
+   Грузится ПОСЛЕ theme/osn.css и перебивает его правила.
+   Здесь же перекрашиваются 1611 тегов <font color> движка.
+   ================================================================== */
+
+:root{
+  --e-bg:        #1a1a17;
+  --e-panel:     #3c3a30;
+  --e-panel-dk:  #2b2a23;
+  --e-gold:      #e9c877;
+  --e-gold-lt:   #fff0bd;
+  --e-gold-dk:   #9a7735;
+  --e-ink:       #efe6cf;
+  --e-ink-soft:  #b8ae95;
+  --e-green:     #2f8b23;
+  --e-green-lt:  #56c23f;
+  --e-amber:     #d9a81a;
+  --e-red:       #b8352a;
+  --e-blue:      #2f8fd0;
+}
+
+/* ------------------------------------------------------------------
+   Основа. Игра должна стоять по центру окна: в osn.css для этого
+   есть margin:0 auto при max-width 540px, и обнулять margin нельзя —
+   именно из-за этого страница прижималась к левому краю.
+   ------------------------------------------------------------------ */
+
+html{
+  background: #121210;
+  background-image:
+    radial-gradient(90% 60% at 50% 0%, rgba(60,58,48,.55), rgba(0,0,0,0) 70%);
+  background-attachment: fixed;
+}
+
+body{
+  margin: 0 auto;          /* центрирование, не трогать */
+  padding: 0;
+  max-width: 540px;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--e-ink);
+  background: #1a1a17;
+  box-shadow: 0 0 40px rgba(0,0,0,.7);
+  padding-bottom: 58px;    /* место под нижнюю панель разделов */
+}
+
+img{ max-width: 100%; height: auto; border: 0; }
+td, .centertd, .menu, .dot, .block{ overflow-wrap: break-word; word-wrap: break-word; }
+
+a{ color: var(--e-gold); text-decoration: none; }
+a:hover{ color: var(--e-gold-lt); }
+
+hr{
+  width: 100%;
+  border: 0; height: 3px; margin: 9px 0;
+  background: linear-gradient(to right,
+    rgba(154,119,53,0), rgba(154,119,53,.9) 20%, rgba(233,200,119,.9) 50%,
+    rgba(154,119,53,.9) 80%, rgba(154,119,53,0));
+}
+
+/* ------------------------------------------------------------------
+   Каркас движка. Размеры ячеек задаёт сам движок (width="19",
+   height="48"), здесь только фон, иначе колонки таблицы разъезжаются.
+   ------------------------------------------------------------------ */
+
+.centertd{
+  background: var(--e-panel-dk) url(g/panel.png) repeat;
+  background-size: 100% auto;
+  padding: 8px 9px 12px;
+}
+.t1, .bb{ background: #2b2a23; }
+.l, .r{ background: #2b2a23; }
+.lt1, .rt1, .lb, .rb{ background: #2b2a23; }
+.tc{
+  background: none;
+  color: var(--e-gold);
+  text-align: center;
+  font-weight: bold;
+  text-shadow: 0 1px 2px #000;
+}
+.tc a, .tc b, .tc font{ color: var(--e-gold) !important; }
+
+.gameBorder{ border: 0; background: none; margin: 0; padding: 0; }
+.fon{ background: none; padding: 0; }
+
+/* ------------------------------------------------------------------
+   Блоки
+   ------------------------------------------------------------------ */
+
+.menu, .dot, .block, .inf, .stat, .razdel, .obj, .news, .reclama, .info, .head{
+  margin: 7px 0;
+  padding: 10px 12px;
+  color: var(--e-ink);
+  background: linear-gradient(to bottom, #444236, #332f27);
+  border: 2px solid var(--e-gold-dk);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(233,200,119,.22),
+    inset 0 2px 12px rgba(0,0,0,.35),
+    0 2px 6px rgba(0,0,0,.5);
+}
+.head{ height: auto; min-height: 0; text-align: center; }
+.info{ margin: 4px 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.inf{ height: auto; }
+.event{
+  margin: 6px 0; padding: 6px 2px;
+  border-top: 1px dotted rgba(233,200,119,.3);
+  border-bottom: 1px dotted rgba(233,200,119,.3);
+}
+.lich{ margin: 6px 0; text-align: center; }
+
+/* заголовок раздела — резная плашка из набора */
+.zagolovok, .zag, .title, .e-head{
+  display: block;
+  margin: 10px 0 7px;
+  padding: 10px 30px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--e-gold);
+  text-shadow: 0 1px 2px #000;
+  border: 12px solid transparent;
+  border-image: url(g/plaque.png) 20 56 20 56 fill stretch;
+}
+
+/* ------------------------------------------------------------------
+   Кнопки: зелёная пилюля из набора, янтарная — для главного действия
+   ------------------------------------------------------------------ */
+
+.silka a, .adm a, .admin a, .down a, .down2 a, .inoy a, .pic a, a.e-btn,
+input[type=submit], input[type=button], input[type=reset],
+button, .button, .button_medium, .button_medium2, .button_medium3,
+.button_medium4, .btn, .btn2, .btn3{
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 5px 0;
+  padding: 7px 18px;
+  box-sizing: border-box;
+  text-align: center;
+  text-indent: 0;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: #fff8e0;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75);
+  cursor: pointer;
+  background: none;
+  background-image: none;
+  background-color: transparent;
+  border: 0;
+  border-width: 8px 16px;
+  border-style: solid;
+  border-image: url(g/btn_sell.png) 9 22 9 22 fill stretch;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: filter .15s;
+}
+input[type=submit], input[type=button], input[type=reset],
+button, .button, .btn, .btn2, .btn3{ display: inline-block; }
+
+.silka a:hover, .adm a:hover, .admin a:hover, .inoy a:hover, .pic a:hover,
+input[type=submit]:hover, button:hover, a.e-btn:hover{
+  filter: brightness(1.14);
+  color: #fff;
+  background: none;
+  text-indent: 0;
+}
+.silka a:active, button:active, input[type=submit]:active{ filter: brightness(.9); }
+
+/* янтарная кнопка */
+a.e-btn.amber, .btn3, input.amber[type=submit], button.amber{
+  border-image: url(g/btn_buy.png) 9 22 9 22 fill stretch;
+  color: #3a2706;
+  text-shadow: 0 1px 0 rgba(255,245,200,.5);
+}
+
+/* В osn.css эти кнопки заданы как a.button_medium / input.button_medium
+   с жёсткой шириной и картинкой-подложкой. Голый класс их не перебьёт
+   по весу селектора, поэтому повторяем ту же форму записи. */
+a.button_medium,  input.button_medium,
+a.button_medium2, input.button_medium2,
+a.button_medium3, input.button_medium3,
+a.button_medium4, input.button_medium4{
+  width: auto;
+  height: auto;
+  min-width: 0;
+  background-image: none;
+  background-color: transparent;
+  text-indent: 0;
+}
+
+.adm, .silka, .inoy, .admin, .down, .down2{ text-indent: 0; }
+
+.silka img, .inoy img, .pic img{ vertical-align: middle; margin-right: 5px; }
+
+/* ------------------------------------------------------------------
+   Поля ввода
+   ------------------------------------------------------------------ */
+
+input, select, textarea{
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 13px;
+  color: var(--e-ink);
+  max-width: 100%;
+  box-sizing: border-box;
+  background: none;
+  background-color: transparent;
+  border-style: solid;
+  border-width: 9px 12px;
+  border-image: url(g/field.png) 12 26 12 26 fill stretch;
+  border-radius: 0;
+  padding: 1px 3px;
+}
+input.text, input#captcha, input.txt{ width: 100%; margin: 3px 0 6px; }
+textarea{ width: 100%; min-height: 84px; }
+select{
+  height: auto; width: 100%; margin: 3px 0 6px; padding: 7px 6px;
+  color: var(--e-ink);
+  background-color: #2b2a23;
+  border: 2px solid var(--e-gold-dk);
+  border-image: none;
+}
+input[type=checkbox], input[type=radio]{
+  width: auto; border: 0; border-image: none; padding: 0;
+  background: none; vertical-align: middle;
+}
+input:focus, select:focus, textarea:focus{
+  outline: 0; filter: brightness(1.1);
+  box-shadow: 0 0 9px rgba(233,200,119,.45);
+}
+
+/* ------------------------------------------------------------------
+   Строки чата и логов
+   ------------------------------------------------------------------ */
+
+.chat, .chat2, .chattext, .logtext, .pkboy, .paty, .opis, .sms{
+  margin: 4px 0; padding: 6px 9px;
+  background: rgba(0,0,0,.22);
+  border-left: 3px solid var(--e-gold-dk);
+  border-radius: 2px;
+}
+.logtext{ border-left-color: var(--e-green); }
+.pkboy{ border-left-color: var(--e-red); background: rgba(184,53,42,.14); }
+.paty{ border-left-color: var(--e-blue); }
+
+/* полосы */
+.e-bar{
+  position: relative; height: 18px; margin: 4px 0;
+  background: #1c1b16;
+  border: 1px solid var(--e-gold-dk);
+  border-radius: 3px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.7);
+  overflow: hidden;
+}
+.e-bar i{
+  display: block; height: 100%;
+  background: linear-gradient(to bottom, #6fd957, #2f8b23 55%, #1d6416);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+.e-bar.mp i{ background: linear-gradient(to bottom, #63c3f0, #2f8fd0 55%, #1b5f8f); }
+.e-bar.hp i{ background: linear-gradient(to bottom, #e2604f, #b8352a 55%, #7e1f16); }
+.e-bar.xp i{ background: linear-gradient(to bottom, #f2d473, #d9a81a 55%, #96720c); }
+.e-bar b{
+  position: absolute; inset: 0;
+  font-size: 11px; line-height: 18px; text-align: center;
+  color: #fff; text-shadow: 0 1px 2px #000;
+}
+
+/* ячейка предмета */
+.e-slot, .s-slot{
+  position: relative; display: inline-block;
+  width: 46px; height: 46px; margin: 2px; vertical-align: middle;
+  background: url(g/slot.png) no-repeat center / 100% 100%;
+}
+.e-slot img, .s-slot img{
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%,-50%); max-width: 70%; max-height: 70%;
+}
+.e-slot .n, .s-slot .n{
+  position: absolute; right: 3px; bottom: 1px;
+  font-size: 10px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000;
+}
+
+.foot{
+  margin-top: 10px; padding: 8px 6px;
+  text-align: center; font-size: 11.5px;
+  color: var(--e-ink-soft);
+  border: 0; border-top: 2px solid rgba(154,119,53,.4);
+}
+
+.navig a, .navig b, .str a, .str b{
+  display: inline-block; min-width: 17px;
+  margin: 2px 1px; padding: 3px 7px;
+  border: 1px solid var(--e-gold-dk); border-radius: 2px;
+  background: rgba(0,0,0,.25); color: var(--e-gold);
+}
+.navig b, .str b{ background: var(--e-green); color: #fff; }
+
+/* ==================================================================
+   Главная страница — город. Раскладка по второму макету.
+   ================================================================== */
+
+.hub{ margin: 0; }
+
+/* верхняя полоса: уровень, опыт, боевые цифры */
+.hub__top{
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(to bottom, #3b3930, #26251f);
+  border: 2px solid var(--e-gold-dk);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(233,200,119,.18);
+}
+.hub__lvl{
+  flex: 0 0 auto;
+  width: 44px; height: 44px; line-height: 40px;
+  text-align: center; font-size: 17px; font-weight: bold;
+  color: var(--e-gold-lt);
+  background: radial-gradient(circle at 50% 35%, #4a4637, #221f18);
+  border: 2px solid var(--e-gold);
+  border-radius: 50%;
+  text-shadow: 0 1px 3px #000;
+}
+.hub__who{ flex: 1 1 auto; min-width: 0; }
+.hub__name{
+  display: block; font-weight: bold; font-size: 14px;
+  color: var(--e-gold); text-shadow: 0 1px 2px #000;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hub__mail{
+  flex: 0 0 auto;
+  display: block; width: 42px; height: 38px; line-height: 36px;
+  text-align: center; font-size: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--e-gold-dk);
+  background: linear-gradient(to bottom, #454236, #2a2821);
+}
+
+/* три боевые цифры */
+.hub__chips{ display: flex; gap: 5px; margin-top: 5px; }
+.hub__chip{
+  flex: 1 1 0; min-width: 0;
+  padding: 4px 6px;
+  text-align: center; font-size: 11.5px; font-weight: bold;
+  color: var(--e-ink);
+  background: rgba(0,0,0,.33);
+  border: 1px solid rgba(233,200,119,.25);
+  border-radius: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* строка с деньгами */
+.hub__money{
+  display: flex; align-items: center; gap: 7px;
+  margin: 7px 0;
+  padding: 6px 8px;
+  background: rgba(0,0,0,.28);
+  border: 1px solid rgba(233,200,119,.2);
+  border-radius: 20px;
+  font-size: 12px; font-weight: bold;
+}
+.hub__money span{ color: var(--e-gold); }
+.hub__money .mi{ margin-left: auto; }
+
+.hub__mail sup{
+  position: relative; top: -8px; left: 1px;
+  padding: 1px 4px; font-size: 9px;
+  color: #fff; background: var(--e-red); border-radius: 8px;
+}
+.hub__money .plus{
+  display: inline-block; width: 17px; height: 17px; line-height: 15px;
+  text-align: center; font-size: 13px;
+  color: #3a2706; background: var(--e-amber);
+  border-radius: 50%;
+}
+
+/* баннер события; крестик прячет его без скриптов */
+.hub__x{ display: none; }
+.hub__x:checked + .hub__banner{ display: none; }
+.hub__banner .cl{
+  position: absolute; right: 6px; top: 4px;
+  width: 18px; height: 18px; line-height: 16px;
+  text-align: center; font-size: 14px;
+  color: var(--e-ink-soft); cursor: pointer;
+  border: 1px solid rgba(233,200,119,.3); border-radius: 50%;
+}
+.hub__banner .cl:hover{ color: var(--e-gold); border-color: var(--e-gold); }
+.hub__banner{
+  position: relative;
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: linear-gradient(to right, #43342c, #2c2420);
+  border: 2px solid var(--e-gold-dk);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(233,200,119,.18);
+}
+.hub__banner h3{
+  margin: 0 0 2px; font-size: 13px; letter-spacing: 1px;
+  color: var(--e-gold); text-transform: uppercase;
+}
+.hub__banner p{ margin: 0; font-size: 11.5px; color: var(--e-ink-soft); }
+.hub__banner .go{
+  display: inline-block; margin-top: 7px;
+  padding: 6px 16px;
+  border: 0; border-width: 8px 16px; border-style: solid;
+  border-image: url(g/btn_buy.png) 9 22 9 22 fill stretch;
+  color: #3a2706; font-weight: bold; font-size: 12px;
+}
+
+/* ряд круглых разделов */
+.hub__icons{ display: flex; gap: 5px; margin: 8px 0; }
+.hub__icons a{
+  flex: 1 1 0; min-width: 0;
+  padding: 8px 2px 6px;
+  text-align: center; font-size: 10.5px;
+  color: var(--e-ink);
+  background: linear-gradient(to bottom, #3e3b31, #2a2821);
+  border: 1px solid var(--e-gold-dk);
+  border-radius: 5px;
+}
+.hub__icons a:hover{ filter: brightness(1.2); }
+.hub__icons b{
+  display: block; font-size: 19px; line-height: 1.2; margin-bottom: 2px;
+}
+
+/* подпись раздела */
+.hub__sec{
+  margin: 14px 0 8px;
+  text-align: center; font-size: 13px; letter-spacing: 1.5px;
+  color: var(--e-gold);
+  text-shadow: 0 1px 2px #000;
+}
+.hub__sec::before, .hub__sec::after{
+  content: " · "; color: var(--e-gold-dk);
+}
+
+/* карточки разделов в две колонки */
+.hub__cards{ display: flex; flex-wrap: wrap; gap: 7px; }
+.hub__card{
+  position: relative;
+  flex: 1 1 calc(50% - 7px);
+  min-width: 128px;
+  box-sizing: border-box;
+  min-height: 78px;
+  padding: 9px 10px 10px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(to bottom, rgba(58,55,45,.95), rgba(26,25,20,.98));
+  border: 2px solid var(--e-gold-dk);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(233,200,119,.15);
+  color: var(--e-ink);
+}
+.hub__card:hover{ border-color: var(--e-gold); filter: brightness(1.1); }
+.hub__card .tag{
+  position: absolute; left: 7px; top: 6px;
+  padding: 2px 7px;
+  font-size: 9px; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--e-ink-soft);
+  background: rgba(0,0,0,.6);
+  border: 1px solid rgba(233,200,119,.25);
+  border-radius: 3px;
+}
+.hub__card .num{
+  position: absolute; right: 7px; top: 6px;
+  padding: 2px 7px; font-size: 10px; font-weight: bold;
+  color: #3a2706; background: var(--e-amber); border-radius: 3px;
+}
+.hub__card b{
+  display: block; font-size: 14px; color: var(--e-gold);
+  text-shadow: 0 1px 2px #000;
+}
+.hub__card i{ font-style: normal; font-size: 11px; color: var(--e-ink-soft); }
+.hub__card.wide{ flex: 1 1 100%; }
+.hub__card.hot{ border-color: var(--e-red); }
+.hub__card.hot b{ color: #f09a8e; }
+
+/* картинка города */
+.hub__town{
+  margin: 6px 0;
+  padding: 5px;
+  text-align: center;
+  background: rgba(0,0,0,.25);
+  border: 2px solid var(--e-gold-dk);
+  border-radius: 5px;
+}
+.hub__town img{ display: block; width: 100%; border-radius: 3px; }
+
+/* нижняя панель вкладок */
+.hub__tabs{
+  position: fixed; left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  display: flex;
+  max-width: 540px; margin: 0 auto;
+  background: linear-gradient(to bottom, #2e2c24, #1b1a15);
+  border-top: 2px solid var(--e-gold-dk);
+  box-shadow: 0 -4px 14px rgba(0,0,0,.6);
+}
+.hub__tabs a{
+  flex: 1 1 0;
+  padding: 7px 2px 6px;
+  text-align: center; font-size: 10px;
+  color: var(--e-ink-soft);
+  border-right: 1px solid rgba(0,0,0,.4);
+}
+.hub__tabs a:last-child{ border-right: 0; }
+.hub__tabs a b{ display: block; font-size: 18px; line-height: 1.2; }
+.hub__tabs a b img{
+  display: block; width: 26px; height: 26px; margin: 0 auto 2px;
+  border-radius: 4px; opacity: .72;
+}
+.hub__tabs a.on b img{ opacity: 1; }
+.hub__tabs a.on{
+  color: var(--e-gold);
+  background: linear-gradient(to bottom, rgba(233,200,119,.18), rgba(233,200,119,0));
+  box-shadow: inset 0 2px 0 var(--e-gold);
+}
+
+/* ------------------------------------------------------------------
+   Перекраска старых цветов <font color> под тёмную тему
+   ------------------------------------------------------------------ */
+
+font[color="#f4d06e"], font[color="#F4D06E"], font[color="#ffcc00"]{ color: var(--e-gold) !important; }
+font[color="#ffffcc"], font[color="#FFFFCC"], font[color="#ffffff"],
+font[color="#FFFFFF"], font[color="white"], font[color="#fff"]{ color: var(--e-ink) !important; }
+font[color="#af9878"], font[color="#AF9878"], font[color="grey"], font[color="gray"],
+font[color="silver"], font[color="#a0a0a0"], font[color="#c2b6b2"]{ color: var(--e-ink-soft) !important; }
+font[color="red"], font[color="#ff0000"], font[color="#ff4040"],
+font[color="#9e0000"], font[color="#e12222"]{ color: #f0705f !important; }
+font[color="lime"], font[color="green"], font[color="#00ff00"],
+font[color="#007f46"], font[color="#6fcd72"], font[color="#47ba82"]{ color: #79d45f !important; }
+font[color="orange"], font[color="#ff6a00"], font[color="#fbb511"]{ color: #f0b43c !important; }
+font[color="blue"], font[color="#547ef4"], font[color="#0026ff"]{ color: #6fb6e8 !important; }
+
+.silka a font, .adm a font, .inoy a font, .pic a font,
+.zagolovok font, .tc font, button font{ color: #fff8e0 !important; }
+
+/* ------------------------------------------------------------------
+   Узкие экраны
+   ------------------------------------------------------------------ */
+
+@media (max-width: 380px){
+  .hub__chip{ font-size: 10.5px; padding: 4px 3px; }
+  .hub__icons a{ font-size: 9.5px; }
+  .hub__card{ min-width: 118px; min-height: 70px; }
+  .hub__card b{ font-size: 13px; }
+}

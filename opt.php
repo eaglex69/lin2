@@ -94,29 +94,20 @@ echo '<hr/><form action="opt.php?mod=save" method="post">';
 
 echo " Выбор темы:<br/>";
 
-if (empty($user['theme']) or $user['theme']=='style'){
-echo"<select name=\"theme\">
-<option value=\"style\">Измененная</option>
-<option value=\"osn\">Основная</option>
-<option value=\"wml\">WML</option>
-</select>";
+/* Список тем движка. Файл лежит в theme/<ключ>.css */
+$themes = array(
+'emerald' => 'Изумруд (новая)',
+'sphere'  => 'Пергамент',
+'quest'   => 'Квест',
+'osn'     => 'Основная',
+);
+$cur = isset($user['theme']) ? $user['theme'] : '';
+if (!isset($themes[$cur])) { $cur = 'emerald'; }
+echo "<select name=\"theme\">";
+foreach ($themes as $k => $n) {
+echo '<option value="'.$k.'"'.($k==$cur ? ' selected="selected"' : '').'>'.$n.'</option>';
 }
-
-if ($user['theme']=='osn'){
-echo"<select name=\"theme\">
-<option value=\"osn\">Основная</option>
-<option value=\"style\">Измененная</option>
-<option value=\"wml\">WML</option>
-</select>";
-}
-
-if ($user['theme']=='wml'){
-echo"<select name=\"theme\">
-<option value=\"wml\">WML</option>
-<option value=\"osn\">Основная</option>
-<option value=\"style\">Измененная</option>
-</select>";
-}
+echo "</select>";
 
 
 
