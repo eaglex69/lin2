@@ -119,6 +119,26 @@ $INDEXES = array(
     array('komentarai', 'ix_komentarai_nick', array('nick')),
     array('zakaz_col_wm', 'ix_zakaz_col_wm_usr', array('usr')),
     array('mdrop', 'ix_mdrop_lat_name', array('lat_name')),
+
+    /* Горячие места, найденные при разборе медленных страниц.
+       Лог боя читается на каждый удар и сортируется по id; чистка
+       мобов и боёв идёт по status/hp и по времени; откаты умений
+       выбираются по времени. Без этих индексов база каждый раз
+       перебирает таблицы целиком. */
+    array('log', 'ix_log_usr_place_id', array('usr', 'place', 'id')),
+    array('mag', 'ix_mag_usr_time', array('usr', 'time')),
+    array('mobs', 'ix_mobs_status_hp', array('status', 'hp')),
+    array('mobs', 'ix_mobs_okra_status', array('okra', 'status')),
+    array('tmp', 'ix_tmp_mob', array('mob')),
+    array('tmp', 'ix_tmp_ltime', array('ltime')),
+    array('vip', 'ix_vip_time', array('time')),
+    array('anti_pk', 'ix_anti_pk_time', array('time')),
+    array('job_mob', 'ix_job_mob_data', array('data')),
+    array('job_fish', 'ix_job_fish_data', array('data')),
+    array('job_pvp', 'ix_job_pvp_data', array('data')),
+    array('job_col', 'ix_job_col_data', array('data')),
+    array('paty', 'ix_paty_act', array('act', 'act2')),
+    array('item', 'ix_item_time', array('time')),
     array('shop', 'ix_shop_tip', array('tip')),
     array('shop', 'ix_shop_nlvl', array('nlvl')),
     array('shop_lux', 'ix_shop_lux_tip', array('tip')),

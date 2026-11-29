@@ -39,12 +39,39 @@ $udar=$_GET['udar'];
    ajax отдаём состояние боя и то, что успел напечатать движок. */
 function boi_konec($konec = 'go')
 {
-	global $ajax, $log, $m, $path;
+	global $ajax, $log, $m, $path, $mob, $udata, $pit, $ass, $a, $usr, $p, $pas;
 
 	if (!$ajax) {
-		if ($konec === 'go') { header("Location: battle.php?", false); exit; }
+		if ($konec === 'go')   { header("Location: battle.php?", false); exit; }
+		if ($konec === 'uhod') { header("Location: okrestnosti.php?", false); exit; }
 		include($path.'inc/down.php');
 		exit;
+	}
+
+	/* Раньше после удара движок делал переход на battle.php, страница
+	   собиралась заново и вызывала lose() и win() - именно там
+	   начисляются опыт, адена и дроп. В режиме ajax перехода нет, и
+	   награда за убитого монстра пропадала. Прогоняем те же проверки
+	   сами, на свежих данных. */
+	if ($konec === 'go' && empty($GLOBALS['boi_itogi'])) {
+		$GLOBALS['boi_itogi'] = 1;
+
+		$svezh = mysql_fetch_array(mysql_query("SELECT * FROM `mobs` WHERE `id` = '$m[mob]' LIMIT 1"));
+		if (is_array($svezh)) {
+			/* exp и money наверху уже домножены на рейты, вип и уровень -
+			   в свежей строке их нет, переносим обратно */
+			$svezh['exp']   = $mob['exp'];
+			$svezh['money'] = $mob['money'];
+			$mob = $svezh;
+		}
+		$svu = mysql_fetch_array(mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' LIMIT 1"));
+		if (is_array($svu)) { $udata = $svu; }
+		$svp = mysql_fetch_array(mysql_query("SELECT * FROM `pit` WHERE `usr` = '$log' and `status` = 'on' LIMIT 1"));
+		if (is_array($svp)) { $pit = $svp; }
+
+		timer($log);
+		lose($log, $pas, $m, $pit, $ass, $a, $mob, $udata);
+		win($log, $pas, $m, $mob, $ass, $pit, $a, $udata, $usr, $p);
 	}
 
 	/* Буферов может быть несколько (внешний завели мы, внутренние -
@@ -63,8 +90,19 @@ function boi_konec($konec = 'go')
 		$stroki[] = array('id' => intval($l['id']), 'kto' => $l['kto'], 'text' => $l['text']);
 	}
 
+	/* сколько секунд ещё стынет каждое умение - по ним страница
+	   дорисовывает полосу готовности, не дёргая сервер лишний раз */
+	$skily = array();
+	$seichas = time();
+	$rs = mysql_query("SELECT id,time FROM `mag` WHERE `usr`='$log' and `time` > '$seichas'");
+	while ($s = mysql_fetch_assoc($rs)) {
+		$skily[] = array('id' => intval($s['id']), 'ost' => intval($s['time']) - $seichas);
+	}
+
 	$otvet = array(
 		'konec' => $konec,
+		'otkat' => BOI_OTKAT,
+		'skily' => $skily,
 		'html'  => $html,
 		'usr'   => array(
 			'hp'    => max(0, intval($u['hp'])),
@@ -94,6 +132,12 @@ $req = mysql_query("SELECT * FROM `tmp` WHERE `usr` = '$log' LIMIT 1");
 $av = mysql_num_rows($req);
 if ($av==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Вы не находитесь в бою!',kto='system',place='battle',timer='$timer'");
+if($ajax){
+while(ob_get_level()>0){ ob_end_clean(); }
+header('Content-Type: application/json; charset=utf-8');
+echo '{"konec":"uhod","log":[]}';
+exit;
+}
 header ('Location: okrestnosti.php?',false);exit;}
 
 
@@ -205,8 +249,6 @@ echo"<font color=#baa252><center><br/><b>Монстр уже убит!</b></font
 echo '<div style="border-bottom		:#666 solid  1px; padding		: 1% 1% 1% 1%; width:55%;"></div>';
 echo"<br/><div class=inoy><a href=\"/okrestnosti.php?\">Окрестности</a></center></div>";
 boi_konec('ushel');
-
-header ('Location: okrestnosti.php?',false);exit;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -624,6 +666,7 @@ echo "</div>";
 boi_stili();
 boi_vrag($mob);
 boi_igrok($udata);
+/* дальше идут умения, а лог боя выводится после них - boi_log() */
 
 //-----пк в бою----------
 
@@ -687,8 +730,7 @@ $req = mysql_query("SELECT * FROM `mag` WHERE
 if(mysql_num_rows($req)>=1)
 {
 
-echo" &#160<font color=#af9878><i> Скилы: </i><div class=inoy><br>";
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr>';
+echo '<div class="boi__skily">';
 $i = 0;
 While($mag = mysql_fetch_array($req))
 {
@@ -710,32 +752,20 @@ if ($mag['mp']>=1)  {$mag['mp'] = " / -$mag[mp] MP";}			else	{$mag['mp'] = "";}
 if ($mag['hp']>=1)  {$mag['hp'] = " / -$mag[hp] HP";}			else	{$mag['hp'] = "";}
 if ($mag['plushp']>=1) {$mag['plushp'] = "+$mag[plushp] HP";}	else	{$mag['plushp'] = "";}
 if ($mag['plusmp']>=1) {$mag['plusmp'] = "+$mag[plusmp] MP";}	else	{$mag['plusmp'] = "";}
-if ($i==5){echo "</tr><tr>";}if ($i==10){echo "</tr><tr>";}if ($i==15){echo "</tr><tr>";}if ($i==20){echo "</tr><tr>";}
-
-
-// откат скила
+// Откат показываем не числом, а полосой под значком: она
+// заполняется, и когда заполнилась - умение снова готово.
 $time=time();
-if ($mag['time']>$time and $mag['time']!==0)
-{
-$trez = $mag['time'] - $time;
-
-echo"</div><img src=\"pic/skils/$mag[name].jpg\" height=20 width=20> <font color=#af9878> $mag[name]</font> <font color=#ffffcc> [Откат  <font color=#af9878><b>$trez</b></font> сек.]</font><div class=silka> ";
-
-//echo "<td style=text-align:center; class=silka> <img src=\"pic/skils/$mag[name].jpg\" height=30 width=30 style='margin-right:10px;border:3px solid red;'> </td>";
-
-}else{
-//----------------
-echo"<a href=\"battle.php?mod=ataka&udar=mag?$mag[id]\"><img src=\"pic/skils/$mag[name].jpg\" height=20 width=20> $mag[name] <font color=#ffffcc>[$mag[uron]$mag[plushp]$mag[mp]$mag[hp]$mag[plusmp]]</font></a> ";
-
-
-//echo "<td style=text-align:center; class=silka> <a href=\"battle.php?mod=ataka&udar=mag?$mag[id]\"><img src=\"pic/skils/$mag[name].jpg\" height=30 width=30 style='margin-right:10px;border:2px solid #636261'></a> </td>";
-
-
-}$i++;
+$ost = ($mag['time']>$time) ? ($mag['time']-$time) : 0;
+boi_skil($mag, $ost);
+$i++;
 
 }
-echo '</div></tr></table>';
+echo '</div>';
 }
+
+/* Лог идёт сразу за умениями и закрывает панель боя. Раньше он стоял
+   ниже, уже за чужими </div>, и выпадал из панели. */
+boi_log();
 
 /*
 echo"</div><div class=silka><br/>
@@ -770,9 +800,6 @@ echo "<input type='submit' name='ok' value=' Go ' /><hr/></div>\n";
 //------------
 
 echo "</div>";
-
-
-
 
 boi_skript(isset($GLOBALS['boi_posle']) ? $GLOBALS['boi_posle'] : 0);
 }
@@ -818,7 +845,7 @@ $udata['mdef']=$udata['mdef']+($udata['mdef']*($clan['mdef']/100));
 if ($mob['hp']<=0){
 mysql_query("DELETE FROM `tmp` WHERE usr='$log' LIMIT 1");//выходим из боя
 mysql_query("INSERT INTO log SET usr='$log',text='Монстр $mob[name] уже убит!',kto='system',place='battle',timer='$timer'");
-header ('Location: okrestnosti.php?',false);exit;
+boi_konec('uhod');
 }
 
 
@@ -826,7 +853,7 @@ header ('Location: okrestnosti.php?',false);exit;
 if($udar=='no'){
 mysql_query("DELETE FROM `tmp` WHERE usr='$log' LIMIT 1"); // выходим из боя
 mysql_query("INSERT INTO log SET usr='$log',text='Вы покинули бой!',kto='system',place='battle',timer='$timer'");
-header ('Location: okrestnosti.php?',false);exit;
+boi_konec('uhod');
 }
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -894,7 +921,7 @@ if ($mag['time']>$time and $mag['time']!==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Умение еще не готово',kto='system',place='battle',timer='$timer'");
 boi_konec('go');
 }else{ // если скил откатился то его использует и пишет время в таблицу
-$timenew=time()+10;
+$timenew=time()+BOI_OTKAT;
 
 mysql_query("UPDATE `mag` SET `time` = '$timenew' WHERE `id` = '$ud[1]'");
 }

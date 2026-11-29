@@ -30,16 +30,32 @@ domin_eve_fish();
 
 ////////////////////////////////////
 
+/* Уборка просроченных записей.
+
+   Раньше эти DELETE выполнялись при каждом открытии любой страницы
+   каждым игроком: шесть запросов по всей таблице на каждый клик. База
+   движка на MyISAM, а там DELETE блокирует таблицу целиком - при
+   нескольких игроках онлайн страницы начинают ждать друг друга, и
+   именно это даёт многосекундные паузы.
+
+   Теперь уборка идёт не чаще раза в минуту. Метку времени держим в
+   файле, чтобы не трогать схему базы; если файл создать не удалось
+   (нет прав на запись), всё работает как прежде. */
+$uborka_file = $path.'inc/.uborka';
+$pora_ubirat = (!is_file($uborka_file) || (time() - (int)@filemtime($uborka_file)) >= 60);
+if ($pora_ubirat) { @touch($uborka_file); }
+
+$date = date("d.m.Y");
+if ($pora_ubirat) {
 mysql_query("DELETE FROM `anti_pk` WHERE `time` <= '$t'"); // Anti PK чистим прошедшие
 mysql_query("DELETE FROM `vip` WHERE `time` <= '$t'"); // ВИП акаунты чистим прошедшие
 
-
 //-----			ЗАДАНИЯ			------------
-$date = date("d.m.Y");
 mysql_query("DELETE FROM `job_mob` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим МОБЫ
 mysql_query("DELETE FROM `job_fish` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим РЫБЫ
 mysql_query("DELETE FROM `job_pvp` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим PvP
 mysql_query("DELETE FROM `job_col` WHERE `data` != '$date' and `data` != 'no'"); // Задания чистим CoL
+}
 
 	
 //-----------------------------------------------------------------------------------------
@@ -113,7 +129,9 @@ $ress = mysql_query ("UPDATE users SET
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////
 // загрузка из функции /////////
+if (!empty($pora_ubirat)) {
 mysql_query("DELETE FROM `paty` WHERE `act` = 'kill' && `act2` = 'kill'"); // чистим пати
+}
 
 /////////////////////
 include($path.'inc/lvl.php');
@@ -294,13 +312,19 @@ echo "<hr/><p><font color=#f4d06e>Если вы считаете, что заб�
 
 
 ///////////////////////////////////
-$wm = mysql_num_rows(mysql_query("SELECT * FROM `zakaz_col_wm`"));// новые заявки пополнения WebMoney
+/* Раньше здесь тянулась ВСЯ таблица заявок WebMoney - и так на каждой
+   странице у каждого игрока, хотя число нужно только администратору в
+   ссылке на GM-панель. Считаем на стороне базы и только для него. */
 $wm1 = ''; $rezl = ''; $rez = 0; $gmsilka = '';
-if ($wm!==0){$wm1="+$wm";}
 
 if($udata['dostup']>=4){
 
-if($udata['dostup']==5){$gmsilka = '<a href="/gm/"><b>&#9874;</b>GM'.($wm1!=='' ? '<i>'.$wm1.'</i>' : '').'</a>';}
+if($udata['dostup']==5){
+$wm = 0;
+$wmr = mysql_fetch_array(mysql_query("SELECT COUNT(*) AS `n` FROM `zakaz_col_wm`"));
+if (is_array($wmr)) { $wm = intval($wmr['n']); }
+if ($wm !== 0) { $wm1 = "+$wm"; }
+$gmsilka = '<a href="/gm/"><b>&#9874;</b>GM'.($wm1!=='' ? '<i>'.$wm1.'</i>' : '').'</a>';}
 
 $tk7 = mysql_query("SELECT * FROM `tiket_tm` WHERE news != ''");
 $avt = mysql_num_rows($tk7);
@@ -354,12 +378,11 @@ mysql_query("DELETE FROM academy WHERE student = '$log' LIMIT 1");
 }   
 
 
-if($udata['dostup'] > 4){
-$reqac = mysql_query("SELECT * FROM `item` WHERE `time` >1");
-$ac = mysql_num_rows($reqac); 
-if($ac>0){
+/* Лишний SELECT по всей таблице предметов только ради подсчёта - сам
+   DELETE и так ничего не сделает, если строк нет. */
+if($udata['dostup'] > 4 && !empty($pora_ubirat)){
 mysql_query("DELETE FROM `item` WHERE `time`  >1 ");
-}}
+}
 
 
 $reqis = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");

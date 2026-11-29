@@ -27,17 +27,25 @@ mysql_query("UPDATE `mesto` SET `anti_otkat`='$anti_otk' WHERE `usr` = '$udata[u
 //----------------
 $time=time();
 //----------------
+/* Эта уборка перебирала таблицу мобов (почти 8 тысяч строк) при
+   каждом открытии окрестностей каждым игроком. Делаем не чаще раза в
+   минуту - метку времени держим в файле, как и в inc/zag.php. */
+$uborka_okr = $path.'inc/.uborka_okr';
+if (!is_file($uborka_okr) || ($time - (int)@filemtime($uborka_okr)) >= 60) {
+@touch($uborka_okr);
+
 $lr=$time-60*5; // 5 минут боя
 mysql_query("DELETE FROM `tmp` WHERE  `ltime` < '$lr'");
 
 // корегируем мобов с минусовым значением на ХП 
-$r = mysql_query("SELECT * FROM `mobs` WHERE `hp` < '0' and `status` = 'on'");
+$r = mysql_query("SELECT `id` FROM `mobs` WHERE `hp` < '0' and `status` = 'on'");
 while ($mob = mysql_fetch_array($r)){
 
 // проверка моба в бою он или нет
-$r2boy = mysql_num_rows(mysql_query("SELECT * FROM `tmp` WHERE `mob` = '$mob[id]'"));
+$r2boy = mysql_num_rows(mysql_query("SELECT `id` FROM `tmp` WHERE `mob` = '$mob[id]' LIMIT 1"));
 if (empty($r2boy)){ // моба нет в логах боя, корегируем его
 mysql_query("UPDATE `mobs` SET `status`='off',`hp`='0', `oponent`='$time' WHERE `id` = '$mob[id]'");
+}
 }
 }
 

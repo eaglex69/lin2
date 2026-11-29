@@ -5,3 +5,7 @@ inc/config.php
 *.log
 Thumbs.db
 .DS_Store
+
+# Метки времени фоновой уборки — создаёт движок
+inc/.uborka
+inc/.uborka_okr

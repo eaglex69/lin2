@@ -126,12 +126,6 @@ $rasy = array('ork' => 'Орк', 'elf' => 'Светлый Эльф', 'darkelf' =
               'human' => 'Человек', 'gnom' => 'Гном', 'kamael' => 'Камаэль');
 $rasa = isset($rasy[$udata['storona']]) ? $rasy[$udata['storona']] : '';
 
-$hpall = max(1, intval($udata['hpall']));
-$mpall = max(1, intval($udata['mpall']));
-$php_  = min(100, max(0, round(intval($udata['hp']) * 100 / $hpall)));
-$pmp_  = min(100, max(0, round(intval($udata['mp']) * 100 / $mpall)));
-
-
 /* ------------------------------------------------------------------
    Своё оформление карточки. Раньше стили жили только в emerald.css, и
    у игрока с другой темой (а также у всех, кому база обрезала название
@@ -162,11 +156,6 @@ echo '.pc__grid{width:100%;margin-top:5px;border-collapse:collapse}';
 echo '.pc__grid td{width:50%;padding:2px 4px;font-size:11px;color:#b8ae95;border-bottom:1px dotted rgba(233,200,119,.15)}';
 echo '.pc__grid em{display:block;font-style:normal;font-weight:bold;font-size:12.5px;color:#efe6cf}';
 echo '.pc__extra{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}';
-echo '.pc .e-bar{position:relative;height:15px;margin:3px 0;background:#15140f;border:1px solid #5b5547;border-radius:3px;overflow:hidden}';
-echo '.pc .e-bar i{display:block;height:100%}';
-echo '.pc .e-bar b{position:absolute;left:0;right:0;top:0;line-height:15px;text-align:center;font-size:10px;font-weight:normal;color:#fff;text-shadow:0 1px 2px #000}';
-echo '.pc .e-bar.hp i{background:linear-gradient(to bottom,#d9594a,#8e2a20)}';
-echo '.pc .e-bar.mp i{background:linear-gradient(to bottom,#4fa3dd,#1f5e8e)}';
 echo '@media (max-width:360px){.pc-slot{width:44px;height:44px}.pc__fig img{max-height:230px}}';
 echo '</style>';
 
@@ -202,8 +191,7 @@ echo '<div class="pc__foot">';
 
 echo '<div class="pc__stats">';
 echo '<div class="pc__stats-t">Характеристики</div>';
-echo '<div class="e-bar hp"><i style="width:' . $php_ . '%"></i><b>HP ' . intval($udata['hp']) . ' / ' . $hpall . '</b></div>';
-echo '<div class="e-bar mp"><i style="width:' . $pmp_ . '%"></i><b>MP ' . intval($udata['mp']) . ' / ' . $mpall . '</b></div>';
+/* полосы здоровья и маны здесь не дублируем - они есть в шапке */
 echo '<table class="pc__grid"><tr>';
 echo '<td>Физ. атака<em>'  . intval($udata['patt']) . '</em></td>';
 echo '<td>Физ. защита<em>' . intval($udata['pdef']) . '</em></td></tr><tr>';

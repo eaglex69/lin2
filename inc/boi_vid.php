@@ -1,6 +1,10 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
 
+/* Откат умения в секундах. Значение одно и то же и для записи в базу
+   (battle.php), и для полосы готовности, чтобы они не разъехались. */
+if (!defined('BOI_OTKAT')) { define('BOI_OTKAT', 10); }
+
 /* ------------------------------------------------------------------
    Оформление боя: панели противника и игрока, карточка с артом,
    кнопка удара и всплывающие цифры урона.
@@ -142,6 +146,19 @@ function boi_stili()
 	echo '@keyframes boi_vverh{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.2)}34%{transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-72px) scale(.9)}}';
 
 	echo '.boi__nizh{margin-top:30px}';
+
+	/* ряд умений: значок с полосой готовности под ним */
+	echo '.boi__skily{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding:7px;background:rgba(0,0,0,.26);border:1px solid #4a4336;border-radius:6px}';
+	echo '.sk{position:relative;display:block;width:46px;text-decoration:none}';
+	echo '.sk__k{display:block;width:46px;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#4a4639,#2a2821);border:1px solid #9a7735;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}';
+	echo '.sk__k img{width:100%;height:100%;object-fit:cover;display:block}';
+	echo '.sk__k em{font-style:normal;font-size:15px;font-weight:bold;color:#e9c877}';
+	echo '.sk__p{display:block;height:5px;margin-top:3px;background:#15140f;border:1px solid #4a4336;border-radius:3px;overflow:hidden}';
+	echo '.sk__p i{display:block;height:100%;width:100%;background:linear-gradient(to bottom,#e9c877,#9a7735)}';
+	echo '.sk.stynet .sk__k{filter:grayscale(.85) brightness(.55)}';
+	echo '.sk.stynet .sk__p i{background:linear-gradient(to bottom,#6fa8dc,#2f6ea8)}';
+	echo '.sk:not(.stynet) .sk__k{box-shadow:0 0 7px rgba(233,200,119,.45)}';
+	echo '.sk:not(.stynet):active .sk__k{transform:scale(.93)}';
 	echo '.boi__log{margin:8px 0 0;padding:6px 8px;min-height:18px;max-height:112px;overflow-y:auto;background:rgba(0,0,0,.3);border:1px solid #4a4336;border-radius:5px;font-size:11.5px;line-height:1.45}';
 	echo '.boi__log div{padding:1px 0}';
 	echo '.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}';
@@ -207,9 +224,47 @@ function boi_igrok($udata)
 	echo '<span title="Мана">&#128302;<em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
 	echo '</div>';
 	echo '</div></div>';
+}
 
-	/* Лог боя. Заодно запоминаем номер последней строки: скрипт попросит
-	   у сервера только то, что появится после неё. */
+/* Значок умения. Откат показываем не числом секунд, а полосой под
+   значком: она заполняется, и когда заполнилась - умение готово. */
+function boi_skil($mag, $ost)
+{
+	$ost   = max(0, intval($ost));
+	$gotov = ($ost <= 0);
+	$dolya = $gotov ? 100 : round((BOI_OTKAT - min($ost, BOI_OTKAT)) * 100 / BOI_OTKAT);
+
+	/* Подпись собираем бережно: у части умений колонки пустые, а на
+	   PHP 8 обращение к отсутствующему ключу печатает предупреждение
+	   прямо в страницу - в режиме ajax оно ломает ответ. */
+	$sob = '';
+	foreach (array('uron', 'plushp', 'mp', 'hp', 'plusmp') as $k) {
+		if (isset($mag[$k])) { $sob .= $mag[$k]; }
+	}
+	$podpis = trim($sob);
+	$imya   = isset($mag['name']) ? $mag['name'] : '';
+	$kart   = 'pic/skils/' . $imya . '.jpg';
+
+	echo '<a class="sk' . ($gotov ? '' : ' stynet') . '"'
+	   . ' href="battle.php?mod=ataka&amp;udar=mag?' . intval($mag['id']) . '"'
+	   . ' id="sk' . intval($mag['id']) . '"'
+	   . ' data-ost="' . $ost . '"'
+	   . ' title="' . htmlspecialchars($imya . ($podpis !== '' ? ' ' . $podpis : '')) . '">';
+	echo '<span class="sk__k">';
+	if (is_file($kart)) {
+		echo '<img src="' . htmlspecialchars($kart) . '" alt="' . htmlspecialchars($imya) . '"/>';
+	} else {
+		echo '<em>' . htmlspecialchars(mb_substr($imya, 0, 2, 'UTF-8')) . '</em>';
+	}
+	echo '</span>';
+	echo '<span class="sk__p"><i style="width:' . $dolya . '%"></i></span>';
+	echo '</a>';
+}
+
+/* Лог боя. Заодно запоминаем номер последней строки: скрипт попросит у
+   сервера только то, что появится после неё. */
+function boi_log()
+{
 	global $log;
 	$posle  = 0;
 	$stroki = array();
@@ -263,6 +318,50 @@ function polosa(id, txt, est, vsego, podpis){
 
 function chislo(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
+/* Полоса готовности умения: заполняется за оставшиеся секунды, по
+   окончании значок снова загорается. */
+var OTKAT = OTKAT_SEK;
+function styt(a, ost){
+	if(!a){ return; }
+	var p = a.querySelector('.sk__p i');
+	if(!p){ return; }
+	if(a.__t){ clearTimeout(a.__t); a.__t = 0; }
+	if(ost <= 0){
+		a.classList.remove('stynet');
+		p.style.transition = 'none';
+		p.style.width = '100%';
+		return;
+	}
+	a.classList.add('stynet');
+	var bylo = Math.max(0, Math.min(100, (OTKAT - ost) * 100 / OTKAT));
+	p.style.transition = 'none';
+	p.style.width = bylo + '%';
+	void p.offsetWidth;
+	p.style.transition = 'width ' + ost + 's linear';
+	p.style.width = '100%';
+	a.__t = setTimeout(function(){
+		a.classList.remove('stynet');
+		a.__t = 0;
+	}, ost * 1000);
+}
+
+function skily(spisok){
+	var vse = document.querySelectorAll('.sk');
+	var est = {};
+	for(var i=0;i<spisok.length;i++){ est['sk'+spisok[i].id] = spisok[i].ost; }
+	for(var j=0;j<vse.length;j++){
+		styt(vse[j], est[vse[j].id] ? est[vse[j].id] : 0);
+	}
+}
+
+/* при загрузке страницы восстанавливаем недокрученные откаты */
+(function(){
+	var vse = document.querySelectorAll('.sk');
+	for(var i=0;i<vse.length;i++){
+		styt(vse[i], parseInt(vse[i].getAttribute('data-ost'), 10) || 0);
+	}
+})();
+
 function stroka(kto, text){
 	if(!logbox){return;}
 	var d = document.createElement('div');
@@ -311,6 +410,8 @@ function hod(adres){
 	fetch(adres + skl + 'ajax=1&posle=' + posle, {credentials:'same-origin'})
 	.then(function(r){ return r.json(); })
 	.then(function(d){
+		if(d.otkat){ OTKAT = d.otkat; }
+		if(d.skily){ skily(d.skily); }
 		if(d.log){ razbor(d.log); }
 		if(d.mob){ polosa('vrag-hp','vrag-hp-txt', d.mob.hp, d.mob.hpall, chislo(d.mob.hp)+' / '+chislo(d.mob.hpall)); }
 		if(d.usr){
@@ -343,11 +444,14 @@ document.addEventListener('click', function(e){
 	if(h.indexOf('mod=ataka') < 0){ return; }
 	if(h.indexOf('udar=no') >= 0){ return; }
 	e.preventDefault();
+	if(a.classList && a.classList.contains('stynet')){ return; }
 	hod(h);
 });
 })();
 JS;
 	/* fetch есть не везде: на совсем старых браузерах скрипт просто не
 	   включается и бой работает по-старому, обычными переходами. */
-	echo '<script>if(window.fetch&&document.querySelector){' . str_replace('POSLE_ID', $posle, $js) . '}</script>';
+	$js = str_replace('POSLE_ID', $posle, $js);
+	$js = str_replace('OTKAT_SEK', BOI_OTKAT, $js);
+	echo '<script>if(window.fetch&&document.querySelector){' . $js . '}</script>';
 }
