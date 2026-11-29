@@ -109,6 +109,9 @@ echo "<p>Игрок закрыл свою почту!</p>";
 echo "<a href=\"msg.php?mod=write_message\">Назад</a><br/>";
 include($path.'inc/down.php');
 
+// Ветка печатала отказ, но не прерывала скрипт - письмо всё равно
+// уходило игроку, закрывшему почту. Добавлен exit.
+exit;
 }}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // игнор лист //--------------
@@ -135,10 +138,15 @@ $to = $_GET[to];
 $time = date("H:i d.m.y");
 
 
-mysql_query("INSERT INTO `msg_r` SET `user_from` = '$log', `user_to` = '$to', `time` = '$time', `read` = 1, `mail_msg` = '$text'");
-mysql_query("INSERT INTO `msg_i` SET `user_from` = '$log', `user_to` = '$to', `time` = '$time',`mail_msg` = '$text'");
+// $to брался из $_GET без обработки, а $text экранировался только для
+// HTML: htmlspecialchars по умолчанию не трогает одинарную кавычку,
+// поэтому оба значения уходили в SQL как есть. Экранируем для запроса.
+$to_sql = mysql_real_escape_string($to);
+$text_sql = mysql_real_escape_string($text);
+mysql_query("INSERT INTO `msg_r` SET `user_from` = '$log', `user_to` = '$to_sql', `time` = '$time', `read` = 1, `mail_msg` = '$text_sql'");
+mysql_query("INSERT INTO `msg_i` SET `user_from` = '$log', `user_to` = '$to_sql', `time` = '$time',`mail_msg` = '$text_sql'");
 
-echo "Вы успешно отправили письмо для $to<br/> Дата отправления: $time";
+echo "Вы успешно отправили письмо для ".htmlspecialchars($to)."<br/> Дата отправления: $time";
 
 echo "<br/><a href=\"msg.php?\">Назад</a><br/>";
 }
@@ -217,9 +225,14 @@ $time = date("H:i d.m.y");
 
 
 
-mysql_query("INSERT INTO `msg_r` SET `user_from` = '$log', `user_to` = '$to', `time` = '$time', `read` = 1, `mail_msg` = '$text'");
-mysql_query("INSERT INTO `msg_i` SET `user_from` = '$log', `user_to` = '$to', `time` = '$time',`mail_msg` = '$text'");
-echo "Вы успешно отправили письмо для $to<br/> Дата отправления: $time<br/>";
+// $to брался из $_GET без обработки, а $text экранировался только для
+// HTML: htmlspecialchars по умолчанию не трогает одинарную кавычку,
+// поэтому оба значения уходили в SQL как есть. Экранируем для запроса.
+$to_sql = mysql_real_escape_string($to);
+$text_sql = mysql_real_escape_string($text);
+mysql_query("INSERT INTO `msg_r` SET `user_from` = '$log', `user_to` = '$to_sql', `time` = '$time', `read` = 1, `mail_msg` = '$text_sql'");
+mysql_query("INSERT INTO `msg_i` SET `user_from` = '$log', `user_to` = '$to_sql', `time` = '$time',`mail_msg` = '$text_sql'");
+echo "Вы успешно отправили письмо для ".htmlspecialchars($to)."<br/> Дата отправления: $time<br/>";
 
 echo "<a href=\"msg.php?\">Назад</a><br/>";
 }
@@ -723,16 +736,23 @@ exit;
 echo "<p>Писать в приват можно проведя 1 час в игре!</p>";
 
 echo "<a href=\"msg.php?mod=write_message\">Назад</a><br/>";
-include($path.'inc/down.php');}
+// Тот же пропуск exit: ограничение 1 час в игре не действовало.
+include($path.'inc/down.php');exit;}
 
 
 /////////////////////////////////////
 if ($_POST[text] != "" && $_POST[to] != "")
 {
 $time = date("H:i d.m.y");
-mysql_query("INSERT INTO `msg_r` SET `user_from` = '$log', `user_to` = '$_POST[to]', `time` = '$time', `read` = 1, `mail_msg` = '$_POST[text]'");
-mysql_query("INSERT INTO `msg_i` SET `user_from` = '$log', `user_to` = '$_POST[to]', `time` = '$time',`mail_msg` = '$_POST[text]'");
-echo "Вы успешно отправили письмо для $_POST[to]";
+// Здесь получатель и текст уходили в запрос вообще без обработки -
+// инъекция в оба INSERT. Текст к тому же сохранялся без экранирования
+// HTML, то есть получатель письма открывал чужую разметку и скрипт.
+// Приводим к той же схеме, что и в двух ветках отправки выше.
+$to_sql = mysql_real_escape_string($_POST[to]);
+$text_sql = mysql_real_escape_string(htmlspecialchars(stripslashes($_POST[text])));
+mysql_query("INSERT INTO `msg_r` SET `user_from` = '$log', `user_to` = '$to_sql', `time` = '$time', `read` = 1, `mail_msg` = '$text_sql'");
+mysql_query("INSERT INTO `msg_i` SET `user_from` = '$log', `user_to` = '$to_sql', `time` = '$time',`mail_msg` = '$text_sql'");
+echo "Вы успешно отправили письмо для ".htmlspecialchars($_POST[to]);
 echo "<br/><a href=\"msg.php?\">Назад</a><br/>";
 }
 elseif ($_POST[text] == ""){
