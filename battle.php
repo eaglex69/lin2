@@ -554,21 +554,24 @@ if ($mob[hp]>=0){
 $hprez=$mob[hp]/$mob[hpall]*100;
 if ($hprez>100) {$hprez=100;};
 } else {$mob[hp]=0; $hprez=0;}
-echo "<b><img src=\"pic/mob.png\" alt=\"pic\"/> $mob[name] -<font color=#ffffcc> &#160 [<font color=#ff4040>HP<font color=#ffffcc>:</b></font><font color=#ffffcc>    ".number_format($mob[hp], 0, ',', "`")."<b>/</b>".number_format($mob[hpall], 0, ',', "`")."] </font>";
 
-echo "</div>";
+echo '<div class="battle-mob-card">';
+echo '  <div class="battle-mob-head">';
+echo '    <span>👹 ' . htmlspecialchars($mob['name']) . '</span>';
+echo '    <span style="font-size:12px;color:var(--text-secondary);">' . number_format($mob['hp'], 0, ',', ' ') . ' / ' . number_format($mob['hpall'], 0, ',', ' ') . ' HP</span>';
+echo '  </div>';
+echo '  <div class="stat-bar"><div class="stat-bar-fill hp" style="width:' . round($hprez, 2) . '%;"></div><div class="stat-bar-label"><span>HP врага</span><span>' . round($hprez) . '%</span></div></div>';
+echo '</div>';
 
 //-----пк в бою----------
 
 ///////////////игроки
-echo "<br/>";
-echo'<hr/><small>';
 $odin=false;
 $timeout=time()-150;//оффлайн
 
 $req = mysql_query("SELECT * FROM online WHERE laikas > '$timeout' and usr!='$log'");
 
-////////////////////////////
+$nearby_html = '';
 While($who = mysql_fetch_array($req))
 {
 $reqs = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$who[usr]' LIMIT 1");
@@ -577,36 +580,40 @@ $mesto = mysql_fetch_array($reqs);//место
 $reqs = mysql_query("SELECT id,city,storona,hp,lvl FROM `users` WHERE `usr` = '$who[usr]' LIMIT 1");
 $cit = mysql_fetch_array($reqs);//город
 
+$color = ($cit['storona'] == $udata['storona']) ? 'green' : 'red';
 if ($cit[lvl]>=40){
-$pk = " <a href=\"ok.php?k=pk&amp;id=$cit[id]\"><font color=$color>[PK]</a></font></font> |";}else {$pk = " |";}
-
-
+$pk = " <a href=\"ok.php?k=pk&amp;id=$cit[id]\"><font color=$color>[PK]</font></a> |";}else {$pk = " |";}
 
 if($mestouser[mesto]==$mesto[mesto] && $cit[city]==$udata[city] && $mesto[page]==$mestouser[page]  && $mesto[place]==$mestouser[place]){
-
-if($cit[storona]==$udata[storona]){$color=="green";} else{($color="red");
-
-}
-idlog($idlog=$who[usr]);
-echo "$pk";
-
 $odin=true;
 }
 }
-if($odin==false){
-//echo' &#160 <small>Никого нет рядом!</small>';
-}else{
-echo '<hr/>';}
-echo "</small>";
+if($odin==true){
+echo '<div class="msg"><small>';
+$req = mysql_query("SELECT * FROM online WHERE laikas > '$timeout' and usr!='$log'");
+While($who = mysql_fetch_array($req))
+{
+$reqs = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$who[usr]' LIMIT 1");
+$mesto = mysql_fetch_array($reqs);
+$reqs = mysql_query("SELECT id,city,storona,hp,lvl FROM `users` WHERE `usr` = '$who[usr]' LIMIT 1");
+$cit = mysql_fetch_array($reqs);
+if($mestouser[mesto]==$mesto[mesto] && $cit[city]==$udata[city] && $mesto[page]==$mestouser[page]  && $mesto[place]==$mestouser[place]){
+$color = ($cit['storona'] == $udata['storona']) ? '#34d399' : '#f87171';
+$pk = ($cit['lvl'] >= 40) ? " <a href=\"ok.php?k=pk&amp;id=$cit[id]\" style=\"color:$color;\">[PK]</a> | " : " | ";
+idlog($idlog=$who[usr]);
+echo $pk;
+}
+}
+echo '</small></div>';
+}
 /////////////////
 //-----------------------
-echo" <div class=inoy><a href=\"battle.php?mod=ataka&udar=at\"> <img src=\"pic/skils/att.jpg\" height=25 width=25> Атаковать</a></div>";
+echo '<a class="battle-attack-btn" href="battle.php?mod=ataka&amp;udar=at">⚔ Атаковать</a>';
 
 $reqs = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log'");
 
 $reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
 $item = mysql_fetch_array($reqi);
-//$req = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' and `ruka` = '$item[ruka]'");
 $req = mysql_query("SELECT * FROM `mag` WHERE
 `activ` != 'no' && `usr` = '$log' && `tip` = 'hp' or
 `activ` != 'no' && `usr` = '$log' && `tip` = 'hp' or
@@ -619,10 +626,11 @@ $req = mysql_query("SELECT * FROM `mag` WHERE
 
 if(mysql_num_rows($req)>=1)
 {
+$cd_total = 10;
+$has_cooldowns = false;
+echo '<div class="section-head"><span class="section-title">Умения</span></div>';
+echo '<div class="skill-grid">';
 
-echo" &#160<font color=#af9878><i> Скилы: </i><div class=inoy><br>";
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr>';
-$i = 0;
 While($mag = mysql_fetch_array($req))
 {
 $mag[lvl]=$mag[lvl]-1;
@@ -643,42 +651,112 @@ if ($mag[mp]>=1)  {$mag[mp] = " / -$mag[mp] MP";}			else	{$mag[mp] = "";}
 if ($mag[hp]>=1)  {$mag[hp] = " / -$mag[hp] HP";}			else	{$mag[hp] = "";}
 if ($mag[plushp]>=1) {$mag[plushp] = "+$mag[plushp] HP";}	else	{$mag[plushp] = "";}
 if ($mag[plusmp]>=1) {$mag[plusmp] = "+$mag[plusmp] MP";}	else	{$mag[plusmp] = "";}
-if ($i==5){echo "</tr><tr>";}if ($i==10){echo "</tr><tr>";}if ($i==15){echo "</tr><tr>";}if ($i==20){echo "</tr><tr>";}
 
+$stats_txt = trim($mag['uron'] . $mag['plushp'] . $mag['mp'] . $mag['hp'] . $mag['plusmp']);
+$skill_href = 'battle.php?mod=ataka&amp;udar=mag?' . intval($mag['id']);
+$skill_name = htmlspecialchars($mag['name']);
 
 // откат скила
 $time=time();
-if ($mag[time]>$time and $mag[time]!==0)
+if ($mag['time']>$time and $mag['time']!==0)
 {
-$trez = $mag[time] - $time;
+$has_cooldowns = true;
+$trez = intval($mag['time'] - $time);
+if ($trez > $cd_total) { $cd_total_item = $trez; } else { $cd_total_item = $cd_total; }
+$pct = max(0, min(100, (($cd_total_item - $trez) / $cd_total_item) * 100));
 
-echo"</div><img src=\"pic/skils/$mag[name].jpg\" height=20 width=20> <font color=#af9878> $mag[name]</font> <font color=#ffffcc> [Откат  <font color=#af9878><b>$trez</b></font> сек.]</font><div class=silka> ";
-
-//echo "<td style=text-align:center; class=silka> <img src=\"pic/skils/$mag[name].jpg\" height=30 width=30 style='margin-right:10px;border:3px solid red;'> </td>";
-
+echo '<div class="skill-card is-cooldown" data-skill-cd="1" data-remaining="' . $trez . '" data-total="' . $cd_total_item . '" data-href="' . $skill_href . '" data-name="' . $skill_name . '" data-stats="' . htmlspecialchars($stats_txt) . '">';
+echo '  <div class="skill-card-top">';
+echo '    <span class="skill-card-name">⏳ ' . $skill_name . '</span>';
+echo '    <span class="skill-cd-timer">' . $trez . ' сек.</span>';
+echo '  </div>';
+if (!empty($stats_txt)) {
+    echo '  <div class="skill-card-stats">' . htmlspecialchars($stats_txt) . '</div>';
+}
+echo '  <div class="skill-cd-track"><div class="skill-cd-fill" style="width:' . round($pct, 2) . '%;"></div></div>';
+echo '</div>';
 }else{
-//----------------
-echo"<a href=\"battle.php?mod=ataka&udar=mag?$mag[id]\"><img src=\"pic/skils/$mag[name].jpg\" height=20 width=20> $mag[name] <font color=#ffffcc>[$mag[uron]$mag[plushp]$mag[mp]$mag[hp]$mag[plusmp]]</font></a> ";
-
-
-//echo "<td style=text-align:center; class=silka> <a href=\"battle.php?mod=ataka&udar=mag?$mag[id]\"><img src=\"pic/skils/$mag[name].jpg\" height=30 width=30 style='margin-right:10px;border:2px solid #636261'></a> </td>";
-
-
-}$i++;
-
+echo '<a class="skill-card is-ready" href="' . $skill_href . '">';
+echo '  <div class="skill-card-top">';
+echo '    <span class="skill-card-name">✦ ' . $skill_name . '</span>';
+echo '    <span class="skill-ready-badge">Готово</span>';
+echo '  </div>';
+if (!empty($stats_txt)) {
+    echo '  <div class="skill-card-stats">' . htmlspecialchars($stats_txt) . '</div>';
 }
-echo '</div></tr></table>';
+echo '</a>';
+}
+}
+echo '</div>';
+
+if ($has_cooldowns) {
+echo '<script type="text/javascript">
+(function(){
+  var nodes = document.querySelectorAll("[data-skill-cd]");
+  if (!nodes.length) return;
+  var startMs = (window.performance && performance.now) ? performance.now() : Date.now();
+  var items = [];
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i];
+    var total = parseFloat(el.getAttribute("data-total")) || 10;
+    var rem = parseFloat(el.getAttribute("data-remaining")) || 0;
+    items.push({
+      el: el,
+      total: total,
+      elapsed0: Math.max(0, total - rem),
+      fill: el.querySelector(".skill-cd-fill"),
+      timer: el.querySelector(".skill-cd-timer"),
+      done: false
+    });
+  }
+  function tick() {
+    var nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
+    var dt = (nowMs - startMs) / 1000;
+    var active = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.done) continue;
+      var elapsed = it.elapsed0 + dt;
+      var pct = Math.min(100, Math.max(0, (elapsed / it.total) * 100));
+      var left = Math.max(0, it.total - elapsed);
+      if (it.fill) it.fill.style.width = pct.toFixed(2) + "%";
+      if (it.timer) it.timer.textContent = Math.ceil(left) + " сек.";
+      if (elapsed >= it.total) {
+        it.done = true;
+        var a = document.createElement("a");
+        a.className = "skill-card is-ready is-just-ready";
+        a.href = it.el.getAttribute("data-href");
+        var stats = it.el.getAttribute("data-stats");
+        var html = "<div class=\"skill-card-top\"><span class=\"skill-card-name\">✦ " + it.el.getAttribute("data-name") + "</span><span class=\"skill-ready-badge\">Готово</span></div>";
+        if (stats) html += "<div class=\"skill-card-stats\">" + stats + "</div>";
+        a.innerHTML = html;
+        if (it.el.parentNode) it.el.parentNode.replaceChild(a, it.el);
+      } else {
+        active++;
+      }
+    }
+    if (active > 0) {
+      if (window.requestAnimationFrame) {
+        requestAnimationFrame(tick);
+      } else {
+        setTimeout(tick, 100);
+      }
+    }
+  }
+  if (window.requestAnimationFrame) {
+    requestAnimationFrame(tick);
+  } else {
+    setTimeout(tick, 100);
+  }
+})();
+</script>';
+}
 }
 
-/*
-echo"</div><div class=silka><br/>
-<a href=\"battle.php?mod=ataka&udar=no\">Покинуть бой</a> </div>";
-*/
-echo '</div><br/><table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:top;width:19%;text-align			:center;">
-<a class="top_menu_link" href="/battle.php" title="Ждать">Ждать</a></td><td style="vertical-align:top;width:19%;text-align			:center;">
-<a class="top_menu_link" href="/battle.php?mod=ataka&udar=no" title="Покинуть бой">Покинуть бой</a></td></tr></table>
-<br>
-</div></div>';
+echo '<div class="battle-actions-row">';
+echo '  <a href="/battle.php" title="Ждать">↻ Ждать</a>';
+echo '  <a href="/battle.php?mod=ataka&amp;udar=no" title="Покинуть бой" style="color:#fca5a5;">✕ Покинуть бой</a>';
+echo '</div>';
 
 
 ///////-----------
@@ -687,25 +765,21 @@ $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `tip`='elexir'"
 $avto=mysql_num_rows($req);
 if($avto>=1){
 
-echo "<form action=\"elexirs.php?btl=y\" method=\"POST\"><hr/>";
+echo '<form action="elexirs.php?btl=y" method="POST" class="msg">';
+echo '<div class="section-head"><span class="section-title">Эликсиры</span></div>';
 
 While($mag = mysql_fetch_array($req))
 {
-echo " <label><input type='radio' name='result' value='$mag[id]' /></label>\n";
-echo " <a href=\"inventar.php?mod=info&amp;act=elexir&amp;id=$mag[id]\">$mag[name]</a>";
-echo " <font color=grey>   ($mag[kol] штук) </font><br/>";
-
+echo "<div><label><input type='radio' name='result' value='$mag[id]' /> ";
+echo "<a href=\"inventar.php?mod=info&amp;act=elexir&amp;id=$mag[id]\">$mag[name]</a>";
+echo " <span style=\"color:var(--text-muted);\">($mag[kol] шт.)</span></label></div>";
 }
-echo "<div class=menu><b><font color=grey>Кол-во:</font></b><br/>
-<input type=\"text\" name=\"col\" size=\"5\" maxlength=\"9\"/> ";
-echo "<input type='submit' name='ok' value=' Go ' /><hr/></div>\n";
+echo '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;">';
+echo '<input type="text" name="col" size="5" maxlength="9" placeholder="Кол-во" style="width:110px;margin:0;" />';
+echo '<input type="submit" name="ok" value="Выпить" />';
+echo '</div></form>';
 }
 //------------
-
-echo "</div>";
-
-
-
 
 log_msg($tlog='battle');
 }

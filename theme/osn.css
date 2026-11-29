@@ -1326,3 +1326,212 @@ a .back,
   border-color: var(--gold);
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   Battle & Real-Time Skill Cooldown Bars (battle.php)
+   ========================================================================== */
+
+.battle-mob-card {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), var(--bg-surface-2));
+  border: 1px solid rgba(248, 113, 113, 0.32);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  margin-bottom: 10px;
+}
+
+.battle-mob-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+}
+
+.battle-attack-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  margin: 8px 0 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid rgba(252, 165, 165, 0.4);
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.3);
+}
+
+.battle-attack-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+@media (max-width: 360px) {
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-card.is-ready {
+  border-color: var(--border-gold);
+  background: linear-gradient(180deg, rgba(230, 184, 92, 0.14), var(--bg-surface-2));
+}
+
+.skill-card.is-ready:hover {
+  border-color: var(--gold-bright);
+  background: var(--bg-surface-hover);
+  transform: translateY(-1px);
+}
+
+.skill-card.is-cooldown {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: rgba(13, 18, 29, 0.85);
+  cursor: wait;
+}
+
+.skill-card.is-just-ready {
+  animation: skillReadyPulse 0.65s ease;
+}
+
+@keyframes skillReadyPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); border-color: #34d399; }
+  100% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+}
+
+.skill-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.skill-card-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-card-stats {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.skill-cd-timer {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-ready-badge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+}
+
+.skill-cd-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.skill-cd-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 55%, #e6b85c 100%);
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.45);
+  will-change: width;
+}
+
+.battle-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.battle-actions-row a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.battle-actions-row a:hover {
+  border-color: var(--border-gold);
+  background: var(--bg-surface-hover);
+}
+
+/* Installer */
+.install-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.install-step {
+  padding: 7px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.install-step.active {
+  border-color: var(--border-gold-strong);
+  color: var(--gold-bright);
+  background: rgba(230, 184, 92, 0.14);
+}
+
+.install-step.done {
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
