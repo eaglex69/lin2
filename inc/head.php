@@ -44,7 +44,17 @@ if (empty($user_opt['theme'])){$style = 'emerald';}else{$style = $user_opt['them
 /* имя темы приходит из базы и подставляется прямо в HTML — чистим его,
    чтобы нельзя было подсунуть посторонний путь или разметку */
 $style = preg_replace('/[^a-zA-Z0-9_-]/', '', $style);
-if ($style === '') { $style = 'osn'; }
+/* Колонка options.theme объявлена как varchar(5), поэтому длинные
+   названия тем сохранялись в базу обрезанными: 'emerald' -> 'emera',
+   'sphere' -> 'spher'. Файла theme/emera.css нет, страница грузила
+   только osn.css и выглядела неоформленной - именно из-за этого новое
+   оформление не появлялось. Достраиваем имя по началу строки. */
+if ($style !== '' && !is_file('theme/'.$style.'.css')) {
+	foreach (array('emerald','sphere','quest','osn') as $tema) {
+		if (strncmp($tema, $style, strlen($style)) === 0) { $style = $tema; break; }
+	}
+}
+if ($style === '') { $style = 'emerald'; }
 /* osn.css — база, выбранная тема грузится ПОСЛЕ неё и переопределяет стили */
 echo "\n" . '<link rel="stylesheet" href="/theme/osn.css" type="text/css" />';
 if ($style !== 'osn') {

@@ -449,7 +449,9 @@ global $log;
 
 $req=mysql_query("SELECT * FROM log WHERE usr = '$log' and place='$tlog' ORDER BY id DESC LIMIT 6");
 $avto = mysql_num_rows($req);
-if($avto==1){
+// было if($avto==1): лог показывался, только когда строка ровно одна,
+// то есть почти никогда - после первого же обмена ударами он исчезал
+if($avto>=1){
 echo'<div class="logtext">';
 While($ilok = mysql_fetch_assoc($req))
 {

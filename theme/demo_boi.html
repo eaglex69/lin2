@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Бой: новое оформление</title>
+<link rel="stylesheet" href="osn.css" type="text/css"/>
+<link rel="stylesheet" href="emerald.css" type="text/css"/>
+<style>body{background:#1a1a17;max-width:540px;margin:0 auto;padding:10px}
+.pometka{margin:10px 0;padding:7px 9px;font:12px Tahoma;color:#b8ae95;background:rgba(0,0,0,.3);border-left:3px solid #9a7735}
+.pometka b{color:#e9c877}</style>
+</head><body>
+<div class="pometka"><b>Витрина боя.</b> Нажмите на красную кнопку - по монстру полетят цифры урона.
+На сервере эти цифры приходят из настоящего расчёта боя, страница при этом не перезагружается.</div>
+<style>.boi{position:relative;margin:0 0 8px;color:#efe6cf;font:13px Tahoma,Arial,sans-serif}.boi a{text-decoration:none}.boi__bok{position:relative;display:flex;align-items:center;gap:7px;padding:6px;background:linear-gradient(to bottom,#2e2c25,#1d1c17);border:1px solid #6d5a2e;border-radius:7px}.boi__bok--ja{border-color:#3f7a37}.boi__ava{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#15140f;border:2px solid #9a7735;box-shadow:0 0 8px rgba(0,0,0,.7)}.boi__bok--ja .boi__ava{border-color:#4e9a42}.boi__ava img{width:100%;height:100%;object-fit:cover;display:block}.boi__info{flex:1 1 auto;min-width:0}.boi__bar{position:relative;height:13px;background:#120f0b;border:1px solid #4a4336;border-radius:7px;overflow:hidden}.boi__bar i{display:block;height:100%;transition:width .45s ease}.boi__bar.vrag i{background:linear-gradient(to bottom,#ef4a3a,#8e1f16)}.boi__bar.ja i{background:linear-gradient(to bottom,#59d04a,#1f7a18)}.boi__bar b{position:absolute;left:0;right:0;top:0;line-height:13px;text-align:center;font-size:9.5px;font-weight:normal;color:#fff;text-shadow:0 1px 2px #000}.boi__cifry{display:flex;gap:4px;margin-top:5px}.boi__cifry span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #4a4336;border-radius:4px;white-space:nowrap;overflow:hidden}.boi__cifry em{font-style:normal;font-size:12px}.boi__imya{margin:9px 0 6px;text-align:center;font-size:15px;font-weight:bold;color:#e9c877;text-shadow:0 2px 4px #000}.boi__karta{position:relative;margin:0 auto;max-width:300px;padding:7px;background:linear-gradient(to bottom,#3b3930,#22211b);border:2px solid #9a7735;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(233,200,119,.2),0 4px 14px rgba(0,0,0,.6)}.boi__karta img.art{display:block;width:100%;height:auto;border-radius:5px}.boi__karta.bit{animation:boi_tryaska .32s}@keyframes boi_tryaska{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}.boi__udar{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#c43a2c,#6d1710);border:3px solid #e9c877;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 0 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:4;cursor:pointer}.boi__udar img{width:30px;height:30px;border-radius:3px}.boi__udar span{font-size:26px;line-height:1}.boi__udar:active{transform:translateX(-50%) scale(.93)}.boi__udar.zanyat{opacity:.45;pointer-events:none}.boi__hit{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;overflow:visible;z-index:6}.boi__hit b{position:absolute;left:50%;top:45%;font-size:27px;font-weight:bold;white-space:nowrap;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.9);animation:boi_vverh 1.15s ease-out forwards}.boi__hit b.po_vragu{color:#ffe08a}.boi__hit b.po_nam{color:#ff6a58;font-size:23px}.boi__hit b.promah{color:#c9c2ae;font-size:17px}.boi__hit b.lech{color:#7ce06a}@keyframes boi_vverh{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.2)}34%{transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-72px) scale(.9)}}.boi__nizh{margin-top:30px}.boi__log{margin:8px 0 0;padding:6px 8px;min-height:18px;max-height:112px;overflow-y:auto;background:rgba(0,0,0,.3);border:1px solid #4a4336;border-radius:5px;font-size:11.5px;line-height:1.45}.boi__log div{padding:1px 0}.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #9a7735;border-radius:6px}@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}}</style><div class="boi" id="boi"><div class="boi__bok" id="boi-vrag"><div class="boi__ava"><img src="../pic/mobs/g_orc.jpg" alt=""/></div><div class="boi__info"><div class="boi__bar vrag"><i id="vrag-hp" style="width:50%"></i><b id="vrag-hp-txt">7 243 / 14 485</b></div><div class="boi__cifry"><span title="Физическая атака">&#9876;<em>8400</em></span><span title="Физическая защита">&#128737;<em>9700</em></span><span title="Уровень">&#11088;<em>20</em></span></div></div></div><div class="boi__imya">Turek Orc Archer</div><div class="boi__karta" id="boi-karta"><img class="art" src="../pic/mobs/g_orc.jpg" alt="Turek Orc Archer"/><div class="boi__hit" id="hit-vrag"></div><a class="boi__udar" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать"><span>&#9876;</span></a></div><div class="boi__nizh"><div class="boi__bok boi__bok--ja" id="boi-ja"><div class="boi__hit" id="hit-ja"></div><div class="boi__ava"><img src="../pic/mobs/g_life.jpg" alt=""/></div><div class="boi__info"><div class="boi__bar ja"><i id="ja-hp" style="width:67%"></i><b id="ja-hp-txt">3 246 / 4 820</b></div><div class="boi__cifry"><span title="Физическая атака">&#9876;<em>20144</em></span><span title="Физическая защита">&#128737;<em>19538</em></span><span title="Мана">&#128302;<em id="ja-mp-txt">670 / 670</em></span></div></div></div><div class="boi__log" id="boi-log"><div class="k_enemy">Turek Orc Archer наносит крит-удар в голову! -4105</div><div class="k_user">Талеан метко бьёт Turek Orc Archer! -842</div><div class="k_system">Талеан против Turek Orc Archer! Бой начался!</div></div></div></div>
+<script>
+/* В витрине базы нет, поэтому цифры показываем по заранее заданному списку */
+(function(){
+  var hod = 0;
+  var scenarii = [
+    {vrag:-842,  nam:-317},
+    {vrag:-1196, nam:0},
+    {vrag:-903,  nam:-4105},
+    {vrag:-2410, nam:-288}
+  ];
+  var hpV = 7243, hpVall = 14485, hpJ = 3246, hpJall = 4820;
+  function chislo(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  function cifra(gde, text, klass){
+    var s = document.getElementById(gde); if(!s) return;
+    var b = document.createElement('b'); b.className = klass; b.textContent = text;
+    b.style.marginLeft = (Math.random()*70-35).toFixed(0)+'px';
+    s.appendChild(b);
+    setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 1300);
+  }
+  document.getElementById('boi-udar').addEventListener('click', function(e){
+    e.preventDefault();
+    var s = scenarii[hod % scenarii.length]; hod++;
+    hpV = Math.max(0, hpV + s.vrag);
+    document.getElementById('vrag-hp').style.width = (hpV*100/hpVall)+'%';
+    document.getElementById('vrag-hp-txt').textContent = chislo(hpV)+' / '+chislo(hpVall);
+    cifra('hit-vrag', chislo(s.vrag), 'po_vragu');
+    var k = document.getElementById('boi-karta');
+    k.classList.remove('bit'); void k.offsetWidth; k.classList.add('bit');
+    setTimeout(function(){
+      if(s.nam){
+        hpJ = Math.max(0, hpJ + s.nam);
+        document.getElementById('ja-hp').style.width = (hpJ*100/hpJall)+'%';
+        document.getElementById('ja-hp-txt').textContent = chislo(hpJ)+' / '+chislo(hpJall);
+        cifra('hit-ja', chislo(s.nam), 'po_nam');
+      } else {
+        cifra('hit-ja', 'мимо', 'promah');
+      }
+    }, 380);
+  });
+})();
+</script>
+</body></html>

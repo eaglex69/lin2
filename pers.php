@@ -131,6 +131,45 @@ $mpall = max(1, intval($udata['mpall']));
 $php_  = min(100, max(0, round(intval($udata['hp']) * 100 / $hpall)));
 $pmp_  = min(100, max(0, round(intval($udata['mp']) * 100 / $mpall)));
 
+
+/* ------------------------------------------------------------------
+   Своё оформление карточки. Раньше стили жили только в emerald.css, и
+   у игрока с другой темой (а также у всех, кому база обрезала название
+   темы) кукла рисовалась голым списком ссылок - страница выглядела
+   неизменившейся. Теперь карточка не зависит от выбранной темы.
+   ------------------------------------------------------------------ */
+echo '<style>';
+echo '.pc{margin:0 0 10px;padding:8px;background:linear-gradient(to bottom,#3b3930,#26251f);border:2px solid #9a7735;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(233,200,119,.18)}';
+echo '.pc__head{text-align:center;padding:4px 2px 10px}';
+echo '.pc__head b{display:block;font-size:19px;letter-spacing:.5px;color:#e9c877;text-shadow:0 2px 4px #000}';
+echo '.pc__head img{vertical-align:middle;margin-right:5px}';
+echo '.pc__sub{display:block;font-size:11.5px;color:#b8ae95}';
+echo '.pc__body{display:flex;align-items:stretch;gap:6px}';
+echo '.pc__col{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}';
+echo '.pc__fig{flex:1 1 auto;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding:4px;background:radial-gradient(60% 50% at 50% 95%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%),linear-gradient(to bottom,#2b2821,#1d1b16);border:1px solid #9a7735;border-radius:4px}';
+echo '.pc__fig img{max-width:100%;max-height:300px;filter:drop-shadow(0 3px 7px rgba(0,0,0,.75))}';
+echo '.pc-slot{position:relative;display:block;width:54px;height:54px;box-sizing:border-box;background:linear-gradient(to bottom,#4a4639,#2a2821);border:1px solid #9a7735;border-radius:4px;text-align:center;overflow:hidden;text-decoration:none}';
+echo '.pc-slot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:76%;max-height:76%}';
+echo '.pc-slot .l{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 3px;font-size:9px;line-height:1.15;color:#8d8471}';
+echo '.pc-slot.full{border-color:#e9c877;box-shadow:inset 0 0 10px rgba(233,200,119,.4)}';
+echo '.pc-slot.full .l{color:#e9c877}';
+echo '.pc-slot:hover{filter:brightness(1.25)}';
+echo '.pc__status{margin:7px 0 0;padding:5px 8px;text-align:center;font-size:11.5px;color:#b8ae95;background:rgba(0,0,0,.25);border-left:3px solid #9a7735;border-radius:2px}';
+echo '.pc__foot{display:flex;gap:6px;align-items:flex-start;margin-top:8px}';
+echo '.pc__stats{flex:1 1 auto;min-width:0;padding:7px 9px;background:rgba(0,0,0,.26);border:1px solid #9a7735;border-radius:4px}';
+echo '.pc__stats-t{margin-bottom:5px;font-weight:bold;font-size:12px;color:#e9c877;text-align:center}';
+echo '.pc__grid{width:100%;margin-top:5px;border-collapse:collapse}';
+echo '.pc__grid td{width:50%;padding:2px 4px;font-size:11px;color:#b8ae95;border-bottom:1px dotted rgba(233,200,119,.15)}';
+echo '.pc__grid em{display:block;font-style:normal;font-weight:bold;font-size:12.5px;color:#efe6cf}';
+echo '.pc__extra{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}';
+echo '.pc .e-bar{position:relative;height:15px;margin:3px 0;background:#15140f;border:1px solid #5b5547;border-radius:3px;overflow:hidden}';
+echo '.pc .e-bar i{display:block;height:100%}';
+echo '.pc .e-bar b{position:absolute;left:0;right:0;top:0;line-height:15px;text-align:center;font-size:10px;font-weight:normal;color:#fff;text-shadow:0 1px 2px #000}';
+echo '.pc .e-bar.hp i{background:linear-gradient(to bottom,#d9594a,#8e2a20)}';
+echo '.pc .e-bar.mp i{background:linear-gradient(to bottom,#4fa3dd,#1f5e8e)}';
+echo '@media (max-width:360px){.pc-slot{width:44px;height:44px}.pc__fig img{max-height:230px}}';
+echo '</style>';
+
 echo '<div class="pc">';
 
 // --- шапка: ник, уровень, класс ---

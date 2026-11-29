@@ -3,6 +3,11 @@ define('PROTECTOR', 1);
 
 $headmod = 'okrestnosti';//фикс. места
 
+/* Ход в бою уходит на сервер запросом из скрипта: страница целиком не
+   перерисовывается, в ответ отдаётся JSON. Флаг нужен до подключения
+   шапки, поэтому стоит здесь. */
+$ajax = empty($_GET['ajax']) ? 0 : 1;
+
 
 if($_GET['mod']=='ataka'){
 $header=TRUE;
@@ -17,12 +22,71 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include($path.'inc/boi_vid.php');
+/* Шапку подключаем всегда: в ней живут регенерация и прочие побочные
+   действия, которые при обычном переходе тоже выполняются. В режиме
+   ajax её разметку просто выбрасываем, чтобы не мешала JSON. */
+if($ajax){ ob_start(); }
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
+if($ajax){ ob_end_clean(); ob_start(); }
 $timer=time()+300;
 
 $ataka=$_GET['ataka'];
 $udar=$_GET['udar'];
+
+/* Конец хода. При обычном переходе ведём себя как раньше, в режиме
+   ajax отдаём состояние боя и то, что успел напечатать движок. */
+function boi_konec($konec = 'go')
+{
+	global $ajax, $log, $m, $path;
+
+	if (!$ajax) {
+		if ($konec === 'go') { header("Location: battle.php?", false); exit; }
+		include($path.'inc/down.php');
+		exit;
+	}
+
+	/* Буферов может быть несколько (внешний завели мы, внутренние -
+	   сам движок). ob_get_clean() снимает сначала внутренний, поэтому
+	   куски приклеиваем спереди, иначе текст собирается задом наперёд. */
+	$html = '';
+	while (ob_get_level() > 0) { $html = ob_get_clean() . $html; }
+
+	$u  = mysql_fetch_assoc(mysql_query("SELECT hp,hpall,mp,mpall FROM `users` WHERE `usr`='$log' LIMIT 1"));
+	$mb = mysql_fetch_assoc(mysql_query("SELECT name,hp,hpall FROM `mobs` WHERE `id`='$m[mob]' LIMIT 1"));
+
+	$posle  = isset($_GET['posle']) ? abs(intval($_GET['posle'])) : 0;
+	$stroki = array();
+	$rl = mysql_query("SELECT id,text,kto FROM `log` WHERE `usr`='$log' and `place`='battle' and `id`>'$posle' ORDER BY `id` ASC LIMIT 40");
+	while ($l = mysql_fetch_assoc($rl)) {
+		$stroki[] = array('id' => intval($l['id']), 'kto' => $l['kto'], 'text' => $l['text']);
+	}
+
+	$otvet = array(
+		'konec' => $konec,
+		'html'  => $html,
+		'usr'   => array(
+			'hp'    => max(0, intval($u['hp'])),
+			'hpall' => max(1, intval($u['hpall'])),
+			'mp'    => max(0, intval($u['mp'])),
+			'mpall' => max(1, intval($u['mpall'])),
+		),
+		'mob'   => array(
+			'hp'    => max(0, intval($mb['hp'])),
+			'hpall' => max(1, intval($mb['hpall'])),
+		),
+		'log'   => $stroki,
+	);
+
+	header('Content-Type: application/json; charset=utf-8');
+	$flagi = 0;
+	if (defined('JSON_UNESCAPED_UNICODE'))        { $flagi = $flagi | JSON_UNESCAPED_UNICODE; }
+	if (defined('JSON_INVALID_UTF8_SUBSTITUTE'))  { $flagi = $flagi | JSON_INVALID_UTF8_SUBSTITUTE; }
+	$json = json_encode($otvet, $flagi);
+	echo ($json === false) ? '{"konec":"go","log":[]}' : $json;
+	exit;
+}
 
 
 ////////////////////////
@@ -113,8 +177,7 @@ mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 echo"<font color=#990033><center><br/><b> Вы проиграли бой! </b></font><br/>";
 echo '<hr>';
 echo"<br/><div class=inoy><a href=\"res.php?\">Храм жизни...</a></center></div>";
-include($path.'inc/down.php');
-exit;
+boi_konec('proigral');
 }
 }
 function win($log,$pas,$m,$mob,$ass,$pit,$a,$udata,$usr,$p){
@@ -141,8 +204,7 @@ mysql_query("INSERT INTO log SET usr='$log',text='Монстр $mob[name] уже
 echo"<font color=#baa252><center><br/><b>Монстр уже убит!</b></font><br/>";
 echo '<div style="border-bottom		:#666 solid  1px; padding		: 1% 1% 1% 1%; width:55%;"></div>';
 echo"<br/><div class=inoy><a href=\"/okrestnosti.php?\">Окрестности</a></center></div>";
-include($path.'inc/down.php');
-exit;
+boi_konec('ushel');
 
 header ('Location: okrestnosti.php?',false);exit;
 }
@@ -530,8 +592,7 @@ echo '<div class=dot><font color=#6FCD72>Выпало '.$col_rand_skoko.' Coin o
 echo"<div class=news><a href=\"okrestnosti.php?\"><img src=\"pic/skils/drop.png\" height=25 width=25></a></div></div></center>";
 
 
-include($path.'inc/down.php');
-exit;
+boi_konec('pobeda');
 }
 }
 function pit($log,$pas,$pit,$udata){
@@ -554,9 +615,15 @@ if ($mob['hp']>=0){
 $hprez=$mob['hp']/$mob['hpall']*100;
 if ($hprez>100) {$hprez=100;};
 } else {$mob['hp']=0; $hprez=0;}
-echo "<b><img src=\"pic/mob.png\" alt=\"pic\"/> $mob[name] -<font color=#ffffcc> &#160 [<font color=#ff4040>HP<font color=#ffffcc>:</b></font><font color=#ffffcc>    ".number_format($mob['hp'], 0, ',', "`")."<b>/</b>".number_format($mob['hpall'], 0, ',', "`")."] </font>";
 
 echo "</div>";
+
+/* Новый вид боя: панель противника, его арт, круглая кнопка удара,
+   панель игрока и лог. Всё оформление внутри inc/boi_vid.php, от
+   выбранной темы не зависит. */
+boi_stili();
+boi_vrag($mob);
+boi_igrok($udata);
 
 //-----пк в бою----------
 
@@ -600,7 +667,7 @@ echo '<hr/>';}
 echo "</small>";
 /////////////////
 //-----------------------
-echo" <div class=inoy><a href=\"battle.php?mod=ataka&udar=at\"> <img src=\"pic/skils/att.jpg\" height=25 width=25> Атаковать</a></div>";
+/* кнопка удара теперь нарисована поверх карточки монстра */
 
 $reqs = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log'");
 
@@ -707,7 +774,7 @@ echo "</div>";
 
 
 
-log_msg($tlog='battle');
+boi_skript(isset($GLOBALS['boi_posle']) ? $GLOBALS['boi_posle'] : 0);
 }
 //////////
 function ataka($log,$pas,$ass,$a,$m,$pit,$mob,$timer,$udata,$udar,$usr){
@@ -779,14 +846,14 @@ if($ud[0]=='mag'){
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$ud[1]' and `usr` = '$log' LIMIT 1");
 if (mysql_num_rows($req)==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Нет такого умения',kto='system',place='battle',timer='$timer'");
-header ("Location: battle.php?",false);exit;
+boi_konec('go');
 }
 $reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
 $item = mysql_fetch_array($reqi);
 $reqin = mysql_query("SELECT * FROM `mag` WHERE `id` = '$ud[1]' and `usr` = '$log' and `ruka` = '$item[ruka]' or `id` = '$ud[1]' and `usr` = '$log' and `ruka` = ''");
 if (mysql_num_rows($reqin)==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Оружие не подходит умению',kto='system',place='battle',timer='$timer'");
-header ("Location: battle.php?",false);exit;
+boi_konec('go');
 }
 
 
@@ -807,17 +874,17 @@ $mag['uron']=$maghp[$mag['lvl']];//+урон
 
 if ($mag['hp']>=$udata['hp']){
 mysql_query("INSERT INTO log SET usr='$log',text='Нехватает здоровья',kto='system',place='battle',timer='$timer'");
-header ("Location: battle.php?",false);exit;
+boi_konec('go');
 }
 
 if ($mag['mp']>$udata['mp']){
 mysql_query("INSERT INTO log SET usr='$log',text='Нехватает маны',kto='system',place='battle',timer='$timer'");
-header ("Location: battle.php?",false);exit;
+boi_konec('go');
 }
 
 if ($mag['tip']=='hp' && $mag['plushp']+$udata['hp']>$udata['hpall']+100){
 mysql_query("INSERT INTO log SET usr='$log',text='У Вас достаточно здоровья',kto='system',place='battle',timer='$timer'");
-header ("Location: battle.php?",false);exit;
+boi_konec('go');
 }
 
 
@@ -825,7 +892,7 @@ header ("Location: battle.php?",false);exit;
 $time=time();
 if ($mag['time']>$time and $mag['time']!==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Умение еще не готово',kto='system',place='battle',timer='$timer'");
-header ("Location: battle.php?",false);exit;
+boi_konec('go');
 }else{ // если скил откатился то его использует и пишет время в таблицу
 $timenew=time()+10;
 
@@ -1219,7 +1286,7 @@ mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battl
 }
 mysql_query("UPDATE `mobs` SET `hp` = '$newmob' WHERE `id` = '$m[mob]'");
 /////////////////////////////////////////////////
-header ("Location: battle.php?",false);exit; //в бой
+boi_konec('go'); //в бой
 
 
 

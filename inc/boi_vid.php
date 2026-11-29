@@ -1,0 +1,353 @@
+<?php
+defined('PROTECTOR') or die('Error: restricted access');
+
+/* ------------------------------------------------------------------
+   Оформление боя: панели противника и игрока, карточка с артом,
+   кнопка удара и всплывающие цифры урона.
+
+   Стили и скрипт выводятся прямо здесь, а не в теме, чтобы бой
+   выглядел одинаково при любой выбранной теме оформления.
+   ------------------------------------------------------------------ */
+
+
+/* Вид монстра по его имени. Имён в базе 628, рисовать каждому свой арт
+   нереально, поэтому монстры разбиты на виды по ключевому слову. */
+function mob_vid($name)
+{
+	$n = ' ' . strtolower($name) . ' ';
+	$karta = array(
+		'werewolf' => 'wolf',  'wolf'    => 'wolf',   'hound'   => 'wolf',
+		'warg'     => 'wolf',  'fox'     => 'wolf',   'lycan'   => 'wolf',
+		'spider'   => 'spider','arachnid'=> 'spider', 'tarantula'=> 'spider',
+		'scavenger'=> 'spider','bug'     => 'spider', 'beetle'  => 'spider',
+		'chest'    => 'chest', 'treasure'=> 'chest',  'box'     => 'chest',
+		'dragon'   => 'dragon','wyvern'  => 'dragon', 'drake'   => 'dragon',
+		'bomber'   => 'dragon','serpent' => 'dragon',
+		'golem'    => 'golem', 'statue'  => 'golem',  'guardian'=> 'golem',
+		'construct'=> 'golem', 'stone'   => 'golem',
+		'skeleton' => 'undead','zombie'  => 'undead', 'undead'  => 'undead',
+		'ghost'    => 'undead','wraith'  => 'undead', 'lich'    => 'undead',
+		'spirit'   => 'undead','soul'    => 'undead', 'skull'   => 'undead',
+		'bones'    => 'undead','corpse'  => 'undead', 'spectre' => 'undead',
+		'orc'      => 'orc',   'turek'   => 'orc',    'mahum'   => 'orc',
+		'kaboo'    => 'orc',   'goblin'  => 'orc',    'silenos' => 'orc',
+		'maraku'   => 'orc',   'ragna'   => 'orc',    'taik'    => 'orc',
+		'kasha'    => 'orc',   'lizardman'=> 'orc',   'ol '     => 'orc',
+	);
+	foreach ($karta as $slovo => $vid) {
+		if (strpos($n, $slovo) !== false) { return $vid; }
+	}
+	return '';
+}
+
+/* Картинка монстра. Сначала ищем файл с именем самого монстра - так же,
+   как движок хранит картинки вещей в shmot/. Значит, чтобы дать
+   конкретному монстру уникальный арт, достаточно положить файл
+   pic/mobs/<имя монстра>.png, ничего не программируя. Дальше идёт
+   картинка вида, затем общая. */
+function mob_art($mob)
+{
+	$baza   = 'pic/mobs/';
+	$spisok = array();
+
+	$imya = isset($mob['name']) ? trim($mob['name']) : '';
+	if ($imya !== '') {
+		$spisok[] = preg_replace('/[^A-Za-z0-9 _.-]/', '', $imya);
+	}
+	$vid = mob_vid($imya);
+	if ($vid !== '') { $spisok[] = 'g_' . $vid; }
+	if (isset($mob['tip']) && $mob['tip'] == 'boss') { $spisok[] = 'g_boss'; }
+	$spisok[] = 'g_life';
+
+	foreach ($spisok as $f) {
+		if ($f === '') { continue; }
+		foreach (array('.png', '.jpg', '.gif') as $r) {
+			if (is_file($baza . $f . $r)) { return $baza . $f . $r; }
+		}
+	}
+	return 'pic/mob.png';
+}
+
+/* Портрет игрока - тот же, что на странице персонажа. */
+function boi_lico($udata)
+{
+	if (is_file('foto/' . $udata['usr'] . '.gif')) {
+		return 'foto/' . $udata['usr'] . '.gif';
+	}
+	$lvl = intval($udata['lvl']);
+	if     ($lvl < 20) { $st = 'NG'; }
+	elseif ($lvl < 40) { $st = 'D';  }
+	elseif ($lvl < 52) { $st = 'C';  }
+	elseif ($lvl < 62) { $st = 'B';  }
+	elseif ($lvl < 76) { $st = 'A';  }
+	else               { $st = 'S';  }
+	$kl = ($udata['klas'] == 'wizard') ? 'm' : 'f';
+	return 'pic/avatar/' . $udata['storona'] . '/' . $kl . '/' . $udata['pol'] . '/' . $st . '.png';
+}
+
+function boi_dolya($est, $vsego)
+{
+	$vsego = max(1, intval($vsego));
+	$d = round(intval($est) * 100 / $vsego);
+	if ($d < 0)   { $d = 0; }
+	if ($d > 100) { $d = 100; }
+	return $d;
+}
+
+function boi_stili()
+{
+	echo '<style>';
+	echo '.boi{position:relative;margin:0 0 8px;color:#efe6cf;font:13px Tahoma,Arial,sans-serif}';
+	echo '.boi a{text-decoration:none}';
+
+	/* панель бойца */
+	echo '.boi__bok{position:relative;display:flex;align-items:center;gap:7px;padding:6px;background:linear-gradient(to bottom,#2e2c25,#1d1c17);border:1px solid #6d5a2e;border-radius:7px}';
+	echo '.boi__bok--ja{border-color:#3f7a37}';
+	echo '.boi__ava{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#15140f;border:2px solid #9a7735;box-shadow:0 0 8px rgba(0,0,0,.7)}';
+	echo '.boi__bok--ja .boi__ava{border-color:#4e9a42}';
+	echo '.boi__ava img{width:100%;height:100%;object-fit:cover;display:block}';
+	echo '.boi__info{flex:1 1 auto;min-width:0}';
+
+	echo '.boi__bar{position:relative;height:13px;background:#120f0b;border:1px solid #4a4336;border-radius:7px;overflow:hidden}';
+	echo '.boi__bar i{display:block;height:100%;transition:width .45s ease}';
+	echo '.boi__bar.vrag i{background:linear-gradient(to bottom,#ef4a3a,#8e1f16)}';
+	echo '.boi__bar.ja i{background:linear-gradient(to bottom,#59d04a,#1f7a18)}';
+	echo '.boi__bar b{position:absolute;left:0;right:0;top:0;line-height:13px;text-align:center;font-size:9.5px;font-weight:normal;color:#fff;text-shadow:0 1px 2px #000}';
+
+	echo '.boi__cifry{display:flex;gap:4px;margin-top:5px}';
+	echo '.boi__cifry span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #4a4336;border-radius:4px;white-space:nowrap;overflow:hidden}';
+	echo '.boi__cifry em{font-style:normal;font-size:12px}';
+
+	/* карточка с артом */
+	echo '.boi__imya{margin:9px 0 6px;text-align:center;font-size:15px;font-weight:bold;color:#e9c877;text-shadow:0 2px 4px #000}';
+	echo '.boi__karta{position:relative;margin:0 auto;max-width:300px;padding:7px;background:linear-gradient(to bottom,#3b3930,#22211b);border:2px solid #9a7735;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(233,200,119,.2),0 4px 14px rgba(0,0,0,.6)}';
+	echo '.boi__karta img.art{display:block;width:100%;height:auto;border-radius:5px}';
+	echo '.boi__karta.bit{animation:boi_tryaska .32s}';
+	echo '@keyframes boi_tryaska{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}';
+
+	/* круглая кнопка удара */
+	echo '.boi__udar{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#c43a2c,#6d1710);border:3px solid #e9c877;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 0 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:4;cursor:pointer}';
+	echo '.boi__udar img{width:30px;height:30px;border-radius:3px}';
+	echo '.boi__udar span{font-size:26px;line-height:1}';
+	echo '.boi__udar:active{transform:translateX(-50%) scale(.93)}';
+	echo '.boi__udar.zanyat{opacity:.45;pointer-events:none}';
+
+	/* всплывающие цифры урона */
+	echo '.boi__hit{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;overflow:visible;z-index:6}';
+	echo '.boi__hit b{position:absolute;left:50%;top:45%;font-size:27px;font-weight:bold;white-space:nowrap;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.9);animation:boi_vverh 1.15s ease-out forwards}';
+	echo '.boi__hit b.po_vragu{color:#ffe08a}';
+	echo '.boi__hit b.po_nam{color:#ff6a58;font-size:23px}';
+	echo '.boi__hit b.promah{color:#c9c2ae;font-size:17px}';
+	echo '.boi__hit b.lech{color:#7ce06a}';
+	echo '@keyframes boi_vverh{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.2)}34%{transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-72px) scale(.9)}}';
+
+	echo '.boi__nizh{margin-top:30px}';
+	echo '.boi__log{margin:8px 0 0;padding:6px 8px;min-height:18px;max-height:112px;overflow-y:auto;background:rgba(0,0,0,.3);border:1px solid #4a4336;border-radius:5px;font-size:11.5px;line-height:1.45}';
+	echo '.boi__log div{padding:1px 0}';
+	echo '.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}';
+	echo '.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #9a7735;border-radius:6px}';
+	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}}';
+	echo '</style>';
+}
+
+/* Верхняя панель - противник, его арт и кнопка удара. */
+function boi_vrag($mob)
+{
+	$hp  = max(0, intval($mob['hp']));
+	$all = max(1, intval($mob['hpall']));
+	$d   = boi_dolya($hp, $all);
+
+	echo '<div class="boi" id="boi">';
+
+	echo '<div class="boi__bok" id="boi-vrag">';
+	echo '<div class="boi__ava"><img src="' . htmlspecialchars(mob_art($mob)) . '" alt=""/></div>';
+	echo '<div class="boi__info">';
+	echo '<div class="boi__bar vrag"><i id="vrag-hp" style="width:' . $d . '%"></i>'
+	   . '<b id="vrag-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
+	echo '<div class="boi__cifry">';
+	echo '<span title="Физическая атака">&#9876;<em>' . intval($mob['patt']) . '</em></span>';
+	echo '<span title="Физическая защита">&#128737;<em>' . intval($mob['pdef']) . '</em></span>';
+	echo '<span title="Уровень">&#11088;<em>' . intval($mob['lvl']) . '</em></span>';
+	echo '</div>';
+	echo '</div></div>';
+
+	echo '<div class="boi__imya">' . htmlspecialchars($mob['name']) . '</div>';
+
+	echo '<div class="boi__karta" id="boi-karta">';
+	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
+	echo '<div class="boi__hit" id="hit-vrag"></div>';
+	echo '<a class="boi__udar" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать">';
+	if (is_file('pic/skils/att.jpg')) {
+		echo '<img src="pic/skils/att.jpg" alt="Атаковать"/>';
+	} else {
+		echo '<span>&#9876;</span>';
+	}
+	echo '</a>';
+	echo '</div>';
+}
+
+/* Нижняя панель - сам игрок. */
+function boi_igrok($udata)
+{
+	$hp  = max(0, intval($udata['hp']));
+	$all = max(1, intval($udata['hpall']));
+	$mp  = max(0, intval($udata['mp']));
+	$mpa = max(1, intval($udata['mpall']));
+
+	echo '<div class="boi__nizh">';
+	echo '<div class="boi__bok boi__bok--ja" id="boi-ja">';
+	echo '<div class="boi__hit" id="hit-ja"></div>';
+	echo '<div class="boi__ava"><img src="' . htmlspecialchars(boi_lico($udata)) . '" alt=""/></div>';
+	echo '<div class="boi__info">';
+	echo '<div class="boi__bar ja"><i id="ja-hp" style="width:' . boi_dolya($hp, $all) . '%"></i>'
+	   . '<b id="ja-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
+	echo '<div class="boi__cifry">';
+	echo '<span title="Физическая атака">&#9876;<em>' . intval($udata['patt']) . '</em></span>';
+	echo '<span title="Физическая защита">&#128737;<em>' . intval($udata['pdef']) . '</em></span>';
+	echo '<span title="Мана">&#128302;<em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
+	echo '</div>';
+	echo '</div></div>';
+
+	/* Лог боя. Заодно запоминаем номер последней строки: скрипт попросит
+	   у сервера только то, что появится после неё. */
+	global $log;
+	$posle  = 0;
+	$stroki = array();
+	$rl = mysql_query("SELECT id,text,kto FROM `log` WHERE `usr`='$log' and `place`='battle' ORDER BY `id` DESC LIMIT 8");
+	while ($l = mysql_fetch_assoc($rl)) {
+		$stroki[] = $l;
+		if (intval($l['id']) > $posle) { $posle = intval($l['id']); }
+	}
+	echo '<div class="boi__log" id="boi-log">';
+	foreach ($stroki as $l) {
+		$k = ($l['kto'] == 'user' || $l['kto'] == 'enemy') ? $l['kto'] : 'system';
+		echo '<div class="k_' . $k . '">' . $l['text'] . '</div>';
+	}
+	echo '</div>';
+	$GLOBALS['boi_posle'] = $posle;
+
+	echo '</div>';
+	echo '</div>'; /* .boi */
+}
+
+/* Скрипт боя. Ходы уходят на сервер запросом, страница не перезагружается. */
+function boi_skript($posle)
+{
+	$posle = intval($posle);
+	$js = <<<'JS'
+(function(){
+var boi = document.getElementById('boi');
+if(!boi){return;}
+var posle   = POSLE_ID;
+var idet    = false;
+var knopka  = document.getElementById('boi-udar');
+var karta   = document.getElementById('boi-karta');
+var logbox  = document.getElementById('boi-log');
+
+function cifra(gde, text, klass){
+	var sloy = document.getElementById(gde);
+	if(!sloy){return;}
+	var b = document.createElement('b');
+	b.className = klass;
+	b.textContent = text;
+	b.style.marginLeft = (Math.random()*70-35).toFixed(0) + 'px';
+	sloy.appendChild(b);
+	setTimeout(function(){ if(b.parentNode){ b.parentNode.removeChild(b); } }, 1300);
+}
+
+function polosa(id, txt, est, vsego, podpis){
+	var i = document.getElementById(id), t = document.getElementById(txt);
+	if(i){ i.style.width = Math.max(0, Math.min(100, Math.round(est*100/Math.max(1,vsego)))) + '%'; }
+	if(t && podpis){ t.textContent = podpis; }
+}
+
+function chislo(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
+function stroka(kto, text){
+	if(!logbox){return;}
+	var d = document.createElement('div');
+	d.className = 'k_' + (kto || 'system');
+	d.innerHTML = text;
+	logbox.insertBefore(d, logbox.firstChild);
+	while(logbox.children.length > 30){ logbox.removeChild(logbox.lastChild); }
+}
+
+function razbor(zapisi){
+	for(var i=0;i<zapisi.length;i++){
+		var z = zapisi[i];
+		if(z.id > posle){ posle = z.id; }
+		var chistyi = z.text.replace(/<[^>]*>/g,'');
+		stroka(z.kto, z.text);
+		var m = chistyi.match(/-\s?(\d+)/);
+		var p = chistyi.match(/\+\s?(\d+)\s*HP/i);
+		if(z.kto === 'enemy'){
+			if(m){ cifra('hit-ja', '-' + chislo(m[1]), 'po_nam'); }
+			else if(/уклон|пригнул|блокир|увернул|промах|мимо/i.test(chistyi)){ cifra('hit-ja','мимо','promah'); }
+		}else if(z.kto === 'user'){
+			if(p){ cifra('hit-ja', '+' + chislo(p[1]), 'lech'); }
+			else if(m){
+				cifra('hit-vrag', '-' + chislo(m[1]), 'po_vragu');
+				if(karta){ karta.classList.remove('bit'); void karta.offsetWidth; karta.classList.add('bit'); }
+			}
+			else if(/уклон|пригнул|блокир|увернул|промах|мимо/i.test(chistyi)){ cifra('hit-vrag','мимо','promah'); }
+		}
+	}
+}
+
+function konec(d){
+	var mesto = document.createElement('div');
+	mesto.className = 'boi__itog';
+	mesto.innerHTML = d.html && d.html.replace(/<[^>]*>/g,'').trim() ? d.html : 'Бой окончен.';
+	boi.appendChild(mesto);
+	if(knopka){ knopka.classList.add('zanyat'); }
+	mesto.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function hod(adres){
+	if(idet){ return; }
+	idet = true;
+	if(knopka){ knopka.classList.add('zanyat'); }
+	var skl = adres.indexOf('?') >= 0 ? '&' : '?';
+	fetch(adres + skl + 'ajax=1&posle=' + posle, {credentials:'same-origin'})
+	.then(function(r){ return r.json(); })
+	.then(function(d){
+		if(d.log){ razbor(d.log); }
+		if(d.mob){ polosa('vrag-hp','vrag-hp-txt', d.mob.hp, d.mob.hpall, chislo(d.mob.hp)+' / '+chislo(d.mob.hpall)); }
+		if(d.usr){
+			polosa('ja-hp','ja-hp-txt', d.usr.hp, d.usr.hpall, chislo(d.usr.hp)+' / '+chislo(d.usr.hpall));
+			var mp = document.getElementById('ja-mp-txt');
+			if(mp){ mp.textContent = d.usr.mp + ' / ' + d.usr.mpall; }
+		}
+		idet = false;
+		if(d.konec === 'go'){
+			if(knopka){ knopka.classList.remove('zanyat'); }
+		}else if(d.konec === 'uhod'){
+			location.href = 'okrestnosti.php?';
+		}else{
+			konec(d);
+		}
+	})
+	.catch(function(){
+		/* сеть отвалилась - уходим на обычную страницу, бой не теряется */
+		idet = false;
+		location.href = adres;
+	});
+}
+
+/* Перехватываем удар и применение умений. Выход из боя и остальные
+   ссылки работают как обычно, обычным переходом. */
+document.addEventListener('click', function(e){
+	var a = e.target && e.target.closest ? e.target.closest('a') : null;
+	if(!a || !a.getAttribute){ return; }
+	var h = a.getAttribute('href') || '';
+	if(h.indexOf('mod=ataka') < 0){ return; }
+	if(h.indexOf('udar=no') >= 0){ return; }
+	e.preventDefault();
+	hod(h);
+});
+})();
+JS;
+	/* fetch есть не везде: на совсем старых браузерах скрипт просто не
+	   включается и бой работает по-старому, обычными переходами. */
+	echo '<script>if(window.fetch&&document.querySelector){' . str_replace('POSLE_ID', $posle, $js) . '}</script>';
+}
