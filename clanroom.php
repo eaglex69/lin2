@@ -267,7 +267,18 @@ echo "<form action=\"clanroom.php?log=".$log."&amp;pas=".$pas."&amp;go=site\" me
 echo "<input name=\"site\" maxlength=\"100\" value=\"http://\" title=\"name\"/><br/>";
 echo '<input type="submit" value="Ok" /></form>';
 }else{
-mysql_query("UPDATE `clan` SET `site` = '$_POST[site]' WHERE `lider` = '$udata[clan]'");
+// Адрес шёл в запрос сырым (инъекция) и потом подставлялся прямо в
+// href и в текст ссылки - лидер мог сохранить разметку или javascript:
+// и получить скрипт у каждого участника клана. Экранируем и разрешаем
+// только http и https.
+$site_in = trim(stripslashes($_POST[site]));
+if(!preg_match('~^https?://~i',$site_in)){
+echo"Адрес должен начинаться с http:// или https://";
+echo"<br/><a href=\"clanroom.php?\">Назад</a>";
+include($path.'inc/down.php');exit;
+}
+$site_sql = mysql_real_escape_string(htmlspecialchars($site_in));
+mysql_query("UPDATE `clan` SET `site` = '$site_sql' WHERE `lider` = '$udata[clan]'");
 
 echo"Клан сайт установлен!";
 echo"<br/><a href=\"clanroom.php?\">Продолжить</a>"; 
@@ -282,7 +293,10 @@ echo "<form action=\"clanroom.php?log=".$log."&amp;pas=".$pas."&amp;go=desk\" me
 echo "<input name=\"text\" maxlength=\"200\" title=\"name\"/><br/>";
 echo '<input type="submit" value="Ok" /></form>';
 }else{
-mysql_query("UPDATE `clan` SET `desk` = '$_POST[text]' WHERE `lider` = '$udata[clan]'");
+// Текст объявления тоже уходил в SQL сырым и выводился без обработки -
+// хранимый XSS на весь клан. Экранируем так же, как чат и почту.
+$desk_sql = mysql_real_escape_string(htmlspecialchars(stripslashes($_POST[text])));
+mysql_query("UPDATE `clan` SET `desk` = '$desk_sql' WHERE `lider` = '$udata[clan]'");
 
 echo"Обьявление размещено!";
 echo"<br/><a href=\"clanroom.php?\">Продолжить</a>"; 
