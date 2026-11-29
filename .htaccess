@@ -1,0 +1,24 @@
+# Закрываем от скачивания то, что не должно отдаваться по прямой ссылке.
+#
+# shema.sql лежит в корне сайта: это полный дамп базы со всеми таблицами,
+# и без этого правила его может забрать кто угодно, просто открыв
+# http://ваш-сайт/shema.sql
+#
+# inc/config.php содержит пароль от базы. Он подключается изнутри PHP,
+# снаружи обращаться к нему незачем.
+
+<FilesMatch "\.(sql|sql\.gz|zip|tar|gz|bak|log|ini)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Apache 2.4 понимает и такой синтаксис; если сервер новый, а правила
+# выше не сработали, раскомментируйте блок ниже и закомментируйте верхние.
+#<FilesMatch "\.(sql|bak|log)$">
+#    Require all denied
+#</FilesMatch>

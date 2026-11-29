@@ -1,0 +1,7 @@
+# Доступы к базе — создаёт install.php, в репозитории им не место
+inc/config.php
+
+# Служебное
+*.log
+Thumbs.db
+.DS_Store

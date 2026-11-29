@@ -60,10 +60,15 @@ function fields_save($field) {
 
 session_start();
 
+// Значения по умолчанию - на случай, если установщик не запускался.
+// install.php создаёт inc/config.php и кладёт реальные доступы туда,
+// чтобы пароль от базы не лежал в репозитории. Если файл есть, его
+// значения перекрывают всё, что указано ниже.
 $db_host = "localhost";
 $db_user = "db1466666825";
 $db_table = "db1466666825";
 $db_pass = "12345";
+if (file_exists($path.'inc/config.php')) { include($path.'inc/config.php'); }
 $connect = @ mysql_connect($db_host, $db_user, $db_pass) or die('Проводятся технические работы. Зайдите через день с ув.Саша');
 @ mysql_select_db($db_table) or die('Нет соединения с БД.');
 @ mysql_query("SET NAMES 'utf8'", $connect);
