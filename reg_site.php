@@ -115,11 +115,17 @@ $_POST[storona]!='ork'
 ){
 echo "Невыбрана сторона персонажа!<br/>";
 echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
+// без exit проверка только печатала ошибку, а персонаж всё равно
+// создавался: $city/$all/$patt... оставались пустыми
+include($path.'inc/end.php'); exit;
 }
 
 if($_POST[klas]!='fighert' and $_POST[klas]!='wizard'){
 echo "Невыбран класс персонажа!<br/>";
 echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
+// без exit проверка только печатала ошибку, а персонаж всё равно
+// создавался: $city/$all/$patt... оставались пустыми
+include($path.'inc/end.php'); exit;
 }
 
 if($_POST[storona]=='gnom' and $_POST[klas]=='wizard'){
@@ -131,6 +137,9 @@ echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
 if($_POST[pol]!='m' and $_POST[pol]!='w'){
 echo "Невыбран пол персонажа!<br/>";
 echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
+// без exit проверка только печатала ошибку, а персонаж всё равно
+// создавался: $city/$all/$patt... оставались пустыми
+include($path.'inc/end.php'); exit;
 }
 
 

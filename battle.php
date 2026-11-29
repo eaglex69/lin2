@@ -720,11 +720,15 @@ $clan = mysql_fetch_array($reqcla);
 $reqwep = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
 $mag = mysql_fetch_array($reqwep);
 
-$reqshot = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log' and `nlvl` = '$mag[nlvl]' ");
+// Бонус давался за сам факт владения: SELECT не фильтровал по status,
+// а списание требовало status='0'. Шоты из shopsoul создаются со
+// status='1' (выключены), поэтому x2 к физ.атаке работал вечно и даром.
+// В UPDATE не было и фильтра по nlvl - списаться мог не тот стак.
+$reqshot = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log' and `nlvl` = '$mag[nlvl]' and `status` = '0' LIMIT 1");
 $shot=mysql_fetch_array($reqshot);
 if($shot[kol]>0){
-if($shot[kol] > 1){mysql_query("UPDATE `soulshots` SET `kol` = `kol`-1 WHERE `usr` = '$log' and `status` = '0' ");}else
-{mysql_query(" DELETE FROM `miniage`.`soulshots` WHERE `soulshots`.`id` = $shot[id] ");}
+if($shot[kol] > 1){mysql_query("UPDATE `soulshots` SET `kol` = `kol`-1 WHERE `usr` = '$log' and `nlvl` = '$mag[nlvl]' and `status` = '0' LIMIT 1");}else
+{mysql_query(" DELETE FROM `soulshots` WHERE `soulshots`.`id` = $shot[id] ");}
 
 
 

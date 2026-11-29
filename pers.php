@@ -389,6 +389,10 @@ echo'<font color=red><p>Выберите что повышать!</p></font>';
 }else{
 
 
+// Блоки были независимыми if: запрос вида ?pdef&mdef&patt&matt&hp&mp
+// запускал все шесть сразу, каждый считал $nskill от одного и того же
+// устаревшего $udata[skill] - шесть статов по цене одного. Теперь
+// цепочка elseif: за один запрос поднимается ровно один параметр.
 if (isset($_GET[pdef]) or $_POST[what]==pdef){
 if($udata[skill]>=$col){
 $nskill=$udata[skill]-$col;
@@ -397,7 +401,7 @@ mysql_query("UPDATE users SET skill = '$nskill',pdef='$nparm' WHERE `usr` = '$lo
 $pdefpl = '&nbsp;|&nbsp;+'. 3*$col .'';
 }}
 
-if (isset($_GET[mdef]) or $_POST[what]==mdef){
+elseif (isset($_GET[mdef]) or $_POST[what]==mdef){
 if($udata[skill]>=$col){
 $nskill=$udata[skill]-$col;
 $nparm=$udata[mdef]+3*$col;
@@ -405,7 +409,7 @@ mysql_query("UPDATE users SET skill = '$nskill',mdef='$nparm' WHERE `usr` = '$lo
 $mdefpl = '&nbsp;|&nbsp;+'. 3*$col .'';
 }}
 
-if (isset($_GET[patt]) or $_POST[what]==patt){
+elseif (isset($_GET[patt]) or $_POST[what]==patt){
 if($udata[skill]>=$col){
 $nskill=$udata[skill]-$col;
 $nparm=$udata[patt]+3*$col;
@@ -413,7 +417,7 @@ mysql_query("UPDATE users SET skill = '$nskill',patt='$nparm' WHERE `usr` = '$lo
 $pattpl = '&nbsp;|&nbsp;+'. 3*$col .'';
 }}
 
-if (isset($_GET[matt]) or $_POST[what]==matt){
+elseif (isset($_GET[matt]) or $_POST[what]==matt){
 if($udata[skill]>=$col){
 $nskill=$udata[skill]-$col;
 $nparm=$udata[matt]+3*$col;
@@ -421,7 +425,7 @@ mysql_query("UPDATE users SET skill = '$nskill',matt='$nparm' WHERE `usr` = '$lo
 $mattpl = '&nbsp;|&nbsp;+'. 3*$col .'';
 }}
 
-if (isset($_GET[hp]) or $_POST[what]==hp){
+elseif (isset($_GET[hp]) or $_POST[what]==hp){
 if($udata[skill]>=$col){
 $nskill=$udata[skill]-$col;
 $nparm=$udata[hpall]+30*$col;
@@ -429,7 +433,7 @@ mysql_query("UPDATE users SET skill = '$nskill',hpall='$nparm' WHERE `usr` = '$l
 $hppl = '&nbsp;|&nbsp;+'. 30*$col .'';
 }}
 
-if (isset($_GET[mp]) or $_POST[what]==mp){
+elseif (isset($_GET[mp]) or $_POST[what]==mp){
 if($udata[skill]>=$col){
 $nskill=$udata[skill]-$col;
 $nparm=$udata[mpall]+30*$col;
