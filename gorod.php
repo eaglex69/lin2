@@ -71,6 +71,9 @@ if($xpp<0){$xpp=0;} if($xpp>100){$xpp=100;}
 $hpp = round($udata['hp']/max(1,$udata['hpall'])*100);
 if($hpp<0){$hpp=0;} if($hpp>100){$hpp=100;}
 
+$mpp = round($udata['mp']/max(1,$udata['mpall'])*100);
+if($mpp<0){$mpp=0;} if($mpp>100){$mpp=100;}
+
 $newmail = mysql_result(mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `read` = '1'"), 0);
 $onl     = mysql_num_rows(mysql_query("SELECT `usr` FROM `online` WHERE `laikas` > '$timeou'"));
 
@@ -101,6 +104,13 @@ echo '</div>';
 echo '<a class="hub__mail" href="msg.php?" title="Почта">&#9993;'.($newmail>0 ? '<sup>'.intval($newmail).'</sup>' : '').'</a>';
 echo '</div>';
 
+/* Полосы жизни и маны. Общая шапка движка на главной не выводится,
+   поэтому HP и MP показываем здесь. */
+echo '<div class="hub__vit">';
+echo '<div class="e-bar hp"><i style="width:'.$hpp.'%"></i><b>HP '.number_format($udata['hp'], 0, ',', ' ').' / '.number_format($udata['hpall'], 0, ',', ' ').'</b></div>';
+echo '<div class="e-bar mp"><i style="width:'.$mpp.'%"></i><b>MP '.number_format($udata['mp'], 0, ',', ' ').' / '.number_format($udata['mpall'], 0, ',', ' ').'</b></div>';
+echo '</div>';
+
 echo '<div class="hub__chips">';
 echo '<div class="hub__chip">&#9876; '.number_format($udata['patt'], 0, ',', ' ').'</div>';
 echo '<div class="hub__chip">&#128737; '.number_format($udata['pdef'], 0, ',', ' ').'</div>';
@@ -114,21 +124,6 @@ echo '<span>&#128176; '.number_format($udata['money'], 0, ',', ' ').'</span>';
 echo '<a href="bank.php?" class="plus" title="Банк">+</a>';
 echo '<span>&#9679; '.number_format($udata['gold'], 0, ',', ' ').'</span>';
 echo '<span class="mi">&#128100; '.intval($onl).'</span>';
-echo '</div>';
-
-/* ------ баннер: осада замка -------------------------------------- */
-
-echo '<input type="checkbox" id="hub-x" class="hub__x"/>';
-echo '<div class="hub__banner">';
-echo '<label for="hub-x" class="cl" title="Скрыть">&#215;</label>';
-echo '<h3>Осада замка</h3>';
-if(!empty($clan['name'])){
-echo '<p>'.$pic.' Город под контролем клана <b>'.htmlspecialchars($clan['name']).'</b></p>';
-}else{
-echo '<p>Замок свободен. Врата открыты для штурма!</p>';
-}
-echo '<div class="e-bar hp"><i style="width:'.$hpp.'%"></i><b>HP '.number_format($udata['hp'], 0, ',', ' ').' / '.number_format($udata['hpall'], 0, ',', ' ').'</b></div>';
-echo '<a class="go" href="to_zamok.php?">АТАКА</a>';
 echo '</div>';
 
 /* ------ ряд разделов ---------------------------------------------- */

@@ -119,6 +119,11 @@ mysql_query("DELETE FROM `paty` WHERE `act` = 'kill' && `act2` = 'kill'"); // ч
 include($path.'inc/lvl.php');
 
 
+/* Ник, уровень и полосы HP/MP/EXP. На главной (gorod.php) этот блок
+   дублирует собственную шапку городского хаба, поэтому там он не
+   выводится - вместе со своими запросами. */
+$na_glavnoy = (strpos($_SERVER['SCRIPT_NAME'], 'gorod.php') !== false);
+if (!$na_glavnoy) {
 echo'<div class="head">';
 
 
@@ -172,6 +177,7 @@ echo '
 <div style="height:15px;background: #757575 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px; position: relative;">
 <div style="height:15px;background: #B300FF url(../theme/pic/exp.gif) repeat-x top;width:'.$exp.'%;font-size: 11px; position: relative;"><div style="position: static;"><NOBR><p align="left">&nbsp;&nbsp;EXP&nbsp;&nbsp;&nbsp;&nbsp;'.$exp.'%</p></NOBR></div></div></div>';
 echo "<br/></div>";
+} // конец блока состояния
 
 
 
@@ -289,11 +295,12 @@ echo "<hr/><p><font color=#f4d06e>Если вы считаете, что заб�
 
 ///////////////////////////////////
 $wm = mysql_num_rows(mysql_query("SELECT * FROM `zakaz_col_wm`"));// новые заявки пополнения WebMoney
+$wm1 = ''; $rezl = ''; $rez = 0; $gmsilka = '';
 if ($wm!==0){$wm1="+$wm";}
 
 if($udata['dostup']>=4){
 
-if($udata['dostup']==5){$gmsilka = '<a href="/gm/"><font color=#ffffcc>GM '.$wm1.'</font></a> 		<font color=#af9878>| ';}
+if($udata['dostup']==5){$gmsilka = '<a href="/gm/"><b>&#9874;</b>GM'.($wm1!=='' ? '<i>'.$wm1.'</i>' : '').'</a>';}
 
 $tk7 = mysql_query("SELECT * FROM `tiket_tm` WHERE news != ''");
 $avt = mysql_num_rows($tk7);
@@ -307,29 +314,24 @@ $rez = $tk['news'] + $rez;															//
 }}																					//
 if ($rez>0){$rezl = "(+$rez)";}														//
 
-echo "<div class=admin><center>";
-echo' '.$gmsilka.'
-
-
-   
-
-<a href="/adm_chat.php?"><font color=#ffffcc>АЧ</a> 		<font color=#af9878>|  
-
-<a href="/adm_panel.php?"><font color=#ffffcc>АП</a> 		<font color=#af9878>|  
-<a href="/tiket_adm.php"><font color=#ffffcc>ЦП '.$rezl.'</a> 	<br/>
-</b>';
-echo "</center></div></div>";
+/* Админ-ссылки: один ряд из четырёх значков. */
+echo '<div class="admrow">';
+echo $gmsilka;
+echo '<a href="/adm_chat.php?"><b>&#128172;</b>АЧ</a>';
+echo '<a href="/adm_panel.php?"><b>&#9881;</b>АП</a>';
+echo '<a href="/tiket_adm.php"><b>&#128221;</b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
+echo '</div>';
+echo "</div>";
 }
 
 if($udata['dostup']==2 or $udata['dostup']==3){
-echo "<div class=admin><center>";
-
-echo'	<a href="/mod_panel.php?"><font color=#ffffcc>МД-П</a> <font color=#af9878>| 
-		<a href="/adm_chat.php?"><font color=#ffffcc>Адм-Чат</a> <font color=#af9878>|	
-		<a href="/tiket_adm.php"><font color=#ffffcc>ЦП '.$rezl.'</a>
-		';	//
-																					//
-echo "</center></div></div>";																//
+/* Панель модератора: тот же ряд значков. */
+echo '<div class="admrow">';
+echo '<a href="/mod_panel.php?"><b>&#9876;</b>М-П</a>';
+echo '<a href="/adm_chat.php?"><b>&#128172;</b>Адм-Чат</a>';
+echo '<a href="/tiket_adm.php"><b>&#128221;</b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
+echo '</div>';
+echo "</div>";																//
 }
 if($udata['time']<3600*24*7){
 if($udata['dostup']<1 or $udata['usr']=='Ultimate'){
@@ -488,19 +490,14 @@ echo"<a href=\"/fish.php\"><span style=color:#f4d06e;>&#187 Вернуться �
 //-------------------------------------
 $adres = $_SERVER['SCRIPT_NAME'];
 if($adres!="/pers.php"){
-  if($udata['skill']>0){echo"<div><div class=\"info\"><div class=silka><a href=\"/pers.php?\"><font color=#ffffcc>&#187 Активные навыки </font><font color=#ff4040>+".$udata['skill']."</font></a></b></div></div>";}
+  /* Блок "Активные навыки" убран: счётчик виден на самой странице персонажа. */
 }
   //-------------------------------------
 ///////////////////////////////////////////////////////////////////////////////
 		
 	//-----Создание анкеты---------
-		$ank = mysql_query("SELECT * FROM `anketa` WHERE `nik` = '$log'");
-		$ank=mysql_num_rows($ank);
-	
-		if($ank == 0)
-		{
-		echo " <div class=\"info\"><div class=silka><a href=\"/anketa.php?&go=4\"><font color=#ffffcc>&#187 Создать анкету</font></a></div></div>";
-		}
+		/* Приглашение "Создать анкету" убрано вместе с его запросом к
+		   таблице anketa - он выполнялся на каждой странице. */
 
 	//------------------------------//------------------------
 	
@@ -562,8 +559,10 @@ if ($usr['hp']>=0){
 $php=$usr['hp']/$usr['hpall']*100;
 $pmp=$usr['mp']/$usr['mpall']*100;
 
-if ($hprez>100) {$hprez=100;};
-if ($mprez>100) {$mprez=100;};
+/* Обрезались $hprez/$mprez - полосы самого игрока, хотя рисуются
+   $php/$pmp - полосы напарника по пати. Поправлено. */
+if ($php>100) {$php=100;};
+if ($pmp>100) {$pmp=100;};
 } else { $php=0;}
 
 		$pgl2 = mysql_query("SELECT * FROM `paty` WHERE `usr` = '$log' and `act2` = 'yes' Limit 1");
@@ -616,8 +615,10 @@ if ($usr['hp']>=0){
 $php=$usr['hp']/$usr['hpall']*100;
 $pmp=$usr['mp']/$usr['mpall']*100;
 
-if ($hprez>100) {$hprez=100;};
-if ($mprez>100) {$mprez=100;};
+/* Обрезались $hprez/$mprez - полосы самого игрока, хотя рисуются
+   $php/$pmp - полосы напарника по пати. Поправлено. */
+if ($php>100) {$php=100;};
+if ($pmp>100) {$pmp=100;};
 } else { $php=0;}
 
 		$pgl2 = mysql_query("SELECT * FROM `paty` WHERE `usr2` = '$log' and `act` = 'yes' Limit 1");

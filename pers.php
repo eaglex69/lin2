@@ -56,20 +56,22 @@ if ($udata['st']==3) {$sta='Маркиз';}
 
 /* ------------------------------------------------------------------
    Карточка персонажа: кукла с ячейками экипировки по бокам фигуры.
-   Надетая вещь появляется в своей ячейке сбоку — с картинкой, если
-   она есть на сервере, иначе с названием. Нажатие на занятую ячейку
-   снимает вещь, на пустую — ведёт в нужный раздел сумки.
-   Вёрстка под /theme/sphere.css.
+   Надетая вещь показывается своей картинкой из shmot/: движок хранит
+   её под именем вещи без суффикса заточки (explode('*', name)), так
+   же как это делают базар и админка. Если картинки нет - подставляем
+   значок раздела сумки, если нет и его - название.
+   Нажатие на занятую ячейку снимает вещь, на пустую - ведёт в
+   нужный раздел сумки. Вёрстка под /theme/emerald.css.
    ------------------------------------------------------------------ */
 
-// что надето: tip -> название
+// что надето: tip -> название вещи
 $worn = array();
 $reqw = mysql_query("SELECT `tip`, `name` FROM `item` WHERE `usr` = '$log' AND `image` = 'yes'");
 while ($w = mysql_fetch_assoc($reqw)) {
 	if (!isset($worn[$w['tip']])) { $worn[$w['tip']] = $w['name']; }
 }
 
-// картинки разделов сумки, те же номера использует inventar.php
+// значки разделов сумки, те же номера использует inventar.php
 $pers_ico = array(
 	'golova' => 3,  'weapon' => 2,  'shit'  => 7,  'ruki'   => 5,
 	'body'   => 4,  'pants'  => 18, 'nogi'  => 6,  'plash'  => 17,
@@ -77,25 +79,33 @@ $pers_ico = array(
 	'rkolco' => 10,
 );
 
-$slots_l = array('golova' => 'Шлем',   'amulet' => 'Амулет', 'body'  => 'Доспех',
-                 'ruki'   => 'Перчатки', 'plash' => 'Плащ');
-$slots_r = array('weapon' => 'Оружие', 'shit'   => 'Щит',    'pants' => 'Штаны',
-                 'nogi'   => 'Сапоги', 'kolco'  => 'Кольцо');
+// левый столбец - броня сверху вниз, правый - оружие и украшения
+$slots_l = array('golova' => 'Шлем',   'plash' => 'Плащ',  'body'  => 'Доспех',
+                 'pants'  => 'Штаны',  'nogi'  => 'Сапоги');
+$slots_r = array('amulet' => 'Амулет', 'shit'  => 'Щит',   'weapon' => 'Оружие',
+                 'ruki'   => 'Перчатки', 'kolco' => 'Кольцо');
 $slots_x = array('poyas'  => 'Левая серьга', 'rpoyas' => 'Правая серьга',
                  'rkolco' => 'Второе кольцо');
 
 function pers_slot($tip, $podpis, $worn, $pers_ico)
 {
 	$est = isset($worn[$tip]);
-	$ico = isset($pers_ico[$tip]) ? 'shmot/inventar/' . $pers_ico[$tip] . '.png' : '';
-	$est_ico = ($ico != '' && is_file($ico));
 
 	if ($est) {
 		$name = htmlspecialchars($worn[$tip]);
+
+		// картинка самой вещи: имя без суффикса заточки
+		$chast = explode('*', $worn[$tip]);
+		$kart  = 'shmot/' . $chast[0] . '.png';
+		if (!is_file($kart)) {
+			$kart = isset($pers_ico[$tip]) ? 'shmot/inventar/' . $pers_ico[$tip] . '.png' : '';
+			if ($kart != '' && !is_file($kart)) { $kart = ''; }
+		}
+
 		$out  = '<a class="pc-slot full" href="snyat.php?tip=' . $tip . '"'
 		      . ' title="' . $podpis . ': ' . $name . ' — снять">';
-		$out .= $est_ico
-			? '<img src="' . $ico . '" alt="' . $name . '"/>'
+		$out .= ($kart != '')
+			? '<img src="' . htmlspecialchars($kart) . '" alt="' . $name . '"/>'
 			: '<span class="l">' . htmlspecialchars(mb_substr($worn[$tip], 0, 10, 'UTF-8')) . '</span>';
 	} else {
 		$out  = '<a class="pc-slot" href="inventar.php?mod=item&amp;o=' . $tip . '"'
@@ -144,20 +154,17 @@ foreach ($slots_r as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pe
 echo '</div>';
 echo '</div>';
 
-// --- малые ячейки под фигурой ---
-echo '<div class="pc__extra">';
-foreach ($slots_x as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
-echo '</div>';
-
 if (!empty($udata['status'])) {
 	echo '<div class="pc__status"><i>' . htmlspecialchars($udata['status']) . '</i></div>';
 }
 
-// --- характеристики ---
+// --- низ: характеристики слева, оставшиеся ячейки справа ---
+echo '<div class="pc__foot">';
+
 echo '<div class="pc__stats">';
 echo '<div class="pc__stats-t">Характеристики</div>';
-echo '<div class="s-bar"><i style="width:' . $php_ . '%"></i><b>HP ' . intval($udata['hp']) . ' / ' . $hpall . '</b></div>';
-echo '<div class="s-bar mp"><i style="width:' . $pmp_ . '%"></i><b>MP ' . intval($udata['mp']) . ' / ' . $mpall . '</b></div>';
+echo '<div class="e-bar hp"><i style="width:' . $php_ . '%"></i><b>HP ' . intval($udata['hp']) . ' / ' . $hpall . '</b></div>';
+echo '<div class="e-bar mp"><i style="width:' . $pmp_ . '%"></i><b>MP ' . intval($udata['mp']) . ' / ' . $mpall . '</b></div>';
 echo '<table class="pc__grid"><tr>';
 echo '<td>Физ. атака<em>'  . intval($udata['patt']) . '</em></td>';
 echo '<td>Физ. защита<em>' . intval($udata['pdef']) . '</em></td></tr><tr>';
@@ -166,6 +173,12 @@ echo '<td>Маг. защита<em>' . intval($udata['mdef']) . '</em></td></tr><
 echo '<td>Побед<em>'       . intval($udata['wins']) . '</em></td>';
 echo '<td>Поражений<em>'   . intval($udata['loses']) . '</em></td>';
 echo '</tr></table>';
+echo '</div>';
+
+echo '<div class="pc__extra">';
+foreach ($slots_x as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
+echo '</div>';
+
 echo '</div>';
 
 echo '</div>';
