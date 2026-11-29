@@ -242,10 +242,16 @@ exit;
 if ($mag[nead_res]=="net") {echo "";}else{
 $res=explode("|",$mag[nead_res]);
 $kres=count($res);
-$i=0;
+// $res[$b]=... затирал тот же массив, который перебирается: уже на первом шаге
+// $res[1] (второй ресурс рецепта) заменялся именем первого. В итоге из рецепта
+// проверялся и списывался только первый ресурс, остальные игнорировались.
+// Разобранные значения складываем в отдельные массивы.
+$rname=array();
+$rb=array();
+$not=FALSE;
 $b=1;
 while($b<=$kres){
-$r=explode(",",$res[$i]);
+$r=explode(",",$res[$b-1]);
 $lat_name=$r[0];
 $kol=$r[1];
 
@@ -254,9 +260,8 @@ $avto=mysql_num_rows($req);
 if($avto==0){
 $not=TRUE;
 }
-$res[$b]=$lat_name;
+$rname[$b]=$lat_name;
 $rb[$b]=$kol;
-$i++;
 $b++;
 }
 
@@ -269,8 +274,7 @@ exit;
 if(empty($not)){
 $b=1;
 while($b<=$kres){
-$r=explode(",",$res[$i]);
-$lat_name=$res[$b];
+$lat_name=$rname[$b];
 $kol=$rb[$b];
 
 $req = mysql_query("SELECT * FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_name' LIMIT 1");
