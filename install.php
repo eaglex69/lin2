@@ -1,5 +1,8 @@
 <?php
 @set_time_limit(300);
+if (function_exists('mysqli_report')) {
+    mysqli_report(MYSQLI_REPORT_OFF);
+}
 header('Content-Type: text/html; charset=UTF-8');
 
 $lock_file = __DIR__ . '/inc/installed.lock';
@@ -261,10 +264,10 @@ if (!$is_locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($errors)) {
             $db_src = @file_get_contents($db_file);
             if ($db_src !== false) {
-                $r_host  = '$db_host = ' . var_export($db_host, true) . ';';
-                $r_user  = '$db_user = ' . var_export($db_user, true) . ';';
-                $r_table = '$db_table = ' . var_export($db_name, true) . ';';
-                $r_pass  = '$db_pass = ' . var_export($db_pass, true) . ';';
+                $r_host  = strtr('$db_host = ' . var_export($db_host, true) . ';', array('\\' => '\\\\', '$' => '\\$'));
+                $r_user  = strtr('$db_user = ' . var_export($db_user, true) . ';', array('\\' => '\\\\', '$' => '\\$'));
+                $r_table = strtr('$db_table = ' . var_export($db_name, true) . ';', array('\\' => '\\\\', '$' => '\\$'));
+                $r_pass  = strtr('$db_pass = ' . var_export($db_pass, true) . ';', array('\\' => '\\\\', '$' => '\\$'));
 
                 $db_new = preg_replace('/\$db_host\s*=\s*[^;]+;/', $r_host, $db_src, 1);
                 $db_new = preg_replace('/\$db_user\s*=\s*[^;]+;/', $r_user, $db_new, 1);

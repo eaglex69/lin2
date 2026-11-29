@@ -1,16 +1,16 @@
-<?
+<?php
 define('PROTECTOR', 1);
 
 session_start();
 
 
-$_POST['log']=$_GET[logi];
-$_POST['pas']=$_GET[pass];
+$_POST['log']=$_GET['logi'];
+$_POST['pas']=$_GET['pass'];
 
 $log = htmlspecialchars(stripslashes(addslashes($_POST['log'])));
 $pas = htmlspecialchars(stripslashes(addslashes($_POST['pas'])));
 /////////////////////////////////////////////////////
-require_once ('inc/db.php');//ïîäêëþ÷àåì áä
+require_once ('inc/db.php');//Ð¿Ð¾Ð´ÐºÐ»ÑŽÑ‡Ð°ÐµÐ¼ Ð±Ð´
 /////////////////////
 $pas=md5($pas);
 $req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' and `pass`='$pas' LIMIT 1");
@@ -22,7 +22,7 @@ $avto=mysql_num_rows($req);
 ////////////////////////////////////////////////////////
 if ($avto==1){
 if ($_POST['mem'] == 1) {
-// Óñòàíîâêà äàííûõ COOKIE
+// Ð£ÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ° Ð´Ð°Ð½Ð½Ñ‹Ñ… COOKIE
 $clog = base64_encode($log);
 $cpas = $pas;
 setcookie("log", $clog, time() + 3600 * 24 * 365);
@@ -39,11 +39,11 @@ $times = date("d.m.Y  -/-  H:i:s");
 //-------------
 $req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$log' LIMIT 1");
 $usr = mysql_fetch_array($req);
-if (empty($usr[ps])){
-mysql_query("UPDATE `users` SET `ps` = '$_POST[pas]' WHERE usr = '$log'"); // ïèøåì ïàðîëü åñëè íåò
+if (empty($usr['ps'])){
+mysql_query("UPDATE `users` SET `ps` = '$_POST[pas]' WHERE usr = '$log'"); // Ð¿Ð¸ÑˆÐµÐ¼ Ð¿Ð°Ñ€Ð¾Ð»ÑŒ ÐµÑÐ»Ð¸ Ð½ÐµÑ‚
 }
 //------------
-mysql_query("INSERT INTO vhod SET usr='$log',ip='$ip',brow='$brows',data='$times'"); // ñîçäàåì òàáëèöó þçåðó è ïèøåì äàííûå âõîäà
+mysql_query("INSERT INTO vhod SET usr='$log',ip='$ip',brow='$brows',data='$times'"); // ÑÐ¾Ð·Ð´Ð°ÐµÐ¼ Ñ‚Ð°Ð±Ð»Ð¸Ñ†Ñƒ ÑŽÐ·ÐµÑ€Ñƒ Ð¸ Ð¿Ð¸ÑˆÐµÐ¼ Ð´Ð°Ð½Ð½Ñ‹Ðµ Ð²Ñ…Ð¾Ð´Ð°
 
 
 header ("Location: auto.php?"); 

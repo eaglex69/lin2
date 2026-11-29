@@ -1,10 +1,14 @@
-<?
+<?php
 defined('PROTECTOR') or die('Error: restricted access');
+error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED);
+require_once dirname(__FILE__) . '/mysql_compat.php';
 ////////////////	AntiDdoss	//////////////////
 include $_SERVER['DOCUMENT_ROOT'].'/inc/antiddos.php';
 //////////////////////////////////////////////////
 include $_SERVER['DOCUMENT_ROOT'].'/inc/gzips.php';
-session_start();
+if (function_exists('session_status') && session_status() === PHP_SESSION_NONE) {
+    @session_start();
+}
 $db_host = "localhost";
 $db_user = "db1466666825";
 $db_table = "db1466666825";

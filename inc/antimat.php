@@ -18,7 +18,7 @@ $w[$i]=str_replace($w1,$w2,$w[$i]);
 
 $w[$i]=str_replace(')',')[^A-Za-zА-Яа-я]*',$w[$i]);
 
-$w[$i]='~'.$w[$i].'~';
+$w[$i]='~'.$w[$i].'~u';
 
 $string = preg_replace($w[$i],'***' ,$string);}
 

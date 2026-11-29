@@ -1,4 +1,5 @@
-<?
+<?php
+require_once dirname(__FILE__) . '/inc/mysql_compat.php';
 session_start();
 // Подключаемся к БД
 $dbhost="localhost";
@@ -12,8 +13,7 @@ mysql_query("set character_set_client='utf8'");
 mysql_query("set character_set_results='utf8'");
 mysql_query("set collation_connection='utf8'");
 // Делаем проверку на существование акаунта
-$password = md5($password);
-i
+$password = md5(isset($password) ? $password : '');
 $g=mysql_query("SELECT * FROM `account` WHERE `account`='$account' AND `password`='$password' LIMIT 1");
 if(mysql_num_rows($g)==1){
 

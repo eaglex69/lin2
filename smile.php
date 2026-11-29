@@ -11,8 +11,9 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 $dir = opendir ("pic/smiles");
+$a = array();
 while ($file = readdir ($dir)) 
-{ if (ereg (".gif$", "$file"))
+{ if (preg_match('/\.gif$/', (string)$file))
 {$a[]=$file;}}  
 closedir ($dir); 
 sort($a);

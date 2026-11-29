@@ -1,4 +1,4 @@
-<?
+<?php
 defined('PROTECTOR') or die('Error: restricted access');
 
 $isfffgfgthfg = 0;
@@ -29,13 +29,13 @@ if ($usr['lvl'] < $udata['lvl']){
 $hp = $usr['hpall']+$usr['lvl'];		
 $mp = $usr['mpall']+$usr['lvl'];		
 
-if ($udata['klas']=="wizard") { // åñëè ìàã
+if ($udata['klas']=="wizard") { // ÐµÑÐ»Ð¸ Ð¼Ð°Ð³
 $patt = $usr['patt']+$usr['lvl']*0.03;
 $matt = $usr['matt']+$usr['lvl']*0.08;
 $pdef = $usr['pdef']+$usr['lvl']*0.03;
 $mdef = $usr['mdef']+$usr['lvl']*0.08;
 } 
-if ($udata['klas']=="fighert") { // åñëè âîèí
+if ($udata['klas']=="fighert") { // ÐµÑÐ»Ð¸ Ð²Ð¾Ð¸Ð½
 $patt = $usr['patt']+$usr['lvl']*0.03;
 $matt = $usr['matt']+$usr['lvl']*0.02;
 $pdef = $usr['pdef']+$usr['lvl']*0.09;
@@ -51,13 +51,13 @@ else{
 $hp = $usr['hpall'];		
 $mp = $usr['mpall'];		
 
-if ($udata['klas']=="wizard") { // åñëè ìàã
+if ($udata['klas']=="wizard") { // ÐµÑÐ»Ð¸ Ð¼Ð°Ð³
 $patt = $usr['patt'];
 $matt = $usr['matt'];
 $pdef = $usr['pdef'];
 $mdef = $usr['mdef'];
 } 
-if ($udata['klas']=="fighert") { // åñëè âîèí
+if ($udata['klas']=="fighert") { // ÐµÑÐ»Ð¸ Ð²Ð¾Ð¸Ð½
 $patt = $usr['patt'];
 $matt = $usr['matt'];
 $pdef = $usr['pdef'];
@@ -84,7 +84,7 @@ matt = '".$matt."',
 pdef = '".$pdef."',
 money = '".$money."',
 mdef = '".$mdef."',
-skill='".$udata[skill]."' WHERE usr = '".$log."' LIMIT 1");
+skill='".$udata['skill']."' WHERE usr = '".$log."' LIMIT 1");
 //mysql_query("UPDATE users SET money = '$money' WHERE usr = '$log'");
 }else{$isfffgfgthfg = 10;}
 
@@ -243,7 +243,7 @@ if($pit['exp']>=1109337 && $pit['lvl']=="34"){
 $new_lvl_pit='yes';
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-if($pit[exp]>=1215996 && $pit['lvl']=="35"){ 
+if($pit['exp']>=1215996 && $pit['lvl']=="35"){ 
 $new_lvl_pit='yes';
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -263,7 +263,7 @@ if($pit['exp']>=2000000 && $pit['lvl']=="39"){
 $new_lvl_pit='yes';
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-if($new_lvl_pit==yes){
+if($new_lvl_pit=='yes'){
 $pit['lvl']=$pit['lvl']+1;
 $pit['skill']=$pit['skill']+2;
 

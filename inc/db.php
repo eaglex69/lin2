@@ -1,7 +1,8 @@
-<?
+<?php
 defined('PROTECTOR') or die('Error: restricted access');
 
-
+error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED);
+require_once dirname(__FILE__) . '/mysql_compat.php';
 
 $starttime = microtime(1);
 # Analyzer of variables
@@ -19,46 +20,55 @@ function formatsize($file_size) {
 	return $file_size;
 } 
 function variables() {
-	if ($_GET) {
+	$content = '';
+	if (!empty($_GET)) {
 		$cont = array();
-		foreach ($_GET as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".$var_value;
+		foreach ($_GET as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".(is_array($var_value) ? fields_save($var_value) : $var_value);
 		$content = "<br><br><font color=\"blue\"><b>GET</b></font> - ".implode(", ", $cont);
 	}
-	if ($_POST) {
+	if (!empty($_POST)) {
 		$cont = array();
 		foreach ($_POST as $var_name => $var_value) {
 			$var_value = is_array($var_value) ? fields_save($var_value) : $var_value;
-			$var_value = str_replace(array("[", "]"), array("[", "]"), htmlspecialchars($var_value));
+			$var_value = str_replace(array("[", "]"), array("[", "]"), htmlspecialchars((string)$var_value));
 			$cont[] = "<b>".$var_name."</b>=".$var_value."";
 		}
 		$content .= "<br><br><font color=\"blue\"><b>POST</b></font> - ".implode(", ", $cont);
 	}
-	if ($_COOKIE) {
+	if (!empty($_COOKIE)) {
 		$cont = array();
-		foreach ($_COOKIE as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".$var_value;
+		foreach ($_COOKIE as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".(is_array($var_value) ? fields_save($var_value) : $var_value);
 		$content .= "<br><br><font color=\"blue\"><b>COOKIE</b></font> - ".implode(", ", $cont);
 	}
-	if ($_FILES) {
+	if (!empty($_FILES)) {
 		$cont = array();
-		foreach ($_FILES as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".$var_value;
+		foreach ($_FILES as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".(is_array($var_value) ? fields_save($var_value) : $var_value);
 		$content .= "<br><br><font color=\"blue\"><b>FILES</b></font> - ".implode(", ", $cont);
 	}
-	if ($_SESSION) {
+	if (!empty($_SESSION)) {
 		$cont = array();
-		foreach ($_SESSION as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".$var_value;
+		foreach ($_SESSION as $var_name => $var_value) $cont[] = "<b>".$var_name."</b>=".(is_array($var_value) ? fields_save($var_value) : $var_value);
 		$content .= "<br><br><font color=\"blue\"><b>SESSION</b></font> - ".implode(", ", $cont);
 	}
 	return $content;
 }
 
 function fields_save($field) {
-	if ($field) {
-		$fields = stripslashes(htmlspecialchars(trim(implode("|", $field)), ENT_QUOTES));
+	if (is_array($field) && $field) {
+		$flat = array_map(function($v) { return is_array($v) ? implode(',', $v) : (string)$v; }, $field);
+		$fields = stripslashes(htmlspecialchars(trim(implode("|", $flat)), ENT_QUOTES));
 		return $fields;
 	}
+	return '';
 }
 
-session_start();
+if (function_exists('session_status')) {
+	if (session_status() === PHP_SESSION_NONE) {
+		@session_start();
+	}
+} else {
+	@session_start();
+}
 
 $db_host = "localhost";
 $db_user = "db1466666825";

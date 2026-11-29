@@ -1,4 +1,4 @@
-<?
+<?php
 define('PROTECTOR', 1);
 
 $headmod = 'mailadmin';//фикс. места
@@ -91,7 +91,7 @@ if (!array_key_exists($_POST['to_mail'], $mail_arr)) {
 $err[] = 9;    
 }
 
-if (sizeof($err)>0) {
+if (!empty($err) && sizeof($err)>0) {
 echo print_form();
 unset($err);
 } else {

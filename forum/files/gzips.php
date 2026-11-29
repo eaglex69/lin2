@@ -37,19 +37,20 @@ $alltraf=$row["alltraf"];
 $pagesize=round((ob_get_length())/1024,1);
 $alltraf=$alltraf+$pagesize;
 mysql_query ("Update users set alltraf='".$alltraf."', lasttraf='".$pagesize."' where id='".$id."'");
-list($msec, $sec) = explode(chr(4), microtime());
+list($msec, $sec) = explode(' ', microtime());
 $tgen=round(($sec + $msec) - 0, 3);
 global $method,$compress,$div4,$div9,$akcii,$title,$us,$kols,$_SERVER,$newtoday;
 if($method){
 $contents=ob_get_contents();
 $in=strlen($contents);
+$out=0;
 if($method=='deflate'){$sjatie="gzip";
 $out=strlen(gzdeflate($contents,9));}
 elseif($method=='gzip'){$sjatie="gzip";
 $out=strlen(gzencode($contents,9));}
 elseif($method=='x-gzip'){$sjatie="gzip";
 $out=strlen(gzcompress($contents,4));}
-$percent=round(100-(100/($in/$out)),1);
+$percent=($out > 0 && $in > 0) ? round(100-(100/($in/$out)),1) : 0;
 print'<center>[ '.$sjatie.': '.$percent.'% | '.$tgen.' сек ] '.$pagesize.' кб </center>';}
 else{print'[ gzip:off ] '.$pagesize.' ';}
 

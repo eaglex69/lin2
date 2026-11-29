@@ -3,16 +3,16 @@ defined('PROTECTOR') or die('Error: restricted access');
 // //////////////////////////////////////////////////////
 if ($user_id=='1'){
 
-    pit_eda(); //питы
-    ref(); //рефы
-    clanwarn(); //напали
-    auto_clean(); //чистим логи
+    pit_eda(); //РїРёС‚С‹
+    ref(); //СЂРµС„С‹
+    clanwarn(); //РЅР°РїР°Р»Рё
+    auto_clean(); //С‡РёСЃС‚РёРј Р»РѕРіРё
     
 }
 
-$_GET['id'] = intval($_GET['id']);
+$_GET['id'] = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-///Новые игроки Сегодня /////
+///РќРѕРІС‹Рµ РёРіСЂРѕРєРё РЎРµРіРѕРґРЅСЏ /////
 $data = date("y/m/d");
 				$zak = mysql_query("SELECT * FROM `new_usr` WHERE `data` != '$data'");
 						While($zakaz = mysql_fetch_array($zak))
@@ -23,7 +23,7 @@ $data = date("y/m/d");
 ////////////////////////////////////////////
 
 
-// --- --- --- таблица рекорда игры --- --- --- //
+// --- --- --- С‚Р°Р±Р»РёС†Р° СЂРµРєРѕСЂРґР° РёРіСЂС‹ --- --- --- //
 $rekord = mysql_query("SELECT * FROM `rekord`");
 $rek = mysql_fetch_array($rekord);
 
@@ -31,23 +31,23 @@ $times = date("H:i:s");
 $date = date("d.m.Y");
 
 
-$rekonline=explode('|',$rek[online]);
-$reknewusr=explode('|',$rek[new_reg]);
+$rekonline=explode('|',$rek['online']);
+$reknewusr=explode('|',$rek['new_reg']);
  
  
- //---рекорд онлайна
+ //---СЂРµРєРѕСЂРґ РѕРЅР»Р°Р№РЅР°
  $online = mysql_num_rows(mysql_query("SELECT * FROM online WHERE laikas > '$timeout'"));
 	if ($online>$rekonline[0]){
 						$res = mysql_query ("UPDATE rekord SET online='$online|$date|$times'");
 							}
 
- //---рекорд регистраций
+ //---СЂРµРєРѕСЂРґ СЂРµРіРёСЃС‚СЂР°С†РёР№
  $newusers = mysql_num_rows(mysql_query("SELECT * FROM new_usr"));
 	if ($newusers>$reknewusr[0]){
 						$res = mysql_query ("UPDATE rekord SET new_reg='$newusers|$date|$times'");
 							}
 							
-if(!$active && $auth){ //Если не выбран персонаж то переносим его на страницу выбора или создания перса (кабинет))
+if(!$active && $auth){ //Р•СЃР»Рё РЅРµ РІС‹Р±СЂР°РЅ РїРµСЂСЃРѕРЅР°Р¶ С‚Рѕ РїРµСЂРµРЅРѕСЃРёРј РµРіРѕ РЅР° СЃС‚СЂР°РЅРёС†Сѓ РІС‹Р±РѕСЂР° РёР»Рё СЃРѕР·РґР°РЅРёСЏ РїРµСЂСЃР° (РєР°Р±РёРЅРµС‚))
     header("Location: office.php?error=1");
     exit;
 }
@@ -57,8 +57,9 @@ class checkin{
 
 
     function check($str){
+        $str = (string)$str;
         if (function_exists('iconv')) {
-            $str = iconv("UTF-8", "UTF-8", $str);
+            $str = iconv("UTF-8", "UTF-8//IGNORE", $str);
         }
 
         $str = preg_replace('#(\.|\?|!|\(|\)){3,}#', '\1\1\1', $str);
@@ -81,14 +82,14 @@ $hours = floor(($sec/3600)-$days*24);
 $minuts = floor(($sec-$hours*3600-$days*86400)/60);
 $seconds = $sec-($minuts*60+$hours*3600+$days*86400);
 
-if ($days!=0)$days = $days.' дн. ';
+if ($days!=0)$days = $days.' РґРЅ. ';
 else $days = NULL;
-if ($hours!=0)$hours = $hours.' ч. ';
+if ($hours!=0)$hours = $hours.' С‡. ';
 else $hours = NULL;
-if ($minuts!=0)$minuts = $minuts.' мин. ';
+if ($minuts!=0)$minuts = $minuts.' РјРёРЅ. ';
 else $minuts = NULL;
 
-$sectoday = $days.''.$hours.''.$minuts.''.$seconds.' сек.';
+$sectoday = $days.''.$hours.''.$minuts.''.$seconds.' СЃРµРє.';
 
 return $sectoday;
 }
@@ -106,13 +107,13 @@ function display_pagin($my_page, $total, $script, $display){
             if(!$my_page || $my_page < 1 || $my_page > $last_page){ 
         $my_page = 1; 
          }
-            //Постраничка - ВЫВОД
+            //РџРѕСЃС‚СЂР°РЅРёС‡РєР° - Р’Р«Р’РћР”
     echo '<div class="navigation">';
     if($my_page > 1){
-        echo '<a href="'.$script.''.($my_page-1).'">Назад</a>';
+        echo '<a href="'.$script.''.($my_page-1).'">РќР°Р·Р°Рґ</a>';
     }
     if($my_page < $last_page){
-        echo '<a href="'.$script.''.($my_page+1).'">Вперед</a>';
+        echo '<a href="'.$script.''.($my_page+1).'">Р’РїРµСЂРµРґ</a>';
     }
     echo '</div>';
    
@@ -121,7 +122,7 @@ function display_pagin($my_page, $total, $script, $display){
 
 function pagin(){
     $display = 10;
-$my_page = abs(intval($_GET['p']));
+$my_page = isset($_GET['p']) ? abs(intval($_GET['p'])) : 1;
 $start = ($my_page-1)*$display;
             if(!$my_page || $my_page < 1){ 
         $my_page = 1; 
@@ -143,7 +144,7 @@ function GetUserAgent() {
 		} elseif (preg_match('|Chrome/([0-9a-z\.]*)|i', $agent, $pocket)) {
 			return 'Chrome ' . subtok($pocket[1], '.', 0, 3);
 		} elseif (preg_match('#(Maxthon|NetCaptor)( [0-9a-z\.]*)?#i', $agent, $pocket)) {
-			return $pocket[1] . $pocket[2];
+			return $pocket[1] . (isset($pocket[2]) ? $pocket[2] : '');
 		} elseif (stripos($agent, 'Safari') !== false && preg_match('|Version/([0-9]{1,2}.[0-9]{1,2})|i', $agent, $pocket)) {
 			return 'Safari ' . subtok($pocket[1], '.', 0, 3);
 		} elseif (preg_match('#(NetFront|K-Meleon|Netscape|Galeon|Epiphany|Konqueror|Safari|Opera Mini|Opera Mobile)/([0-9a-z\.]*)#i', $agent, $pocket)) {

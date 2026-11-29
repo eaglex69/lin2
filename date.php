@@ -1,3 +1,3 @@
 <?php
-print strftime('%c');
+print date('Y-m-d H:i:s');
 ?>

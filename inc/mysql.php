@@ -1,4 +1,4 @@
-<?
+<?php
 ///////////////класс зля работы с бд//////////////////
 class mysql
 {
@@ -97,6 +97,7 @@ class mysql
 
 		if ($query_id == '') $query_id = $this->query_id;
 
+		$fields = array();
 		while ($field = mysql_fetch_field($query_id))
 		{
             $fields[] = $field;
@@ -107,8 +108,8 @@ class mysql
 
 	function safesql( $source )
 	{
-		if ($this->db_id) return mysql_real_escape_string ($source, $this->db_id);
-		else return mysql_escape_string($source);
+		if ($this->db_id) return mysql_real_escape_string ((string)$source, $this->db_id);
+		else return mysql_escape_string((string)$source);
 	}
 
 	function free( $query_id = '' )
@@ -138,20 +139,21 @@ class mysql
 			$query_str = "$query";
 		}
 
-		$query = htmlspecialchars($query, ENT_QUOTES, 'ISO-8859-1');
-		$error = htmlspecialchars($error, ENT_QUOTES, 'ISO-8859-1');
+		$query = htmlspecialchars((string)$query, ENT_QUOTES, 'UTF-8');
+		$error = htmlspecialchars((string)$error, ENT_QUOTES, 'UTF-8');
 
 		$trace = debug_backtrace();
 
 		$level = 0;
-		if ($trace[1]['function'] == "query" ) $level = 1;
-		if ($trace[2]['function'] == "super_query" ) $level = 2;
+		if (isset($trace[1]['function']) && $trace[1]['function'] == "query" ) $level = 1;
+		if (isset($trace[2]['function']) && $trace[2]['function'] == "super_query" ) $level = 2;
 
-		$trace[$level]['file'] = str_replace("", "", $trace[$level]['file']);
+		$err_file = isset($trace[$level]['file']) ? $trace[$level]['file'] : '';
+		$err_line = isset($trace[$level]['line']) ? $trace[$level]['line'] : '';
 
 		echo '
 		<div class="top" >MySQL Error!</div>
-		<div class="box" ><b>MySQL error</b> in file: <b>'.$trace[$level]['file'].'</b> at line <b>'.$trace[$level]['line'].'</b></div>
+		<div class="box" ><b>MySQL error</b> in file: <b>'.$err_file.'</b> at line <b>'.$err_line.'</b></div>
 		<div class="box" >Error Number: <b>'.$error_num.'</b></div>
 		<div class="box" >The Error returned was:<br /> <b>'.$error.'</b></div>
 		<div class="box" ><b>SQL query:</b><br /><br />'.$query.'</div>

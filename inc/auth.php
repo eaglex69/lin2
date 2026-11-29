@@ -1,25 +1,34 @@
-<?
+<?php
 defined('PROTECTOR') or die('Error: restricted access');
 
 
 
 $user_id = 0; //гость
-if (isset ($_SESSION['nick']) && isset ($_SESSION['password'])) {
+$auth = 0;
+$uid = 0;
+$active = 0;
+$log = '';
+$udata = array();
+$udata1 = array('usr' => '');
+$pas = '';
+if (isset($_SESSION['nick']) && isset($_SESSION['password'])) {
     $udata1['usr'] = $_SESSION['nick'];
     $pas = $_SESSION['password'];
 } 
 // //////////////////////////////////////////////////////////
 // авторизаци¤ по COOKIE                                   //
 // //////////////////////////////////////////////////////////
- elseif (isset ($_COOKIE['nick']) && isset ($_COOKIE['password'])) {
+elseif (isset($_COOKIE['nick']) && isset($_COOKIE['password'])) {
     $udata1['usr'] = $_COOKIE['nick'];
     $_SESSION['nick'] = $udata1['usr'];
     $pas = $_COOKIE['password'];
     $_SESSION['password'] = $pas;
 } 
-$req = mysql_query("SELECT * FROM `account` WHERE `nick` = '".mysql_real_escape_string($udata1['usr'])."' and `pass`='".mysql_real_escape_string($pas)."' LIMIT 1");
-// //////////////////////////
-$avto = mysql_num_rows($req);
+$avto = 0;
+if ($udata1['usr'] !== '' && $pas !== '') {
+    $req = mysql_query("SELECT * FROM `account` WHERE `nick` = '".mysql_real_escape_string($udata1['usr'])."' and `pass`='".mysql_real_escape_string($pas)."' LIMIT 1");
+    $avto = mysql_num_rows($req);
+}
 
 if ($avto == 1) {
 
@@ -32,13 +41,13 @@ $account  = mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `nick` 
     
     if($active){ //≈сли выбран персонаж то загружаем его данные
     $udata = mysql_fetch_assoc(mysql_query("SELECT * FROM `users` WHERE `id` = '$active'"));
+    $log = isset($udata['usr']) ? $udata['usr'] : '';
     
     $in_battle = mysql_num_rows(mysql_query("SELECT * FROM tmp WHERE usr = '$log' LIMIT 1"));
 	
-	$_SESSION['log'] = $udata['usr'];
-    $_SESSION['klas'] = $udata['klas'];
-    $_SESSION['storona'] = $udata['storona'];
-    $log = $udata['usr'];
+	$_SESSION['log'] = $log;
+    $_SESSION['klas'] = isset($udata['klas']) ? $udata['klas'] : '';
+    $_SESSION['storona'] = isset($udata['storona']) ? $udata['storona'] : '';
 
    
     include($path.'inc/online.php');
@@ -75,16 +84,16 @@ $account  = mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `nick` 
         $auth = 0; //ёзер не авторизирован
     }
 //------    
-    if(isset($_GET[site])){
-    $_SESSION['site']=$_GET[site];
+    if(isset($_GET['site'])){
+    $_SESSION['site']=$_GET['site'];
     }
 //------
-	    if(isset($_GET[ref])){
-    $_SESSION['ref']=$_GET[ref];
+	    if(isset($_GET['ref'])){
+    $_SESSION['ref']=$_GET['ref'];
     }
 //------
-	    if(isset($_GET[themes])){
-    $_SESSION['themes']=$_GET[themes];
+	    if(isset($_GET['themes'])){
+    $_SESSION['themes']=$_GET['themes'];
     }
 //------
 
@@ -96,18 +105,26 @@ if (!empty($_SERVER['HTTP_CLIENT_IP']))
  {   $ip=$_SERVER['HTTP_CLIENT_IP']; }
  elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR']))
  {  $ip=$_SERVER['HTTP_X_FORWARDED_FOR']; }
- else
+ elseif (!empty($_SERVER['REMOTE_ADDR']))
  {   $ip=$_SERVER['REMOTE_ADDR']; }//к сожалению не всегда содержит реальное значение IP
+ else
+ {   $ip='127.0.0.1'; }
 
-$brows = $_SERVER['HTTP_USER_AGENT'];
+$brows = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
 //$ip=$_SERVER['REMOTE_ADDR'];
 $times = date("d.m.Y  -/-  H:i:s");
 
 
 $ip_br = "$ip ||| $brows ||| $times";
 
-mysql_query("UPDATE `users` SET `ip_br` = '$ip_br' WHERE usr = '$log'"); // пишем пароль если нет
-mysql_query("UPDATE `account` SET `ip` = '$ip' WHERE `id` = '".$uid."'");
+if ($user_id == 1) {
+    if ($log !== '') {
+        mysql_query("UPDATE `users` SET `ip_br` = '".mysql_real_escape_string($ip_br)."' WHERE usr = '".mysql_real_escape_string($log)."'"); // пишем пароль если нет
+    }
+    if ($uid > 0) {
+        mysql_query("UPDATE `account` SET `ip` = '".mysql_real_escape_string($ip)."' WHERE `id` = '".intval($uid)."'");
+    }
+}
 
 //----------------------------------------------------------------------------------------
 ob_start();	

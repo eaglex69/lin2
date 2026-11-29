@@ -4,6 +4,7 @@
  * Не менять.
  *
  */
+require_once dirname(dirname(__FILE__)) . '/inc/mysql_compat.php';
 define('VGR_INT_MESSAGE_INFO', 'info');
 define('VGR_INT_MESSAGE_WARN', 'warn');
 define('VGR_INT_MESSAGE_ERROR', 'error');
