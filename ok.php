@@ -29,6 +29,7 @@ mysql_query("UPDATE `mesto` SET `anti_otkat`='$anti_otkat' WHERE `usr` = '$log'"
 
 
 $time=time();
+$timer=time()+300; // срок жизни записей боевого лога; ниже он нужен до объявления
 ////////////////////////////////////////////////////////
 if ($user_id==1){
 if ($inaw==1){
@@ -72,14 +73,21 @@ header ('Location: okrestnosti.php?');exit;
 // несколько игроков, и каждый получал полный опыт, адену и дроп.
 // Метим по id с условием status='on': строку займёт ровно один
 // игрок, остальных разворачиваем обратно в окрестности.
-mysql_query("UPDATE `mobs` SET `status` = 'battle',`oponent`='$log' WHERE `id`='$id' and `status`='on' LIMIT 1");
+// mobs.oponent объявлена как int(11), ник в неё не помещается: без
+// strict-режима MySQL молча записывает 0, со strict - запрос падает
+// целиком. Храним числовой id игрока - по нему battle.php отличает
+// наш бой от чужого.
+mysql_query("UPDATE `mobs` SET `status` = 'battle',`oponent`='$udata[id]' WHERE `id`='$id' and `status`='on' LIMIT 1");
 if (mysql_affected_rows()<1){
+mysql_query("INSERT INTO log SET usr='$log',text='$mob[name] уже занят другим игроком!',kto='system',place='battle',timer='$timer'");
 header ('Location: okrestnosti.php?');exit;
 }
 
-mysql_query("INSERT INTO `tmp` SET `usr` = '$log',`mob` = '$id',`location`='$udata[location]',`city` = '$udata[city]',`ltime`='$time'");
-
-$timer=time()+300;
+// В users нет колонки location, так что $udata[location] - пустая
+// строка: PHP 8 пишет предупреждение, а MySQL со strict-режимом
+// отвергает ''  для int и бой просто не начинается. tmp.location
+// нигде не читается, кладём 0.
+mysql_query("INSERT INTO `tmp` SET `usr` = '$log',`mob` = '$id',`location`='0',`city` = '$udata[city]',`ltime`='$time'");
 
 del_log($lpl='battle');
 

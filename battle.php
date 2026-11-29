@@ -90,7 +90,7 @@ $nloses=$udata['loses']+1;
 if($mob['hp']<=0){
 mysql_query("UPDATE `mobs` SET `hp` = '0',`status`='off',`oponent`='$time' WHERE `id` = '$m[mob]'");
 }else{
-mysql_query("UPDATE `mobs` SET `hp` = '$mob[hp]',`status`='on',`oponent`='not' WHERE `id` = '$m[mob]'");
+mysql_query("UPDATE `mobs` SET `hp` = '$mob[hp]',`status`='on',`oponent`='0' WHERE `id` = '$m[mob]'");
 }
 
 
@@ -128,7 +128,12 @@ $req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
 $mestouser = mysql_fetch_assoc($req);
 ////////////////////////////
 
-if($mob['status']=='battle' or $mob['status']=='off'){
+// Здесь стояло "status=='battle' -> монстр уже убит". Но в бой игрок
+// попадает именно через пометку status='battle' (ok.php), так что
+// условие срабатывало на своём же бою и выбрасывало из него с
+// сообщением "Монстр уже убит!" при любой атаке. Чужой бой отличаем
+// по oponent: там лежит id игрока, занявшего монстра.
+if($mob['status']=='off' or ($mob['status']=='battle' and $mob['oponent']!=$udata['id'])){
 
 mysql_query("DELETE FROM `tmp` WHERE usr='$log' LIMIT 1");//выходим из боя
 mysql_query("INSERT INTO log SET usr='$log',text='Монстр $mob[name] уже убит!',kto='system',place='battle',timer='$timer'");

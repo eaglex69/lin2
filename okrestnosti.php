@@ -145,30 +145,43 @@ echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td><
 else if($mob['status']=='battle'){
 
 
-$r = mysql_query("SELECT * FROM `tmp` WHERE `city` = '$udata[city]' AND `usr`='$mob[oponent]' LIMIT 1");
+// В mobs.oponent лежит числовой id игрока (колонка int), а tmp.usr -
+// ник, поэтому прежний поиск боя по нику не находил строку никогда:
+// ltime оказывался пустым, условие ниже - всегда истинным, и занятый
+// монстр освобождался прямо посреди чужого боя. Ищем бой по монстру.
+$r = mysql_query("SELECT * FROM `tmp` WHERE `mob` = '$mob[id]' LIMIT 1");
 $m = mysql_fetch_array($r);
 $d = time();
-if(($d>=($m['ltime']+600) and $mob['hp']<=0) or $d>=($m['ltime']+600)){
-mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='not' WHERE `id` = '$mob[id]'");
-$req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$mob[oponent]' LIMIT 1");
+if(empty($m['ltime']) or $d>=($m['ltime']+600)){
+mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='0' WHERE `id` = '$mob[id]'");
+if(!empty($m['usr'])){ // бой был брошен - засчитываем поражение тому, кто его бросил
+$req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$m[usr]' LIMIT 1");
 $mu = mysql_fetch_array($req);
 
 $nloses=$mu['loses']+1;
-mysql_query("UPDATE users SET loses = '$nloses',hp='0' WHERE usr = '$mob[oponent]'");//пишем данные в плэера
-mysql_query("DELETE FROM `tmp` WHERE usr='$mob[oponent]'");
-mysql_query("DELETE FROM `log` WHERE usr='$mob[oponent]'");
+mysql_query("UPDATE users SET loses = '$nloses',hp='0' WHERE usr = '$m[usr]'");//пишем данные в плэера
+mysql_query("DELETE FROM `tmp` WHERE usr='$m[usr]'");
+mysql_query("DELETE FROM `log` WHERE usr='$m[usr]'");
+}
 
 echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
 echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/>$mob[name] (".number_format($mob['hp'], 0, ',', "`")." <font color=red>HP</font>/$mob[lvl] lvl)</font></a>";
 echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
 echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\">[i]</a></td></tr></table>";
+}else{
+// Монстра бьёт другой игрок. Раньше тут не выводилось ничего, и он
+// просто пропадал из списка окрестностей.
+echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
+echo " <font color=#8a7f66><img src=\"pic/mob.png\" alt=\"pic\"/>$mob[name] <small>[$mob[lvl]] - в бою</small></font>";
+echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
+echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
 }
 }
 elseif($mob['status']=='off'){
 $d = time();
 if($d>=($mob['oponent']+$mob['time'])){
 
-mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='not' WHERE `id` = '$mob[id]'");
+mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='0' WHERE `id` = '$mob[id]'");
 
 echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
 echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/><font color='$color'>$mob[name] <font color=#ffffcc> [$mob[lvl]] (".number_format($mob['hp'], 0, ',', "`")."<b>/</b>".number_format($mob['hpall'], 0, ',', "`")." <font color=#ffffcc>hp)</font></font></a>";

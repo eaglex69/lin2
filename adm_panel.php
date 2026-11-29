@@ -821,7 +821,7 @@ mysql_query("INSERT INTO
  		`okra` = '$_POST[okra]',
         `status` = 'on',
         `time` = '$_POST[time]',
-        `oponent` = 'not',
+        `oponent` = '0',
         `drop` = '$_POST[drop]',
         `shans` = '$_POST[shans]',
      

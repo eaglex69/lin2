@@ -178,7 +178,12 @@ $mob = mysql_fetch_array($req);
 if($mob['status']=='battle' or $mob['status']=='off'){
 header ("Location: zamok.php?");exit;
 }
-mysql_query("UPDATE `guards` SET `status` = 'battle',`oponent`='$log' WHERE `city` = '$udata[city]' and `id`='$id' LIMIT 1");
+// Захват должен быть атомарным, иначе одного стража успевают занять
+// сразу несколько игроков. guards.oponent - varchar, ник подходит.
+mysql_query("UPDATE `guards` SET `status` = 'battle',`oponent`='$log' WHERE `city` = '$udata[city]' and `id`='$id' and `status`='on' LIMIT 1");
+if (mysql_affected_rows()<1){
+header ("Location: zamok.php?");exit;
+}
 
 mysql_query("INSERT INTO `tmp_zamok` SET `usr` = '$log',`mob` = '$id',`city` = '$udata[city]',`ltime`='$time'");
 del_log($lpl='battle');  
