@@ -1107,6 +1107,31 @@ CREATE TABLE IF NOT EXISTS `user_kill` (
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `domination` (очки доминации сторон)
+-- Таблицы не было в дампе, хотя её читают шесть файлов:
+-- index_site.php и магазины sell.php, shopaura.php, shoppit.php,
+-- shopelexirs.php, shopsoul.php. Из-за её отсутствия запрос всегда
+-- возвращал пусто, лидер не определялся, и скидку 15% для игроков
+-- лидирующей стороны не получал никто.
+--
+
+CREATE TABLE IF NOT EXISTS `domination` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `white` bigint(20) NOT NULL DEFAULT '0',
+  `black` bigint(20) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+--
+-- Дамп данных таблицы `domination`
+--
+
+INSERT INTO `domination` (`id`, `white`, `black`) VALUES
+(1, 0, 0);
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `karma`
 --
 

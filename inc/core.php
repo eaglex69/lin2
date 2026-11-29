@@ -128,6 +128,17 @@ $start = ($my_page-1)*$display;
          }
 }
 
+// Берёт из строки первые $count частей, разделённых $delimiter.
+// Используется ниже для укорачивания версии браузера:
+// subtok('31.0.1650.63', '.', 0, 2) даст '31.0'.
+// Функции не существовало, хотя GetUserAgent() вызывает её 11 раз;
+// сама GetUserAgent() ниоткуда не вызывается, так что до падения
+// дело не доходило, но при первом же использовании дошло бы.
+function subtok($string, $delimiter, $start, $count) {
+	$parts = explode($delimiter, $string);
+	return implode($delimiter, array_slice($parts, $start, $count));
+}
+
 function GetUserAgent() {
 	if (isset($_SERVER['HTTP_USER_AGENT'])) {
 		$agent = $_SERVER['HTTP_USER_AGENT'];

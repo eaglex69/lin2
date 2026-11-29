@@ -57,7 +57,11 @@ if(isset($row['id'])){
 		if($count_topics > 0){
 			$pages = ceil($count_topics/10);
 			if(isset($_REQUEST['page'])){
-				$page = num($_REQUEST['page']);
+				// Было: num(...) - такой функции в проекте нет, форум падал
+				// с фатальной ошибкой при любом переходе по страницам.
+				// Приводим так же, как в forum/topic.php, плюс нижняя
+				// граница: page=0 дало бы LIMIT -10 и ошибку запроса.
+				$page = max(1, abs(intval($_REQUEST['page'])));
 			}else{
 				$page = 1;
 			}

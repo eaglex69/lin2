@@ -64,7 +64,10 @@ $cena = 50;
 $msg=$_POST['msg'];
 $ank['id'];
 if($ank==0){
-msg ('Пользователь не найден :(');
+// Было: msg(...) - такой функции нет, страница падала,
+// когда получателя не существует. Сообщаем так же, как выше.
+echo "<font color=red><p>Пользователь не найден :(</p></font>";
+include($path.'inc/down.php');exit;
 }else{if (isset($users) & $users['almaz']<=$cena){
 echo "<font color=red><p>У Вас не достаточно Coin of Luck :(</p></font>";
 }else{
@@ -328,7 +331,10 @@ echo "<div class=msg><img src='/gifts/144.gif' < width='45' height='45' alt=''> 
 echo "<div class=msg><img src='/gifts/145.gif' < width='45' height='45' alt=''> <a href=\"gifts.php?p=send_gifts&id=$ank[id]&pid=145\">Цыплята</a></div>";
 echo "<div class=inoy><a href=\"gifts.php?id=$ank[id]&pod=10\">Назад</a></div>";
 }
-if ($k_page>1)str("/podarki/gifts.php?id=$ank[id]&pod",$k_page,$page); // Вывод страниц
+// Здесь был вызов str(...) - функции с таким именем в проекте нет.
+// Вызвать её всё равно не получалось: $k_page нигде не вычисляется,
+// поэтому условие всегда ложно. Переход между страницами подарков
+// сделан ссылками внутри switch($pod), отдельная навигация не нужна.
 
 
 

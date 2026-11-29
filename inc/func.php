@@ -778,6 +778,25 @@ header ('Location: gorod.php?');exit;
 
 
 
+// Показывает, какая сторона лидирует в доминации.
+// Вызывается из index_site.php. Те же очки используют магазины
+// (sell.php, shopaura.php, shoppit.php, shopelexirs.php,
+// shopsoul.php): игрок лидирующей стороны получает скидку 15%.
+function domin(){
+	$req = mysql_query("SELECT `white`, `black` FROM `domination` WHERE `id` = '1' LIMIT 1");
+	$dom = mysql_fetch_assoc($req);
+	if(!$dom){
+		return ': нет данных';
+	}
+	if($dom['white'] > $dom['black']){
+		return ': лидируют Светлые';
+	}
+	if($dom['black'] > $dom['white']){
+		return ': лидируют Тёмные';
+	}
+	return ': ничья';
+}
+
 function navig2($page, $link, $pages){
 	for($i = 1; $i <= $pages; $i++){
 		if($i != $page){

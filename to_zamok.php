@@ -56,7 +56,9 @@ mysql_query("UPDATE `mesto` SET `city` = '2' WHERE `usr` = '$log'");
 del_log($lpl='zamok');
 header("Location: zamok.php?");exit;
 }else{
-ryd();
+// Здесь вызывалась ryd() - такой функции в проекте нет, переход
+// в замок падал. В остальных файлах (zamok.php, okrestnosti.php,
+// ok.php) последовательность состоит только из place_*.
 place_city();
 place_okr();
 place_zamok();
