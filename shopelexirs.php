@@ -17,7 +17,7 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-switch($_GET[mod]){
+switch($_GET['mod']){
 
 default:
 
@@ -55,7 +55,7 @@ include($path.'inc/down.php');
 exit;
 }
 $mag = mysql_fetch_array($req);
-switch($mag[what]){
+switch($mag['what']){
 case 'hp':
 $tip='жизнь';
 break;
@@ -73,17 +73,17 @@ break;
 
 case 'sell':
 
-if (empty($_POST[result])){
+if (empty($_POST['result'])){
 echo "Вы не выбрали элексир!";}else{
 
 
-if (empty($_POST[col]) or $_POST[col]<=0){
+if (empty($_POST['col']) or $_POST['col']<=0){
 echo "Вы не ввели нужное количество элексиров!";}else{
 
 // result и col приходят от пользователя: без приведения к числу
 // id подставлялся в SQL как есть (инъекция), а кол-во могло быть дробным
-$_GET[id]=intval($_POST['result']);
-$col = intval($_POST[col]);
+$_GET['id']=intval($_POST['result']);
+$col = intval($_POST['col']);
 $col2 = $col * 1000; // кол банок
 
 $req = mysql_query("SELECT * FROM `shopelexirs` WHERE `city` != '' and `id`='$_GET[id]'");
@@ -106,11 +106,11 @@ $liders='black';
 $liders='not';
 }
 if($udata['storona']==$liders){
-$mag[cena]=round($mag[cena]-(($mag[cena]/100)*15));
+$mag['cena']=round($mag['cena']-(($mag['cena']/100)*15));
 }
 
-$cen = $mag[cena]*$col; 		// цена элексира
-$nmoney = $udata[almaz]-$cen;	// сколько осталось
+$cen = $mag['cena']*$col; 		// цена элексира
+$nmoney = $udata['almaz']-$cen;	// сколько осталось
 
 if($nmoney<0){
 echo'Нехватает Coin of Luck!';
@@ -133,18 +133,18 @@ mysql_query("INSERT INTO
 $req = mysql_query("SELECT * FROM `zamok` WHERE `city` = '$udata[city]' LIMIT 1");
 ////////////////////////////
 $city = mysql_fetch_array($req);
-if($city[clan]!='not' and $udata[clan]!=$city[clan]){
+if($city['clan']!='not' and $udata['clan']!=$city['clan']){
 $req = mysql_query("SELECT * FROM `clan` WHERE `lider`='$city[clan]'");
 ////////////////////////////
 $clan = mysql_fetch_array($req);
-$clan[money]=$clan[money]+round(($mag[cena]/100)*2);
+$clan['money']=$clan['money']+round(($mag['cena']/100)*2);
 
 mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$city[clan]'");
 }
 
 }else{
 
-$nk=$res[kol]+$col2;
+$nk=$res['kol']+$col2;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = '$mag[lat_name]'");
 }
 // цена считается от almaz ($nmoney = almaz - cen), но списывалась из votecoin:

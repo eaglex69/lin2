@@ -14,14 +14,14 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-switch($_GET[mod]){
+switch($_GET['mod']){
 
 
 default:
 $res = mysql_query("SELECT * FROM `kill_mob` WHERE `id` = '$udata[id]' and `usr` = '$log'"); //проверка есть ли килы, если да то открываем таблицу
 $av = mysql_num_rows($res);
 $kill = mysql_fetch_array($res);
-$av = $kill[skoko];
+$av = $kill['skoko'];
 if (empty($av)){$av = 0;}
 if ($av==0){
 // если нет kill то пишем что пусто
@@ -74,9 +74,9 @@ include($path.'inc/down.php');EXIT;
 $res = mysql_query("SELECT * FROM `kill_mob` WHERE `id` = '$udata[id]' and `usr` = '$log'"); //проверка есть ли килы, если да то открываем таблицу
 $av=mysql_num_rows($res);
 $kill = mysql_fetch_array($res);
-$av = $kill[skoko];
+$av = $kill['skoko'];
 
-$col = $_POST[col];
+$col = $_POST['col'];
 $fad = $_POST['col'] * 25;
 $nav = $av - $fad;
 
@@ -100,7 +100,7 @@ mysql_query("UPDATE `kill_mob` SET `skoko` = '$nav' WHERE `usr`='$log' and `id`=
 $reqi = mysql_query("SELECT * FROM `users` WHERE `usr`='$log' LIMIT 1");
 $udata = mysql_fetch_array($reqi);
 
-$almaz = $udata[almaz] + $col; // щитаем колы
+$almaz = $udata['almaz'] + $col; // щитаем колы
 
 mysql_query("UPDATE `users` SET `almaz` = '$almaz' WHERE `usr`='$log' LIMIT 1");
 

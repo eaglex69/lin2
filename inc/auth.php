@@ -75,16 +75,16 @@ $account  = mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `nick` 
         $auth = 0; //ёзер не авторизирован
     }
 //------    
-    if(isset($_GET[site])){
-    $_SESSION['site']=$_GET[site];
+    if(isset($_GET['site'])){
+    $_SESSION['site']=$_GET['site'];
     }
 //------
-	    if(isset($_GET[ref])){
-    $_SESSION['ref']=$_GET[ref];
+	    if(isset($_GET['ref'])){
+    $_SESSION['ref']=$_GET['ref'];
     }
 //------
-	    if(isset($_GET[themes])){
-    $_SESSION['themes']=$_GET[themes];
+	    if(isset($_GET['themes'])){
+    $_SESSION['themes']=$_GET['themes'];
     }
 //------
 

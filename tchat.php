@@ -12,7 +12,7 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
-switch($_GET[mod]){
+switch($_GET['mod']){
 
 default:
 
@@ -41,16 +41,16 @@ echo "<a href=\"smile.php?\"><img src=\"pic/смайл.png\" ></a>
 echo "<form action=\"tchat.php?mod=writes\" method=\"POST\">";
 echo "<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> <input type=\"submit\" value=\"\" class=\"button_medium3\"></div>";
 
-if ($_GET[page] == "" || $_GET[page] < 0 || $_GET[page] == "0") 
+if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
 {
-$_GET[page] = 0;
+$_GET['page'] = 0;
 }
-$next = $_GET[page] + 1;
-$back = $_GET[page] - 1;
-$num = $_GET[page] * 10;
-if($_GET[page] == "0")
+$next = $_GET['page'] + 1;
+$back = $_GET['page'] - 1;
+$num = $_GET['page'] * 10;
+if($_GET['page'] == "0")
 {$i = 1;}
-else{$i = ($_GET[page]*10)+1;}
+else{$i = ($_GET['page']*10)+1;}
 $viso = mysql_num_rows(mysql_query("SELECT komentaras FROM tchat"));
 $puslap = floor($viso/10);
 $times = date("H:i");
@@ -69,11 +69,11 @@ $ud = mysql_fetch_array($reqs);
 
 //картинка клана /////////////////////////////
 $pic = "";
-if(!empty($ud[clan])){
+if(!empty($ud['clan'])){
 $req6546566 = mysql_query("SELECT `emblema` FROM `clan` WHERE `lider` = '$ud[clan]' LIMIT 1");
 $wh = mysql_fetch_array($req6546566);
 
-if(!empty($wh[emblema])){
+if(!empty($wh['emblema'])){
 $pic = "<img src=\"pic/clan/$wh[emblema]\" alt=\"cl\"/>";}}
 ////////////////////////////////////////////////
 $antiyou = "<img src=\"pic/smiles/align2.gif\" alt=\"antiyou\"/>";
@@ -86,7 +86,7 @@ $cl = "<font color=#$color[color]>";}else{
 $cl = "";}
 
 
-if($udata[dostup]>=2){
+if($udata['dostup']>=2){
 $silka = " <a href=\"tchat.php?mod=del_post&amp;p=$dsa[id]\"><font color=red>x</font></a>";
 }
 
@@ -98,14 +98,14 @@ echo "
 :<br/><font color=#ffffcc></b> $koment </font>";
 }else{
 
-if ($ud[dostup]>=4)
+if ($ud['dostup']>=4)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
 <a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
 <br/><font color=#ffffcc></b> $koment </font>";
 }else{
-if ($ud[dostup]==2 or $ud[dostup]==3)
+if ($ud['dostup']==2 or $ud['dostup']==3)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
@@ -120,22 +120,22 @@ echo "
 echo'<br/>';
 }
 echo "<hr/></div>";
-if($udata[dostup] >= 2)
+if($udata['dostup'] >= 2)
 {
 echo "<br/><div class=inoy><a href=\"tchat.php?mod=trinti\">Удалить все сообщения</a></div>";
 }
 
 
-if ($_GET[page] > 0)
+if ($_GET['page'] > 0)
 {
 echo "<a href=\"tchat.php?page=$back\">Назад</a>";
 }
-elseif ($_GET[page] == 0)
+elseif ($_GET['page'] == 0)
 {
 echo "Назад";
 }
 echo" | ";
-if($_GET[page] < $puslap || $_GET[page] == "" || $_GET[page] == 0)
+if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
 {echo "<a href=\"tchat.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
@@ -143,9 +143,9 @@ echo "</div>";
 break;
 
 case 'del_post':
-if($udata[dostup] >= 2)
+if($udata['dostup'] >= 2)
 {
-if(empty($_GET[p])){
+if(empty($_GET['p'])){
 echo"Не выбран пост!<br/>";
 }else{
 $asd = mysql_query("SELECT * FROM tchat WHERE id='$_GET[p]' LIMIT 1");
@@ -167,9 +167,9 @@ case 'write':
 
 echo"<b>Объявление</b><br/>";
 echo "<form action=\"tchat.php?mod=writes\" method=\"POST\">";
-if (isset($_GET[nick]))
+if (isset($_GET['nick']))
 {
-$_GET[nick] = htmlspecialchars($_GET[nick]);
+$_GET['nick'] = htmlspecialchars($_GET['nick']);
 echo "<input type=\"text\" name=\"zin\" maxlength=\"250\" value=\"$_GET[nick], \" size=\"10\"/><br/>";
 }
 else
@@ -184,7 +184,7 @@ case 'writes':
 
 $msg=$_POST['zin'];
 
-if ($udata[lvl]<11){
+if ($udata['lvl']<11){
 echo "<b>В чате можно писать с 11 уровня! </b>";
 			echo"<br/><br/><a href=\"chat.php?\">Назад</a>";
 include($path.'inc/down.php');
@@ -255,16 +255,16 @@ echo "<a href=\"smile.php?\"><img src=\"pic/смайл.png\" ></a>
 echo "<form action=\"tchat.php?mod=writes\" method=\"POST\">";
 echo "<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> <input type=\"submit\" value=\"\" class=\"button_medium3\"></div>";
 
-if ($_GET[page] == "" || $_GET[page] < 0 || $_GET[page] == "0") 
+if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
 {
-$_GET[page] = 0;
+$_GET['page'] = 0;
 }
-$next = $_GET[page] + 1;
-$back = $_GET[page] - 1;
-$num = $_GET[page] * 10;
-if($_GET[page] == "0")
+$next = $_GET['page'] + 1;
+$back = $_GET['page'] - 1;
+$num = $_GET['page'] * 10;
+if($_GET['page'] == "0")
 {$i = 1;}
-else{$i = ($_GET[page]*10)+1;}
+else{$i = ($_GET['page']*10)+1;}
 $viso = mysql_num_rows(mysql_query("SELECT komentaras FROM tchat"));
 $puslap = floor($viso/10);
 $times = date("H:i");
@@ -292,28 +292,28 @@ $ud = mysql_fetch_array($reqs);
 
 //картинка клана /////////////////////////////
 $pic = "";
-if(!empty($ud[clan])){
+if(!empty($ud['clan'])){
 $req6546566 = mysql_query("SELECT `emblema` FROM `clan` WHERE `lider` = '$ud[clan]' LIMIT 1");
 $wh = mysql_fetch_array($req6546566);
 
-if(!empty($wh[emblema])){
+if(!empty($wh['emblema'])){
 $pic = "<img src=\"pic/clan/$wh[emblema]\" alt=\"cl\"/>";}}
 ////////////////////////////////////////////////
 
 
-if($udata[dostup]>=2){
+if($udata['dostup']>=2){
 $silka = " <a href=\"tchat.php?mod=del_post&amp;p=$dsa[id]\"><font color=red>x</font></a>";
 }
 
 
-if ($ud[dostup]>=4)
+if ($ud['dostup']>=4)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
 <a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
 <br/><font color=#ffffcc></b> $koment </font>";
 }else{
-if ($ud[dostup]==2 or $ud[dostup]==3)
+if ($ud['dostup']==2 or $ud['dostup']==3)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
@@ -328,22 +328,22 @@ echo "
 echo'<br/>';
 }
 echo "<hr/></div>";
-if($udata[dostup] >= 2)
+if($udata['dostup'] >= 2)
 {
 echo "<br/><div class=inoy><a href=\"tchat.php?mod=trinti\">Удалить все сообщения</a></div>";
 }
 
 
-if ($_GET[page] > 0)
+if ($_GET['page'] > 0)
 {
 echo "<a href=\"tchat.php?page=$back\">Назад</a>";
 }
-elseif ($_GET[page] == 0)
+elseif ($_GET['page'] == 0)
 {
 echo "Назад";
 }
 echo" | ";
-if($_GET[page] < $puslap || $_GET[page] == "" || $_GET[page] == 0)
+if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
 {echo "<a href=\"tchat.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
@@ -373,7 +373,7 @@ break;
 
 case 'trinti':
 
-if($udata[dostup] >= 2)
+if($udata['dostup'] >= 2)
 {
 mysql_query("DELETE FROM tchat");
 echo "Все сообщения удалены!";

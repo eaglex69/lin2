@@ -31,8 +31,8 @@ $times = date("H:i:s");
 $date = date("d.m.Y");
 
 
-$rekonline=explode('|',$rek[online]);
-$reknewusr=explode('|',$rek[new_reg]);
+$rekonline=explode('|',$rek['online']);
+$reknewusr=explode('|',$rek['new_reg']);
  
  
  //---рекорд онлайна

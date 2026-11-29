@@ -78,22 +78,22 @@ $asd = mysql_num_rows(mysql_query("SELECT laikas, usr FROM online WHERE laikas >
 
 $reqs = mysql_query("SELECT * FROM `users` WHERE `usr` = '$msg[login]' Limit 1");
 $ud = mysql_fetch_array($reqs);
-if ($ud[dostup]==5)
+if ($ud['dostup']==5)
 {
 $color1='<font color=lime>';
 $color2='<font color=#ffffcc>';
 }
-if ($ud[dostup]==4)
+if ($ud['dostup']==4)
 {
 $color1='<font color=lime>';
 $color2='<font color=#ffffcc>';
 }
-if ($ud[dostup]==2 or $ud[dostup]==3)
+if ($ud['dostup']==2 or $ud['dostup']==3)
 {
 $color1='<font color=#547ef4>';
 $color2='<font color=#ffffcc>';
 }
-if ($ud[dostup]<2)
+if ($ud['dostup']<2)
 {
 $color1='';
 $color2='<font color=#ffffcc>';

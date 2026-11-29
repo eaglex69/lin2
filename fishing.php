@@ -15,7 +15,7 @@ include($path.'inc/zag.php');
 ///////////////
 
 
-switch($_GET[f]){
+switch($_GET['f']){
 default:
 //-
 $data = date("d F Yг. в H:i", strtotime("+20 seconds"));
@@ -75,9 +75,9 @@ break;
 
 case 'ud':
 
-if (isset($_GET[t])){
+if (isset($_GET['t'])){
 
-$t=intval($_GET[t]);
+$t=intval($_GET['t']);
 if ($t==1){$name='Baby Duck Rod';$patt=10; $matt=10; $nlvl=0;$cena=50;}
 if ($t==2){$name='Albatross Rod';$patt=100; $matt=100; $nlvl=40;$cena=100;}
 if ($t==3){$name='Pelican Rod';$patt=300; $matt=300; $nlvl=62;$cena=150;}
@@ -92,7 +92,7 @@ break;
 }
 
 // удочку выше своего уровня всё равно не надеть (dress.php), не даём слить CoL
-if ($udata[lvl] < $nlvl){
+if ($udata['lvl'] < $nlvl){
 echo "<p><font color=#ff4040><b>$name требует $nlvl уровня.</b></font></p></div>";
 echo"<div class=inoy><a href=\"?f=ud\"> К удочкам </a></div>";
 break;
@@ -106,7 +106,7 @@ echo"<div class=inoy><a href=\"?f=ud\"> К удочкам </a></div>";
 break;
 }
 
-$colnew=$udata[almaz]-$cena;
+$colnew=$udata['almaz']-$cena;
 if ($colnew>=0){
 // --записуем удочку
 mysql_query("INSERT INTO
@@ -156,8 +156,8 @@ break;
 
 case 'lur':
 
-if (isset($_GET[t])){
-$colnew=$udata[almaz]-1;
+if (isset($_GET['t'])){
+$colnew=$udata['almaz']-1;
 $co = 100; // количество наживки
 if ($colnew>=0){
 //----------------------------------- пишем в инвентарь ----------------------
@@ -175,10 +175,10 @@ mysql_query("INSERT INTO
         `give` = '0',
         `kol` = '$co',
         `cena` = '250000'");
-$nk=$rs[kol]+$co;
+$nk=$rs['kol']+$co;
 echo "<p><font color=#f4d06e>Вы купили $co Lure. У Вас теперь $nk Lure.</font></p>";
 }else{
-$nk=$rs[kol]+$co;
+$nk=$rs['kol']+$co;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = 'lure'");
 echo "<p><font color=blue>Вы купили $co Lure. У Вас теперь $nk Lure.</font></p>";
 
@@ -234,7 +234,7 @@ $asd = mysql_query("SELECT * FROM fish_log WHERE ids >= '0' ORDER BY `skoko` DES
 $i=1;
 While($visi = mysql_fetch_array($asd))
 {
-echo ' ';echo idlog_online($idlog=$visi[usr]).' <font color=#f4d06e> - '.$visi[skoko].' рыбок</font></div>';
+echo ' ';echo idlog_online($idlog=$visi['usr']).' <font color=#f4d06e> - '.$visi['skoko'].' рыбок</font></div>';
 
 }
 

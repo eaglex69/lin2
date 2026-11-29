@@ -16,7 +16,7 @@ include($path.'inc/zag.php');
 
 
 
-switch($_GET[mod]){
+switch($_GET['mod']){
 default:
 //-
 $data = date("d F Yг. в H:i", strtotime("+20 seconds"));
@@ -59,10 +59,10 @@ if ($avto > 0){
 
 // класс удочки зафиксирован в момент заброса (колонка `lvl` строки рыбки).
 // Так нельзя забросить дешёвой удочкой, а подсечь дорогой ради х4 улова.
-$st_ud=$fish[lvl]; if($st_ud<1){$st_ud=1;} if($st_ud>4){$st_ud=4;}
+$st_ud=$fish['lvl']; if($st_ud<1){$st_ud=1;} if($st_ud>4){$st_ud=4;}
 
 $uroli = '';
-if (isset($_GET[ns])){ $uroli = 'yesmp';} if (isset($_GET[vp])){ $uroli = 'yesmp';} if (isset($_GET[vl])){ $uroli = 'yesmp';}
+if (isset($_GET['ns'])){ $uroli = 'yesmp';} if (isset($_GET['vp'])){ $uroli = 'yesmp';} if (isset($_GET['vl'])){ $uroli = 'yesmp';}
 if ($uroli == 'yesmp'){
 ////////////		открываем информацию о данных игрока снова 	//////////////
 //-------------------------------------
@@ -70,7 +70,7 @@ if ($uroli == 'yesmp'){
   $udata45 = mysql_fetch_assoc($req1);
 //-------------------------------------
 // ------атака прошла-----------
-$newmp=$udata45[mp]-$fish[mp];
+$newmp=$udata45['mp']-$fish['mp'];
 //$newhp=$udata45[hp]-$fish[mp];
 if ($newmp>=0){
 mysql_query("UPDATE `users` SET `mp` = '$newmp' WHERE `usr` = '$log'");
@@ -89,7 +89,7 @@ exit;
 ///////////////////////////////////////////////////////////////////////////////////////
  
 $ur = rand(1,3); $uro = 0;
-if (isset($_GET[ns])){ $uro = 1;} if (isset($_GET[vp])){ $uro = 2;} if (isset($_GET[vl])){ $uro = 3;}
+if (isset($_GET['ns'])){ $uro = 1;} if (isset($_GET['vp'])){ $uro = 2;} if (isset($_GET['vl'])){ $uro = 3;}
 
 // угадал направление - подсечка прошла (1 шанс из 3). Не угадал - удочка даёт
 // второй шанс тем больший, чем она дороже: +10% за класс, итого 43%..60%
@@ -106,31 +106,31 @@ if ($podsek == 1)
 ///////////////////////////////////////////////////////////////////////////////
 
 $uron = 0;
-if ($udata[klas]=="wizard") {$uron = $udata[matt];} // если маг, то маг атака работает
-elseif ($udata[klas]=="fighert") {$uron = $udata[patt];} // если воин, то физ атака работает
-else {$uron = max($udata[patt],$udata[matt]);} // класс не задан - берём лучшую атаку
+if ($udata['klas']=="wizard") {$uron = $udata['matt'];} // если маг, то маг атака работает
+elseif ($udata['klas']=="fighert") {$uron = $udata['patt'];} // если воин, то физ атака работает
+else {$uron = max($udata['patt'],$udata['matt']);} // класс не задан - берём лучшую атаку
 if ($uron < 1) {$uron = 1;} // иначе рыбку нельзя убить в принципе
 
 // анти-ваншот: один удар не может снять больше 34% HP рыбки
-$maxuron=max(1,round($fish[hpall]*0.34));
+$maxuron=max(1,round($fish['hpall']*0.34));
 if($uron>$maxuron){$uron=$maxuron;}
 
-$ur = $fish[hp]-$uron;
+$ur = $fish['hp']-$uron;
 if ($ur <=0) { // убил рыбку
 
 
 // рыбок от уровня игрока
-if($udata[lvl]<40){
+if($udata['lvl']<40){
 $st=1;}
-elseif($udata[lvl]>=40 and $udata[lvl]<72){
+elseif($udata['lvl']>=40 and $udata['lvl']<72){
 $st=1;}
-elseif($udata[lvl]>=72 and $udata[lvl]<100){
+elseif($udata['lvl']>=72 and $udata['lvl']<100){
 $st=2;}
-elseif($udata[lvl]>=100 and $udata[lvl]<130){
+elseif($udata['lvl']>=100 and $udata['lvl']<130){
 $st=2;}
-elseif($udata[lvl]>=130 and $udata[lvl]<160){
+elseif($udata['lvl']>=130 and $udata['lvl']<160){
 $st=3;}
-elseif($udata[lvl]>=160){
+elseif($udata['lvl']>=160){
 $st=3;}
 //------------------------------
 // рыбок от класса удочки: $st_ud уже взят из строки рыбки (зафиксирован
@@ -158,7 +158,7 @@ mysql_query("INSERT INTO
         `cena` = '10000'");
 $nk=$co; // строки ещё не было, значит в сумке ровно улов
 }else{
-$nk=$rs[kol]+$co;
+$nk=$rs['kol']+$co;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = 'fish'");
 }
 //------------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ $reqev = mysql_query("SELECT * FROM `fish_log_w` WHERE `ids` = '$udata[id]' and 
 $eve = mysql_fetch_array($reqev);
 if(mysql_num_rows($reqev)>=1) // если уже участвует в рейтинге то дописываем
 {
-$skoko=$eve[skoko]+$co;
+$skoko=$eve['skoko']+$co;
 mysql_query("UPDATE fish_log_w SET skoko='$skoko' WHERE ids='$udata[id]' and usr='$log'");} // дописываем +1 к количеству
 
 else{ // если нет игрока в рейтинге то создаем ему
@@ -197,7 +197,7 @@ $reqev = mysql_query("SELECT * FROM `fish_log` WHERE `ids` = '$udata[id]' and `u
 $eve = mysql_fetch_array($reqev);
 if(mysql_num_rows($reqev)>=1) // если уже участвует в рейтинге то дописываем
 {
-$skoko=$eve[skoko]+$co;
+$skoko=$eve['skoko']+$co;
 mysql_query("UPDATE fish_log SET skoko='$skoko' WHERE ids='$udata[id]' and usr='$log'");} // дописываем +1 к количеству
 else{ // если нет игрока в рейтинге то создаем ему
 mysql_query("INSERT INTO fish_log SET usr='$log',ids='$udata[id]',skoko='$co'"); // создаем таблицу юзеру
@@ -209,13 +209,13 @@ mysql_query("INSERT INTO fish_log SET usr='$log',ids='$udata[id]',skoko='$co'");
 
 
 //	---	//	---	//	---	//	//	 	ЗАДАНИЯ		//	//	---	//	---	//	---	//
-if ($udata[lvl]>49){
+if ($udata['lvl']>49){
 $reqev = mysql_query("SELECT * FROM job_fish WHERE `usr` = '$log' Limit 1");
 ////////////////////////////
 $jm = mysql_fetch_array($reqev);
 if(mysql_num_rows($reqev)>=1){ // если уже участвует  то дописываем
-if ($jm[kill]!=='off'){ // если уже получил вознагр то табла не созд
-$kill=$jm[kill]+$co; if ($kill>10000){$kill=10000;}
+if ($jm['kill']!=='off'){ // если уже получил вознагр то табла не созд
+$kill=$jm['kill']+$co; if ($kill>10000){$kill=10000;}
 mysql_query("UPDATE job_fish SET `kill` = '$kill' WHERE `usr` = '$log' Limit 1");}} // дописываем +1 к количеству
 else{ // если нет игрока в рейтинге то создаем ему
 mysql_query("INSERT INTO job_fish SET `usr` = '$log', `kill`='$co', `data`='no'"); // создаем таблицу юзеру
@@ -265,11 +265,11 @@ $avto=mysql_num_rows($req);
 
 if ($avto > 0){ 
 
-$t = $fish[time]-$tim; if($t<0){$t=0;} // показывал отрицательные секунды
+$t = $fish['time']-$tim; if($t<0){$t=0;} // показывал отрицательные секунды
 
 
 echo "Осталось рыбачить: $t сек <br/>";
-echo "<b>Рыбка <font color=ff4040>HP</font></b> ".number_format($fish[hp], 0, ',', "`")." / ".number_format($fish[hpall], 0, ',', "`")."";
+echo "<b>Рыбка <font color=ff4040>HP</font></b> ".number_format($fish['hp'], 0, ',', "`")." / ".number_format($fish['hpall'], 0, ',', "`")."";
 echo "</div>";
 
 $t44 = rand(1,4);
@@ -302,13 +302,13 @@ $avto=mysql_num_rows($req);
 if ($avto > 0){ 
 
 // -- если ловить тогда ---//
-if (isset($_GET[go])){
+if (isset($_GET['go'])){
 
 // класс удочки, с которой забрасываем: 1..4
 $st_ud=1;
-if($fish[nlvl]>=40){$st_ud=2;}
-if($fish[nlvl]>=62){$st_ud=3;}
-if($fish[nlvl]>=96){$st_ud=4;}
+if($fish['nlvl']>=40){$st_ud=2;}
+if($fish['nlvl']>=62){$st_ud=3;}
+if($fish['nlvl']>=96){$st_ud=4;}
 
 // дорогая удочка забрасывается удачнее: 50% у Baby Duck, 65% у KingFisher
 $fs = 1; if (rand(1,100) <= 45+$st_ud*5){ $fs = 2; }
@@ -328,7 +328,7 @@ include($path.'inc/down.php');
 exit; // без exit заброс шёл дальше и рыбка ловилась вообще без наживки
 
 }else{
-$nk=$rs[kol]-1;
+$nk=$rs['kol']-1;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = 'lure'");
 
 if($nk <= 0){ //удаляем
@@ -344,15 +344,15 @@ mysql_query("DELETE FROM `res` WHERE `id` = '$rs[id]' LIMIT 1");
 if ($fs == 2){ // половина забросов удачна
 
 // потолок рыбки по уровню игрока (прежние значения таблицы)
-if($udata[lvl]<20){
+if($udata['lvl']<20){
 $hpmax=1444; $mpmax=17;}
-elseif($udata[lvl]>=20 and $udata[lvl]<40){
+elseif($udata['lvl']>=20 and $udata['lvl']<40){
 $hpmax=2133; $mpmax=26;}
-elseif($udata[lvl]>=40 and $udata[lvl]<52){
+elseif($udata['lvl']>=40 and $udata['lvl']<52){
 $hpmax=4511; $mpmax=41;}
-elseif($udata[lvl]>=52 and $udata[lvl]<62){
+elseif($udata['lvl']>=52 and $udata['lvl']<62){
 $hpmax=6213; $mpmax=66;}
-elseif($udata[lvl]>=62 and $udata[lvl]<76){
+elseif($udata['lvl']>=62 and $udata['lvl']<76){
 $hpmax=9223; $mpmax=82;}
 else{
 $hpmax=25000; $mpmax=99;}
@@ -362,9 +362,9 @@ $hpmax=25000; $mpmax=99;}
 // и 918 MP при запасе в 260 - рыбалка была непроходима на любом уровне.
 // Теперь размер рыбки считается от реальной атаки: 4-7 попаданий всегда.
 $myatt = 0;
-if ($udata[klas]=="wizard"){ $myatt = $udata[matt]; }
-elseif ($udata[klas]=="fighert"){ $myatt = $udata[patt]; }
-else { $myatt = max($udata[patt],$udata[matt]); }
+if ($udata['klas']=="wizard"){ $myatt = $udata['matt']; }
+elseif ($udata['klas']=="fighert"){ $myatt = $udata['patt']; }
+else { $myatt = max($udata['patt'],$udata['matt']); }
 if ($myatt < 1){ $myatt = 1; }
 
 $hp = $myatt * rand(4,7);
@@ -372,7 +372,7 @@ if ($hp > $hpmax){ $hp = $hpmax; } // крупнее табличного пот
 if ($hp < 50){ $hp = 50; }
 
 // цена подсечки - доля от запаса маны, иначе низкие уровни не вытягивали
-$mp = round($udata[mpall]*0.03);
+$mp = round($udata['mpall']*0.03);
 if ($mp > $mpmax){ $mp = $mpmax; }
 if ($mp < 1){ $mp = 1; }
 
