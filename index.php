@@ -62,90 +62,85 @@ $iiii    = mysql_fetch_array($in_chat);
 $igra_on = ($iiii['igra'] != 'off');
 
 echo '<div class="gate">' . "\n";
-echo '<div class="gate__frame">';
-echo '<span class="gate__c tl"></span><span class="gate__c tr"></span>';
-echo '<span class="gate__c bl"></span><span class="gate__c br"></span>';
 
-// --- флаги ---
-echo '<div class="banner l"><span class="banner__rod"></span><span class="banner__cloth"></span><span class="banner__rune"></span></div>';
-echo '<div class="banner r"><span class="banner__rod"></span><span class="banner__cloth"></span><span class="banner__rune"></span></div>';
+/* ---- живой фон: арт, туман, зарница, глаза демона, огонь, искры ---- */
+echo '<div class="gate__art"></div>';
+echo '<div class="gate__fog"></div>';
+echo '<div class="gate__storm"></div>';
+echo '<div class="gate__eyes"></div>';
+echo '<div class="gate__fire"></div>';
+echo '<div class="gate__veil"></div>';
+echo '<div class="gate__embers">' . str_repeat('<i></i>', 14) . '</div>';
 
-// --- заголовок ---
-echo '<div class="gem"></div>';
-echo '<h1 class="gate__title"><span class="t1">Врата</span><span class="t2">Теней</span></h1>';
-echo '<div class="gem"></div>';
-echo '<p class="gate__sub">Браузерная онлайн-RPG</p>';
+/* галочка открывает окно входа — на странице входа нет ни одного скрипта */
+echo '<input type="checkbox" id="gate-open"/>';
 
-// --- сообщения ---
+echo '<div class="gate__in">';
+
+/* ---- заголовок ---- */
+echo '<h1 class="gate__title"><span>Тёмные миры</span></h1>';
+echo '<p class="gate__sub">Браузерная RPG</p>';
+
+/* ---- сообщения движка ---- */
 if (isset($error) || isset($_GET['error'])) {
-	echo '<p class="gate__err">Имя героя или пароль введены неверно.</p>';
+	echo '<p class="gate__msg err">Имя героя или пароль введены неверно.</p>';
 }
 if (isset($exit)) {
-	echo '<p class="gate__ok">Вы покинули игру. Враги не дремлют — возвращайтесь поскорее!</p>';
+	echo '<p class="gate__msg ok">Вы покинули игру. Враги не дремлют — возвращайтесь поскорее!</p>';
 }
 if (!$igra_on) {
-	echo '<p class="gate__err">Врата закрыты: на сервере идут работы. Загляните чуть позже.</p>';
+	echo '<p class="gate__msg err">Врата закрыты: на сервере идут работы. Загляните чуть позже.</p>';
 }
 
-// --- классы ---
-echo '<div class="gate__classes">';
-echo '<div class="cls"><img src="theme/ui/class1.png" alt="Воин"/><b>&#9876; Воин</b></div>';
-echo '<div class="cls"><img src="theme/ui/class2.png" alt="Маг"/><b>&#9876; Маг</b></div>';
-echo '<div class="cls"><img src="theme/ui/class3.png" alt="Разбойник"/><b>&#9876; Разбойник</b></div>';
+/* ---- печать ---- */
+echo '<div class="gate__seal">';
+if ($igra_on) {
+	echo '<label class="seal" for="gate-open"><span>Начать игру</span></label>';
+} else {
+	echo '<span class="seal off"><span>Врата закрыты</span></span>';
+}
 echo '</div>';
 
-echo '<p class="gate__tag">Выбери свой путь в мире теней</p>';
-echo '<div class="div-d"></div>';
+echo '<p class="gate__hint">Коснись печати и войди в Тёмные миры</p>';
 
-// --- кнопки и форма входа ---
+/* ---- нижние ссылки ---- */
+echo '<p class="gate__links">';
+echo '<a href="index.php?mod=about">Об игре</a>';
+if ($igra_on) { echo '<label for="gate-open">Войти</label>'; }
+echo '<a href="account.php">Создать героя</a>';
+echo '</p>';
+
+echo '</div>' . "\n";  // .gate__in
+
+/* ---- окно входа ---- */
 if ($igra_on) {
+	echo '<div class="lay">';
+	echo '<label class="lay__close" for="gate-open"></label>';
+	echo '<div class="lay__box">';
+	echo '<label class="lay__x" for="gate-open" title="Закрыть">&times;</label>';
+	echo '<h2 class="lay__t">Вход в игру</h2>';
 	echo '<form method="post" action="enter.php">';
-	echo '<a class="btn-gold" href="account.php"><span class="btn-ico">&#9876;</span>Начать игру</a>';
-	echo '<input type="checkbox" id="gate-toggle"/>';
-	echo '<label class="btn-steel" for="gate-toggle"><span class="btn-ico">&#128100;</span>Войти в аккаунт</label>';
-	echo '<div class="gate__form">';
 	echo '<div class="row"><label class="cap" for="g-log">Имя героя</label>';
 	echo '<input type="text" name="log" id="g-log" maxlength="20"/></div>';
 	echo '<div class="row"><label class="cap" for="g-pas">Пароль</label>';
 	echo '<input type="password" name="pas" id="g-pas" maxlength="20"/></div>';
 	echo '<div class="row mem"><input type="checkbox" name="mem" value="1" id="g-mem"/>';
 	echo '<label for="g-mem">Запомнить меня</label></div>';
-	echo '<div class="row"><button class="btn-gold" type="submit">Войти</button></div>';
-	echo '</div></form>';
-	echo '<a class="gate__restore" href="password.php">Восстановить доступ</a>';
-}
-
-// --- нижний вымпел ---
-echo '<div class="pennant"><span class="pennant__rod"></span><span class="pennant__cloth"></span><span class="pennant__rune"></span></div>';
-
-// --- счётчики ---
-echo '<p class="gate__stat">Онлайн: <b>' . intval($online) . '</b> &nbsp;·&nbsp; Героев: <b>'
-   . intval($reg) . '</b> &nbsp;·&nbsp; Новых: <b>' . intval($newusr) . '</b></p>';
-
-if ($newstext != '') {
-	echo '<div class="gate__news"><b>Новости:</b> ' . $newstext . '</div>';
-}
-
-echo '<p class="gate__links">';
-echo '<a href="account.php">Регистрация</a>';
-echo '<a href="index.php?mod=about">Об игре</a>';
-echo '<a href="index.php?mod=stats">Статистика</a>';
-echo '</p>';
-
-echo '</div>' . "\n";  // .gate__frame
-
-// --- факелы ---
-for ($t = 0; $t < 2; $t++) {
-	echo '<div class="torch ' . ($t ? 'r' : 'l') . '">';
-	echo '<span class="torch__post"></span><span class="torch__chain"></span><span class="torch__cup"></span>';
-	echo '<span class="flame"><i class="f1"></i><i class="f2"></i><i class="f3"></i></span>';
-	echo '<span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>';
-	echo '</div>';
+	echo '<button class="go" type="submit">Войти</button>';
+	echo '</form>';
+	echo '<a class="lay__new" href="account.php">Создать героя</a>';
+	echo '<p class="lay__sm">Онлайн: <b>' . intval($online) . '</b> &nbsp;·&nbsp; Героев: <b>'
+	   . intval($reg) . '</b> &nbsp;·&nbsp; Новых: <b>' . intval($newusr) . '</b>';
+	echo '<br/><a href="password.php">Восстановить доступ</a></p>';
+	if ($newstext != '') {
+		echo '<p class="lay__sm">' . $newstext . '</p>';
+	}
+	echo '</div></div>' . "\n";
 }
 
 echo '</div>' . "\n";  // .gate
 
-include($path.'inc/endmain.php');
+include($path.'inc/foot_gate.php');
 
 break;
 

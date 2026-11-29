@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#0a0d13"/>
+<title>Тёмные миры — браузерная RPG</title>
+<!-- Витрина страницы входа: тот же HTML, что печатает index.php для гостя.
+     Открывается прямо с диска, без PHP и базы. -->
+<link rel="stylesheet" href="gate.css" type="text/css"/>
+</head>
+<body class="gate-body">
+<div class="gate">
+<div class="gate__art"></div><div class="gate__fog"></div><div class="gate__storm"></div><div class="gate__eyes"></div><div class="gate__fire"></div><div class="gate__veil"></div><div class="gate__embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><input type="checkbox" id="gate-open"/><div class="gate__in"><h1 class="gate__title"><span>Тёмные миры</span></h1><p class="gate__sub">Браузерная RPG</p><div class="gate__seal"><label class="seal" for="gate-open"><span>Начать игру</span></label></div><p class="gate__hint">Коснись печати и войди в Тёмные миры</p><p class="gate__links"><a href="index.php?mod=about">Об игре</a><label for="gate-open">Войти</label><a href="account.php">Создать героя</a></p></div>
+<div class="lay"><label class="lay__close" for="gate-open"></label><div class="lay__box"><label class="lay__x" for="gate-open" title="Закрыть">&times;</label><h2 class="lay__t">Вход в игру</h2><form method="post" action="enter.php"><div class="row"><label class="cap" for="g-log">Имя героя</label><input type="text" name="log" id="g-log" maxlength="20"/></div><div class="row"><label class="cap" for="g-pas">Пароль</label><input type="password" name="pas" id="g-pas" maxlength="20"/></div><div class="row mem"><input type="checkbox" name="mem" value="1" id="g-mem"/><label for="g-mem">Запомнить меня</label></div><button class="go" type="submit">Войти</button></form><a class="lay__new" href="account.php">Создать героя</a><p class="lay__sm">Онлайн: <b>137</b> &nbsp;·&nbsp; Героев: <b>4821</b> &nbsp;·&nbsp; Новых: <b>12</b><br/><a href="password.php">Восстановить доступ</a></p><p class="lay__sm">Открыт новый замок.</p></div></div>
+</div>
+
+</body>
+</html>
