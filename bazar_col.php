@@ -103,6 +103,10 @@ echo"Цена за 1 CoL:<br/>
 echo '<input class="button" type="submit" value="Продать" /></form>';
 					echo"<div class=inoy><a href=\"bazar_col.php?\">Рынок Coin of Luck</a></div>";
 }else{ // пишем проверку и лог продаж
+// дробная сумма округлялась MySQL в обе стороны: 0.5 давала +1 на одном
+// счёте, не списав со второго - бесконечный дюп. Приводим к целому
+$_POST[col]=intval($_POST[col]);
+$_POST[cena]=intval($_POST[cena]);
 
 $req = mysql_query("SELECT * FROM `bazar_col` WHERE `usr` = '$log'");
 $avto=mysql_num_rows($req);
@@ -167,6 +171,7 @@ break;
 case 'by';
 
 
+$_POST[col]=intval($_POST[col]); // см. выше: дробное кол-во давало дюп
 if (!empty($_POST[col]) && $_POST[col]>0){
 $req = mysql_query("SELECT * FROM `bazar_col` WHERE `id` = '$_GET[id]' LIMIT 1");
 $avto=mysql_num_rows($req);

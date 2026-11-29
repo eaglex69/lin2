@@ -850,7 +850,7 @@ $avto=mysql_num_rows($req);
 if($avto>=1){
 While($mag = mysql_fetch_array($req))
 {
-echo"<font color=orange>$mag[id])</font> <b><font color=green>$mag[name]</font></b> <font color=grey>($mag[x];$mag[y])</font>-<b>$mag[lvl] lvl</b>  | <a href=\"adm_panel.php?mod=13&amp;id=$mag[id]\">изм</a> | <a href=\"adm_panel.php?mod=7&amp;id=$mag[id]\"><font color=red><b>x</b></font></a><hr/>";
+echo"<font color=orange>$mag[id])</font> <b><font color=green>$mag[name]</font></b> <font color=grey>($mag[x];$mag[y])</font>-<b>$mag[lvl] lvl</b>  | <a href=\"adm_panel.php?mod=22&amp;id=$mag[id]\">изм</a> | <a href=\"adm_panel.php?mod=7&amp;id=$mag[id]\"><font color=red><b>x</b></font></a><hr/>";
 }
 }else{
 echo"<b>Нет монстров</b><br/>";
@@ -1079,7 +1079,9 @@ break;
 
 
 /*
-case '13':
+// был второй case '13' - PHP брал первый (список IP-банов),
+// поэтому кнопка "изм" у монстра никогда не открывала редактор
+case '22':
 if(empty($_GET[id])){
 echo"Ошибка невыбран монстр!";
 include($path.'inc/down.php');
@@ -1093,7 +1095,7 @@ $mob = mysql_fetch_array($req);
 
 
 if(empty($_POST[name])){
-echo '<form action="adm_panel.php?mod=13&amp;id='.$_GET[id].'" method="post">';
+echo '<form action="adm_panel.php?mod=22&amp;id='.$_GET[id].'" method="post">';
 
 //--------------------
 if ($mob[tip]=="boss"){echo "Тип:<br/>
@@ -1366,7 +1368,7 @@ $avto=mysql_num_rows($req);
 if($avto>=1){
 While($mag = mysql_fetch_array($req))
 {
-echo"<b>$mag[title]</b> [<a href=\"adm_panel.php?mod=17&amp;id=$mag[id]\">удалить</a>]<br/>";
+echo"<b>$mag[title]</b> [<a href=\"adm_panel.php?mod=21&amp;id=$mag[id]\">удалить</a>]<br/>";
 }
 }else{
 echo"<b>Нет статей</b><br/>";
@@ -1374,7 +1376,9 @@ echo"<b>Нет статей</b><br/>";
 echo"<a href=\"adm_panel.php?\">Назад</a>";
 break;
 
-case '7':
+// был второй case '7' - PHP брал первый (удаление монстра),
+// а ссылка "удалить" у статьи вела на mod=17 (список ресурсов)
+case '21':
 if(empty($_GET[id])){
 echo"Ошибка невыбрана статья!";
 include($path.'inc/down.php');

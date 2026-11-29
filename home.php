@@ -613,6 +613,7 @@ echo '<b>Заплатить CoL:(мин 10)</b><br/>';
 echo '<input name="kol"/><br/>';
 echo '<input type="submit" value="Увеличить"/></form>';
 }else{
+$_POST[kol]=intval($_POST[kol]); // дробное кол-во округлялось в БД
 if($_POST[kol]<10){
 echo"Минимальное количество 10 Coin of Luck!";
 include($path.'inc/down.php');exit;

@@ -82,6 +82,9 @@ include($path.'inc/down.php');
 exit;
 }
 //////////////////////////
+// без intval дробное значение давало дюп: almaz 100-0.5=99.5 MySQL
+// округлял обратно до 100, а заточка +1 начислялась бесплатно
+$_POST[alm] = intval($_POST[alm]);
 if($_POST[alm] <= 0){echo'На 0 Coin of Luck точить нельзя!';echo"<br/><a href=\"col_bonus.php?\">Назад</a>";include($path.'inc/down.php');exit;}
 if($udata[almaz] - $_POST[alm] < 0){echo'Недостаточно Coin of Luck!';echo"<br/><a href=\"col_bonus.php?\">Назад</a>";include($path.'inc/down.php');exit;}
 $almaznew = $udata[almaz] - $_POST[alm];
