@@ -292,6 +292,12 @@ $req = mysql_query("SELECT * FROM `bazar_vip` WHERE `usr` = '$log' and `id`='$_G
 $avto=mysql_num_rows($req);
 if($avto==1){
 $item = mysql_fetch_array($req);
+// Лот снимается атомарно: DELETE выполняется до выдачи вещи, результат
+// проверяется через mysql_affected_rows. Раньше удаление стояло после
+// INSERT, поэтому два одновременных запроса оба проходили SELECT, оба
+// выдавали вещь, а строка удалялась одна - предмет дублировался.
+mysql_query("DELETE FROM `bazar_vip` WHERE `usr`='$log' and `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже снят с продажи!';include($path.'inc/down.php');exit;}
 
 mysql_query("INSERT INTO
         `pit_item` SET
@@ -310,7 +316,7 @@ mysql_query("INSERT INTO
         `nlvl` = '$item[nlvl]',
         `image` = 'not'");
         
-        mysql_query("DELETE FROM `bazar_vip` WHERE usr='$log' and `id`='$_GET[id]'");
+// DELETE перенесён выше: лот захватывается до выдачи товара
         
 echo"Вещь $item[name] забрана с продажи!<br/>";
 }else{
@@ -323,6 +329,12 @@ $req = mysql_query("SELECT * FROM `bazar_vip` WHERE `usr` = '$log' and `id`='$_G
 $avto=mysql_num_rows($req);
 if($avto==1){
 $item = mysql_fetch_array($req);
+// Лот снимается атомарно: DELETE выполняется до выдачи вещи, результат
+// проверяется через mysql_affected_rows. Раньше удаление стояло после
+// INSERT, поэтому два одновременных запроса оба проходили SELECT, оба
+// выдавали вещь, а строка удалялась одна - предмет дублировался.
+mysql_query("DELETE FROM `bazar_vip` WHERE `usr`='$log' and `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже снят с продажи!';include($path.'inc/down.php');exit;}
 
 mysql_query("INSERT INTO
         `item` SET
@@ -341,7 +353,7 @@ mysql_query("INSERT INTO
         `nlvl` = '$item[nlvl]',
         `image` = 'not'");
         
-        mysql_query("DELETE FROM `bazar_vip` WHERE usr='$log' and `id`='$_GET[id]'");
+// DELETE перенесён выше: лот захватывается до выдачи товара
         
 echo"Вещь $item[name] забрана с продажи!<br/>";
 }else{
@@ -354,6 +366,12 @@ $req = mysql_query("SELECT * FROM `bazar_vip` WHERE `usr` = '$log' and `id`='$_G
 $avto=mysql_num_rows($req);
 if($avto==1){
 $res = mysql_fetch_array($req);
+// Лот снимается атомарно: DELETE выполняется до выдачи вещи, результат
+// проверяется через mysql_affected_rows. Раньше удаление стояло после
+// INSERT, поэтому два одновременных запроса оба проходили SELECT, оба
+// выдавали вещь, а строка удалялась одна - предмет дублировался.
+mysql_query("DELETE FROM `bazar_vip` WHERE `usr`='$log' and `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже снят с продажи!';include($path.'inc/down.php');exit;}
 
 $req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `lat_name`='$res[lat_name]' LIMIT 1");
 ////////////////////////////
@@ -376,7 +394,7 @@ $myres[kol]=$myres[kol]+$res[kol];
 mysql_query("UPDATE `res` SET `kol` = '$myres[kol]' WHERE `usr` = '$log' and `lat_name`='$res[lat_name]'");
 }
 /////////////////////
-mysql_query("DELETE FROM `bazar_vip` WHERE usr='$log' and `id`='$_GET[id]'");//с база
+// DELETE перенесён выше: лот захватывается до выдачи товара
     
 echo"$res[name]($res[kol] штук) забраны с продажи!<br/>";
 }else{
@@ -398,6 +416,12 @@ $req = mysql_query("SELECT * FROM `bazar_vip` WHERE `id`='$_GET[id]' and `city` 
 $avto=mysql_num_rows($req);
 if($avto==1){
 $item = mysql_fetch_array($req);
+// Лот выкупается атомарно: DELETE идёт до выдачи вещи и до расчётов,
+// результат проверяется через mysql_affected_rows. Раньше удаление шло
+// после выдачи, поэтому два покупателя одновременно проходили SELECT,
+// оба получали предмет, и продавцу дважды начислялась цена лота.
+mysql_query("DELETE FROM `bazar_vip` WHERE `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже купили!';include($path.'inc/down.php');exit;}
 if($item[usr]==$log and $log!='Admin'){
 echo'Свои товары нельзя покупать!';
 include($path.'inc/down.php');exit;
@@ -440,7 +464,7 @@ $clan[almaz]=$clan[almaz]+round(($item[mycena]/100)*4);
 mysql_query("UPDATE `clan` SET `almaz` = '$clan[almaz]' WHERE `lider` = '$city[clan]'");
 }
         
-        mysql_query("DELETE FROM `bazar_vip` WHERE `id`='$_GET[id]'");
+// DELETE перенесён выше: лот захватывается до выдачи товара
         
         mysql_query("UPDATE `users` SET `almaz` = '$udata[almaz]' WHERE `usr` = '$log'");
         
@@ -464,6 +488,12 @@ $req = mysql_query("SELECT * FROM `bazar_vip` WHERE `id`='$_GET[id]' and `city` 
 $avto=mysql_num_rows($req);
 if($avto==1){
 $item = mysql_fetch_array($req);
+// Лот выкупается атомарно: DELETE идёт до выдачи вещи и до расчётов,
+// результат проверяется через mysql_affected_rows. Раньше удаление шло
+// после выдачи, поэтому два покупателя одновременно проходили SELECT,
+// оба получали предмет, и продавцу дважды начислялась цена лота.
+mysql_query("DELETE FROM `bazar_vip` WHERE `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже купили!';include($path.'inc/down.php');exit;}
 if($item[usr]==$log){
 echo'Свои товары нельзя покупать!';
 include($path.'inc/down.php');exit;
@@ -510,7 +540,7 @@ $clan[almaz]=$clan[almaz]+round(($item[mycena]/100)*4);
 mysql_query("UPDATE `clan` SET `almaz` = '$clan[almaz]' WHERE `lider` = '$city[clan]'");
 }
         
-        mysql_query("DELETE FROM `bazar_vip` WHERE `id`='$_GET[id]'");
+// DELETE перенесён выше: лот захватывается до выдачи товара
         
         mysql_query("UPDATE `users` SET `almaz` = '$udata[almaz]' WHERE `usr` = '$log'");
         
@@ -534,6 +564,12 @@ $req = mysql_query("SELECT * FROM `bazar_vip` WHERE `id`='$_GET[id]' and `city` 
 $avto=mysql_num_rows($req);
 if($avto==1){
 $res = mysql_fetch_array($req);
+// Лот выкупается атомарно: DELETE идёт до выдачи вещи и до расчётов,
+// результат проверяется через mysql_affected_rows. Раньше удаление шло
+// после выдачи, поэтому два покупателя одновременно проходили SELECT,
+// оба получали предмет, и продавцу дважды начислялась цена лота.
+mysql_query("DELETE FROM `bazar_vip` WHERE `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже купили!';include($path.'inc/down.php');exit;}
 
 if($res[usr]==$log){
 echo'Свои товары нельзя покупать!';
@@ -580,7 +616,7 @@ $myres[kol]=$myres[kol]+$res[kol];
 mysql_query("UPDATE `res` SET `kol` = '$myres[kol]' WHERE `usr` = '$log' and `lat_name`='$res[lat_name]'");
 }
 /////////////////////
-        mysql_query("DELETE FROM `bazar_vip` WHERE `id`='$_GET[id]'");//с база
+// DELETE перенесён выше: лот захватывается до выдачи товара
 
         mysql_query("UPDATE `users` SET `almaz` = '$udata[almaz]' WHERE `usr` = '$log'");
         

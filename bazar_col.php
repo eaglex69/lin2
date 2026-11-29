@@ -24,6 +24,12 @@ $req = mysql_query("SELECT * FROM `bazar_col` WHERE `usr` = '$log' ORDER BY cena
 $avto=mysql_num_rows($req);
 if ($avto>=1){
 $col = mysql_fetch_array($req);
+// Лот выкупается атомарно: DELETE идёт до выдачи вещи и до расчётов,
+// результат проверяется через mysql_affected_rows. Раньше удаление шло
+// после выдачи, поэтому два покупателя одновременно проходили SELECT,
+// оба получали предмет, и продавцу дважды начислялась цена лота.
+mysql_query("DELETE FROM `bazar_col` WHERE `id`='".intval($_GET[id])."' LIMIT 1");
+if(mysql_affected_rows()!=1){echo'Этот лот уже купили!';include($path.'inc/down.php');exit;}
 
 if ($_GET[mod]==del){
 
@@ -224,7 +230,7 @@ $ressave = mysql_query ("UPDATE users SET
 
 // если купил все колы то удаляем базар 
 if($ncol <= 0){
- mysql_query("DELETE FROM `bazar_col` WHERE `id` = '$_GET[id]'"); // чистим продажу
+// DELETE перенесён выше: лот захватывается до выдачи товара
 }else{ // иначе записуем результат
 mysql_query ("UPDATE bazar_col SET col='$ncol' WHERE id='$_GET[id]' LIMIT 1");}
 
