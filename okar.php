@@ -17,12 +17,12 @@ echo'У вас бой на арене!';
 include($path.'inc/down.php');exit;
 }
 ///////////////
-$id="$_GET[id]";
+$id=intval($_GET[id]);
 if(empty($_GET[k])){
 /////////////////////////////////////////////////////
 
 }elseif($_GET['k']=='ar'){
-$req = mysql_query("SELECT * FROM `users` WHERE `id` = '$_GET[id]'");
+$req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
 
