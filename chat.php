@@ -56,7 +56,7 @@ default:
 function smiles($string){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-if (ereg (".gif$", "$file")){
+if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string=str_replace(":$file2",' <img src="pic/smiles/'.$file.'" alt="" > ',$string);
 }}
@@ -129,7 +129,7 @@ echo '<div align="left"><input class="button_medium3" class="button" type="submi
 //----------------------------------------
 $dir = opendir ("pic/smiles");
 while ($file = readdir ($dir)) 
-{ if (ereg (".gif$", "$file"))
+{ if (preg_match("~.gif$~", "$file"))
 {$a[]=$file;}}  
 closedir ($dir); 
 sort($a);
@@ -378,7 +378,7 @@ $rand = rand(1000,9999);
 function smiles($string){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-if (ereg (".gif$", "$file")){
+if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string);
 }}

@@ -20,7 +20,7 @@ echo " <a href=\"/chat.php?chat_on\"><font color=green>Открыть чат</fo
 function smiles($string){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-if (ereg (".gif$", "$file")){
+if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string=str_replace(":$file2",' <img src="/pic/smiles/'.$file.'" alt="" height="25" width="25"> ',$string);
 }}

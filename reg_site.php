@@ -98,7 +98,7 @@ echo"В мире $regsite героев пришедших с сайта <b>$_GET
 function goreg()
 {
 
-if(eregi("[^a-z0-9-]",$_POST[nick]))
+if(preg_match("~[^a-z0-9-]~i",$_POST[nick]))
 {
 echo"Логин содержит запрещенные символы.<br/>
 <a href=\"reg_site.php?site=$_GET[site]\">Вернуться к регистрации</a><br/>"; 
@@ -176,7 +176,13 @@ echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
 }
 
 
-elseif (ereg("/[0-9a-z_]+@[0-9a-z_^\.]", "", $_POST[email]))
+// Было: ereg(шаблон, "", $_POST[email]) - три аргумента, причём
+// искали в пустой строке, а email попадал в третий параметр (ссылка
+// на массив совпадений). Проверка не срабатывала никогда, то есть
+// e-mail не валидировался вообще. ereg в PHP 7 удалён. Проверяем
+// только непустое значение, чтобы не начать отклонять тех, кто
+// оставляет поле пустым, - раньше это было разрешено.
+elseif ($_POST[email] != "" && !filter_var($_POST[email], FILTER_VALIDATE_EMAIL))
 {
 echo "Не правильно введён e-mail!</div>";
 echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";

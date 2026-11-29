@@ -295,8 +295,8 @@ $msg=$_POST[msg];
 
 if ($msg == "" || strlen($msg) > 2500 || strlen($msg) < 3) { echo"Сообщение длинное или короткое!<br/> &#187 5 - 2`500 символов.<br/>"; }else{
 /*
-$msg=eregi_replace("((https?|ftp|http)://[[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/%]*(\\?[[:alnum:]?+&_=/%]*)?)?).(ru|org|net|info|com)", "Реклама запрещена", $msg);
-$msg=eregi_replace("([[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/%]*(\\?[[:alnum:]?+&_=/%]*)?)?).(ru|su|org|net|info|com)", "Реклама запрещена", $msg);
+$msg=preg_replace("~((https?|ftp|http)://[[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/%]*(\\?[[:alnum:]?+&_=/%]*)?)?).(ru|org|net|info|com)~i", "Реклама запрещена", $msg);
+$msg=preg_replace("~([[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/%]*(\\?[[:alnum:]?+&_=/%]*)?)?).(ru|su|org|net|info|com)~i", "Реклама запрещена", $msg);
 */
 $msg=stripslashes($msg);
 $msg=htmlspecialchars($msg);
@@ -327,7 +327,7 @@ echo "<input name=\"kol\" maxlength=\"20\" title=\"name\"/><br/>";
 echo '<input type="submit" value="Ok" /></form>';
 }else{
 if($_POST[kol]<=0){echo'Введена слишком маленькая сумма!';include($path.'inc/down.php'); exit;}
-if(eregi("[^0-9]",$_POST[kol])){echo"Вводите число, а не буквы!"; include($path.'inc/down.php'); exit;}
+if(preg_match("~[^0-9]~i",$_POST[kol])){echo"Вводите число, а не буквы!"; include($path.'inc/down.php'); exit;}
 if($_POST[kol]>$udata[almaz]){echo"У вас нет такой суммы!"; include($path.'inc/down.php'); exit;}
 
 mysql_query("INSERT INTO clanlog SET clan='$udata[clan]',msg='$log положил $_POST[kol] CoL.'");
@@ -355,7 +355,7 @@ echo "<input name=\"kol\" maxlength=\"20\" title=\"name\"/><br/>";
 echo '<input type="submit" value="Ok" /></form>';
 }else{
 if($_POST[kol]<=0){echo'Введена слишком маленькая сумма!';include($path.'inc/down.php'); exit;}
-if(eregi("[^0-9]",$_POST[kol])){echo"Вводите число, а не буквы!"; include($path.'inc/down.php'); exit;}
+if(preg_match("~[^0-9]~i",$_POST[kol])){echo"Вводите число, а не буквы!"; include($path.'inc/down.php'); exit;}
 if($_POST[kol]>$clan[col]){echo"У клана нет такой суммы!"; include($path.'inc/down.php'); exit;}
 
 mysql_query("INSERT INTO clanlog SET clan='$udata[clan]',msg='$log забрал $_POST[kol] CoL.'");

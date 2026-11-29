@@ -988,7 +988,7 @@ if($avt>=1)
 function smilesmsg($string54545){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-if (ereg (".gif$", "$file")){
+if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
 }}

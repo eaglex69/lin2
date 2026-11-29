@@ -33,7 +33,7 @@ if(isset($topic['id'])){
 function smiles($msg){
 $dir = opendir ("../pic/smiles"); 
 while ($file = readdir ($dir)) {
-if (ereg (".gif$", "$file")){
+if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $msg=str_replace(":$file2",'<img src="../pic/smiles/'.$file.'" alt="" height="30" width="30">',$msg);
 }}

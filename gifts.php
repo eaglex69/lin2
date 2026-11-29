@@ -37,8 +37,8 @@ include($path.'inc/down.php');exit;
 
 if ((!isset($_SESSION['refer']) || $_SESSION['refer']==NULL)
 && isset($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER']!=NULL &&
-!ereg('gifts\.php',$_SERVER['HTTP_REFERER']))
-$_SESSION['refer']=str_replace('&','&amp;',ereg_replace('^http://[^/]*/','/', $_SERVER['HTTP_REFERER']));
+!preg_match('~gifts\.php~',$_SERVER['HTTP_REFERER']))
+$_SESSION['refer']=str_replace('&','&amp;',preg_replace('~^http://[^/]*/~','/', $_SERVER['HTTP_REFERER']));
 
 
 $p = (isset($_GET['p'])) ? htmlspecialchars($_GET['p']) : null;

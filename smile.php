@@ -12,7 +12,7 @@ include($path.'inc/zag.php');
 
 $dir = opendir ("pic/smiles");
 while ($file = readdir ($dir)) 
-{ if (ereg (".gif$", "$file"))
+{ if (preg_match("~.gif$~", "$file"))
 {$a[]=$file;}}  
 closedir ($dir); 
 sort($a);

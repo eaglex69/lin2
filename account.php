@@ -64,7 +64,7 @@ echo'<a href="index.php">Назад</a><hr/>';
 function goreg()
 {
 
-if(eregi("[^a-z0-9-]",$_POST['nick']))
+if(preg_match("~[^a-z0-9-]~i",$_POST['nick']))
 {
 echo"Логин содержит запрещенные символы.<br/>
 <a href=\"account.php?\">Вернуться к регистрации</a><br/>"; 

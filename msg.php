@@ -125,8 +125,8 @@ if ($_POST[text] != "" && $_GET[to] != "")
 if (isset($_POST[text]))
 {
 $text = htmlspecialchars(stripslashes($_POST[text]));
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
 }
 if (isset($_GET[to]))
 {
@@ -205,8 +205,8 @@ if ($_POST[text] != "" && $_POST[to] != "")
 if (isset($_POST[text]))
 {
 $text = htmlspecialchars(stripslashes($_POST[text]));
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
 }
 if (isset($_POST[to]))
 {
@@ -267,8 +267,8 @@ $message = mysql_query("SELECT * FROM msg_i WHERE user_from = '$log'  ORDER BY i
 while($msg = mysql_fetch_array($message))
 {
 $text = $msg[mail_msg];
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
 //$text = strip_tags($text);
 $from = strip_tags($msg['user_to']);
 echo "<b>Кому:</b>$from<br/><b>Дата Добавления</b>: <small>$msg[time]</small><br/><b>Письмо</b>: $text
@@ -305,7 +305,7 @@ case 'read':
 function smilesmsg($string54545){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-//if (ereg (".gif$", "$file")){
+//if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
 }
@@ -350,8 +350,8 @@ $read = "";
 
 
 $text = $msg[mail_msg];
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
 
 $text = smilesmsg($text);
 $text = nl2br($text);
@@ -396,7 +396,7 @@ case 'sys':
 function smilesmsg($string54545){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-//if (ereg (".gif$", "$file")){
+//if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
 }
@@ -441,8 +441,8 @@ $read = "";
 
 
 $text = $msg[mail_msg];
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
 
 $text = smilesmsg($text);
 $text = nl2br($text);
@@ -484,7 +484,7 @@ case 'ras':
 function smilesmsg($string54545){
 $dir = opendir ("pic/smiles"); 
 while ($file = readdir ($dir)) {
-//if (ereg (".gif$", "$file")){
+//if (preg_match("~.gif$~", "$file")){
 $file2=str_replace(".gif","",$file);
 $string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
 }
@@ -529,8 +529,8 @@ $read = "";
 
 
 $text = $msg[mail_msg];
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
-$text = eregi_replace("(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
+$text = preg_replace("~(l2servak|l 2 s e r v a k . r u|l2servak.ru|.mobi|.ua|.tk|.ru|.org|.net|.info|.com|game-l2.ru|l2wap.ru|l2full.ru|game-l2.ru|l2mobile.ru|l3pvp.ru|ln8.ru|l3pvp|ln8|l3new.ru|l3new|wapl2pvp.ru|wapl2pvp|l2mo.ru|miru.mobi|l2pirates.ru|waplin.ru|l2mobi.su|l2war.mobi|wapl2pvp.tk|war-lin.ru|l2mobi.h1r.biz|l2mir.h1r.biz|l2perchiki.tk|barbars.su|l3new.tk|l3waps.ru|l3mobile.ru|darklineage.ru|l2mobi.su|l2|l3|mobi|lineage|lin|line|war|la2|la3|l3pvp|ru|mobi|tk|ua|com)~i", "Реклама запрещена", $text);
 
 $text = smilesmsg($text);
 $text = nl2br($text);
@@ -643,7 +643,7 @@ echo "<textarea name=\"text\" rows=5 cols=15 wrap=\"off\"></textarea><br/><input
 //----------------------------------------
 $dir = opendir ("pic/smiles");
 while ($file = readdir ($dir)) 
-{ if (ereg (".gif$", "$file"))
+{ if (preg_match("~.gif$~", "$file"))
 {$a[]=$file;}}  
 closedir ($dir); 
 sort($a);
