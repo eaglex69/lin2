@@ -12,7 +12,14 @@ include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
 if ($user_id==0){
-include($path.'inc/head.php');
+/* Гость на главной получает страницу входа "Врата Теней" с её
+   собственной вёрсткой; остальные разделы — обычную шапку движка. */
+$gate = !isset($_GET['mod']) || $_GET['mod'] === '';
+if ($gate) {
+	include($path.'inc/head_gate.php');
+} else {
+	include($path.'inc/head.php');
+}
 /////////////////////
 $timeout = time() - 150;
 $online = mysql_num_rows(mysql_query("SELECT * FROM online WHERE laikas > '$timeout'"));
@@ -24,92 +31,122 @@ $reg = mysql_num_rows(mysql_query("SELECT * FROM users"));
 $asd = mysql_query("SELECT time FROM news ORDER BY id DESC LIMIT 1");
 $news = mysql_fetch_array($asd);
 /////////////////////
-switch($_GET['mod']){
+switch(isset($_GET['mod']) ? $_GET['mod'] : ''){
 default:
 
 
 
-echo'<div class="menu">';
+/* ------------------------------------------------------------------
+   Страница входа "Врата Теней".
+   Разметка под /theme/login.css: горящие факелы и колышущиеся флаги
+   сделаны средствами CSS, без JavaScript и без внешних файлов.
+   ------------------------------------------------------------------ */
 
-if (isset($error))
-{ echo'Пароль или логин неверен.</center><br/><hr>'; }
-if (isset($exit))
-{ echo'<font color=red>Вы успешно покинули игру! Враги не дремлют, а друзья ждут вас в игре! Возвращайтесь поскорей</font></center><br/><hr>'; }
-
-echo'<center><img src="pic/глфон.png"  >&nbsp;<br/><br/></center>';
-
-
-echo "<center>
-Официальная группа | Вконтакте <br/>
-  <a href=\"http://vk.com/miniage\"><img src='pic/ico_vk.png' alt='vk'/></a> 
-
-</center>"; 
-
-
-
-		
-		$msg = mysql_fetch_assoc($asd);
-		$msgcol = mysql_num_rows($asd);
-
-		
-
-
-$newstext  = nl2br($msg['text']);
-
-
- if (strlen($newstext)>600)
-  {
-      $newstext = substr ($newstext, 0,strpos ($newstext, " ", 600));
-	echo "<span style=\"color:grey;\"> $newstext ... </span><a href=\"news_index.php?\">[читать дальше]</a>";
-
-  }
-  else {
-
-echo "<span style=\"color:grey;\"> $newstext </span>\n";}
-
-
-echo '</div><br/></span>';
-////////////////////////////////////////////////////////////////////////
-
-
-
-
-if (isset($_GET['error']))
-{ echo'<hr/></div><div class="head"><span style=color:red;>Пароль или логин введены не правильно.</span></div><div class="menu">'; }
-
-$in_chat = mysql_query("SELECT igra FROM option_game WHERE id = 1");
-$iiii =mysql_fetch_array ($in_chat);
-if ($iiii['igra']=='off'){
-
-include($path.'inc/endmain.php');
-	exit;
-}else{
-echo '<hr/>';
-echo'<center><form method="post" action="enter.php">';
-echo "<b><span style=color:#FFffcc;>Ник:</span></b><br/>";
-echo "<input name=\"log\" maxlength=\"20\" title=\"nick\" emptyok=\"true\"/><br/>";
-echo "<b><span style=color:#FFffcc;>Пароль:</span></b><br/><a href=\"password.php\"><small>Забыли пароль?</small></a><br/>";
-echo "<input name=\"pas\"  type=\"password\"  maxlength=\"20\" title=\"password\" emptyok=\"true\"/><br/>";
-echo'<input name="mem" type="checkbox" value="1" /> Запомнить меня<br/>';
-echo '<input class="button_medium2" class="button" type="submit" value="Войти"/></form><br/></center>';
-
-
-echo'<center>';
-echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-echo "<center><a href=\"account.php?\">Регистрация </b></a>";
-
-echo "<a href=\"index.php?mod=about\"> Об игре </a>";
-echo "<a href=\"index.php?mod=stats\"> Статистика </a>";
-echo'</center>';
-
-
-$Y_god = date("Y");
-
-
-
-include($path.'inc/endmain.php');
-
+// последняя новость (раньше выбиралось только поле time, из-за чего
+// текст новости на главной никогда не показывался)
+$lastnews = mysql_fetch_assoc(mysql_query("SELECT text FROM news ORDER BY id DESC LIMIT 1"));
+$newstext = '';
+if (!empty($lastnews['text'])) {
+	$newstext = htmlspecialchars(stripslashes($lastnews['text']));
+	if (strlen($newstext) > 400) {
+		$cut = strpos($newstext, ' ', 400);
+		if ($cut !== false) { $newstext = substr($newstext, 0, $cut); }
+		$newstext .= ' … <a href="news_index.php">[читать дальше]</a>';
+	}
+	$newstext = nl2br($newstext);
 }
+
+// игра может быть закрыта администрацией — тогда формы входа нет
+$in_chat = mysql_query("SELECT igra FROM option_game WHERE id = 1");
+$iiii    = mysql_fetch_array($in_chat);
+$igra_on = ($iiii['igra'] != 'off');
+
+echo '<div class="gate">' . "\n";
+echo '<div class="gate__frame">';
+echo '<span class="gate__c tl"></span><span class="gate__c tr"></span>';
+echo '<span class="gate__c bl"></span><span class="gate__c br"></span>';
+
+// --- флаги ---
+echo '<div class="banner l"><span class="banner__rod"></span><span class="banner__cloth"></span><span class="banner__rune"></span></div>';
+echo '<div class="banner r"><span class="banner__rod"></span><span class="banner__cloth"></span><span class="banner__rune"></span></div>';
+
+// --- заголовок ---
+echo '<div class="gem"></div>';
+echo '<h1 class="gate__title"><span class="t1">Врата</span><span class="t2">Теней</span></h1>';
+echo '<div class="gem"></div>';
+echo '<p class="gate__sub">Браузерная онлайн-RPG</p>';
+
+// --- сообщения ---
+if (isset($error) || isset($_GET['error'])) {
+	echo '<p class="gate__err">Имя героя или пароль введены неверно.</p>';
+}
+if (isset($exit)) {
+	echo '<p class="gate__ok">Вы покинули игру. Враги не дремлют — возвращайтесь поскорее!</p>';
+}
+if (!$igra_on) {
+	echo '<p class="gate__err">Врата закрыты: на сервере идут работы. Загляните чуть позже.</p>';
+}
+
+// --- классы ---
+echo '<div class="gate__classes">';
+echo '<div class="cls"><img src="theme/ui/class1.png" alt="Воин"/><b>&#9876; Воин</b></div>';
+echo '<div class="cls"><img src="theme/ui/class2.png" alt="Маг"/><b>&#9876; Маг</b></div>';
+echo '<div class="cls"><img src="theme/ui/class3.png" alt="Разбойник"/><b>&#9876; Разбойник</b></div>';
+echo '</div>';
+
+echo '<p class="gate__tag">Выбери свой путь в мире теней</p>';
+echo '<div class="div-d"></div>';
+
+// --- кнопки и форма входа ---
+if ($igra_on) {
+	echo '<form method="post" action="enter.php">';
+	echo '<a class="btn-gold" href="account.php"><span class="btn-ico">&#9876;</span>Начать игру</a>';
+	echo '<input type="checkbox" id="gate-toggle"/>';
+	echo '<label class="btn-steel" for="gate-toggle"><span class="btn-ico">&#128100;</span>Войти в аккаунт</label>';
+	echo '<div class="gate__form">';
+	echo '<div class="row"><label class="cap" for="g-log">Имя героя</label>';
+	echo '<input type="text" name="log" id="g-log" maxlength="20"/></div>';
+	echo '<div class="row"><label class="cap" for="g-pas">Пароль</label>';
+	echo '<input type="password" name="pas" id="g-pas" maxlength="20"/></div>';
+	echo '<div class="row mem"><input type="checkbox" name="mem" value="1" id="g-mem"/>';
+	echo '<label for="g-mem">Запомнить меня</label></div>';
+	echo '<div class="row"><button class="btn-gold" type="submit">Войти</button></div>';
+	echo '</div></form>';
+	echo '<a class="gate__restore" href="password.php">Восстановить доступ</a>';
+}
+
+// --- нижний вымпел ---
+echo '<div class="pennant"><span class="pennant__rod"></span><span class="pennant__cloth"></span><span class="pennant__rune"></span></div>';
+
+// --- счётчики ---
+echo '<p class="gate__stat">Онлайн: <b>' . intval($online) . '</b> &nbsp;·&nbsp; Героев: <b>'
+   . intval($reg) . '</b> &nbsp;·&nbsp; Новых: <b>' . intval($newusr) . '</b></p>';
+
+if ($newstext != '') {
+	echo '<div class="gate__news"><b>Новости:</b> ' . $newstext . '</div>';
+}
+
+echo '<p class="gate__links">';
+echo '<a href="account.php">Регистрация</a>';
+echo '<a href="index.php?mod=about">Об игре</a>';
+echo '<a href="index.php?mod=stats">Статистика</a>';
+echo '</p>';
+
+echo '</div>' . "\n";  // .gate__frame
+
+// --- факелы ---
+for ($t = 0; $t < 2; $t++) {
+	echo '<div class="torch ' . ($t ? 'r' : 'l') . '">';
+	echo '<span class="torch__post"></span><span class="torch__chain"></span><span class="torch__cup"></span>';
+	echo '<span class="flame"><i class="f1"></i><i class="f2"></i><i class="f3"></i></span>';
+	echo '<span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>';
+	echo '</div>';
+}
+
+echo '</div>' . "\n";  // .gate
+
+include($path.'inc/endmain.php');
+
 break;
 
 
