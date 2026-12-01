@@ -119,12 +119,12 @@ function boi_stili()
 	echo '.boi__karta.bit{animation:boi_tryaska .32s}';
 	echo '@keyframes boi_tryaska{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}';
 
-	/* пульт боя: всегда внизу экрана, прокрутка его не уносит */
-	echo '.boi__pult{position:fixed;left:0;right:0;bottom:66px;z-index:35;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:7px 8px;background:url(/theme/g/lenta_tema.png) repeat;border-top:2px solid #7a6243;box-shadow:0 -6px 16px rgba(0,0,0,.65)}';
-	echo '@media (min-width:560px){.boi__pult{left:50%;right:auto;width:540px;transform:translateX(-50%)}}';
-	echo '.boi__udar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#e2614c,#8e1f12 62%,#4e0c05);border:3px solid #d2b47c;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 2px 10px rgba(255,190,150,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}';
-	echo '.boi__udar img{width:32px;height:32px}';
-	echo '.boi__udar:active{transform:scale(.93)}';
+	/* Кнопка удара лежит прямо на арте монстра, внизу по центру:
+	   бьёшь по тому, кого видишь, и никуда не надо тянуться. Прежней
+	   прибитой к низу экрана панели больше нет. */
+	echo '.boi__udar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:7;width:66px;height:66px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 50% 32%,#e2614c,#8e1f12 62%,#4e0c05);border:3px solid #d2b47c;box-shadow:0 4px 14px rgba(0,0,0,.8),inset 0 2px 10px rgba(255,190,150,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}';
+	echo '.boi__udar img{width:34px;height:34px}';
+	echo '.boi__udar:active{transform:translateX(-50%) scale(.93)}';
 	echo '.boi__udar.zanyat{opacity:.45;pointer-events:none}';
 
 	/* всплывающие цифры урона */
@@ -138,12 +138,14 @@ function boi_stili()
 
 	echo '.boi__nizh{margin-top:10px}';
 
-	/* ряд умений: значок с полосой готовности под ним */
-	echo '.boi__skily{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 0 4px;-webkit-overflow-scrolling:touch}';
+	/* Ряд умений стоит сразу под панелью игрока. Пока умений немного,
+	   значки растягиваются на всю ширину; если их набралось много,
+	   ряд прокручивается вбок. */
+	echo '.boi__skily{display:flex;gap:6px;margin:8px 0 0;padding:0 0 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}';
 	echo '.boi__skily:empty{display:none}';
-	echo '.boi__skily .sk{flex:0 0 auto}';
-	echo '.sk{position:relative;display:block;width:46px;text-decoration:none}';
-	echo '.sk__k{display:block;width:46px;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}';
+	echo '.boi__skily .sk{flex:1 1 0;min-width:46px;max-width:84px}';
+	echo '.sk{position:relative;display:block;text-decoration:none}';
+	echo '.sk__k{display:flex;width:100%;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:5px;overflow:hidden;align-items:center;justify-content:center}';
 	echo '.sk__k img{width:100%;height:100%;object-fit:cover;display:block}';
 	echo '.sk__k em{font-style:normal;font-size:15px;font-weight:bold;color:#d2b47c}';
 	echo '.sk__p{display:block;height:5px;margin-top:3px;background:#121009;border:1px solid #3a352c;border-radius:3px;overflow:hidden}';
@@ -203,8 +205,7 @@ function boi_stili()
 	echo '.pobeda__best{font-size:10px}.pobeda__nagr div{font-size:10.5px;padding:2px 0}';
 	echo '.pobeda__nagr img{width:18px;height:18px}.pobeda__podpis{font-size:8px}';
 	echo '}';
-	echo 'body{padding-bottom:152px}';
-	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}.boi__udar{width:56px;height:56px}}';
+	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}.boi__udar{width:58px;height:58px}.boi__udar img{width:30px;height:30px}}';
 	echo '</style>';
 }
 
@@ -234,23 +235,22 @@ function boi_vrag($mob)
 	echo '<div class="boi__karta" id="boi-karta">';
 	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
 	echo '<div class="boi__hit" id="hit-vrag"></div>';
-	echo '</div>';
-}
-
-/* Пульт боя. Висит внизу экрана и не уезжает при прокрутке: после
-   удара не нужно искать кнопку, она всегда на месте. Внутрь пульта
-   попадают значки умений, кнопку рисуем здесь же. */
-function boi_pult_nach()
-{
-	echo '<div class="boi__pult"><div class="boi__skily" id="boi-skily">';
-}
-
-function boi_pult_kon()
-{
-	echo '</div>';
 	echo '<a class="boi__udar" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать">';
 	echo '<img src="/theme/g/ik_mech.png" alt="Атаковать"/>';
 	echo '</a>';
+	echo '</div>';
+}
+
+/* Ряд умений. Стоит сразу под панелью игрока, обычной строкой на
+   странице: кнопка удара теперь нарисована на арте монстра, а прежней
+   прибитой к низу экрана панели нет. */
+function boi_umeniya_nach()
+{
+	echo '<div class="boi__skily" id="boi-skily">';
+}
+
+function boi_umeniya_kon()
+{
 	echo '</div>';
 }
 
@@ -518,10 +518,9 @@ function razbor(zapisi){
 
 function konec(d){
 	if(knopka){ knopka.classList.add('zanyat'); }
-	/* бой кончился - пульт внизу больше не нужен */
-	var pult = document.querySelector('.boi__pult');
-	if(pult){ pult.style.display = 'none'; }
-	document.body.style.paddingBottom = '70px';
+	/* бой кончился - умения больше не нажать */
+	var umen = document.getElementById('boi-skily');
+	if(umen){ umen.style.display = 'none'; }
 	/* карточка победы - это окно поверх страницы, ему место в body,
 	   а не внутри панели боя */
 	if(d.html && d.html.indexOf('pobeda__k') >= 0){

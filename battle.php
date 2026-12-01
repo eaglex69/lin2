@@ -659,52 +659,9 @@ echo "</div>";
 boi_stili();
 boi_vrag($mob);
 boi_igrok($udata);
-/* дальше идут умения, а лог боя выводится после них - boi_log() */
 
-//-----пк в бою----------
-
-///////////////игроки
-echo "<br/>";
-echo'<hr/><small>';
-$odin=false;
-$timeout=time()-150;//оффлайн
-
-$req = mysql_query("SELECT * FROM online WHERE laikas > '$timeout' and usr!='$log'");
-
-////////////////////////////
-While($who = mysql_fetch_array($req))
-{
-$reqs = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$who[usr]' LIMIT 1");
-$mesto = mysql_fetch_array($reqs);//место
-
-$reqs = mysql_query("SELECT id,city,storona,hp,lvl FROM `users` WHERE `usr` = '$who[usr]' LIMIT 1");
-$cit = mysql_fetch_array($reqs);//город
-
-if ($cit['lvl']>=40){
-$pk = " <a href=\"ok.php?k=pk&amp;id=$cit[id]\"><font color=$color>[PK]</a></font></font> |";}else {$pk = " |";}
-
-
-
-if($mestouser['mesto']==$mesto['mesto'] && $cit['city']==$udata['city'] && $mesto['page']==$mestouser['page']  && $mesto['place']==$mestouser['place']){
-
-if($cit['storona']==$udata['storona']){$color=="green";} else{($color="red");
-
-}
-idlog($idlog=$who['usr']);
-echo "$pk";
-
-$odin=true;
-}
-}
-if($odin==false){
-//echo' &#160 <small>Никого нет рядом!</small>';
-}else{
-echo '<hr/>';}
-echo "</small>";
-/////////////////
-//-----------------------
-/* кнопка удара теперь нарисована поверх карточки монстра */
-
+/* Умения - сразу под панелью игрока, лог боя выводится ниже всего
+   остального функцией boi_log(). */
 $reqs = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log'");
 
 $reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
@@ -720,8 +677,8 @@ $req = mysql_query("SELECT * FROM `mag` WHERE
  && `tip` != 'bafhp'  && `tip` != 'bafmp'  && `tip` != 'spoil'   && `tip` != 'spoilall'");
 
 
-/* Пульт с кнопкой удара рисуем всегда - даже когда умений нет. */
-boi_pult_nach();
+/* Ряд умений идёт сразу под панелью игрока, как на макете. */
+boi_umeniya_nach();
 if(mysql_num_rows($req)>=1)
 {
 $i = 0;
@@ -754,7 +711,53 @@ $i++;
 
 }
 }
-boi_pult_kon();
+boi_umeniya_kon();
+
+//-----пк в бою----------
+
+///////////////игроки
+/* Кто из игроков рядом. Пока рядом никого нет, не печатаем ни черты,
+   ни пустой строки: между умениями и логом боя не должно быть
+   пустого места. Поэтому список сначала собираем, а печатаем только
+   если он непустой. */
+ob_start();
+$odin=false;
+$timeout=time()-150;//оффлайн
+
+$req = mysql_query("SELECT * FROM online WHERE laikas > '$timeout' and usr!='$log'");
+
+////////////////////////////
+While($who = mysql_fetch_array($req))
+{
+$reqs = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$who[usr]' LIMIT 1");
+$mesto = mysql_fetch_array($reqs);//место
+
+$reqs = mysql_query("SELECT id,city,storona,hp,lvl FROM `users` WHERE `usr` = '$who[usr]' LIMIT 1");
+$cit = mysql_fetch_array($reqs);//город
+
+if ($cit['lvl']>=40){
+$pk = " <a href=\"ok.php?k=pk&amp;id=$cit[id]\"><font color=$color>[PK]</a></font></font> |";}else {$pk = " |";}
+
+
+
+if($mestouser['mesto']==$mesto['mesto'] && $cit['city']==$udata['city'] && $mesto['page']==$mestouser['page']  && $mesto['place']==$mestouser['place']){
+
+if($cit['storona']==$udata['storona']){$color=="green";} else{($color="red");
+
+}
+idlog($idlog=$who['usr']);
+echo "$pk";
+
+$odin=true;
+}
+}
+$ryadom = ob_get_clean();
+if($odin){ echo '<hr/><small>'.$ryadom.'</small><hr/>'; }
+/////////////////
+//-----------------------
+/* Умения и кнопка удара теперь выше: умения сразу под панелью
+   игрока, кнопка удара - на арте монстра. */
+
 
 /* Лог идёт сразу за умениями и закрывает панель боя. Раньше он стоял
    ниже, уже за чужими </div>, и выпадал из панели. */
