@@ -408,3 +408,156 @@ body{padding-bottom:66px}
 	box-shadow:inset 0 0 0 1px rgba(122,98,67,.5);
 }
 .hub__town img{display:block;width:100%;border-radius:2px}
+
+/* ================= задания ======================================= */
+
+/* Страница job.php: ежедневные и недельные задания в одном месте.
+   Карточка такая же тёмная, как в бою, полоска выполнения повторяет
+   полосы здоровья из шапки. */
+
+.zad__shapka{
+	margin:8px 8px 0;
+	padding:7px 10px;
+	font:bold 13px/1.2 Tahoma,Arial,sans-serif;
+	letter-spacing:1px;
+	color:#f3e4bb;
+	text-transform:uppercase;
+	text-align:center;
+	background:#241d14;
+	border:1px solid #3b2d18;
+	box-shadow:inset 0 0 0 1px rgba(122,98,67,.4);
+}
+.zad__vest{
+	margin:8px;
+	padding:7px 10px;
+	font:bold 11px/1.4 Tahoma,Arial,sans-serif;
+	color:#ffe99a;
+	background:#2b2214;
+	border:1px solid #6b5327;
+}
+.zad__pod{
+	margin:0 8px 6px;
+	font:10px/1.4 Tahoma,Arial,sans-serif;
+	color:#8b7d63;
+}
+.zad{
+	position:relative;
+	margin:0 8px 8px;
+	padding:8px 10px;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	box-shadow:inset 0 0 0 1px rgba(122,98,67,.25);
+}
+.zad--gotov{border-color:#6b5327;background:#231f16}
+.zad--vse{opacity:.6}
+.zad__imya{
+	font:bold 12px/1.3 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+}
+.zad__text{
+	margin-top:3px;
+	font:10px/1.45 Tahoma,Arial,sans-serif;
+	color:#9a8e76;
+}
+.zad__nagrada{
+	margin-top:4px;
+	font:bold 10px/1.4 Tahoma,Arial,sans-serif;
+	color:#f5be33;
+}
+.zad__itog{
+	margin-top:4px;
+	font:bold 10px/1.4 Tahoma,Arial,sans-serif;
+	color:#6fcd72;
+}
+
+/* полоска выполнения */
+.zad__pol{
+	position:relative;
+	height:13px;
+	margin-top:5px;
+	background:#13101a;
+	border:1px solid #4a4458;
+	border-radius:3px;
+	overflow:hidden;
+}
+.zad__pol i{
+	display:block;
+	height:100%;
+	background:linear-gradient(#f0c96a,#c99a2e 55%,#8c6410);
+}
+.zad__pol b{
+	position:absolute;
+	left:0; right:0; top:0;
+	font:bold 9px/13px Tahoma,Arial,sans-serif;
+	color:#fff;
+	text-align:center;
+	text-shadow:0 1px 1px #000;
+}
+
+.zad__knopka{margin-top:6px}
+.zad__knopka a{
+	display:inline-block;
+	padding:5px 14px;
+	font:bold 11px/1 Tahoma,Arial,sans-serif;
+	color:#1d1b17;
+	text-decoration:none;
+	background:linear-gradient(#f5d98a,#d2b47c 55%,#9b7d4c);
+	border:1px solid #3b2d18;
+	border-radius:3px;
+}
+.zad__knopka a:active{transform:scale(.96)}
+
+.zad__mesto{
+	margin-top:3px;
+	font:10px/1.5 Tahoma,Arial,sans-serif;
+	color:#9a8e76;
+}
+.zad__mesto b{color:#d2b47c}
+.zad__mesto span{float:right;color:#f5be33}
+.zad__mesto--ja{color:#f3e4bb}
+
+.zad__nazad{margin:10px 8px 14px;text-align:center}
+.zad__nazad a{
+	display:inline-block;
+	padding:6px 18px;
+	font:bold 11px/1 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+	text-decoration:none;
+	background:#241d14;
+	border:1px solid #3b2d18;
+}
+
+/* ================= карточка умения =============================== */
+
+/* Раньше в списке умений стояли голые цифры и было непонятно, что
+   умение делает. Теперь сверху тип, под ним объяснение словами, внизу
+   числа отдельными метками. */
+
+.skil{
+	margin:5px 0 2px;
+	padding:6px 8px;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+}
+.skil__tip{
+	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
+	letter-spacing:.5px;
+	color:#d2b47c;
+	text-transform:uppercase;
+}
+.skil__text{
+	margin-top:3px;
+	font:10px/1.5 Tahoma,Arial,sans-serif;
+	color:#b6a98e;
+}
+.skil__str{margin-top:5px}
+.skil__str span{
+	display:inline-block;
+	margin:0 4px 4px 0;
+	padding:2px 6px;
+	font:bold 9px/1.3 Tahoma,Arial,sans-serif;
+	color:#f3e4bb;
+	background:#2b2419;
+	border:1px solid #4a3c24;
+	border-radius:2px;
+}

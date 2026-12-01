@@ -479,6 +479,57 @@ if (isset($tables['shop_mag']) || isset($tables['mag'])) {
        . ', у игроков: '.intval($mag_up).'</td></tr>';
 }
 
+/* 6. Задания. Раньше их было пять разных мест: три страницы эвентов и
+      две одинаковые плитки в городе, а сами задания были вшиты в код -
+      поменять цель или награду можно было только правкой файла. Теперь
+      задания лежат в таблице и правятся из админки. Таблицы заводятся
+      тут же, чтобы на старой базе всё заработало сразу. */
+mysql_query("CREATE TABLE IF NOT EXISTS `zad_spisok` (
+    `id` int(11) NOT NULL AUTO_INCREMENT,
+    `vid` varchar(8) NOT NULL DEFAULT 'den',
+    `tip` varchar(16) NOT NULL DEFAULT 'mob',
+    `cel` bigint(20) NOT NULL DEFAULT '1',
+    `name` varchar(64) NOT NULL DEFAULT '',
+    `opis` varchar(255) NOT NULL DEFAULT '',
+    `exp_proc` float NOT NULL DEFAULT '0',
+    `money` bigint(20) NOT NULL DEFAULT '0',
+    `col` int(11) NOT NULL DEFAULT '0',
+    `sp` int(11) NOT NULL DEFAULT '0',
+    `min_lvl` int(11) NOT NULL DEFAULT '0',
+    `vkl` tinyint(1) NOT NULL DEFAULT '1',
+    `sort` int(11) NOT NULL DEFAULT '0',
+    PRIMARY KEY (`id`),
+    KEY `vid` (`vid`,`vkl`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8");
+
+mysql_query("CREATE TABLE IF NOT EXISTS `zad_schet` (
+    `usr` varchar(32) NOT NULL DEFAULT '',
+    `tip` varchar(16) NOT NULL DEFAULT '',
+    `period` varchar(16) NOT NULL DEFAULT '',
+    `kol` bigint(20) NOT NULL DEFAULT '0',
+    PRIMARY KEY (`usr`,`tip`,`period`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8");
+
+mysql_query("CREATE TABLE IF NOT EXISTS `zad_vzyato` (
+    `usr` varchar(32) NOT NULL DEFAULT '',
+    `zad` int(11) NOT NULL DEFAULT '0',
+    `period` varchar(16) NOT NULL DEFAULT '',
+    `time` int(11) NOT NULL DEFAULT '0',
+    PRIMARY KEY (`usr`,`zad`,`period`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8");
+
+$zad_est = mysql_query("SELECT COUNT(*) FROM `zad_spisok`");
+$zad_kol = $zad_est ? intval(mysql_result($zad_est, 0)) : 0;
+if ($zad_kol == 0 && is_file('inc/zadaniya.php')) {
+    include_once('inc/zadaniya.php');   /* PROTECTOR уже объявлен выше */
+    zad_nabor();
+    $zad_est = mysql_query("SELECT COUNT(*) FROM `zad_spisok`");
+    $zad_kol = $zad_est ? intval(mysql_result($zad_est, 0)) : 0;
+    echo '<tr><td class="ok">задания</td><td class="ok">заведён набор: '.$zad_kol.' шт.</td></tr>';
+} else {
+    echo '<tr><td class="skip">задания</td><td class="skip">уже заведены: '.$zad_kol.' шт.</td></tr>';
+}
+
 foreach ($INDEXES as $ix) {
     list($table, $name, $cols) = $ix;
 

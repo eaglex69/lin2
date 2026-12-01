@@ -209,6 +209,8 @@ mysql_query("INSERT INTO fish_log SET usr='$log',ids='$udata[id]',skoko='$co'");
 
 
 //	---	//	---	//	---	//	//	 	ЗАДАНИЯ		//	//	---	//	---	//	---	//
+zad_plus($log, 'fish', $co); /* ежедневные и еженедельные задания */
+
 if ($udata['lvl']>49){
 $reqev = mysql_query("SELECT * FROM job_fish WHERE `usr` = '$log' Limit 1");
 ////////////////////////////

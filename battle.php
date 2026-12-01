@@ -238,6 +238,10 @@ function win($log,$pas,$m,$mob,$ass,$pit,$a,$udata,$usr,$p){
 
 $time=time();
 
+/* Счётчики заданий за этот бой. Копим их здесь и в конце пишем одним
+   запросом - база на MyISAM, лишние записи в бою дороже всего. */
+$zadanie = array('res' => 0, 'shema' => 0);
+
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////
@@ -331,6 +335,7 @@ $nk=$rs['kol']+$coldrop;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = '$drops[lat_name]'");
 }
 if (empty($drops['name'])){$drops['name']='Хлам (выкинут)';}
+$zadanie['res'] += $coldrop; /* задание "собрать ресурсов" */
 $spoilall = " Cпойл: $drops[name] х$coldrop <br/>";}
 }
 }
@@ -398,6 +403,7 @@ mysql_query("INSERT INTO
 $nk=$rs['kol']+$coldrop;
 mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = '$drop[lat_name]'");
 }
+$zadanie['res'] += $coldrop; /* задание "собрать ресурсов" */
 }
 }
 
@@ -407,7 +413,10 @@ mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` 
    читает карточка победы - она ждала её с самого начала. */
 if (rand(1,100) <= 3) {
 	$imya_shemy = shems_dat($log, $mob['lvl']);
-	if ($imya_shemy !== false) { $shems = array('name' => $imya_shemy, 'unknow' => '1'); }
+	if ($imya_shemy !== false) {
+		$shems = array('name' => $imya_shemy, 'unknow' => '1');
+		$zadanie['shema'] = 1; /* задание "охота за схемами" */
+	}
 }
 
 if ($mob['sm']==0){$mob['sm']=100;} // сделано так, потому, что создано половина мобов с рандом 0. Потом переписан бал рандом, мобов лень переписывать хД (iNoY.GM)
@@ -539,6 +548,15 @@ mysql_query("INSERT INTO eve_mob SET usr='$log',ids='$udata[id]',skoko='1'"); //
 
 
 //	---	//	---	//	---	//	//	 	ЗАДАНИЯ		//	//	---	//	---	//	---	//
+
+/* Ежедневные и еженедельные задания: монстр, набранный опыт и адена.
+   $nmoney к этому месту уже сложен с кошельком игрока, поэтому прибыль
+   считаем разницей - если денег не выпало, разница уходит в ноль. */
+$zadanie['mob']   = 1;
+$zadanie['opyt']  = $mob['exp'] / $pat;
+$zadanie['dengi'] = max(0, (float)$nmoney - (float)$udata['money']);
+zad_plus_mnogo($log, $zadanie);
+
 if ($udata['lvl']>76){
 $reqev = mysql_query("SELECT * FROM job_mob WHERE `usr` = '$log' LIMIT 1");
 ////////////////////////////

@@ -334,6 +334,7 @@ mysql_query("INSERT INTO
         `nlvl` = '$mag[nlvl]',
         `image` = 'not'");
 mysql_query("DELETE FROM `kraft` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
+zad_plus($log, 'kraft', 1); /* задания: создать вещей */
 echo "<font color=#996666><p>Вещь <b>$mag[name]</b> создана и помещена в инвентарь!</p></font>";
 echo "<font color=grey>Ушло ресурсов: " . htmlspecialchars($imya_res) . " x $spisat</font><br/>";
 echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';}
@@ -550,6 +551,7 @@ if ($udacha) {
 	} else {
 		mysql_query("DELETE FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
 	}
+	zad_plus($log, 'kraft', 1); /* задания: создать вещей */
 	echo "<font color=#996666><p>Вещь <b>" . htmlspecialchars(stripslashes($sh['name'])) . "</b> создана и помещена в инвентарь!</p></font>";
 } else {
 	echo '<font color=red><p>Работа не удалась, вещь сломана. Схема осталась.</p></font>';

@@ -92,6 +92,7 @@ pdef = '".$pdef."',
 money = '".$money."',
 mdef = '".$mdef."',
 skill='".$udata['skill']."' WHERE usr = '".$log."' LIMIT 1");
+zad_plus($log, 'uroven', 1); /* задания: поднять уровней */
 //mysql_query("UPDATE users SET money = '$money' WHERE usr = '$log'");
 }else{$isfffgfgthfg = 10;}
 

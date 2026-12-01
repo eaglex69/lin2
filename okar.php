@@ -198,6 +198,8 @@ header ('Location: arena.php?');exit;
    набивали об своего же второго персонажа. */
 $svoj = (intval($pk['account'])>0 and intval($pk['account'])==intval($udata['account']));
 $razryv = abs(intval($pk['lvl'])-intval($udata['lvl']));
+if (!$svoj and $razryv<=10){ zad_plus($log, 'pvp', 1); } /* ежедневные и еженедельные задания */
+
 if ($udata['lvl']>49 and !$svoj and $razryv<=10){
 $reqev = mysql_query("SELECT * FROM job_pvp WHERE `usr` = '$log' Limit 1");
 ////////////////////////////

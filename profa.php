@@ -65,6 +65,12 @@ echo "Ваша професия  <a href=\"profa.php?mod=info&n=$prof\"><b>$prof
 	}}
 	else{echo "<b><p>Вы выучили все професии!</p></b>";}
 
+	/* Ремесленные профессии гномов дают надбавку в мастерской -
+	   подскажем, где эта мастерская стоит. */
+	echo"<hr/><font color=grey>Ремесленные профессии (Artisan, Warsmith, Maestro) "
+	   . "дают надбавку в мастерской: выше удача, меньше расход ресурсов, лучше вещь.</font><br/>";
+	echo"<div class=inoy><a href=\"workshop.php?\">Мастерская: ремесло</a></div>";
+
 	echo"<br/><a href=\"gorod.php?\">В город</a>";
 
 

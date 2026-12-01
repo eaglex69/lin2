@@ -433,24 +433,20 @@ echo "</div><br/></div>";
 echo'<hr/><div class=inoy><font color=#af9878><b><i> Главное меню </i></b><br/><br/>';
 echo"<center><img src=\"pic/roz/gl_men.jpg\" alt=\"\"></center>";
 echo "</div><br/></div>"; 
-$event = mysql_fetch_array(mysql_query("SELECT * FROM `event` WHERE `id`>'0' ORDER BY `id` DESC LIMIT 1"));
-$event_w = mysql_fetch_array(mysql_query("SELECT * FROM `event_w` WHERE `id`>'0' ORDER BY `id` DESC LIMIT 1"));
-
 $news= mysql_fetch_array(mysql_query("SELECT * FROM `news` WHERE `id`>'0' ORDER BY `id` DESC LIMIT 1"));
 $news_tex= mysql_fetch_array(mysql_query("SELECT * FROM `teh_news` WHERE `id`>'0' ORDER BY `id` DESC LIMIT 1"));
-$moder_event= mysql_fetch_array(mysql_query("SELECT * FROM `moder_event` WHERE `id`>'0' ORDER BY `id` DESC LIMIT 1"));
 echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
 echo "<a href=\"news.php?\">Новости </a>"; 
 echo "<a href=\"zaksms.php?\">Пополнение </a>"; 
 
 
-echo'<hr/><font color=#af9878><b><i> Эвенты </i></b><br/><br/>';
+/* Три отдельные страницы эвентов убраны: ежедневные и недельные
+   задания теперь живут в одном месте - плитка "Задания" в городе. */
+echo'<hr/><font color=#af9878><b><i> Задания </i></b><br/><br/>';
 echo"<center><img src=\"pic/roz/мда.png\" alt=\"\"></center>";
 echo "</div><br/></div>";
 echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";
-echo "<a href=\"moder_event.php?\">Эвенты от МД </a>"; 
-echo "<a href=\"event.php?\">Ежедневные </a>"; 
-echo "<a href=\"event_w.php?\">Недельные </a>"; 
+echo "<a href=\"job.php?\">Задания дня и недели </a>";
 //-----
 
 echo'<hr/><font color=#af9878><b><i> Рейтинги </i></b><br/><br/>';

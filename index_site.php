@@ -320,9 +320,6 @@ if ($i<=$imax){
 */			
 //------------------       ------------------------             --------------------------------
 			
-//Модификация главной страницы
-$reqevent = mysql_query("SELECT * FROM `event` WHERE `id`>'0' ORDER BY `id` DESC LIMIT 1");
-$event = mysql_fetch_array($reqevent);		
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 /////////// Сколько на арене
@@ -357,7 +354,7 @@ echo'<hr><b> .:: Приключения ::. </b><hr/>';
 echo'  <a href="oprosvip.php?">&#187; Бонус <font color=red><b> NeW </b></font> </a>'; 
 echo'  <a href="to_towers.php?">&#187; Земли </a>'; //domin();
 echo'  <a href="arena.php?">&#187; Арена  <font color=#ffffff>('.$arer.')</font></a>';
-echo'  <a href="event.php?">&#187; Эвэнты <font color=#ffffff> ('.$event['data'].')</font></a>';
+echo'  <a href="job.php?">&#187; Задания</a>';
 if($udata['klas']=="wizard"){echo'  <a href="akademmag.php?">&#187; Академия магии</a>';}
 if($udata['klas']=="fighert"){echo'  <a href="akademwar.php?">&#187; Академия войны</a>';}
 echo'  <a href="asshome.php?">&#187; Гильдия наемников</a>';

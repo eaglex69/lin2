@@ -288,13 +288,19 @@ function boi_skil($mag, $ost, $vsego = 0)
 
 	/* Подпись собираем бережно: у части умений колонки пустые, а на
 	   PHP 8 обращение к отсутствующему ключу печатает предупреждение
-	   прямо в страницу - в режиме ajax оно ломает ответ. */
-	$sob = '';
-	foreach (array('uron', 'plushp', 'mp', 'hp', 'plusmp') as $k) {
-		if (isset($mag[$k])) { $sob .= $mag[$k]; }
-	}
-	$podpis = trim($sob);
-	$podpis = trim($podpis . ' / откат ' . $vsego . ' сек');
+	   прямо в страницу - в режиме ajax оно ломает ответ.
+
+	   Раньше числа просто склеивались подряд и выходило "3204504512".
+	   Теперь в подсказке сначала сказано, что умение делает, потом
+	   цифры с подписями. */
+	$chasti = array();
+	if (!empty($mag['uron']))   { $chasti[] = 'сила ' . $mag['uron']; }
+	if (!empty($mag['plushp'])) { $chasti[] = 'лечит ' . $mag['plushp'] . ' HP'; }
+	if (!empty($mag['mp']))     { $chasti[] = 'мана ' . $mag['mp']; }
+	if (!empty($mag['hp']))     { $chasti[] = 'здоровье ' . $mag['hp']; }
+	$chasti[] = 'откат ' . $vsego . ' сек';
+	$podpis = implode(', ', $chasti);
+	$chto   = function_exists('skil_opisanie') ? strip_tags(skil_opisanie($mag)) : '';
 	$imya   = isset($mag['name']) ? $mag['name'] : '';
 	$kart   = 'pic/skils/' . $imya . '.jpg';
 
@@ -303,7 +309,8 @@ function boi_skil($mag, $ost, $vsego = 0)
 	   . ' id="sk' . intval($mag['id']) . '"'
 	   . ' data-ost="' . $ost . '"'
 	   . ' data-vsego="' . $vsego . '"'
-	   . ' title="' . htmlspecialchars($imya . ($podpis !== '' ? ' ' . $podpis : '')) . '">';
+	   . ' title="' . htmlspecialchars($imya . ($chto !== '' ? "\n" . $chto : '')
+	                                         . ($podpis !== '' ? "\n" . $podpis : '')) . '">';
 	echo '<span class="sk__k">';
 	if (is_file($kart)) {
 		echo '<img src="' . htmlspecialchars($kart) . '" alt="' . htmlspecialchars($imya) . '"/>';

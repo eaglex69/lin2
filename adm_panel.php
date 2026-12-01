@@ -46,6 +46,7 @@ echo"<a href=\"/gm/new_smot.php\">Создать новую вещь</a>";
 echo"<a href=\"adm_panel.php?mod=5\">Создать нового монстра(Босса)</a>";
 echo"<a href=\"adm_wboss.php?\">Мировой босс (рейд на весь сервер)</a>";
 echo"<a href=\"adm_pic.php?\">Картинки сайта (замена любой)</a>";
+echo"<a href=\"adm_panel.php?mod=zad\">Задания: дневные и недельные</a>";
 echo"<a href=\"/gm/redshmot.php\">Работа с готовыми вещами</a><hr/>";
 
 //echo"<a href=\"adm_panel.php?mod=4\">Создать новую локацию</a>";
@@ -1570,6 +1571,169 @@ echo '<input type="text" name="text" value="Введите причину" />';
 echo '<input type="submit" name="submit" value="Заблокировать" />';
 echo '</form>';
 }
+break;
+
+/* ==================================================================
+   ЗАДАНИЯ - список, правка, добавление.
+
+   Раньше задания были вшиты в job.php прямо кодом: чтобы поменять
+   цель или награду, нужно было лезть в файл. Теперь они лежат в
+   таблице zad_spisok и правятся отсюда.
+   ================================================================== */
+case 'zad':
+
+include_once($path.'inc/zadaniya.php');
+zad_tablicy();
+
+$vest = '';
+$tipy = zad_tipy();
+
+/* ---- удаление ---- */
+if (!empty($_GET['udal'])) {
+	$ud = abs(intval($_GET['udal']));
+	mysql_query("DELETE FROM `zad_spisok` WHERE `id` = '$ud' LIMIT 1");
+	mysql_query("DELETE FROM `zad_vzyato` WHERE `zad` = '$ud'");
+	$vest = 'Задание удалено.';
+}
+
+/* ---- включить или выключить ---- */
+if (!empty($_GET['vkl'])) {
+	$vk = abs(intval($_GET['vkl']));
+	mysql_query("UPDATE `zad_spisok` SET `vkl` = 1 - `vkl` WHERE `id` = '$vk' LIMIT 1");
+	$vest = 'Задание переключено.';
+}
+
+/* ---- вернуть готовый набор ---- */
+if (isset($_GET['nabor'])) {
+	mysql_query("DELETE FROM `zad_spisok`");
+	mysql_query("DELETE FROM `zad_vzyato`");
+	zad_nabor();
+	$vest = 'Возвращён готовый набор заданий.';
+}
+
+/* ---- сохранение ---- */
+if (isset($_POST['sohr'])) {
+
+	$id   = abs(intval($_POST['id']));
+	$vid  = ($_POST['vid'] == 'ned') ? 'ned' : 'den';
+	$tip  = isset($tipy[$_POST['tip']]) ? $_POST['tip'] : 'mob';
+	$name = mysql_real_escape_string(htmlspecialchars(stripslashes(trim($_POST['name']))));
+	$opis = mysql_real_escape_string(htmlspecialchars(stripslashes(trim($_POST['opis']))));
+	$cel  = abs(intval($_POST['cel']));
+	$exp  = abs((float)str_replace(',', '.', $_POST['exp_proc']));
+	$mon  = abs(intval($_POST['money']));
+	$col  = abs(intval($_POST['col']));
+	$sp   = abs(intval($_POST['sp']));
+	$min  = abs(intval($_POST['min_lvl']));
+	$sort = abs(intval($_POST['sort']));
+	$vkl  = empty($_POST['vkl']) ? 0 : 1;
+
+	if ($name === '') { $name = 'Задание'; }
+	if ($exp > 100)   { $exp = 100; }   /* больше уровня за одно задание - перебор */
+	if ($min > 85)    { $min = 85; }
+
+	$pole = "`vid`='$vid', `tip`='$tip', `cel`='$cel', `name`='$name', `opis`='$opis',
+		`exp_proc`='$exp', `money`='$mon', `col`='$col', `sp`='$sp',
+		`min_lvl`='$min', `vkl`='$vkl', `sort`='$sort'";
+
+	if ($id > 0) {
+		mysql_query("UPDATE `zad_spisok` SET $pole WHERE `id` = '$id' LIMIT 1");
+		$vest = 'Задание сохранено.';
+	} else {
+		mysql_query("INSERT INTO `zad_spisok` SET $pole");
+		$vest = 'Задание добавлено.';
+	}
+}
+
+if ($vest !== '') { echo '<div class="msg">' . htmlspecialchars($vest) . '</div>'; }
+
+/* ---- форма правки или добавления ---- */
+if (isset($_GET['red'])) {
+
+	$id = abs(intval($_GET['red']));
+	$z  = array('id'=>0, 'vid'=>'den', 'tip'=>'mob', 'cel'=>1, 'name'=>'', 'opis'=>'',
+		'exp_proc'=>1, 'money'=>0, 'col'=>0, 'sp'=>0, 'min_lvl'=>0, 'vkl'=>1, 'sort'=>0);
+	if ($id > 0) {
+		$r = mysql_query("SELECT * FROM `zad_spisok` WHERE `id` = '$id' LIMIT 1");
+		if ($r && mysql_num_rows($r) > 0) { $z = mysql_fetch_assoc($r); }
+	}
+
+	echo '<div class="title">' . ($z['id'] > 0 ? 'Правка задания' : 'Новое задание') . '</div>';
+	echo '<form action="adm_panel.php?mod=zad" method="post">';
+	echo '<input type="hidden" name="id" value="' . intval($z['id']) . '"/>';
+
+	echo 'Когда обновляется:<br/><select name="vid">';
+	echo '<option value="den"' . ($z['vid'] == 'den' ? ' selected="selected"' : '') . '>Каждый день</option>';
+	echo '<option value="ned"' . ($z['vid'] == 'ned' ? ' selected="selected"' : '') . '>Каждую неделю</option>';
+	echo '</select><hr/>';
+
+	echo 'Что считаем:<br/><select name="tip">';
+	foreach ($tipy as $k => $v) {
+		echo '<option value="' . $k . '"' . ($z['tip'] == $k ? ' selected="selected"' : '') . '>'
+		   . htmlspecialchars($v[0]) . '</option>';
+	}
+	echo '</select><hr/>';
+
+	echo 'Название:<br/><input class="input" type="text" size="20" name="name" value="'
+	   . htmlspecialchars($z['name']) . '"/><hr/>';
+	echo 'Пояснение:<br/><input class="input" type="text" size="20" name="opis" value="'
+	   . htmlspecialchars($z['opis']) . '"/><hr/>';
+	echo 'Сколько нужно (для опыта можно 0 - посчитается от уровня):<br/>'
+	   . '<input class="input" type="text" size="10" name="cel" value="' . intval($z['cel']) . '"/><hr/>';
+	echo 'Награда опытом, % от уровня:<br/>'
+	   . '<input class="input" type="text" size="10" name="exp_proc" value="'
+	   . htmlspecialchars((string)$z['exp_proc']) . '"/><hr/>';
+	echo 'Награда аденой:<br/><input class="input" type="text" size="10" name="money" value="'
+	   . intval($z['money']) . '"/><hr/>';
+	echo 'Награда Coin of Luck:<br/><input class="input" type="text" size="10" name="col" value="'
+	   . intval($z['col']) . '"/><hr/>';
+	echo 'Награда SP:<br/><input class="input" type="text" size="10" name="sp" value="'
+	   . intval($z['sp']) . '"/><hr/>';
+	echo 'С какого уровня видно:<br/><input class="input" type="text" size="10" name="min_lvl" value="'
+	   . intval($z['min_lvl']) . '"/><hr/>';
+	echo 'Порядок в списке:<br/><input class="input" type="text" size="10" name="sort" value="'
+	   . intval($z['sort']) . '"/><hr/>';
+	echo '<label><input type="checkbox" name="vkl" value="1"'
+	   . (intval($z['vkl']) ? ' checked="checked"' : '') . '/> включено</label><hr/>';
+
+	echo '<div class=menu><input type="submit" name="sohr" value="Сохранить"/></div>';
+	echo '</form>';
+	echo '<div class=inoy><a href="adm_panel.php?mod=zad">К списку заданий</a></div>';
+	break;
+}
+
+/* ---- список ---- */
+echo '<div class="title">Задания</div>';
+echo '<div class=inoy><a href="adm_panel.php?mod=zad&amp;red=0">Добавить задание</a>';
+echo '<a href="adm_panel.php?mod=zad&amp;nabor=1" onclick="return confirm(\'Все задания будут заменены готовым набором. Продолжить?\')">Вернуть готовый набор</a></div>';
+
+foreach (array('den' => 'Ежедневные', 'ned' => 'Еженедельные') as $vid => $imya) {
+	echo '<hr/><b>' . $imya . '</b><hr/>';
+	$spisok = zad_vse($vid, true);
+	if (!$spisok) { echo 'Пусто.<br/>'; continue; }
+	foreach ($spisok as $z) {
+		$cvet = intval($z['vkl']) ? '#6fcd72' : '#ff4040';
+		echo '<div class="event">';
+		echo '<font color="' . $cvet . '"><b>' . htmlspecialchars($z['name']) . '</b></font>'
+		   . ' <font color=grey>#' . intval($z['id']) . '</font><br/>';
+		echo '<font color=grey>' . htmlspecialchars(zad_tip_imya($z['tip'])) . ': '
+		   . intval($z['cel']) . ' ' . htmlspecialchars(zad_tip_edinica($z['tip']));
+		if (intval($z['cel']) <= 0) { echo ' (считается от уровня)'; }
+		echo ', с ' . intval($z['min_lvl']) . ' ур.</font><br/>';
+		echo '<font color=grey>Награда: ' . (float)$z['exp_proc'] . '% опыта, '
+		   . intval($z['money']) . ' адены, ' . intval($z['col']) . ' CoL, '
+		   . intval($z['sp']) . ' SP</font><br/>';
+		echo '<a href="adm_panel.php?mod=zad&amp;red=' . intval($z['id']) . '">Править</a> | ';
+		echo '<a href="adm_panel.php?mod=zad&amp;vkl=' . intval($z['id']) . '">'
+		   . (intval($z['vkl']) ? 'Выключить' : 'Включить') . '</a> | ';
+		echo '<a href="adm_panel.php?mod=zad&amp;udal=' . intval($z['id'])
+		   . '" onclick="return confirm(\'Удалить задание?\')"><font color=red>Удалить</font></a>';
+		echo '</div>';
+	}
+}
+
+echo '<hr/><div class=inoy><a href="adm_panel.php?">Назад в админку</a></div>';
+
 break;
 }
 

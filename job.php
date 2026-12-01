@@ -12,160 +12,166 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 ///////////////
 
+/* Одна страница на все задания: сверху ежедневные, под ними
+   еженедельные, в самом низу большие разовые цели. Раньше задания
+   жили в пяти местах сразу - три ссылки "Эвенты" на главной и две
+   одинаковые плитки в городе. */
 
+include_once($path.'inc/zadaniya.php');
+zad_tablicy();
+zad_vhod($log);   /* задание "зайти в игру" */
 
-echo"<center><img src=\"pic/roz/нор.png\" alt=\"\"></center>";
-echo "<div class=msg><p><span style=color:#f4d06e;>Задания:</b></span></p></div>";
+$vest = '';
+if (isset($_GET['vzyat'])) {
+	$vest = zad_vydat($log, $_GET['vzyat'], $udata);
+	if ($vest === '') { $vest = 'Награду забрать не получилось: задание ещё не выполнено или уже закрыто.'; }
+}
 
+echo '<div class="zad__shapka">Задания</div>';
+if ($vest !== '') {
+	echo '<div class="zad__vest">' . htmlspecialchars($vest) . '</div>';
+}
 
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
-echo "<p><hr/></p>";
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
+/* ------------------------------------------------------------------
+   Список заданий одного вида
+   ------------------------------------------------------------------ */
+function zad_pokazat($vid, $zagolovok, $podpis, $log, $udata)
+{
+	echo '<div class="razdel">' . htmlspecialchars($zagolovok) . '</div>';
+	echo '<div class="zad__pod">' . htmlspecialchars($podpis) . '</div>';
 
-//-------------мобы в сумме 2000 доступно с 76 уровня-------------------
-// награда +5 кол -/- + опыт от уровня
-if ($udata['lvl']>76){
+	$spisok = zad_vse($vid);
+	if (!$spisok) {
+		echo '<div class="zad">Заданий пока нет.</div>';
+		return;
+	}
 
-//---выполненно--
-if (isset($_GET['jbm'])){
-$jm = mysql_fetch_array(mysql_query("SELECT * FROM job_mob WHERE `usr` = '$log' LIMIT 1"));
-if($jm['kill']>=20000){
+	foreach ($spisok as $z) {
+		$nado  = zad_cel($z, $udata);
+		$est   = zad_schet($log, $z['tip'], $vid);
+		$vzyal = zad_vzyato_li($log, $z['id'], $vid);
+		$malo  = (intval($udata['lvl']) < intval($z['min_lvl']));
+		$gotov = (!$malo && $est >= $nado);
 
-$newexp = $udata['exp']+5000000000;
-$newalmaz = $udata['almaz']+1200;
-
-mysql_query("UPDATE users SET `exp` = '$newexp', `almaz` = '$newalmaz'  WHERE `usr` = '$log' Limit 1"); // вознаграждение
-
-$date = date("d.m.Y");
-mysql_query("UPDATE job_mob SET `kill` = 'off',`data` = '$date' WHERE `usr` = '$log' Limit 1"); // получил вознаграждение
-
-}}
-//---------------
-
-
-
-
-$jm = mysql_fetch_array(mysql_query("SELECT * FROM `job_mob` WHERE `usr` = '$log' LIMIT 1"));
-if(empty($jm['kill'])){$mobkill=0;}else{$mobkill=$jm['kill'];}
-
-$moball=20000; // при смене менять и в файле battle.php
-$mobpr = floor($mobkill / $moball*100);
-		echo "<font color=#f4d06e> Убить 20`000 мобов: </b></font><br/>";
-if ($mobkill=='off' and $mobkill!==0){echo "<div style=color:#6fcd72;padding:1% 1% 1% 1%;>ВЫПОЛНЕНО</div>";}else{echo '	<span style="top:9px;left:2%;color:#f4d06e;"> Процесс:</b><font color=#ffffcc>    '.$mobkill.' / '.$moball.'</span><div style="border:1px solid #339900;font-size: 9px;background:1px #3a3b43;height:10px;width:160px;"><div style="background-color:#62bb46;height:10px;width:'.$mobpr.'%;"></div></div>';
-echo "<div style=color:#f4d06e;padding:1% 1% 1% 1%;>+1200 CoL -/- +5 kkk EXP</div>";	
-	if ($mobkill>=$moball)	{echo "<div class=\"silka\"> <b><a href=\"/job.php?jbm\">Завершить</a></b></div>";}
+		echo '<div class="zad' . ($vzyal ? ' zad--vse' : ($gotov ? ' zad--gotov' : '')) . '">';
+		echo '<div class="zad__imya">' . htmlspecialchars($z['name']) . '</div>';
+		if ($z['opis'] !== '') {
+			echo '<div class="zad__text">' . htmlspecialchars($z['opis']) . '</div>';
 		}
-		echo "</div>";
 
-
-}else{echo "<font color=#f4d06e> Убить 20`000 мобов: </b></font><br/>Доступно с 76 уровня</div>";}
-
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
-echo "<p><hr/></p>";
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
-
-
-
-
-
-//-------------рыбалка в сумме 1000 доступно с 50 уровня-------------------
-// награда +5 кол -/- + опыт от уровня
-if ($udata['lvl']>49){
-
-//---выполненно--
-if (isset($_GET['jbf'])){
-$jm = mysql_fetch_array(mysql_query("SELECT * FROM job_fish WHERE `usr` = '$log' LIMIT 1"));
-if($jm['kill']>=10000){
-
-$newexp = $udata['exp']+1000000000;
-$newalmaz = $udata['almaz']+450;
-
-mysql_query("UPDATE users SET `exp` = '$newexp', `almaz` = '$newalmaz'  WHERE `usr` = '$log' Limit 1"); // вознаграждение
-
-$date = date("d.m.Y");
-mysql_query("UPDATE job_fish SET `kill` = 'off',`data` = '$date' WHERE `usr` = '$log' Limit 1"); // получил вознаграждение
-
-}}
-//---------------
-
-
-
-
-$jm = mysql_fetch_array(mysql_query("SELECT * FROM `job_fish` WHERE `usr` = '$log' LIMIT 1"));
-if(empty($jm['kill'])){$mobkill=0;}else{$mobkill=$jm['kill'];}
-
-$moball=10000; // при смене менять и в файле fish.php
-$mobpr = floor($mobkill / $moball*100);
-		echo "<font color=#f4d06e> Словить 10`000 рыб: </b></font><br/>";
-if ($mobkill=='off' and $mobkill!==0){echo "<div style=color:#6fcd72;padding:1% 1% 1% 1%;>ВЫПОЛНЕНО</div>";}else{echo '	<span style="top:9px;left:2%;color:#f4d06e;"> Процесс:</b><font color=#ffffcc>    '.$mobkill.' / '.$moball.'</span></font><div style="border:1px solid #339900;font-size: 9px;background:1px #3a3b43;height:10px;width:160px;"><div style="background-color:#62bb46;height:10px;width:'.$mobpr.'%;"></div></div>';
-echo "<div style=color:#f4d06e;padding:1% 1% 1% 1%;>+450 CoL -/- +1 kkk EXP</div>";	
-	if ($mobkill>=$moball)	{echo "<div class=\"silka\"> <b><a href=\"/job.php?jbf\">Завершить</a></b></div>";}
+		if ($malo) {
+			echo '<div class="zad__text">Откроется с ' . intval($z['min_lvl']) . ' уровня.</div>';
+		} else {
+			zad_polosa($est, $nado);
 		}
-		echo "</div>";
 
+		echo '<div class="zad__nagrada">Награда: ' . htmlspecialchars(zad_nagrada_text($z, $udata)) . '</div>';
 
-}else{echo "<font color=#f4d06e> Словить 10`000 рыб: </b></font><br/>Доступно с 50 уровня</div>";}
-//--------------------------------------------------------------------------
-
-
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
-echo "<p><hr/></p>";
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
-
-
-
-
-
-//-------------Мастер PvP в сумме 100 доступно с 50 уровня-------------------
-// награда +5 кол -/- + опыт от уровня
-if ($udata['lvl']>49){
-
-//---выполненно--
-if (isset($_GET['jpvp'])){
-$jm = mysql_fetch_array(mysql_query("SELECT * FROM job_pvp WHERE `usr` = '$log' LIMIT 1"));
-if($jm['kill']>=100){
-
-/* Было 2 000 000 000 опыта и 75 монет за 100 побед над игроками - это
-   четыре уровня на 80-м за сотню боёв, которые можно набить об своего
-   же второго персонажа. Награда приведена к стоимости примерно трёхсот
-   убитых монстров. */
-$newexp = $udata['exp']+300000000;
-$newalmaz = $udata['almaz']+15;
-
-mysql_query("UPDATE users SET `exp` = '$newexp', `almaz` = '$newalmaz'  WHERE `usr` = '$log' Limit 1"); // вознаграждение
-
-$date = date("d.m.Y");
-mysql_query("UPDATE job_pvp SET `kill` = 'off',`data` = '$date' WHERE `usr` = '$log' Limit 1"); // получил вознаграждение
-
-}}
-//---------------
-
-
-
-
-$jm = mysql_fetch_array(mysql_query("SELECT * FROM `job_pvp` WHERE `usr` = '$log' LIMIT 1"));
-if(empty($jm['kill'])){$mobkill=0;}else{$mobkill=$jm['kill'];}
-
-$moball=100; // при смене менять и в файле okar.php
-$mobpr = floor($mobkill / $moball*100);
-		echo "<font color=#f4d06e> PvP 100 килов при нападении: </b></font><br/>";
-if ($mobkill=='off' and $mobkill!==0){echo "<div style=color:#6fcd72;padding:1% 1% 1% 1%;>ВЫПОЛНЕНО</div>";}else{echo '	<span style="top:9px;left:2%;color:#f4d06e;"> Процесс:</b><font color=#ffffcc>    '.$mobkill.' / '.$moball.'</span><div style="border:1px solid #339900;font-size: 9px;background:1px #3a3b43;height:10px;width:160px;"><div style="background-color:#62bb46;height:10px;width:'.$mobpr.'%;"></div></div>';
-echo "<div style=color:#f4d06e;padding:1% 1% 1% 1%;>+75 CoL -/- +2 kkk EXP</div>";	
-	if ($mobkill>=$moball)	{echo "<div class=\"silka\"> <b><a href=\"/job.php?jpvp\">Завершить</a></b></div>";}
+		if ($vzyal) {
+			echo '<div class="zad__itog">Награда получена</div>';
+		} elseif ($gotov) {
+			echo '<div class="zad__knopka"><a href="job.php?vzyat=' . intval($z['id']) . '">Забрать награду</a></div>';
 		}
-		echo "</div>";
+		echo '</div>';
+	}
+}
 
+zad_pokazat('den', 'Ежедневные задания', 'Обновляются каждый день в полночь.', $log, $udata);
+zad_pokazat('ned', 'Еженедельные задания', 'Обновляются в ночь с воскресенья на понедельник.', $log, $udata);
 
-}else{echo "<font color=#f4d06e><b> PvP 100 килов при нападении: </b></font><br/>Доступно с 50 уровня</div>";}
-//--------------------------------------------------------------------------
+/* ------------------------------------------------------------------
+   Большие разовые цели - они были в игре раньше и у многих уже
+   набраны наполовину, поэтому остаются здесь же, внизу страницы.
+   ------------------------------------------------------------------ */
+echo '<div class="razdel">Большие цели</div>';
+echo '<div class="zad__pod">Считаются за всё время, награду дают один раз.</div>';
 
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
-echo "<p><hr/></p>";
-//--------------------------------------------------------------------------//--------------------------------------------------------------------------
+function zad_bolshaya($tablica, $imya, $nado, $min_lvl, $exp, $col, $kluch, $log, &$udata)
+{
+	if (intval($udata['lvl']) < $min_lvl) {
+		echo '<div class="zad"><div class="zad__imya">' . htmlspecialchars($imya) . '</div>';
+		echo '<div class="zad__text">Откроется с ' . intval($min_lvl) . ' уровня.</div></div>';
+		return;
+	}
 
+	$tablica = preg_replace('/[^a-z_]/', '', $tablica);
+	$log_e   = mysql_real_escape_string($log);
 
+	/* забрать награду */
+	if (isset($_GET[$kluch])) {
+		$jm = mysql_fetch_array(mysql_query("SELECT * FROM `$tablica` WHERE `usr` = '$log_e' LIMIT 1"));
+		if (is_array($jm) && $jm['kill'] !== 'off' && (float)$jm['kill'] >= $nado) {
+			$date = date("d.m.Y");
+			mysql_query("UPDATE `$tablica` SET `kill` = 'off', `data` = '$date' WHERE `usr` = '$log_e' LIMIT 1");
+			if (mysql_affected_rows() > 0) {
+				$udata['exp']   = (float)$udata['exp']   + $exp;
+				$udata['almaz'] = (float)$udata['almaz'] + $col;
+				mysql_query("UPDATE `users` SET `exp` = '" . $udata['exp'] . "',
+					`almaz` = '" . $udata['almaz'] . "' WHERE `usr` = '$log_e' LIMIT 1");
+				echo '<div class="zad__vest">Награда за «' . htmlspecialchars($imya) . '» получена.</div>';
+			}
+		}
+	}
 
+	$jm   = mysql_fetch_array(mysql_query("SELECT * FROM `$tablica` WHERE `usr` = '$log_e' LIMIT 1"));
+	$est  = (is_array($jm) && $jm['kill'] !== 'off') ? (float)$jm['kill'] : 0;
+	$vzyl = (is_array($jm) && $jm['kill'] === 'off');
 
+	echo '<div class="zad' . ($vzyl ? ' zad--vse' : ($est >= $nado ? ' zad--gotov' : '')) . '">';
+	echo '<div class="zad__imya">' . htmlspecialchars($imya) . '</div>';
+	if ($vzyl) {
+		echo '<div class="zad__itog">Награда получена</div>';
+	} else {
+		zad_polosa($est, $nado);
+		echo '<div class="zad__nagrada">Награда: ' . number_format($exp, 0, ',', ' ')
+		   . ' опыта · ' . intval($col) . ' Coin of Luck</div>';
+		if ($est >= $nado) {
+			echo '<div class="zad__knopka"><a href="job.php?' . $kluch . '">Забрать награду</a></div>';
+		}
+	}
+	echo '</div>';
+}
+
+zad_bolshaya('job_mob',  'Убить 20 000 монстров',       20000, 77, 5000000000, 1200, 'jbm',  $log, $udata);
+zad_bolshaya('job_fish', 'Поймать 10 000 рыб',          10000, 50, 1000000000,  450, 'jbf',  $log, $udata);
+zad_bolshaya('job_pvp',  'Сто побед в нападении (PvP)',   100, 50,  300000000,   15, 'jpvp', $log, $udata);
+
+/* ------------------------------------------------------------------
+   Соревнования. Движок сам раз в сутки и раз в неделю подводит итоги
+   и рассылает победителям Coin of Luck - это те самые "эвенты", под
+   которые раньше было три отдельные страницы. Таблицы остались, а
+   смотреть их теперь можно здесь же.
+   ------------------------------------------------------------------ */
+echo '<div class="razdel">Соревнования</div>';
+echo '<div class="zad__pod">Первые три места получают Coin of Luck письмом. Дневные подводятся ночью, недельные - в ночь на понедельник.</div>';
+
+function zad_sorevnovanie($tablica, $imya, $log)
+{
+	$tablica = preg_replace('/[^a-z_]/', '', $tablica);
+	echo '<div class="zad"><div class="zad__imya">' . htmlspecialchars($imya) . '</div>';
+
+	$r = mysql_query("SELECT `usr`,`skoko` FROM `$tablica` ORDER BY `skoko` DESC LIMIT 3");
+	if (!$r or mysql_num_rows($r) == 0) {
+		echo '<div class="zad__text">Пока никто не участвует.</div></div>';
+		return;
+	}
+	$mesto = 0;
+	while ($v = mysql_fetch_array($r)) {
+		$mesto++;
+		$ja = ($v['usr'] == $log) ? ' zad__mesto--ja' : '';
+		echo '<div class="zad__mesto' . $ja . '"><b>' . $mesto . '.</b> '
+		   . htmlspecialchars($v['usr']) . ' <span>' . hud_chislo($v['skoko']) . '</span></div>';
+	}
+	echo '</div>';
+}
+
+zad_sorevnovanie('eve_mob',    'За день: убийца монстров', $log);
+zad_sorevnovanie('fish_log',   'За день: рыбак',           $log);
+zad_sorevnovanie('eve_mob_w',  'За неделю: убийца монстров', $log);
+zad_sorevnovanie('eve_pk_w',   'За неделю: убийца PK',       $log);
+zad_sorevnovanie('fish_log_w', 'За неделю: рыбак',           $log);
+
+echo '<div class="zad__nazad"><a href="gorod.php?">В город</a></div>';
 
 include($path.'inc/down.php');
 ?>

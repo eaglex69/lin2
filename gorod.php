@@ -84,6 +84,11 @@ $arer = $arer + mysql_num_rows($asd2);
 /* Сколько рецептов лежит в книге крафта - покажем числом на плитке. */
 $ckraft = mysql_result(mysql_query("SELECT COUNT(*) FROM `kraft` WHERE `usr` = '$log'"), 0);
 
+/* Задания: отмечаем сегодняшний вход и считаем, за сколько заданий
+   награда уже ждёт - это число встанет значком на плитку. */
+zad_vhod($log);
+$czad = zad_gotovo($log, $udata);
+
 /* ------ панель игрока --------------------------------------------- *
 
    Рисует общая функция hud_polosy() из inc/func.php - та же самая, что
@@ -112,7 +117,9 @@ if (is_array($wb)) {
 }
 plitka('arena.php?', 'Арена Крови', 'arena', '', $arer > 0 ? intval($arer) : '', $arer > 0);
 plitka('to_zamok.php?', 'Замок: '.(!empty($clan['name']) ? $clan['name'] : 'свободен'), 'zamok', 'b');
-plitka('job.php?', 'Задания', 'zadaniya');
+/* Единственная плитка заданий. Раньше их было две - "Задания" здесь и
+   "Задачи дня" в "Прочем", - и обе вели на одну и ту же страницу. */
+plitka('job.php?', 'Задания', 'zadaniya', '', $czad > 0 ? intval($czad) : '', $czad > 0);
 if($udata['klas']=="wizard"){ plitka('akademmag.php?', 'Академия магии', 'akademiya', 'b'); }
 if($udata['klas']=="fighert"){ plitka('akademwar.php?', 'Академия боя', 'akademiya', 'b'); }
 plitka('fish.php?', 'Озеро', 'ozero', 'b');
@@ -143,7 +150,6 @@ echo '</div>';
 
 echo '<div class="razdel">Прочее</div>';
 echo '<div class="plitki">';
-plitka('job.php?', 'Задачи дня', 'zadaniya');
 plitka('index.php?mod=news', 'События', 'novosti', 'b');
 plitka('rating.php?', 'Рейтинг', 'reyting', 'b');
 plitka('pitomec.php?', 'Питомник', 'pitomnik');

@@ -100,6 +100,11 @@ $nmoney=$udata['money']+$mob['money'];
 }
 
 mysql_query("UPDATE `guards` SET `hp` = '0',`status`='off',`oponent`='$time' WHERE `id` = '$m[mob]'");
+zad_plus_mnogo($log, array(                                            /* задания: стражники */
+	'guard' => 1,
+	'opyt'  => $mob['exp'] + $mob['lvl'],
+	'dengi' => empty($nmoney) ? 0 : $mob['money'],
+));
 if(!empty($nmoney)){
 mysql_query("UPDATE users SET wins = '$nwins',exp='$nexp',money='$nmoney' WHERE usr = '$log'");//пишем данные в плэера
 }else{

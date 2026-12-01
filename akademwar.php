@@ -50,6 +50,22 @@ echo "Здравствуй, $log! Мы обучем тебя новыми при
 echo"<div class=inoy><a href=\"profa.php?\">Получение професии</a>";
 echo"<a href=\"akademwar.php?mod=new\">Выучить умение</a>";
 echo"<a href=\"akademwar.php?mod=up\">Повысить умение</a></div>";
+
+/* Ремесло. Игроки искали кузнечное дело в академии и не находили:
+   крафт живёт в мастерской, а академия учит только умениям. Теперь
+   отсюда есть прямая дорога и сказано, где что. */
+echo"<hr/><b><font color=#f4d06e>О ремесле:</font></b><br/>";
+echo"Ковать вещи здесь не учат - этим заведует <b>Мастерская</b> в городе. ";
+echo"Она открыта всем, рецепты и схемы падают с монстров. ";
+$rang_igroka = kraft_rang(isset($udata['prof']) ? $udata['prof'] : '');
+if ($rang_igroka > 0) {
+	echo"Ваше ремесло: <b>".kraft_imya_ranga($rang_igroka)."</b> - у вас выше удача и меньше расход ресурсов.<br/>";
+} else {
+	echo"Профессия ремесленника (Artisan, Warsmith, Maestro) даёт надбавку к удаче и скидку на ресурсы.<br/>";
+}
+echo"<div class=inoy><a href=\"workshop.php?\">Мастерская: ремесло</a>";
+echo"<a href=\"workshop.php?mod=shems\">Мои схемы</a></div>";
+
 break;
 
 case 'new':
@@ -127,39 +143,13 @@ $mag['cena']=$magcena[0];//+цена
 
 if($_GET['act']!='by'){
 
-if ($mag['ruka']=='me4'){$tp="Меч";}
-if ($mag['ruka']=='kas'){$tp="Кастет";}
-if ($mag['ruka']=='rap'){$tp="Рапиру";}
-if ($mag['ruka']=='luk'){$tp="Лук";}
-if ($mag['ruka']=='kin'){$tp="Кинжал";}
-
-if ($mag['tip']=='atack'){$tip="Атака";}
-if ($mag['tip']=='bafkrit'){$tip="Баф Критов";}
-if ($mag['tip']=='bafat'){$tip="Баф Атаки";}
-if ($mag['tip']=='bafzash'){$tip="Баф Защиты";}
-if ($mag['tip']=='bafzat'){$tip="Баф Защиты и Атаки";}
-if ($mag['tip']=='hpot'){$tip="Отжор";}
-if ($mag['tip']=='hp'){$tip="Реген. HP";}
-if ($mag['tip']=='mp'){$tip="Реген. MP";}
-if ($mag['tip']=='bafmp'){$tip="Баф на ману";}
-if ($mag['tip']=='bafhp'){$tip="Баф на жизни";}
-if ($mag['tip']=='resp'){$tip="Респ. игрока";}
-if ($mag['tip']=='spoil'){$tip="Спойлинг";}
-if ($mag['tip']=='spoilall'){$tip="Спойлинг всех вещей";}
-
+/* Что умение делает, рисует общая карточка из inc/func.php - та же
+   самая, что в списке своих умений и в подсказке в бою. */
 echo'<div class="event">';
 echo"<img src=\"pic/skils/$mag[name].jpg\" alt=\"pic\"/> <b>$mag[name]:</b><br/>";
+skil_karta($mag, $udata['mpall']);
 echo"Доступно с $mag[lvl] уровня<br/>";
 echo"Цена: $mag[cena] SP<br/>";
-echo"Урон: $mag[uron]<br/>";
-echo"Забирает маны: $mag[mp]<br/>";
-echo"Забирает здоровья: $mag[hp]<br/>";
-echo"Даёт здоровья: $mag[plushp]<br/>";
-echo"Тип умения: $tip<br/>";
-if ($mag['ruka'] =="not" or $mag['ruka']==""){}else
-{
-echo "<font color=grey>Для использования нужно держать в руках <b>$tp</b></font><br/>";
-}
 if ($mag['nead_res']=="net" or $mag['nead_res']=="") {}else{
 
 echo"Что бы получить умение нужны ресурсы: <br/>";
@@ -311,6 +301,8 @@ mysql_query("INSERT INTO
         `lvlmax` = '$mag[lvlmax]',        
         `lvl` = '1'");
 
+zad_plus($log, 'skil', 1); /* задания: изучить умения */
+
 echo"Умение $mag[name] изучено!<br/>";
 }
 echo"<a href=\"akademwar.php?\">Назад</a>";
@@ -430,17 +422,16 @@ mysql_query("UPDATE `users` SET `sp` = '$udata[sp]' WHERE `usr` = '$log'");
 
 mysql_query("UPDATE `mag` SET `lvl` = '$mag[lvl]' WHERE `usr`='$log' and `lat_name`='$mag[lat_name]' LIMIT 1");
 
+zad_plus($log, 'skil', 1); /* задания: повышение тоже засчитываем */
+
 echo"<font color=#007F46><p>Умение $mag[name] повышено!</p></font>";}
 
 //----------------------------------
 echo'<div class="event">';
-echo"<b><p>$mag[name]:</b></p>";
+echo"<b><p>$mag[name] - после повышения (ранг $mag[lvl]):</b></p>";
+skil_karta($mag, $udata['mpall']);   /* что умение делает - общая карточка */
 echo"Нужен уров.: $mag[lv]<br/>";
 echo"Цена: <b>$mag[cena]</b> SP<br/>";
-echo"Урон: +$mag[uron] DM<br/>";
-echo"Забирает маны: -$mag[mp] MP<br/>";
-echo"Забирает здоровья: -$mag[hp] HP<br/>";
-echo"Даёт здоровья: +$mag[plushp] HP<br/>";
 echo"</div>";
 echo"<br/><a href=\"akademwar.php?mod=upgo&amp;act=by&amp;id=$mag[id]\"><b>Повысить</b></a>";
  

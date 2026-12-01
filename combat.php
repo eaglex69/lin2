@@ -75,6 +75,7 @@ if($he['hp']<=0 or ($pk['ltime']+300)<$time){
 }
 
 mysql_query("UPDATE users SET arenawins = '$nwins',exp='$nexp',money='$nmoney' WHERE usr = '$log'");//пишем данные в плэера
+zad_plus_mnogo($log, array('arena' => 1, 'opyt' => $exp, 'dengi' => $money)); /* задания */
 mysql_query("DELETE FROM `arena` WHERE usr='$log'");//чистим логи
 mysql_query("DELETE FROM `log` WHERE usr='$log' and place='combat'");//чистим логи боя
 

@@ -181,6 +181,8 @@ function wboss_udar($log, &$udata, &$b)
 			WHERE `id` = '$moi[id]' LIMIT 1");
 	}
 
+	zad_plus($log, 'boss', 1); /* задания: удары по мировому боссу */
+
 	$vesti[] = ($krit ? 'Критический удар! ' : '') . 'Вы нанесли <b>'
 		. number_format($uron, 0, ',', ' ') . '</b> урона.';
 

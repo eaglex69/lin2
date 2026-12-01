@@ -11605,6 +11605,47 @@ CREATE TABLE IF NOT EXISTS `shems` (
 
 -- --------------------------------------------------------
 
+--
+-- Структура таблиц `zad_spisok`, `zad_schet`, `zad_vzyato`
+-- (задания: ежедневные и еженедельные, одно место вместо пяти)
+--
+
+CREATE TABLE IF NOT EXISTS `zad_spisok` (
+`id` int(11) NOT NULL AUTO_INCREMENT,
+  `vid` varchar(8) NOT NULL DEFAULT 'den',
+  `tip` varchar(16) NOT NULL DEFAULT 'mob',
+  `cel` bigint(20) NOT NULL DEFAULT '1',
+  `name` varchar(64) NOT NULL DEFAULT '',
+  `opis` varchar(255) NOT NULL DEFAULT '',
+  `exp_proc` float NOT NULL DEFAULT '0',
+  `money` bigint(20) NOT NULL DEFAULT '0',
+  `col` int(11) NOT NULL DEFAULT '0',
+  `sp` int(11) NOT NULL DEFAULT '0',
+  `min_lvl` int(11) NOT NULL DEFAULT '0',
+  `vkl` tinyint(1) NOT NULL DEFAULT '1',
+  `sort` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `vid` (`vid`,`vkl`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `zad_schet` (
+  `usr` varchar(32) NOT NULL DEFAULT '',
+  `tip` varchar(16) NOT NULL DEFAULT '',
+  `period` varchar(16) NOT NULL DEFAULT '',
+  `kol` bigint(20) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`usr`,`tip`,`period`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `zad_vzyato` (
+  `usr` varchar(32) NOT NULL DEFAULT '',
+  `zad` int(11) NOT NULL DEFAULT '0',
+  `period` varchar(16) NOT NULL DEFAULT '',
+  `time` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`usr`,`zad`,`period`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `shop` (
 `id` int(11) NOT NULL,
   `city` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,

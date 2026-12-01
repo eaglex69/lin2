@@ -815,39 +815,15 @@ if(mysql_num_rows($req)>=1)
 {
 While($mag = mysql_fetch_array($req))
 {
-$maglvl=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$maglvl];//мп
-
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$maglvl];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$maglvl];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$maglvl];//+урон
+/* Значения ранга берём общей функцией: прямое обращение по индексу
+   на коротких цепочках валилось в предупреждение PHP 8. */
+$mag['mp']     = skil_shag($mag['mp'],     $mag['lvl']);
+$mag['hp']     = skil_shag($mag['hp'],     $mag['lvl']);
+$mag['plushp'] = skil_shag($mag['plushp'], $mag['lvl']);
+$mag['uron']   = skil_shag($mag['uron'],   $mag['lvl']);
 echo'<div class="event">';
 
-if ($mag['ruka']=='me4'){$tp="Меч";}
-if ($mag['ruka']=='kas'){$tp="Кастет";}
-if ($mag['ruka']=='rap'){$tp="Рапиру";}
-if ($mag['ruka']=='luk'){$tp="Лук";}
-if ($mag['ruka']=='kin'){$tp="Кинжал";}
 
-if ($mag['tip']=='atack'){$tip="Атака";}
-if ($mag['tip']=='bafkrit'){$tip="Баф Критов";}
-if ($mag['tip']=='bafat'){$tip="Баф Атаки";}
-if ($mag['tip']=='bafzash'){$tip="Баф Защиты";}
-if ($mag['tip']=='bafzat'){$tip="Баф Защиты и Атаки";}
-if ($mag['tip']=='hpot'){$tip="Отжор";}
-if ($mag['tip']=='hp'){$tip="Реген. HP";}
-if ($mag['tip']=='mp'){$tip="Реген. MP";}
-if ($mag['tip']=='bafmp'){$tip="Баф на ману";}
-if ($mag['tip']=='bafhp'){$tip="Баф на жизни";}
-if ($mag['tip']=='resp'){$tip="Респ. игрока";}
-if ($mag['tip']=='spoil'){$tip="Спойлинг";}
-if ($mag['tip']=='spoilall'){$tip="Спойлинг всех вещей";}
 
 echo "<form action=\"pers.php?act=mag&activ=del\" method=\"POST\">";
 
@@ -865,15 +841,8 @@ echo"<br/>Уровень: $mag[lvl]<br/>";
 echo"Класс: ";
 if($mag['klas']=="wizard"){echo"Маг<br/>";}
 if($mag['klas']=="fighert"){echo"Воин<br/>";}
-echo"Урон: $mag[uron]<br/>";
-echo"Забирает маны: $mag[mp]<br/>";
-echo"Забирает здоровья: $mag[hp]<br/>";
-echo"Даёт здоровья: $mag[plushp]<br/>";
-echo"Тип умения: $tip</div>";
-if ($mag['ruka'] =="not" or $mag['ruka']==""){}else
-{
-echo "<font color=grey>Для использования нужно держать в руках <b>$tp</b></font><br/>";
-}
+skil_karta($mag, $udata['mpall']);   /* что умение делает - общая карточка */
+echo"</div>";
 
 }
 }else{
