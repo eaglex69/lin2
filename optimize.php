@@ -644,6 +644,92 @@ foreach ($INDEXES as $ix) {
     }
 }
 
+/* ------------------------------------------------------------------
+   Дубли умений и защита от новых.
+
+   Регистрация и академия спрашивали "такое умение уже есть?" отдельным
+   запросом, а потом отдельным запросом вставляли строку. Два запроса,
+   пришедших одновременно (двойной тап по кнопке, повтор отправки формы
+   браузером), проходили проверку оба - и у игрока появлялись две
+   одинаковые строки в mag. В академии они показывались двумя ссылками
+   и качались как два разных умения. То же самое со строкой users:
+   одно имя могли занять сразу два персонажа.
+
+   Лишние копии убираем, оставляя ту, что прокачана выше, а дорогу новым
+   закрываем уникальными ключами - теперь вторая вставка просто не
+   проходит, и код по mysql_affected_rows() понимает, что опоздал.
+   ------------------------------------------------------------------ */
+function kluch_est($tabl, $imya) {
+    $ri = mysql_query("SHOW INDEX FROM `".$tabl."`");
+    if (!$ri) { return false; }
+    while ($r = mysql_fetch_assoc($ri)) {
+        if (strcasecmp($r['Key_name'], $imya) == 0) { return true; }
+    }
+    return false;
+}
+
+if (isset($tables['mag'])) {
+    $pary = array();
+    $rd = mysql_query("SELECT `usr`, `lat_name` FROM `mag`
+        GROUP BY `usr`, `lat_name` HAVING COUNT(*) > 1");
+    if ($rd) { while ($r = mysql_fetch_assoc($rd)) { $pary[] = $r; } }
+
+    $ubrano = 0;
+    foreach ($pary as $r) {
+        $rq = mysql_query("SELECT `id` FROM `mag`
+            WHERE `usr` = '".mysql_real_escape_string($r['usr'])."'
+              AND `lat_name` = '".mysql_real_escape_string($r['lat_name'])."'
+            ORDER BY `lvl` DESC, `id` ASC");
+        $lishnie = array();
+        $pervaya = true;
+        while ($m = mysql_fetch_assoc($rq)) {
+            if ($pervaya) { $pervaya = false; continue; }  /* самая прокачанная остаётся */
+            $lishnie[] = intval($m['id']);
+        }
+        foreach ($lishnie as $id) {
+            mysql_query("DELETE FROM `mag` WHERE `id` = '".$id."' LIMIT 1");
+            $ubrano += max(0, mysql_affected_rows());
+        }
+    }
+    if ($ubrano > 0) {
+        echo '<tr><td class="ok">умения</td><td class="ok">убрано лишних копий: '.$ubrano.'</td></tr>';
+    } else {
+        echo '<tr><td class="skip">умения</td><td class="skip">дублей нет</td></tr>';
+    }
+
+    if (kluch_est('mag', 'usr_lat')) {
+        echo '<tr><td class="skip">mag</td><td class="skip">usr_lat — уже есть</td></tr>';
+    } elseif (mysql_query("ALTER TABLE `mag` ADD UNIQUE KEY `usr_lat` (`usr`,`lat_name`)")) {
+        echo '<tr><td class="ok">mag</td><td class="ok">+ usr_lat (одно умение — одна строка)</td></tr>';
+    } else {
+        echo '<tr><td class="err">mag</td><td class="err">usr_lat — '.htmlspecialchars(mysql_error()).'</td></tr>';
+    }
+}
+
+if (isset($tables['users'])) {
+    $dubli = array();
+    $rd = mysql_query("SELECT `usr`, COUNT(*) AS `kol` FROM `users`
+        GROUP BY `usr` HAVING COUNT(*) > 1");
+    if ($rd) { while ($r = mysql_fetch_assoc($rd)) { $dubli[] = $r['usr'].' ('.$r['kol'].')'; } }
+
+    if ($dubli) {
+        /* Тут не угадать, какого из тёзок удалять: у каждого свои вещи и
+           своя история. Показываем имена - решает администратор. */
+        echo '<tr><td class="err">users</td><td class="err">одинаковые имена, ключ не поставлен: '
+           . htmlspecialchars(implode(', ', $dubli)).'</td></tr>';
+    } elseif (kluch_est('users', 'usr')) {
+        echo '<tr><td class="skip">users</td><td class="skip">usr — уже есть</td></tr>';
+    } elseif (mysql_query("ALTER TABLE `users` ADD UNIQUE KEY `usr` (`usr`)")) {
+        echo '<tr><td class="ok">users</td><td class="ok">+ usr (одно имя — один персонаж)</td></tr>';
+        /* обычный индекс по тому же полю стал лишним */
+        if (kluch_est('users', 'ix_users_usr')) {
+            mysql_query("ALTER TABLE `users` DROP INDEX `ix_users_usr`");
+        }
+    } else {
+        echo '<tr><td class="err">users</td><td class="err">usr — '.htmlspecialchars(mysql_error()).'</td></tr>';
+    }
+}
+
 echo '</table><hr/>';
 echo '<p>Добавлено: <b class="ok">'.$added.'</b> &middot; уже было: <b>'.$exists.'</b>';
 echo ' &middot; таблиц нет: <b>'.$absent.'</b> &middot; ошибок: <b class="err">'.$failed.'</b></p>';

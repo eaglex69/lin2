@@ -238,6 +238,7 @@ $mdef = 49;
 
 
 
+$sozdan = false;
 if(!empty($_GET['ref'])){
 $req = mysql_query("SELECT `ip` FROM `users` WHERE `id` = '$_GET[ref]' LIMIT 1");
 // //////////////////////////
@@ -273,7 +274,7 @@ if ($avto == 1) {
         `city` = '$city',
         `ref` = '$_GET[ref]',
         `lvisit` = '$dater $time'");
-    
+    $sozdan = (mysql_affected_rows() > 0);
     }
     
     }
@@ -302,6 +303,20 @@ if ($avto == 1) {
         `klas` = '$_POST[klas]',
         `city` = '$city',
         `lvisit` = '$dater $time'");
+    $sozdan = (mysql_affected_rows() > 0);
+}
+
+/* Персонажа заводит ровно одна вставка в users, и только она решает,
+   свободно ли имя: на таблице стоит уникальный ключ по usr. Раньше
+   строки users могло не появиться вовсе - при битой ссылке-приглашении
+   или когда ip новичка совпадал с ip пригласившего, - а вещи, умения и
+   сессия всё равно создавались, и игрок получал персонажа-призрака.
+   Второй одновременный запрос с тем же именем теперь тоже отсекается:
+   именно он выдавал второй комплект вещей и второе такое же умение. */
+if (!$sozdan) {
+echo "Имя занято или ссылка-приглашение недействительна!<br/>";
+echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
+include($path.'inc/end.php'); exit;
 }
 
 mysql_query("INSERT INTO

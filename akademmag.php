@@ -308,16 +308,13 @@ $b++;
 
 
 
-$udata['sp']=$udata['sp']-$mag['cena'];// снимает очки SP
-
-mysql_query("UPDATE `users` SET `sp` = '$udata[sp]' WHERE `usr` = '$log'");
-
 mysql_query("INSERT INTO
         `mag` SET
         `usr` = '$log',
         `name` = '$mag[name]',
         `lat_name` = '$mag[lat_name]',
         `tip` = '$mag[tip]',
+        `activ` = 'yes',
         `ruka` = '$mag[ruka]',
         `klas` = '$mag[klas]',
         `uron` = '$mag_uron',   
@@ -328,6 +325,21 @@ mysql_query("INSERT INTO
         `lv` = '$mag[lv]',        
         `lvlmax` = '$mag[lvlmax]',        
         `lvl` = '1'");
+
+/* Вставка умения - единственная атомарная проверка "у меня его ещё нет":
+   на mag стоит уникальный ключ (usr, lat_name). Проверка выше делается
+   отдельным запросом, и два одновременных клика проходили её оба - одно
+   и то же умение появлялось в списке дважды и качалось как два разных.
+   Поэтому SP списываем только после удачной вставки. */
+if (mysql_affected_rows() <= 0) {
+echo 'Ошибка! Умение уже есть!';
+include($path.'inc/down.php');
+exit;
+}
+
+$udata['sp']=$udata['sp']-$mag['cena'];// снимает очки SP
+
+mysql_query("UPDATE `users` SET `sp` = '$udata[sp]' WHERE `usr` = '$log'");
 
 zad_plus($log, 'skil', 1); /* задания: изучить умения */
 
