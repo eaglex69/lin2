@@ -125,8 +125,12 @@ if (isset($_GET['jpvp'])){
 $jm = mysql_fetch_array(mysql_query("SELECT * FROM job_pvp WHERE `usr` = '$log' LIMIT 1"));
 if($jm['kill']>=100){
 
-$newexp = $udata['exp']+2000000000;
-$newalmaz = $udata['almaz']+75;
+/* Было 2 000 000 000 опыта и 75 монет за 100 побед над игроками - это
+   четыре уровня на 80-м за сотню боёв, которые можно набить об своего
+   же второго персонажа. Награда приведена к стоимости примерно трёхсот
+   убитых монстров. */
+$newexp = $udata['exp']+300000000;
+$newalmaz = $udata['almaz']+15;
 
 mysql_query("UPDATE users SET `exp` = '$newexp', `almaz` = '$newalmaz'  WHERE `usr` = '$log' Limit 1"); // вознаграждение
 

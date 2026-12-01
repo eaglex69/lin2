@@ -193,7 +193,12 @@ header ('Location: arena.php?');exit;
 
 
 //	---	//	---	//	---	//	//	 	ЗАДАНИЯ		//	//	---	//	---	//	---	//
-if ($udata['lvl']>49){
+/* Победа идёт в зачёт работы, только если противник - живой соперник:
+   другой аккаунт и разница уровней не больше десяти. Иначе сотню побед
+   набивали об своего же второго персонажа. */
+$svoj = (intval($pk['account'])>0 and intval($pk['account'])==intval($udata['account']));
+$razryv = abs(intval($pk['lvl'])-intval($udata['lvl']));
+if ($udata['lvl']>49 and !$svoj and $razryv<=10){
 $reqev = mysql_query("SELECT * FROM job_pvp WHERE `usr` = '$log' Limit 1");
 ////////////////////////////
 $jm = mysql_fetch_array($reqev);

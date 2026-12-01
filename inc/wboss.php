@@ -227,8 +227,14 @@ function wboss_smert(&$b, $dobil = '')
 	while ($u = mysql_fetch_assoc($r)) {
 		$mesto++;
 		$dolya = $u['uron'] / $vsego;
-		$exp   = floor($b['exp'] * $dolya);
-		$den   = floor($b['money'] * $dolya);
+		/* Награда умножается на уровень бойца - так же, как опыт с монстров.
+		   Раньше она была плоской: на 80 уровне весь призовой фонд босса с
+		   30 миллионами здоровья стоил двух обычных монстров. */
+		$kt = mysql_fetch_array(mysql_query("SELECT `lvl` FROM `users`
+			WHERE `usr` = '" . mysql_real_escape_string($u['usr']) . "' LIMIT 1"));
+		$ur = max(1, intval($kt['lvl']));
+		$exp   = floor($b['exp'] * $dolya * $ur);
+		$den   = floor($b['money'] * $dolya * $ur / 4);
 		/* первым трём - надбавка за вклад */
 		if ($mesto == 1) { $exp = floor($exp * 1.5); $den = floor($den * 1.5); }
 		elseif ($mesto <= 3) { $exp = floor($exp * 1.2); $den = floor($den * 1.2); }

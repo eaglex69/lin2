@@ -726,8 +726,11 @@ if($avto1>0){
 echo'Нельзя делать ресет под бафом!</br>';
 include($path.'inc/down.php');exit;
 }
-if($udata['almaz']==0){
-echo'У Вас недостаточно CoL';
+/* Стоимость ресета. Раньше проверяли "больше нуля", а списывали ноль -
+   ресет был бесплатным при одной монете на счету. */
+$cena_reseta = 150;
+if($udata['almaz'] < $cena_reseta){
+echo'Ресет стоит '.$cena_reseta.' Coin of Luck, у вас '.intval($udata['almaz']).'.';
 include($path.'inc/down.php');
 exit;
 }
@@ -749,7 +752,9 @@ $mp = 100 + $all; $hp = 100 + $all;
 if($udata['klas']=="fighert"){
 $mp=80 + $all ; $hp=120 + $all;
 }
-//тестинг автоматической смены титула
+/* Награды за ресеты. Лучший шлем в магазине даёт 93 защиты, поэтому
+   подарочные дают 120 и 250 ко всем четырём статам - заметно, но не
+   ломает игру (раньше здесь стояло 3 000 000 и 10 000 000). */
 $titul='Дворянин';
 if ($udata['res']=="2"){
 mysql_query("UPDATE `users` SET `titul` = '$titul' WHERE `usr` = '$log' ");
@@ -760,10 +765,10 @@ mysql_query("INSERT INTO
         `ruka` = 'ps',
         `name` = 'Mini Empire Cirklet',
         `cena` = '500000',
-        `patt` = '3000000',
-        `matt` = '3000000',
-        `pdef` = '3000000',
-        `mdef` = '3000000',
+        `patt` = '120',
+        `matt` = '120',
+        `pdef` = '120',
+        `mdef` = '120',
         `soul` = '0',
         `spirit` = '0',
         `image` = 'not'");
@@ -780,16 +785,16 @@ mysql_query("INSERT INTO
         `ruka` = 'ps',
         `name` = 'Empire Cirklet',
         `cena` = '500000',
-        `patt` = '10000000',
-        `matt` = '10000000',
-        `pdef` = '10000000',
-        `mdef` = '10000000',
+        `patt` = '250',
+        `matt` = '250',
+        `pdef` = '250',
+        `mdef` = '250',
         `soul` = '0',
         `spirit` = '0',
         `image` = 'not'");
 }
 //////конец
-mysql_query("UPDATE `users` SET `almaz` = `almaz` -0,`res` = `res` + 1 WHERE `usr` = '$log' ");
+mysql_query("UPDATE `users` SET `almaz` = `almaz` - $cena_reseta,`res` = `res` + 1 WHERE `usr` = '$log' ");
 mysql_query("UPDATE `users` SET `hp`='$hp',`hpall`=$hp,`mp`='$mp',`mpall`='$mp',`exp`='0',`lvl`='0',`skill`='3' WHERE `usr` = '$log' "); 
 echo'Ресет успешно произведен!';
 break;

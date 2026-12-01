@@ -21,7 +21,7 @@ $new_lvl='yes';
 
 
 
-if ($usr['lvl'] < $udata['lvl']){
+if (!isset($usr['lvl']) or $usr['lvl'] < $udata['lvl']){
 
 		$usr = $mysql->super_query("SELECT * FROM `users` WHERE `usr` = '".$log."' Limit 1");
 		
@@ -29,17 +29,24 @@ if ($usr['lvl'] < $udata['lvl']){
 $hp = $usr['hpall']+$usr['lvl'];		
 $mp = $usr['mpall']+$usr['lvl'];		
 
-if ($udata['klas']=="wizard") { // если маг
-$patt = $usr['patt']+$usr['lvl']*0.03;
-$matt = $usr['matt']+$usr['lvl']*0.08;
-$pdef = $usr['pdef']+$usr['lvl']*0.03;
-$mdef = $usr['mdef']+$usr['lvl']*0.08;
+/* Прибавки были дробными (уровень * 0.03) и писались в целую колонку -
+   дробь терялась, и до 34 уровня физ. атака не росла вообще. Теперь
+   прибавка целая: главный стат +1 и выше, второй - понемногу. */
+$glavnyj = 1 + floor($usr['lvl']/40);
+$vtoroj  = 1 + floor($usr['lvl']/30);
+$malyj   = floor($usr['lvl']/60);
+
+if ($udata['klas']=="wizard") { // маг
+$patt = $usr['patt']+$malyj;
+$matt = $usr['matt']+$glavnyj;
+$pdef = $usr['pdef']+$malyj;
+$mdef = $usr['mdef']+$vtoroj;
 } 
-if ($udata['klas']=="fighert") { // если воин
-$patt = $usr['patt']+$usr['lvl']*0.03;
-$matt = $usr['matt']+$usr['lvl']*0.02;
-$pdef = $usr['pdef']+$usr['lvl']*0.09;
-$mdef = $usr['mdef']+$usr['lvl']*0.02;
+if ($udata['klas']=="fighert") { // воин
+$patt = $usr['patt']+$glavnyj;
+$matt = $usr['matt']+$malyj;
+$pdef = $usr['pdef']+$vtoroj;
+$mdef = $usr['mdef']+$malyj;
 } 
 
 $skill = 3;

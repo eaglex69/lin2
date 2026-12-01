@@ -162,6 +162,11 @@ if($udata['res']==1) $koef=1.5;
 if($udata['res']>1) $koef=$udata['res'];
 $mob['exp']=($mob['exp']*$udata['lvl']*$upper)/$koef;
 
+/* Опыт умножался на уровень игрока, а деньги - нет. Из-за этого к 40
+   уровню на руках было около 58 000 аден при комплекте за 11 650 000.
+   Теперь адены тоже растут с уровнем бойца. */
+$mob['money']=round($mob['money']*(1+$udata['lvl']/12));
+
 if ($udata['money'] >= 100000000000){$mob['money'] = 0;}
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -356,7 +361,10 @@ if ($drop['lat_name'] == "Ключ"){$coldrop = 1;}
 if ($drop['lat_name'] == "Сундук удачи"){$coldrop = 1;}
 //--------пишем для рецептов---------
 if ($drop['lat_name'] == "recipe"){
-$reqshop = mysql_query("SELECT * FROM `shop` ORDER BY RAND() LIMIT 1"); // случайный с таблици
+// вещь по уровню монстра: с крысы больше не падает рецепт S-грейда
+$urmob = intval($mob['lvl'])+5;
+$reqshop = mysql_query("SELECT * FROM `shop` WHERE `nlvl` <= '$urmob' and `cena` > 0 ORDER BY RAND() LIMIT 1");
+if (mysql_num_rows($reqshop)==0){ $reqshop = mysql_query("SELECT * FROM `shop` WHERE `cena` > 0 ORDER BY `nlvl` LIMIT 1"); }
 $rezshop=mysql_fetch_array($reqshop);
 $name2=explode(":",$drop['name']);
 $drop['name'] = $name2[0];
@@ -950,7 +958,9 @@ if ($udata['klas']=="fighert") {$uron = $udata['patt'];} // если воин, �
 
 if($udata['klas']=='wizard')	{ // если маг скил умножает атаку на 0,001 и плюсует её
 
-	$uron2 = $mag['uron'] * 0.00467 * $uron; // выщитуем маг урон
+	// было 0.00467: верхний навык мага давал ~4 700 урона против 27 800 у
+	// воина. Коэффициент поднят так, чтобы классы били примерно поровну.
+	$uron2 = $mag['uron'] * 0.037 * $uron; // выщитуем маг урон
 	$uron = $uron2 + $uron + $bonus;
 								}else	{ // иначе когда воин просто скил плюс к урону
 
@@ -1064,11 +1074,19 @@ if (empty($bonus)){$bonus = 1;} // была опечатка $bomus - значе
 ///////////////////////////////////////////////////
 $uron=round($uron*$bonus);
 
+/* Было просто "атака минус защита": одетому игроку монстр снимал 0-10
+   здоровья и был вообще не страшен, а раздетому - весь удар и смерть за
+   пять ходов. Теперь четверть удара проходит всегда, но один удар не
+   может снять больше трети здоровья. */
+$projdet = max(round($uron*0.25), $uron-$mobdef);
+$maxuron = max(1,round($udata['hpall']*0.34));
+
 if ($uron>$mobdef){ // если урон выше защиты проводи расчёт атаки
 
 $ner = rand(0,10);
-$uron=round($uron-$mobdef+$ner);
+$uron=round($projdet+$ner);
 if($uron<=0){$uron=rand(0,10);}
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$udata['hp']-$uron+$mag['plushp'];
 
 
@@ -1082,7 +1100,8 @@ if($msg=="2"){$sms="$mob[name] метко бьёт $kuda! -$uron";}
 mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battle',timer='$timer'");
 }else{
 
-$uron=rand(0,10);
+$uron=max(1,round($projdet));
+if($uron>$maxuron){$uron=$maxuron;}
 $newhp=$udata['hp']-$uron;
 mysql_query("UPDATE `users` SET `hp` = '$newhp' WHERE `usr` = '$log'");
 

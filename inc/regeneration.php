@@ -22,8 +22,13 @@ $dead=mysql_num_rows(mysql_query("SELECT * FROM `smert` WHERE `usr`='".$log."' a
 
 if($k_point>=1 and $dead==0 and $udata['hp']>0){
 if($in_battle==0 and $inpk==0 and $inar==0){
-$newhp=$udata['hp']+(1*$k_point);
-$newmp=$udata['mp']+(1*$k_point);
+// Было ровно 1 HP в секунду на любом уровне: новичку на полное лечение
+// нужно 4 минуты, бойцу 80 уровня - почти час. Теперь восстановление
+// идёт долей от своего запаса: полное лечение всегда около 3,5 минут.
+$shag_hp = max(1, round($udata['hpall']/200));
+$shag_mp = max(1, round($udata['mpall']/200));
+$newhp=$udata['hp']+($shag_hp*$k_point);
+$newmp=$udata['mp']+($shag_mp*$k_point);
 if($newhp>$udata['hpall']){$newhp=$udata['hpall'];}
 if($newmp>$udata['mpall']){$newmp=$udata['mpall'];}
 $mysql->query("UPDATE users SET hp = '".$newhp."',mp='".$newmp."' WHERE usr = '".$log."' LIMIT 1");
