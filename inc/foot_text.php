@@ -2,7 +2,8 @@
 defined('PROTECTOR') or die('Error: restricted access');
 
 
-// ответ в чате
+// ответ в чате: значок (+) возле ссылки на чат
+$chat_otvet = '';
 $avto_chat = $mysql->num_rows($mysql->query("SELECT * FROM `chat_otv` WHERE `usr` = '".$log."' LIMIT 1"));
 if ($avto_chat == 1) {$chat_otvet = '<font color=#01DFD7>(+)</font>';}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

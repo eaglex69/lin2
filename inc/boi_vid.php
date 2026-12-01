@@ -156,34 +156,53 @@ function boi_stili()
 	echo '.boi__log div{padding:1px 0}';
 	echo '.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}';
 	echo '.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #7a6243;border-radius:6px}';
-	/* карточка итогов боя - всё картинками из theme/g, без значков-символов */
-	echo '.pobeda{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(10,7,5,.8);animation:pob_vhod .25s ease-out}';
+	/* Карточка итогов боя.
+
+	   Рисунок карточки - присланная картинка, она не перерисована:
+	   корона с трубами, синяя лента, деревянная рамка, побеги, звезда
+	   и круглые кнопки взяты как есть, стёрт только текст, который был
+	   написан внутри. Чтобы карточка тянулась под любое число наград,
+	   картинка разрезана на три полосы: верх и низ сохраняют пропорции
+	   (высота задана в процентах от ширины, поэтому корона и кнопки
+	   никогда не искажаются), а тонкая средняя полоса растягивается по
+	   высоте - на ней и лежит список добычи.
+
+	   Надписи выводятся поверх полос обычным текстом, поэтому их можно
+	   читать, выделять и переводить. Ни одного значка-символа. */
+	echo '.pobeda{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(10,7,5,.8);animation:pob_vhod .25s ease-out;overflow:auto}';
 	echo '@keyframes pob_vhod{from{opacity:0}to{opacity:1}}';
-	echo '.pobeda__k{position:relative;width:100%;max-width:320px;animation:pob_vsplyt .4s cubic-bezier(.2,1.45,.5,1)}';
+	echo '.pobeda__k{position:relative;width:100%;max-width:360px;margin:auto;animation:pob_vsplyt .4s cubic-bezier(.2,1.45,.5,1)}';
 	echo '@keyframes pob_vsplyt{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}';
-	echo '.pobeda__verh{display:block;width:96%;height:auto;margin:0 auto -30px;position:relative;z-index:1}';
-	echo '.pobeda__lenta{position:relative;z-index:3;height:54px;margin:0 -10px;padding:0 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url(theme/g/pob_lenta.png) no-repeat center;background-size:100% 100%}';
-	echo '.pobeda__lenta span{font-size:19px;font-weight:bold;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 #0a2b55,0 -2px 0 #0a2b55,2px 0 0 #0a2b55,-2px 0 0 #0a2b55,0 3px 5px rgba(0,0,0,.5)}';
-	echo '.pobeda__lenta b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:normal;letter-spacing:1px;color:#cfe8ff}';
-	echo '.pobeda__telo{position:relative;z-index:2;margin-top:-8px;padding:22px 16px 16px;text-align:center;background:url(theme/g/pob_bumaga.png) repeat;border:24px solid transparent;border-image:url(theme/g/pob_ramka.png) 28 stretch;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}';
-	echo '.pobeda__vetka{position:absolute;bottom:2px;width:50px;height:101px;z-index:4;pointer-events:none}';
-	echo '.pobeda__vetka.l{left:-16px}.pobeda__vetka.p{right:-16px}';
-	echo '.pobeda__glav{display:flex;align-items:center;justify-content:center;gap:7px;font-size:30px;font-weight:bold;color:#fff;text-shadow:0 2px 0 #7a5424,0 -2px 0 #7a5424,2px 0 0 #7a5424,-2px 0 0 #7a5424,0 4px 6px rgba(90,60,20,.5)}';
-	echo '.pobeda__glav img{width:38px;height:38px;flex:0 0 auto}';
-	echo '.pobeda__chego{margin-top:1px;font-size:10px;letter-spacing:2px;color:#8a6b3a}';
-	echo '.pobeda__best{margin:6px 0 11px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#6e5128}';
-	echo '.pobeda__nagr{margin:0 0 12px;padding:6px 9px;background:rgba(255,252,240,.42);border:1px solid #bda275;border-radius:8px;box-shadow:inset 0 2px 6px rgba(120,92,48,.3)}';
-	echo '.pobeda__nagr div{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12px;color:#3f2d13;text-align:left}';
-	echo '.pobeda__nagr div+div{border-top:1px solid rgba(146,117,70,.28)}';
-	echo '.pobeda__nagr img{width:24px;height:24px;flex:0 0 auto}';
+	/* верхняя полоса картинки: корона, лента, звезда опыта */
+	echo '.pobeda__verh{position:relative;width:100%;padding-top:60.05%;background:url(/theme/g/pob_verh.png) no-repeat 0 0;background-size:100% 100%}';
+	echo '.pobeda__lenta{position:absolute;left:18%;right:18%;top:37%;height:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}';
+	echo '.pobeda__lenta span{font-size:20px;font-weight:bold;letter-spacing:2px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #0a2b55,0 -2px 0 #0a2b55,2px 0 0 #0a2b55,-2px 0 0 #0a2b55,0 3px 5px rgba(0,0,0,.55)}';
+	echo '.pobeda__lenta b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:normal;letter-spacing:.5px;color:#d8ecff;text-shadow:0 1px 2px rgba(0,20,50,.9)}';
+	/* число опыта встаёт справа от нарисованной звезды */
+	echo '.pobeda__opyt{position:absolute;left:43%;right:23%;top:69%;height:18%;display:flex;align-items:center;white-space:nowrap;overflow:hidden}';
+	echo '.pobeda__opyt b{font-size:23px;font-weight:bold;color:#fff;text-shadow:0 2px 0 #8a5f2a,0 -2px 0 #8a5f2a,2px 0 0 #8a5f2a,-2px 0 0 #8a5f2a,0 4px 6px rgba(90,60,20,.45)}';
+	echo '.pobeda__opyt i{margin-left:5px;font-style:normal;font-size:9px;letter-spacing:1px;color:#8a6b3a}';
+	echo '.pobeda__best{position:absolute;left:20%;right:20%;top:88%;height:11%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;letter-spacing:.5px;color:#6e5128;white-space:nowrap;overflow:hidden}';
+	/* средняя полоса тянется по высоте - в ней список добычи */
+	echo '.pobeda__sered{position:relative;margin:-1px 0;padding:0 23%;min-height:12px;background:url(/theme/g/pob_seredina.png) no-repeat 0 0;background-size:100% 100%}';
+	echo '.pobeda__nagr div{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11.5px;line-height:1.25;color:#3f2d13;text-align:left}';
+	echo '.pobeda__nagr div+div{border-top:1px solid rgba(146,117,70,.3)}';
+	echo '.pobeda__nagr img{width:20px;height:20px;flex:0 0 auto}';
 	echo '.pobeda__nagr b{flex:1 1 auto;min-width:0;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
 	echo '.pobeda__nagr em{flex:0 0 auto;font-style:normal;font-weight:bold;color:#2f2008}';
-	echo '.pobeda__knop{display:flex;justify-content:center;gap:24px;margin-top:2px}';
-	echo '.pobeda__knop a{display:block;width:66px;text-decoration:none;color:#6e5128;font-size:10px;line-height:1.3}';
-	echo '.pobeda__knop u{display:block;width:58px;height:58px;margin:0 auto 3px;text-decoration:none;background-repeat:no-repeat;background-position:center;background-size:100% 100%}';
-	echo '.pobeda__knop .idti u{background-image:url(theme/g/pob_knopka_zel.png)}';
-	echo '.pobeda__knop .dom u{background-image:url(theme/g/pob_knopka_sin.png)}';
-	echo '.pobeda__knop a:active u{transform:scale(.92)}';
+	echo '.pobeda__pusto{padding:5px 0;font-size:11px;color:#7a5f36;text-align:center}';
+	/* нижняя полоса картинки: рамка и две круглые кнопки */
+	echo '.pobeda__niz{position:relative;width:100%;padding-top:33.18%;background:url(/theme/g/pob_niz.png) no-repeat 0 0;background-size:100% 100%}';
+	echo '.pobeda__knopka{position:absolute;top:34.7%;width:18.1%;padding-top:18.1%;border-radius:50%;text-decoration:none;-webkit-tap-highlight-color:transparent}';
+	echo '.pobeda__knopka.eshe{left:31.2%}.pobeda__knopka.gorod{left:50.1%}';
+	echo '.pobeda__knopka:active{transform:scale(.93)}';
+	echo '.pobeda__podpis{position:absolute;top:89.5%;width:25%;text-align:center;font-size:9px;letter-spacing:.5px;color:#e6d3a6;text-shadow:0 1px 2px rgba(0,0,0,.9)}';
+	echo '.pobeda__podpis.eshe{left:27.8%}.pobeda__podpis.gorod{left:46.7%}';
+	echo '@media (max-width:360px){';
+	echo '.pobeda__lenta span{font-size:17px}.pobeda__opyt b{font-size:19px}';
+	echo '.pobeda__best{font-size:10px}.pobeda__nagr div{font-size:10.5px;padding:2px 0}';
+	echo '.pobeda__nagr img{width:18px;height:18px}.pobeda__podpis{font-size:8px}';
+	echo '}';
 	echo 'body{padding-bottom:152px}';
 	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}.boi__udar{width:56px;height:56px}}';
 	echo '</style>';
@@ -299,26 +318,13 @@ function boi_skil($mag, $ost)
    $d: exp, sp, money, gold, wins, mob, drop[], spoil, pit, luck */
 function boi_itog($d)
 {
-	echo '<div class="pobeda" id="pobeda">';
-	echo '<div class="pobeda__k">';
-	echo '<img class="pobeda__verh" src="theme/g/pob_korona.png" alt=""/>';
-	echo '<div class="pobeda__lenta"><span>ПОБЕДА</span><b>'
-	   . htmlspecialchars(isset($d['mob']) ? $d['mob'] : '') . '</b></div>';
-	echo '<div class="pobeda__telo">';
-
-	echo '<div class="pobeda__glav"><img src="theme/g/pob_zvezda.png" alt=""/>'
-	   . boi_chislo($d['exp']) . '</div>';
-	echo '<div class="pobeda__chego">ОПЫТА</div>';
-	if (!empty($d['wins'])) {
-		echo '<div class="pobeda__best">ВСЕГО ПОБЕД: ' . boi_chislo($d['wins']) . '</div>';
-	}
-
-	/* Перечисляем поимённо всё, что упало: значок, название, сколько. */
+	/* Собираем список того, что упало - словами, без значков-символов.
+	   Каждая строка: картинка 20 точек, название, сколько. */
 	$ryad = array();
-	if (!empty($d['money'])) { $ryad[] = array('pob_moneta.png', 'Адена',         '&times;' . boi_chislo($d['money'])); }
-	if (!empty($d['sp']))    { $ryad[] = array('pob_kamen.png',  'Очки умений',   '&times;' . boi_chislo($d['sp'])); }
-	if (!empty($d['gold']))  { $ryad[] = array('pob_slitok.png', 'Золото',        '&times;' . boi_chislo($d['gold'])); }
-	if (!empty($d['luck']))  { $ryad[] = array('pob_klever.png', 'Монета удачи',  '&times;' . boi_chislo($d['luck'])); }
+	if (!empty($d['money'])) { $ryad[] = array('pob_moneta.png', 'Адена',        '&times;' . boi_chislo($d['money'])); }
+	if (!empty($d['sp']))    { $ryad[] = array('pob_kamen.png',  'Очки умений',  '&times;' . boi_chislo($d['sp'])); }
+	if (!empty($d['gold']))  { $ryad[] = array('pob_slitok.png', 'Золото',       '&times;' . boi_chislo($d['gold'])); }
+	if (!empty($d['luck']))  { $ryad[] = array('pob_klever.png', 'Монета удачи', '&times;' . boi_chislo($d['luck'])); }
 	if (!empty($d['drop'])) {
 		foreach ($d['drop'] as $v) {
 			$ryad[] = array('pob_meshok.png', htmlspecialchars($v['name']),
@@ -333,23 +339,42 @@ function boi_itog($d)
 		$ryad[] = array('pob_zvezda.png', htmlspecialchars($d['pit']['name']),
 		                '+' . boi_chislo($d['pit']['exp']));
 	}
+
+	echo '<div class="pobeda" id="pobeda">';
+	echo '<div class="pobeda__k">';
+
+	/* верх картинки: лента с надписью, кого одолели, и опыт у звезды */
+	echo '<div class="pobeda__verh">';
+	echo '<div class="pobeda__lenta"><span>ПОБЕДА</span><b>'
+	   . htmlspecialchars(isset($d['mob']) ? $d['mob'] : '') . '</b></div>';
+	echo '<div class="pobeda__opyt"><b>' . boi_chislo($d['exp']) . '</b><i>ОПЫТА</i></div>';
+	if (!empty($d['wins'])) {
+		echo '<div class="pobeda__best">ВСЕГО ПОБЕД: ' . boi_chislo($d['wins']) . '</div>';
+	}
+	echo '</div>';
+
+	/* середина растягивается - сюда ложится добыча */
+	echo '<div class="pobeda__sered">';
 	if ($ryad) {
 		echo '<div class="pobeda__nagr">';
 		foreach ($ryad as $r) {
-			echo '<div><img src="theme/g/' . $r[0] . '" alt=""/><b>' . $r[1] . '</b>'
+			echo '<div><img src="/theme/g/' . $r[0] . '" alt=""/><b>' . $r[1] . '</b>'
 			   . ($r[2] !== '' ? '<em>' . $r[2] . '</em>' : '') . '</div>';
 		}
 		echo '</div>';
+	} else {
+		echo '<div class="pobeda__pusto">Добычи не нашлось</div>';
 	}
-
-	echo '<div class="pobeda__knop">';
-	echo '<a class="idti" href="okrestnosti.php?"><u></u>В окрестности</a>';
-	echo '<a class="dom" href="to_gorod.php?"><u></u>В город</a>';
 	echo '</div>';
 
+	/* низ картинки: две нарисованные кнопки, подписи словами под ними */
+	echo '<div class="pobeda__niz">';
+	echo '<a class="pobeda__knopka eshe" href="okrestnosti.php?" title="Ещё бой"></a>';
+	echo '<a class="pobeda__knopka gorod" href="to_gorod.php?" title="В город"></a>';
+	echo '<span class="pobeda__podpis eshe">ещё бой</span>';
+	echo '<span class="pobeda__podpis gorod">в город</span>';
 	echo '</div>';
-	echo '<img class="pobeda__vetka l" src="theme/g/pob_vetka_l.png" alt=""/>';
-	echo '<img class="pobeda__vetka p" src="theme/g/pob_vetka_p.png" alt=""/>';
+
 	echo '</div></div>';
 }
 

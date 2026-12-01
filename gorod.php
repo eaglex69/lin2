@@ -74,7 +74,8 @@ if($hpp<0){$hpp=0;} if($hpp>100){$hpp=100;}
 $mpp = round($udata['mp']/max(1,$udata['mpall'])*100);
 if($mpp<0){$mpp=0;} if($mpp>100){$mpp=100;}
 
-$newmail = mysql_result(mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '$log' AND `read` = '1'"), 0);
+/* Письма считает общая лента shapka_verh() - здесь этот запрос убран,
+   чтобы не спрашивать базу об одном и том же дважды за страницу. */
 $onl     = mysql_num_rows(mysql_query("SELECT `usr` FROM `online` WHERE `laikas` > '$timeou'"));
 
 /////////// Сколько на арене
@@ -88,24 +89,11 @@ $asd2 = mysql_query("SELECT laikas, usr FROM online WHERE laikas > '$timeou' and
 $arer = $arer + mysql_num_rows($asd2);
 }}
 
-$nick = htmlspecialchars($udata['usr']);
-$gorod = htmlspecialchars($udata['city']);
+/* ------ верхняя лента ------------------------------------------- *
 
-/* ------ верхняя лента по макету --------------------------------- */
-
-$nazad = ($pl == 'shop_zone') ? 'gorod.php?' : 'office.php?';
-
-echo '<div class="shapka">';
-echo '<a class="shapka__nazad" href="'.$nazad.'" title="Назад"><i></i></a>';
-echo '<div class="shapka__kto"><b>'.$nick.'</b><span>'.$gorod.'</span></div>';
-echo '<div class="shapka__medal" title="Уровень"><b>'.intval($udata['lvl']).'</b></div>';
-echo '<div class="shapka__dengi">';
-echo '<span title="Адена"><img src="/theme/g/top_moneta.png" alt=""/>'.number_format($udata['money'], 0, ',', ' ').'</span>';
-echo '<span class="gold" title="Голд"><img src="/theme/g/top_kristall.png" alt=""/>'.number_format($udata['gold'], 0, ',', ' ').'</span>';
-echo '</div>';
-echo '<a class="shapka__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
-   . ($newmail > 0 ? '<em>'.intval($newmail).'</em>' : '') . '</a>';
-echo '</div>';
+   Лента с кнопкой "назад" и почтой теперь общая для всех страниц:
+   её рисует shapka_verh() из inc/func.php, а зовёт inc/zag.php.
+   Здесь она больше не повторяется, иначе было бы две ленты подряд. */
 
 /* ------ полосы состояния ----------------------------------------- */
 

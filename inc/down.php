@@ -1,24 +1,14 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
 
-// если игрок в бане чат не выводится
-$avto_ban = mysql_num_rows(mysql_query("SELECT * FROM `ban` WHERE `usr` = '$log' LIMIT 1"));
-if ($avto_ban == 0) {
+/* Чат теперь отдельная локация.
 
-// проверяем  не находится ли игрок в чате
-$reqpr = mysql_query("SELECT * FROM `mesto` where `usr`='$log' LIMIT 1");
-$prov = mysql_fetch_array($reqpr);
+   Раньше лента чата подклеивалась снизу к каждой странице игры: она
+   тянула за собой четыре запроса к базе на каждый клик, занимала пол
+   экрана под городом, боем и инвентарём и мешала нижней панели. Чат
+   никуда не делся - он живёт на своей странице chat.php, кнопка на
+   него стоит в нижней панели и в меню. Здесь его больше не подключаем. */
 
-$adres = $_SERVER['SCRIPT_NAME'];
-$ad = explode("/", $adres);
-
-if ($ad[1]!=="chat" && $ad[1]!=="wm" && $ad[1]!=="gm" && $adres!=="/forum/posting.php" && $adres!=="/forum/index.php" && $adres!=="/forum/topic.php" && $prov['place']!=='chat' && $prov['place']!=='tchat' && $prov['place']!=='adm_chat'){
-/////// подключаем чат ///////////////////////
-
-$chat = mysql_fetch_array(mysql_query("SELECT chat FROM `options` where `usr`='$log' LIMIT 1"));
-// если нет таблицы чат показует или когда включен
-if(empty($chat['chat']) or $chat['chat']=='yes') {include($path.'chat2.php');}
-}}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 

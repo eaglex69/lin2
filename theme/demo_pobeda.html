@@ -4,58 +4,90 @@
 <title>Карточка победы</title>
 <style>
 body{margin:0 auto;max-width:540px;background:#2a221e;font:13px Tahoma,Arial,sans-serif;color:#d7d0c2}
-.pobeda{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(10,7,5,.8);animation:pob_vhod .25s ease-out}
+h1{font-size:14px;text-align:center;color:#d2b47c;font-weight:normal;margin:12px 0 0}
+.pobeda{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(10,7,5,.8);animation:pob_vhod .25s ease-out;overflow:auto}
 @keyframes pob_vhod{from{opacity:0}to{opacity:1}}
-.pobeda__k{position:relative;width:100%;max-width:320px;animation:pob_vsplyt .4s cubic-bezier(.2,1.45,.5,1)}
+.pobeda__k{position:relative;width:100%;max-width:360px;margin:auto;animation:pob_vsplyt .4s cubic-bezier(.2,1.45,.5,1)}
 @keyframes pob_vsplyt{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
-.pobeda__verh{display:block;width:96%;height:auto;margin:0 auto -30px;position:relative;z-index:1}
-.pobeda__lenta{position:relative;z-index:3;height:54px;margin:0 -10px;padding:0 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url(g/pob_lenta.png) no-repeat center;background-size:100% 100%}
-.pobeda__lenta span{font-size:19px;font-weight:bold;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 #0a2b55,0 -2px 0 #0a2b55,2px 0 0 #0a2b55,-2px 0 0 #0a2b55,0 3px 5px rgba(0,0,0,.5)}
-.pobeda__lenta b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:normal;letter-spacing:1px;color:#cfe8ff}
-.pobeda__telo{position:relative;z-index:2;margin-top:-8px;padding:22px 16px 16px;text-align:center;background:url(g/pob_bumaga.png) repeat;border:24px solid transparent;border-image:url(g/pob_ramka.png) 28 stretch;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
-.pobeda__vetka{position:absolute;bottom:2px;width:50px;height:101px;z-index:4;pointer-events:none}
-.pobeda__vetka.l{left:-16px}.pobeda__vetka.p{right:-16px}
-.pobeda__glav{display:flex;align-items:center;justify-content:center;gap:7px;font-size:30px;font-weight:bold;color:#fff;text-shadow:0 2px 0 #7a5424,0 -2px 0 #7a5424,2px 0 0 #7a5424,-2px 0 0 #7a5424,0 4px 6px rgba(90,60,20,.5)}
-.pobeda__glav img{width:38px;height:38px;flex:0 0 auto}
-.pobeda__chego{margin-top:1px;font-size:10px;letter-spacing:2px;color:#8a6b3a}
-.pobeda__best{margin:6px 0 11px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#6e5128}
-.pobeda__nagr{margin:0 0 12px;padding:6px 9px;background:rgba(255,252,240,.42);border:1px solid #bda275;border-radius:8px;box-shadow:inset 0 2px 6px rgba(120,92,48,.3)}
-.pobeda__nagr div{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12px;color:#3f2d13;text-align:left}
-.pobeda__nagr div+div{border-top:1px solid rgba(146,117,70,.28)}
-.pobeda__nagr img{width:24px;height:24px;flex:0 0 auto}
+.pobeda__verh{position:relative;width:100%;padding-top:60.05%;background:url(g/pob_verh.png) no-repeat 0 0;background-size:100% 100%}
+.pobeda__lenta{position:absolute;left:18%;right:18%;top:37%;height:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.pobeda__lenta span{font-size:20px;font-weight:bold;letter-spacing:2px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #0a2b55,0 -2px 0 #0a2b55,2px 0 0 #0a2b55,-2px 0 0 #0a2b55,0 3px 5px rgba(0,0,0,.55)}
+.pobeda__lenta b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:normal;letter-spacing:.5px;color:#d8ecff;text-shadow:0 1px 2px rgba(0,20,50,.9)}
+.pobeda__opyt{position:absolute;left:43%;right:23%;top:69%;height:18%;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.pobeda__opyt b{font-size:23px;font-weight:bold;color:#fff;text-shadow:0 2px 0 #8a5f2a,0 -2px 0 #8a5f2a,2px 0 0 #8a5f2a,-2px 0 0 #8a5f2a,0 4px 6px rgba(90,60,20,.45)}
+.pobeda__opyt i{margin-left:5px;font-style:normal;font-size:9px;letter-spacing:1px;color:#8a6b3a}
+.pobeda__best{position:absolute;left:20%;right:20%;top:88%;height:11%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;letter-spacing:.5px;color:#6e5128;white-space:nowrap;overflow:hidden}
+.pobeda__sered{position:relative;margin:-1px 0;padding:0 23%;min-height:12px;background:url(g/pob_seredina.png) no-repeat 0 0;background-size:100% 100%}
+.pobeda__nagr div{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11.5px;line-height:1.25;color:#3f2d13;text-align:left}
+.pobeda__nagr div+div{border-top:1px solid rgba(146,117,70,.3)}
+.pobeda__nagr img{width:20px;height:20px;flex:0 0 auto}
 .pobeda__nagr b{flex:1 1 auto;min-width:0;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pobeda__nagr em{flex:0 0 auto;font-style:normal;font-weight:bold;color:#2f2008}
-.pobeda__knop{display:flex;justify-content:center;gap:24px;margin-top:2px}
-.pobeda__knop a{display:block;width:66px;text-decoration:none;color:#6e5128;font-size:10px;line-height:1.3}
-.pobeda__knop u{display:block;width:58px;height:58px;margin:0 auto 3px;text-decoration:none;background-repeat:no-repeat;background-position:center;background-size:100% 100%}
-.pobeda__knop .idti u{background-image:url(g/pob_knopka_zel.png)}
-.pobeda__knop .dom u{background-image:url(g/pob_knopka_sin.png)}
-.pobeda__knop a:active u{transform:scale(.92)}
+.pobeda__pusto{padding:5px 0;font-size:11px;color:#7a5f36;text-align:center}
+.pobeda__niz{position:relative;width:100%;padding-top:33.18%;background:url(g/pob_niz.png) no-repeat 0 0;background-size:100% 100%}
+.pobeda__knopka{position:absolute;top:34.7%;width:18.1%;padding-top:18.1%;border-radius:50%;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pobeda__knopka.eshe{left:31.2%}.pobeda__knopka.gorod{left:50.1%}
+.pobeda__knopka:active{transform:scale(.93)}
+.pobeda__podpis{position:absolute;top:89.5%;width:25%;text-align:center;font-size:9px;letter-spacing:.5px;color:#e6d3a6;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.pobeda__podpis.eshe{left:27.8%}.pobeda__podpis.gorod{left:46.7%}
+@media (max-width:360px){
+.pobeda__lenta span{font-size:17px}.pobeda__opyt b{font-size:19px}
+.pobeda__best{font-size:10px}.pobeda__nagr div{font-size:10.5px;padding:2px 0}
+.pobeda__nagr img{width:18px;height:18px}.pobeda__podpis{font-size:8px}
+}
 </style></head><body>
-<div class="pobeda" style="position:static;background:none;padding:18px 10px">
+<h1>Карточка победы - рисунок прислан игроком, стёрт только текст внутри</h1>
+<div class="pobeda" style="position:static;background:none;padding:14px 0">
 <div class="pobeda__k">
-<img class="pobeda__verh" src="g/pob_korona.png" alt=""/>
-<div class="pobeda__lenta"><span>ПОБЕДА</span><b>Turek Orc Archer</b></div>
-<div class="pobeda__telo">
-<div class="pobeda__glav"><img src="g/pob_zvezda.png" alt=""/>3 500</div>
-<div class="pobeda__chego">ОПЫТА</div>
-<div class="pobeda__best">ВСЕГО ПОБЕД: 20 548</div>
+<div class="pobeda__verh">
+<div class="pobeda__lenta"><span>ПОБЕДА</span><b>Ворон-падальщик</b></div>
+<div class="pobeda__opyt"><b>3 500</b><i>ОПЫТА</i></div>
+<div class="pobeda__best">ВСЕГО ПОБЕД: 1 204</div>
+</div><div class="pobeda__sered">
 <div class="pobeda__nagr">
-<div><img src="g/pob_moneta.png" alt=""/><b>Адена</b><em>&times;12 400</em></div>
-<div><img src="g/pob_kamen.png" alt=""/><b>Очки умений</b><em>&times;350</em></div>
+<div><img src="g/pob_moneta.png" alt=""/><b>Адена</b><em>&times;12 480</em></div>
+<div><img src="g/pob_kamen.png" alt=""/><b>Очки умений</b><em>&times;34</em></div>
 <div><img src="g/pob_slitok.png" alt=""/><b>Золото</b><em>&times;2</em></div>
-<div><img src="g/pob_klever.png" alt=""/><b>Монета удачи</b><em>&times;3</em></div>
-<div><img src="g/pob_meshok.png" alt=""/><b>Adena</b><em>&times;3</em></div>
-<div><img src="g/pob_meshok.png" alt=""/><b>Схема: Dark Screamer</b><em>&times;1</em></div>
-<div><img src="g/pob_meshok.png" alt=""/><b>Споил: Varnish 2 шт.</b></div>
-<div><img src="g/pob_zvezda.png" alt=""/><b>Волчонок</b><em>+117</em></div>
+<div><img src="g/pob_klever.png" alt=""/><b>Монета удачи</b><em>&times;1</em></div>
+<div><img src="g/pob_meshok.png" alt=""/><b>Клинок орка</b><em>&times;1</em></div>
+<div><img src="g/pob_zvezda.png" alt=""/><b>Волчонок</b><em>+120</em></div>
 </div>
-<div class="pobeda__knop">
-<a class="idti" href="#"><u></u>В окрестности</a>
-<a class="dom" href="#"><u></u>В город</a>
+</div><div class="pobeda__niz">
+<a class="pobeda__knopka eshe" href="#" title="Ещё бой"></a>
+<a class="pobeda__knopka gorod" href="#" title="В город"></a>
+<span class="pobeda__podpis eshe">ещё бой</span>
+<span class="pobeda__podpis gorod">в город</span>
+</div></div></div>
+<h1>Мало добычи - карточка сама становится ниже</h1>
+<div class="pobeda" style="position:static;background:none;padding:14px 0">
+<div class="pobeda__k">
+<div class="pobeda__verh">
+<div class="pobeda__lenta"><span>ПОБЕДА</span><b>Серый волк</b></div>
+<div class="pobeda__opyt"><b>128</b><i>ОПЫТА</i></div>
+<div class="pobeda__best">ВСЕГО ПОБЕД: 17</div>
+</div><div class="pobeda__sered">
+<div class="pobeda__nagr">
+<div><img src="g/pob_moneta.png" alt=""/><b>Адена</b><em>&times;640</em></div>
 </div>
-</div>
-<img class="pobeda__vetka l" src="g/pob_vetka_l.png" alt=""/>
-<img class="pobeda__vetka p" src="g/pob_vetka_p.png" alt=""/>
-</div></div>
+</div><div class="pobeda__niz">
+<a class="pobeda__knopka eshe" href="#" title="Ещё бой"></a>
+<a class="pobeda__knopka gorod" href="#" title="В город"></a>
+<span class="pobeda__podpis eshe">ещё бой</span>
+<span class="pobeda__podpis gorod">в город</span>
+</div></div></div>
+<h1>Пусто - так и написано словами</h1>
+<div class="pobeda" style="position:static;background:none;padding:14px 0">
+<div class="pobeda__k">
+<div class="pobeda__verh">
+<div class="pobeda__lenta"><span>ПОБЕДА</span><b>Крыса-падальщица</b></div>
+<div class="pobeda__opyt"><b>12</b><i>ОПЫТА</i></div>
+<div class="pobeda__best">ВСЕГО ПОБЕД: 3</div>
+</div><div class="pobeda__sered">
+<div class="pobeda__pusto">Добычи не нашлось</div>
+</div><div class="pobeda__niz">
+<a class="pobeda__knopka eshe" href="#" title="Ещё бой"></a>
+<a class="pobeda__knopka gorod" href="#" title="В город"></a>
+<span class="pobeda__podpis eshe">ещё бой</span>
+<span class="pobeda__podpis gorod">в город</span>
+</div></div></div>
 </body></html>

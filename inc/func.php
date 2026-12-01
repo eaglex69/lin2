@@ -859,4 +859,60 @@ function plitka($href, $imya, $art = '', $dop = '', $chislo = '', $znak = false)
 	echo '<b>' . htmlspecialchars($imya) . '</b><u></u></a>';
 }
 
+/* Верхняя лента игры: слева кнопка "назад", справа почта.
+
+   Раньше эта лента была написана прямо внутри gorod.php, поэтому
+   кнопки возврата и почты были только на главной, а на остальных
+   страницах углы пустовали. Теперь лента рисуется из одного места и
+   её зовёт inc/zag.php - значит, она есть на каждой странице игры.
+
+   Ширину лента не задаёт: она стоит обычным блоком внутри игровой
+   колонки, а та уже ограничена 540 точками и стоит посередине.
+   Поэтому кнопки всегда в углах именно игры, а не браузера. */
+function shapka_verh($udata, $newmail = null)
+{
+	if (empty($udata['usr'])) { return; }
+
+	$usr = mysql_real_escape_string($udata['usr']);
+
+	/* Непрочитанные письма: если страница их уже посчитала - берём
+	   готовое число, иначе считаем сами одним запросом. */
+	if ($newmail === null) {
+		$otv = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '" . $usr . "' AND `read` = '1'");
+		$newmail = $otv ? intval(mysql_result($otv, 0)) : 0;
+	}
+	$newmail = intval($newmail);
+
+	/* Куда ведёт "назад". На главной - в город или в контору, как было;
+	   на остальных страницах - на шаг назад по истории, а если истории
+	   нет (зашли по прямой ссылке), то в город. */
+	$fail    = basename($_SERVER['SCRIPT_NAME']);
+	$glavnaya = ($fail === 'gorod.php');
+	$razdel  = isset($_GET['pl']) ? $_GET['pl'] : '';
+	if ($glavnaya) {
+		$nazad = ($razdel !== '') ? 'gorod.php?' : 'office.php?';
+		$klik  = '';
+	} else {
+		$nazad = 'gorod.php?';
+		$klik  = ' onclick="if(history.length>1){history.back();return false}return true"';
+	}
+
+	$nick  = htmlspecialchars($udata['usr']);
+	$gorod = htmlspecialchars(isset($udata['city']) ? $udata['city'] : '');
+
+	echo '<div class="shapka">';
+	echo '<a class="shapka__nazad" href="' . $nazad . '"' . $klik . ' title="Назад"><i></i></a>';
+	echo '<div class="shapka__kto"><b>' . $nick . '</b><span>' . $gorod . '</span></div>';
+	echo '<div class="shapka__medal" title="Уровень"><b>' . intval($udata['lvl']) . '</b></div>';
+	echo '<div class="shapka__dengi">';
+	echo '<span title="Адена"><img src="/theme/g/top_moneta.png" alt=""/>'
+	   . number_format(isset($udata['money']) ? $udata['money'] : 0, 0, ',', ' ') . '</span>';
+	echo '<span class="gold" title="Голд"><img src="/theme/g/top_kristall.png" alt=""/>'
+	   . number_format(isset($udata['gold']) ? $udata['gold'] : 0, 0, ',', ' ') . '</span>';
+	echo '</div>';
+	echo '<a class="shapka__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
+	   . ($newmail > 0 ? '<em>' . $newmail . '</em>' : '') . '</a>';
+	echo '</div>';
+}
+
 ?>
