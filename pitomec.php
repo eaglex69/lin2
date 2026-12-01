@@ -250,6 +250,9 @@ echo"Восстановить:<br/>
 <input class='input' type=\"text\" size=\"10\" name=\"kol\" maxlength=\"10\"/><br/>";
 echo '<input class="button" type="submit" value="Лечить" /></form>';
 }else{
+/* Нечисловое значение в PHP 8 роняет страницу на умножении, дробное -
+   округляется в БД и лечит дешевле, чем стоит. Приводим к целому. */
+$_POST['kol']=intval($_POST['kol']);
 if($_POST['kol']<=0){
 $_POST['kol']=1;
 }
@@ -299,6 +302,7 @@ echo"Количество часов:(<small>мин. 1, макс. 12</small>)<br
 <input class='input' type=\"text\" size=\"2\" name=\"kol\" maxlength=\"2\"/><br/>";
 echo '<input class="button" type="submit" value="Кормить" /></form>';
 }else{
+$_POST['kol']=intval($_POST['kol']);
 if($_POST['kol']<=0 or $_POST['kol']>12){
 echo"Неправильное число!";
 include($path.'inc/down.php');exit;

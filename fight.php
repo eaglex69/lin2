@@ -82,7 +82,14 @@ $time=time();
 if($mob['hp']<=0){
 
 $nwins=$udata['wins']+1;
-$nexp=$udata['exp']+$mob['exp']+$mob['lvl'];
+
+/* За моба начисляется exp*уровень бойца, а страже платили плоскую сумму:
+   на 83 уровне это 8 % от обычного фарма при большем запасе здоровья, и
+   в замок просто не ходили. Считаем по той же формуле, что и за моба. */
+if($udata['lvl']<=0){$udata['lvl']=1;}
+$gexp=round($mob['exp']*$udata['lvl']);
+$gmoney=round($mob['money']*(1+$udata['lvl']/12));
+$nexp=$udata['exp']+$gexp;
 //питы
 if($pit['status']=='on'){
 if($pit['hp']<=0){
@@ -96,14 +103,14 @@ mysql_query("UPDATE pit SET exp='$pexp' WHERE `usr` = '$log'");
 
 $sm=rand(1,$mob['sm']);
 if($sm==1){
-$nmoney=$udata['money']+$mob['money'];
+$nmoney=$udata['money']+$gmoney;
 }
 
 mysql_query("UPDATE `guards` SET `hp` = '0',`status`='off',`oponent`='$time' WHERE `id` = '$m[mob]'");
 zad_plus_mnogo($log, array(                                            /* задания: стражники */
 	'guard' => 1,
-	'opyt'  => $mob['exp'] + $mob['lvl'],
-	'dengi' => empty($nmoney) ? 0 : $mob['money'],
+	'opyt'  => $gexp,
+	'dengi' => empty($nmoney) ? 0 : $gmoney,
 ));
 if(!empty($nmoney)){
 mysql_query("UPDATE users SET wins = '$nwins',exp='$nexp',money='$nmoney' WHERE usr = '$log'");//пишем данные в плэера
@@ -118,9 +125,9 @@ echo"Вы победили в бою с $mob[name]!<br/>";
 if(!empty($drop['name'])){
 echo"Выпало: $drop[name]<br/>";
 }
-echo"+$mob[exp] опыта<br/>";
+echo"+$gexp опыта<br/>";
 if(!empty($nmoney)){
-echo"+$mob[money] монет<br/>";
+echo"+$gmoney монет<br/>";
 }
 if(!empty($pexp)){
 echo"+$pexp опыта получил $pit[name]<br/>";
@@ -282,7 +289,12 @@ $uron="".number_format($uron, 0, ',', "")."";
 if ($udata['klas']=="wizard") {$mobdef = $mob['mdef'];} // защита маг
 if ($udata['klas']=="fighert") {$mobdef = $mob['pdef'];} // защита физ
 
-$uron=$uron-$mobdef;
+/* Защита моба вычиталась целиком, и если она была больше атаки, удар
+   проходил ровно на 0 - такого моба нельзя было убить в принципе
+   (у 93 % мобов 81-85 уровня защита выше любого оружия в лавке).
+   Ставим тот же порог в четверть урона, что уже стоит на ударе моба
+   по игроку. */
+$uron=max(round($uron*0.25), $uron-$mobdef);
 
 if($uron<=0){$uron=round(0,1);}
 // разброс урона ±15% и анти-ваншот: один удар не может снять больше 34% HP моба
@@ -317,10 +329,18 @@ if ($udata['klas']=="fighert") {$uron = $udata['patt'];} // если воин, �
 if ($udata['klas']=="wizard") {$mobdef = $mob['mdef'];} // защита маг
 if ($udata['klas']=="fighert") {$mobdef = $mob['pdef'];} // защита физ
 
-if($uron >= $mobdef) {
+/* Раньше удар не проходил вовсе, когда защита моба была выше атаки.
+   По мобам 81-85 уровня это означало вечный бой в ноль. Теперь
+   промах - случайность (10 %), а не глухая стена. */
+if(rand(1,100) > 10) {
 
 $uron=round($uron*$bonus);
-$uron=$uron-$mobdef;
+/* Защита моба вычиталась целиком, и если она была больше атаки, удар
+   проходил ровно на 0 - такого моба нельзя было убить в принципе
+   (у 93 % мобов 81-85 уровня защита выше любого оружия в лавке).
+   Ставим тот же порог в четверть урона, что уже стоит на ударе моба
+   по игроку. */
+$uron=max(round($uron*0.25), $uron-$mobdef);
 
 if($uron<=0){$uron=round(0,1);}
 // разброс урона ±15% и анти-ваншот: один удар не может снять больше 34% HP моба

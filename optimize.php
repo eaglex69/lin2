@@ -327,8 +327,19 @@ if (isset($tables['mobs'])) {
     $pravki = array(
         'уровень выше 85'      => "UPDATE `mobs` SET `lvl` = 85 WHERE `lvl` > 85",
         'атака'                => "UPDATE `mobs` SET `patt` = GREATEST(1,`lvl`)*15 WHERE `patt` > GREATEST(1,`lvl`)*15",
-        'защита'               => "UPDATE `mobs` SET `pdef` = GREATEST(1,`lvl`)*15 WHERE `pdef` > GREATEST(1,`lvl`)*15",
-        'запас здоровья'       => "UPDATE `mobs` SET `hpall` = GREATEST(1,`lvl`)*6000 WHERE `hpall` > GREATEST(1,`lvl`)*6000",
+        /* Защиту считаем от того, что игрок реально может собрать: лучшее
+           оружие в лавке даёт 614 атаки, а рамка 15 за уровень разрешала
+           мобу 1275 - удар уходил ровно в ноль, и моб был бессмертен.
+           4 за уровень совпадает с авторской медианой полосы 76-80. */
+        'защита'               => "UPDATE `mobs` SET `pdef` = GREATEST(1,`lvl`)*4 WHERE `pdef` > GREATEST(1,`lvl`)*4",
+        /* Магические атака и защита раньше не ограничивались вообще: у мобов
+           81-85 уровня mdef доходил до 30 000 при лучшем посохе на 286. */
+        'магическая атака'     => "UPDATE `mobs` SET `matt` = GREATEST(1,`lvl`)*15 WHERE `matt` > GREATEST(1,`lvl`)*15",
+        'магическая защита'    => "UPDATE `mobs` SET `mdef` = GREATEST(1,`lvl`)*4 WHERE `mdef` > GREATEST(1,`lvl`)*4",
+        /* Потолок 6000 за уровень ничем не подкреплён: вся верхняя полоса
+           стояла ровно на нём (510 000 здоровья), это 3 300 ударов на одного
+           моба. Новая рамка снята с самой же авторской кривой медиан. */
+        'запас здоровья'       => "UPDATE `mobs` SET `hpall` = FLOOR(3*POW(GREATEST(1,`lvl`),1.875)) WHERE `hpall` > FLOOR(3*POW(GREATEST(1,`lvl`),1.875))",
         'текущее здоровье'     => "UPDATE `mobs` SET `hp` = `hpall` WHERE `hp` > `hpall`",
         'опыт'                 => "UPDATE `mobs` SET `exp` = GREATEST(FLOOR(40*POW(GREATEST(1,`lvl`),1.5)), FLOOR(`hpall`/3))
                                    WHERE `exp` > GREATEST(FLOOR(40*POW(GREATEST(1,`lvl`),1.5)), FLOOR(`hpall`/3))",
@@ -343,6 +354,54 @@ if (isset($tables['mobs'])) {
             echo '<tr><td class="err">mobs</td><td class="err">'.htmlspecialchars($chto).' — '.htmlspecialchars(mysql_error()).'</td></tr>';
         }
     }
+}
+
+/* 2a. Именованные монстры с нулевым уровнем. Такой моб давал опыт как
+       первоуровневый, хотя здоровья у него было на тридцатый. Уровень
+       восстанавливаем по запасу здоровья. */
+if (isset($tables['mobs'])) {
+    $zapros = "UPDATE `mobs` SET `lvl` = GREATEST(1, LEAST(85, FLOOR(POW(`hpall`/12, 0.6667))))
+               WHERE `lvl` <= 0 AND `hpall` > 0 AND `name` <> ''";
+    if (mysql_query($zapros)) {
+        echo '<tr><td class="ok">mobs</td><td class="ok">нулевой уровень — поправлено строк: '.intval(mysql_affected_rows()).'</td></tr>';
+    } else {
+        echo '<tr><td class="err">mobs</td><td class="err">нулевой уровень — '.htmlspecialchars(mysql_error()).'</td></tr>';
+    }
+}
+
+/* 2b. Замковая стража. Раньше fight.php платил за неё плоскую сумму, и
+       она не зависела от уровня бойца. Теперь награда считается так же,
+       как за моба (exp*уровень), поэтому сами значения в таблице надо
+       опустить до нормального уровня - иначе за стража давали бы по
+       17 миллионов опыта. */
+if (isset($tables['guards'])) {
+    $pravki = array(
+        'опыт'   => "UPDATE `guards` SET `exp` = 50000 WHERE `exp` > 50000",
+        'деньги' => "UPDATE `guards` SET `money` = 4500 WHERE `money` > 4500",
+    );
+    foreach ($pravki as $chto => $zapros) {
+        if (mysql_query($zapros)) {
+            echo '<tr><td class="ok">guards</td><td class="ok">'.htmlspecialchars($chto).' — поправлено строк: '.intval(mysql_affected_rows()).'</td></tr>';
+        } else {
+            echo '<tr><td class="err">guards</td><td class="err">'.htmlspecialchars($chto).' — '.htmlspecialchars(mysql_error()).'</td></tr>';
+        }
+    }
+}
+
+/* 2c. Вещи лавки без цены. Две S-вещи (Arcana Mace, Necklace of Valakas)
+       лежали с нулевой ценой и нулевыми характеристиками - их забирали
+       даром. Проставляем цену и статы по соседям своего грейда. */
+if (isset($tables['shop'])) {
+    $pravki = array(
+        "UPDATE `shop` SET `cena` = 48800000, `patt` = 245, `matt` = 162, `tip2` = 'ydar', `soul` = 1, `spirit` = 1
+         WHERE `name` = 'Arcana Mace' AND `cena` <= 0",
+        "UPDATE `shop` SET `cena` = 11840000, `mdef` = 120 WHERE `name` = 'Necklace of Valakas' AND `cena` <= 0",
+    );
+    $vsego = 0;
+    foreach ($pravki as $zapros) {
+        if (mysql_query($zapros)) { $vsego += mysql_affected_rows(); }
+    }
+    echo '<tr><td class="ok">shop</td><td class="ok">бесплатные S-вещи — поправлено строк: '.intval($vsego).'</td></tr>';
 }
 
 /* 3. Подарочные шлемы за ресет. Сначала снимаем лишнее с тех, кто их

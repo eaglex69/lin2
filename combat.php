@@ -64,10 +64,28 @@ if(empty($pk['ltime'])){$pk['ltime']=0;}
 if(($he['hp']<=0 or ($pk['ltime']+300)<$time or $my['pk']=='win') or (empty($pk['usr']) and $udata['hp']>0)){
 
 $nwins=$udata['arenawins']+1;
-$exp=round($he['hpall']/4);
-$nexp=round($udata['exp']+$exp);
 if($udata['lvl']==0){$udata['lvl']=1;}
-$money=round(($he['lvl']*$udata['lvl'])/2);
+
+/* Два персонажа одного аккаунта могли бесконечно сдавать друг другу бои:
+   начислялись и опыт, и адена, и ежедневное задание. Теперь такая победа
+   идёт только в счётчик побед - как в okar.php. */
+$svoj = (intval($he['account'])>0 and intval($he['account'])==intval($udata['account']));
+$razryv = abs(intval($he['lvl'])-intval($udata['lvl']));
+$chestno = (!$svoj and $razryv<=10);
+
+/* Платили hpall/4 - около 900 опыта за бой с восьмидесятником, то есть
+   меньше одного моба. Считаем от уровня побеждённого, но с потолком:
+   арена не должна обгонять честный фарм. */
+if($chestno){
+$exp=round($he['hpall']*$he['lvl']/4);
+$potolok=round(40*pow(max(1,$udata['lvl']),1.5)*$udata['lvl']);
+if($exp>$potolok){$exp=$potolok;}
+$money=round($he['lvl']*$udata['lvl']*5);
+}else{
+$exp=0;
+$money=0;
+}
+$nexp=round($udata['exp']+$exp);
 $nmoney=round($udata['money']+$money);
 
 if($he['hp']<=0 or ($pk['ltime']+300)<$time){
@@ -75,7 +93,9 @@ if($he['hp']<=0 or ($pk['ltime']+300)<$time){
 }
 
 mysql_query("UPDATE users SET arenawins = '$nwins',exp='$nexp',money='$nmoney' WHERE usr = '$log'");//пишем данные в плэера
+if($chestno){
 zad_plus_mnogo($log, array('arena' => 1, 'opyt' => $exp, 'dengi' => $money)); /* задания */
+}
 mysql_query("DELETE FROM `arena` WHERE usr='$log'");//чистим логи
 mysql_query("DELETE FROM `log` WHERE usr='$log' and place='combat'");//чистим логи боя
 
@@ -84,9 +104,13 @@ $mm = mysql_fetch_array($reqm);
 if(empty($mm['page'])){$mm['page']=7;}
 
 echo"Вы победили в бою с $he[usr]!<br/>";
+if($chestno){
 echo"+$exp опыта<br/>";
 if($money>0){
 echo"+$money монет<br/>";}
+}else{
+echo"За эту победу награда не полагается.<br/>";
+}
 
 echo"<a href=\"arena.php?\">Продолжить</a>";
 
