@@ -22,6 +22,7 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/shems.php');
 include($path.'inc/boi_vid.php');
 /* Шапку подключаем всегда: в ней живут регенерация и прочие побочные
    действия, которые при обычном переходе тоже выполняются. В режиме
@@ -387,6 +388,16 @@ mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` 
 }
 }
 }
+
+/* Схема - редкий чертёж вещи. Падает отдельно от обычной добычи,
+   примерно раз на тридцать убитых, и приходит скрытой: что за вещь,
+   видно только после опознания в мастерской. Переменную $shems ниже
+   читает карточка победы - она ждала её с самого начала. */
+if (rand(1,100) <= 3) {
+	$imya_shemy = shems_dat($log, $mob['lvl']);
+	if ($imya_shemy !== false) { $shems = array('name' => $imya_shemy, 'unknow' => '1'); }
+}
+
 if ($mob['sm']==0){$mob['sm']=100;} // сделано так, потому, что создано половина мобов с рандом 0. Потом переписан бал рандом, мобов лень переписывать хД (iNoY.GM)
 $smshans=rand(1,100);
 if($smshans<=$mob['sm']){

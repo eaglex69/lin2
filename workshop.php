@@ -9,6 +9,7 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/shems.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
@@ -135,7 +136,11 @@ echo "<p><font color=#999900> Рецепт записан в книгу. Кач�
 //---------------------------------------------------------------------
 
 
+shems_shema();
+$cshem = mysql_result(mysql_query("SELECT COUNT(*) FROM `shems` WHERE `usr`='$log'"), 0);
+
 echo "<p><font color=grey> &#160 Книга крафта</font></p><hr/>";
+echo "<div class=inoy><a href=\"workshop.php?mod=shems\">Схемы <font color=#ffffcc>[$cshem]</font></a></div>";
 
 /* Коротко про надбавку, чтобы было понятно, зачем нужна профессия. */
 $shans_bez = kraft_shans(0, 1);
@@ -339,6 +344,218 @@ echo "<font color=grey>Потрачено: " . htmlspecialchars($imya_res) . " x
 echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';}
 
 
+
+break;
+
+//------------------список схем-----------------
+
+case 'shems';
+
+shems_shema();
+echo "<p><font color=grey> &#160 Схемы</font></p><hr/>";
+echo "<p><font color=grey>Схема - чертёж готовой вещи. Падает редко и приходит скрытой: "
+   . "что получится, видно после опознания. На создание нужны два ресурса и плата аденой.</font></p><hr/>";
+
+$req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' ORDER BY `nlvl`");
+$avto = mysql_num_rows($req);
+if ($avto > 0) {
+While($sh = mysql_fetch_array($req))
+{
+	$imya = ($sh['unknow'] == '1') ? htmlspecialchars(stripslashes($sh['name'])) : 'Скрыт';
+	$u = explode('*', $imya);
+	$kart = ($sh['unknow'] == '1') ? "<img src=\"shmot/$u[0].png\" height=30 width=30/> " : '';
+	$skolko = (intval($sh['kol']) > 1) ? " <font color=#ffffcc>[$sh[kol] шт.]</font>" : '';
+	if ($sh['unknow'] == '1' and $sh['nlvl'] > $udata['lvl']) {
+		echo "<div class=dot><a href=\"?mod=shema&amp;go=$sh[id]\">$kart$imya <font color=grey>[с $sh[nlvl] ур.]</font></a></div> ";
+	} else {
+		echo "<div class=inoy><a href=\"?mod=shema&amp;go=$sh[id]\">$kart$imya$skolko</a></div> ";
+	}
+}
+} else { echo "<p><font color=orange> &#160 Схем нет </font></p><hr/>"; }
+echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';
+
+break;
+
+//------------------карточка схемы-----------------
+
+case 'shema';
+
+shems_shema();
+$req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+$sh  = mysql_fetch_array($req);
+if (empty($sh['id'])) {
+	echo'<font color=red><p> Такой схемы нет. </p></font>';
+	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+	include($path.'inc/down.php');exit;
+}
+
+/* выкинуть схему */
+if (isset($_GET['act']) and $_GET['act'] == 'brosit') {
+	if (intval($sh['kol']) > 1) {
+		$nk = intval($sh['kol']) - 1;
+		mysql_query("UPDATE `shems` SET `kol`='$nk' WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+	} else {
+		mysql_query("DELETE FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+	}
+	echo '<p><font color=#999900> Схема выброшена. </font></p><hr/>';
+	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+	include($path.'inc/down.php');exit;
+}
+
+/* опознание: до него видно только "Скрыт" */
+if (isset($_GET['act']) and $_GET['act'] == 'open' and $sh['unknow'] != '1') {
+	$cena = shems_cena_opoznaniya($sh['scena']);
+	if ($udata['money'] < $cena) {
+		echo '<font color=red><p> Не хватает адены на опознание. Нужно ' . hud_chislo($cena) . '. </p></font>';
+	} else {
+		$ost = $udata['money'] - $cena;
+		mysql_query("UPDATE `users` SET `money`='$ost' WHERE `usr`='$log' LIMIT 1");
+		mysql_query("UPDATE `shems` SET `unknow`='1' WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+		$udata['money'] = $ost;
+		$sh['unknow'] = '1';
+		echo '<p><font color=#999900> Схема опознана. Потрачено ' . hud_chislo($cena) . ' адены. </font></p><hr/>';
+	}
+}
+
+if ($sh['unknow'] != '1') {
+	$cena = shems_cena_opoznaniya($sh['scena']);
+	echo '<b>Схема: Скрыт</b><br/>Количество: ' . intval($sh['kol']) . '<hr/>';
+	echo '<p><font color=grey>Что это за вещь, станет видно после опознания.</font></p>';
+	echo "<div class=inoy><a href=\"?mod=shema&amp;go=$go&amp;act=open\">Опознать за " . hud_chislo($cena) . " адены</a></div>";
+	echo "<div class=inoy><a href=\"?mod=shema&amp;go=$go&amp;act=brosit\"><font color=red>Выкинуть</font></a></div>";
+	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+	include($path.'inc/down.php');exit;
+}
+
+$imya = htmlspecialchars(stripslashes($sh['name']));
+$u = explode('*', $imya);
+echo "<img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$imya</b><br/>";
+echo 'Количество схем: ' . intval($sh['kol']) . '<br/>';
+if ($sh['tip'] == 'weapon') {
+	echo "Физ. атака: $sh[patt]<br/>Маг. атака: $sh[matt]<br/>";
+} else {
+	echo "Физ. защ.: $sh[pdef]<br/>Маг. защ.: $sh[mdef]<br/>";
+}
+echo '<hr/><b><u>Нужно</u></b><br/>';
+
+$spisok = shems_razbor($sh['nead_res']);
+$hvatit = true;
+foreach ($spisok as $r) {
+	$nado = kraft_rashod($r['kol'], $rang);
+	$est  = kraft_est_resa($log, $r['lat']);
+	if ($est < $nado) { $hvatit = false; }
+	$cvet = ($est >= $nado) ? '#057F46' : 'red';
+	echo htmlspecialchars(kraft_imya_resa($r['lat'])) . " x $nado <font color=$cvet>(у вас $est)</font><br/>";
+}
+$plata = intval($sh['scena']);
+$cvetd = ($udata['money'] >= $plata) ? '#057F46' : 'red';
+echo 'Плата за работу: ' . hud_chislo($plata) . " адены <font color=$cvetd>(у вас " . hud_chislo($udata['money']) . ")</font><br/>";
+echo "Уровень: $sh[nlvl]<br/>";
+$shans = shems_shans($rang, kraft_rang_recepta($sh['nlvl']));
+echo "Шанс удачи: <b>$shans%</b>";
+if ($rang <= 0) { echo " <font color=grey>(с ремеслом больше)</font>"; }
+echo "<br/><font color=grey>При неудаче возвращается половина ресурсов, плата не возвращается.</font><br/>";
+
+if ($udata['lvl'] >= $sh['nlvl']) {
+	echo "<div class=inoy><a href=\"?mod=shema_yes&amp;go=$go\"> Создать </a></div> ";
+} else {
+	echo "<p><font color=red>Нужен $sh[nlvl] уровень.</font></p>";
+}
+echo "<div class=inoy><a href=\"?mod=shema&amp;go=$go&amp;act=brosit\"><font color=red>Выкинуть</font></a></div>";
+echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+
+break;
+
+//------------------создание по схеме-----------------
+
+case 'shema_yes';
+
+shems_shema();
+$req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+$sh  = mysql_fetch_array($req);
+if (empty($sh['id']) or $sh['unknow'] != '1') {
+	echo'<font color=red><p> Схема недоступна. </p></font>';
+	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+	include($path.'inc/down.php');exit;
+}
+if ($udata['lvl'] < $sh['nlvl']) {
+	echo'<font color=red><p> Маленький уровень! </p></font>';
+	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+	include($path.'inc/down.php');exit;
+}
+
+$plata = intval($sh['scena']);
+if ($udata['money'] < $plata) {
+	echo '<font color=red><p> Не хватает адены: нужно ' . hud_chislo($plata) . '. </p></font>';
+	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+	include($path.'inc/down.php');exit;
+}
+
+/* сперва смотрим, хватает ли всех ресурсов, и только потом списываем */
+$spisok = shems_razbor($sh['nead_res']);
+$nado   = array();
+foreach ($spisok as $r) {
+	$n = kraft_rashod($r['kol'], $rang);
+	if (kraft_est_resa($log, $r['lat']) < $n) {
+		echo '<font color=red><p> Недостаточно ресурсов: <b>' . htmlspecialchars(kraft_imya_resa($r['lat'])) . ' x ' . $n . '</b>.</p></font>';
+		echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
+		include($path.'inc/down.php');exit;
+	}
+	$nado[] = array('lat' => $r['lat'], 'kol' => $n);
+}
+
+$shans  = shems_shans($rang, kraft_rang_recepta($sh['nlvl']));
+$udacha = (rand(1,100) <= $shans);
+
+/* плата за работу уходит в любом случае, ресурсы при неудаче
+   возвращаются наполовину */
+$ost = $udata['money'] - $plata;
+mysql_query("UPDATE `users` SET `money`='$ost' WHERE `usr`='$log' LIMIT 1");
+
+$ushlo = array();
+foreach ($nado as $r) {
+	$spisat = $udacha ? $r['kol'] : (int)ceil($r['kol'] / 2);
+	$lat = mysql_real_escape_string($r['lat']);
+	$re  = mysql_fetch_array(mysql_query("SELECT `kol` FROM `res` WHERE `usr`='$log' and `lat_name`='$lat' LIMIT 1"));
+	if ((intval($re['kol']) - $spisat) <= 0) {
+		mysql_query("DELETE FROM `res` WHERE `usr`='$log' and `lat_name`='$lat' LIMIT 1");
+	} else {
+		$novo = intval($re['kol']) - $spisat;
+		mysql_query("UPDATE `res` SET `kol`='$novo' WHERE `usr`='$log' and `lat_name`='$lat' LIMIT 1");
+	}
+	$ushlo[] = htmlspecialchars(kraft_imya_resa($r['lat'])) . ' x ' . $spisat;
+}
+
+if ($udacha) {
+	mysql_query("INSERT INTO
+        `item` SET
+        `usr` = '$log',
+        `tip` = '$sh[tip]',
+        `ruka` = '$sh[ruka]',
+        `name` = '$sh[name]',
+        `cena` = '" . round($sh['cena'] / 2) . "',
+        `patt` = '" . intval($sh['patt']) . "',
+        `matt` = '" . intval($sh['matt']) . "',
+        `pdef` = '" . intval($sh['pdef']) . "',
+        `mdef` = '" . intval($sh['mdef']) . "',
+        `time` = '" . intval($sh['time']) . "',
+        `soul` = '" . intval($sh['soul']) . "',
+        `spirit` = '" . intval($sh['spirit']) . "',
+        `nlvl` = '" . intval($sh['nlvl']) . "',
+        `image` = 'not'");
+	/* схема расходуется */
+	if (intval($sh['kol']) > 1) {
+		$nk = intval($sh['kol']) - 1;
+		mysql_query("UPDATE `shems` SET `kol`='$nk' WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+	} else {
+		mysql_query("DELETE FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
+	}
+	echo "<font color=#996666><p>Вещь <b>" . htmlspecialchars(stripslashes($sh['name'])) . "</b> создана и помещена в инвентарь!</p></font>";
+} else {
+	echo '<font color=red><p>Работа не удалась, вещь сломана. Схема осталась.</p></font>';
+}
+echo '<font color=grey>Ушло ресурсов: ' . implode(', ', $ushlo) . '. Плата: ' . hud_chislo($plata) . ' адены.</font><br/>';
+echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
 
 break;
 

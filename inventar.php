@@ -9,6 +9,7 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/shems.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
@@ -92,6 +93,9 @@ $rkolco = mysql_result(mysql_query("SELECT COUNT(*) FROM item WHERE usr='$log' a
 $pits = mysql_result(mysql_query("SELECT COUNT(*) FROM pit_item WHERE usr='$log' and `image`='not'"),0);
 
 $shems = mysql_result(mysql_query("SELECT COUNT(*) FROM res WHERE usr='$log' and tip='rec'"),0);
+/* Схемы лежат в своей таблице - её заводит inc/shems.php. */
+shems_shema();
+$shemy = mysql_result(mysql_query("SELECT COUNT(*) FROM `shems` WHERE `usr`='$log'"),0);
 
 $res = mysql_result(mysql_query("SELECT COUNT(*) FROM res WHERE usr='$log'"),0);
 $souls = mysql_result(mysql_query("SELECT COUNT(*) FROM soulshots WHERE usr='$log'"),0);
@@ -139,6 +143,7 @@ echo "<hr>";
 echo"<img src=\"shmot/inventar/13.png\" alt='оружие'/><a href=\"inventar.php?mod=soulshots\">Soulshots</a> <font color=#ffffcc>($souls)</font><br/>";
 echo"<img src=\"shmot/inventar/16.png\" alt='оружие'/><a href=\"inventar.php?mod=res\">Ресурсы</a> <font color=#ffffcc>($res)</font><br/>";
 echo"<img src=\"shmot/inventar/12.png\" alt='оружие'/><a href=\"inventar.php?mod=shems\">Рецепты</a> <font color=#ffffcc>($shems)</font><br/>";
+echo"<img src=\"shmot/inventar/12.png\" alt='оружие'/><a href=\"inventar.php?mod=shemy\">Схемы</a> <font color=#ffffcc>($shemy)</font><br/>";
 echo"<img src=\"shmot/inventar/15.png\" alt='оружие'/><a href=\"inventar.php?mod=pits\">Вещи для питомцев</a> <font color=#ffffcc>($pits)</font><br/>";
 
 
@@ -245,6 +250,26 @@ break;
 
 
 
+case 'shemy':
+/* Схемы: пока не опознаны - видно только "Скрыт". Опознают и создают
+   вещь в мастерской, отсюда можно только посмотреть. */
+$req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' ORDER BY `nlvl`");
+$avto=mysql_num_rows($req);
+if($avto>=1){
+echo "<p><font color=#f4d06e>Схемы</font></p><hr/>";
+While($sh = mysql_fetch_array($req))
+{
+$imya = ($sh['unknow']=='1') ? htmlspecialchars(stripslashes($sh['name'])) : 'Скрыт';
+$u=explode('*',$imya);
+$kart = ($sh['unknow']=='1') ? "<img src=\"shmot/$u[0].png\" alt=\"pic\"/> " : '';
+echo"<div class=inoy> <a href=\"inventar.php?mod=info&amp;act=shems&amp;id=$sh[id]\">$kart$imya <font color=#ffffcc>($sh[kol] штук)</font></a></div>";
+}
+echo"<br/><div class=inoy><a href=\"workshop.php?mod=shems\">Открыть в мастерской</a></div>";
+}else{
+echo"<b>Нет схем</b><br/>";
+}
+echo"<br/><div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+break;
 case 'shems':
 $req = mysql_query("SELECT * FROM res WHERE usr='$log' and tip='rec'");
 ////////////////////////////

@@ -11572,6 +11572,39 @@ CREATE TABLE IF NOT EXISTS `sell_res` (
 -- Структура таблицы `shop`
 --
 
+--
+-- Структура таблицы `shems` (схемы: второй вид ремесла)
+--
+
+CREATE TABLE IF NOT EXISTS `shems` (
+`id` int(11) NOT NULL AUTO_INCREMENT,
+  `usr` varchar(32) NOT NULL DEFAULT '',
+  `idd` int(11) NOT NULL DEFAULT '0',
+  `name` varchar(64) NOT NULL DEFAULT '',
+  `lat_name` varchar(64) NOT NULL DEFAULT '',
+  `tip` varchar(25) NOT NULL DEFAULT '',
+  `ruka` varchar(35) NOT NULL DEFAULT '',
+  `klas` varchar(16) NOT NULL DEFAULT 'not',
+  `nlvl` int(11) NOT NULL DEFAULT '0',
+  `patt` int(11) NOT NULL DEFAULT '0',
+  `matt` int(11) NOT NULL DEFAULT '0',
+  `pdef` int(11) NOT NULL DEFAULT '0',
+  `mdef` int(11) NOT NULL DEFAULT '0',
+  `soul` int(11) NOT NULL DEFAULT '0',
+  `spirit` int(11) NOT NULL DEFAULT '0',
+  `time` int(11) NOT NULL DEFAULT '0',
+  `cena` int(11) NOT NULL DEFAULT '0',
+  `scena` int(11) NOT NULL DEFAULT '0',
+  `nead_res` varchar(255) NOT NULL DEFAULT '',
+  `kol` int(11) NOT NULL DEFAULT '1',
+  `unknow` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `usr` (`usr`),
+  KEY `usr_idd` (`usr`,`idd`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `shop` (
 `id` int(11) NOT NULL,
   `city` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,

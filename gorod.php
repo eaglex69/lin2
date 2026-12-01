@@ -131,7 +131,7 @@ plitka('bank.php?', 'Банк', 'bank');
 plitka('sklad.php?', 'Склад', 'sklad', 'b');
 /* Мастерская и базар ресурсов раньше были в игре, но ссылок на них не
    было нигде - до крафта просто нельзя было добраться. */
-plitka('workshop.php?', 'Мастерская', 'sklad', '', $ckraft > 0 ? intval($ckraft) : '');
+plitka('workshop.php?', 'Мастерская', 'masterskaya', '', $ckraft > 0 ? intval($ckraft) : '');
 plitka('home.php?', 'Кланхолл', 'klan', 'b');
 plitka('hram.php?', 'Загс', 'hram');
 plitka('portal.php?', 'Телепорт', 'teleport');
@@ -194,7 +194,7 @@ plitka('shop_vip.php?', 'VIP Shop', 'vipshop', 'b');
 plitka('shop_gold.php?', 'Gold Bar', 'goldbar');
 plitka('shopsoul.php?', 'SoulShots', 'soulshot');
 plitka('bazar_vip.php?', 'Базар шмота', 'bazar', 'b', $cbaz > 0 ? intval($cbaz) : '');
-plitka('bazar_res.php?', 'Базар ресурсов', 'rynok');
+plitka('bazar_res.php?', 'Базар ресурсов', 'bazar_res');
 plitka('col_bonus.php?', 'Коллекционер', 'collector', 'b');
 plitka('gorod.php?', 'Назад в город', 'rynok', 'wide');
 

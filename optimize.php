@@ -184,6 +184,44 @@ if (isset($tables['options'])) {
     }
 }
 
+/* ------------------------------------------------------------------
+   Таблица схем. Код схем в игре был с самого начала (в инвентаре и в
+   карточке победы), а таблицы для них в базе не было - поэтому второй
+   вид ремесла не работал. Заводим её здесь, чтобы не трогать установку.
+   ------------------------------------------------------------------ */
+if (isset($tables['shems'])) {
+    echo '<tr><td class="skip">shems</td><td class="skip">таблица схем — уже есть</td></tr>';
+} elseif (mysql_query("CREATE TABLE IF NOT EXISTS `shems` (
+        `id` int(11) NOT NULL AUTO_INCREMENT,
+        `usr` varchar(32) NOT NULL DEFAULT '',
+        `idd` int(11) NOT NULL DEFAULT '0',
+        `name` varchar(64) NOT NULL DEFAULT '',
+        `lat_name` varchar(64) NOT NULL DEFAULT '',
+        `tip` varchar(25) NOT NULL DEFAULT '',
+        `ruka` varchar(35) NOT NULL DEFAULT '',
+        `klas` varchar(16) NOT NULL DEFAULT 'not',
+        `nlvl` int(11) NOT NULL DEFAULT '0',
+        `patt` int(11) NOT NULL DEFAULT '0',
+        `matt` int(11) NOT NULL DEFAULT '0',
+        `pdef` int(11) NOT NULL DEFAULT '0',
+        `mdef` int(11) NOT NULL DEFAULT '0',
+        `soul` int(11) NOT NULL DEFAULT '0',
+        `spirit` int(11) NOT NULL DEFAULT '0',
+        `time` int(11) NOT NULL DEFAULT '0',
+        `cena` int(11) NOT NULL DEFAULT '0',
+        `scena` int(11) NOT NULL DEFAULT '0',
+        `nead_res` varchar(255) NOT NULL DEFAULT '',
+        `kol` int(11) NOT NULL DEFAULT '1',
+        `unknow` tinyint(1) NOT NULL DEFAULT '0',
+        PRIMARY KEY (`id`),
+        KEY `usr` (`usr`),
+        KEY `usr_idd` (`usr`,`idd`)
+    ) ENGINE=MyISAM DEFAULT CHARSET=utf8")) {
+    echo '<tr><td class="ok">shems</td><td class="ok">таблица схем — создана</td></tr>';
+} else {
+    echo '<tr><td class="err">shems</td><td class="err">'.htmlspecialchars(mysql_error()).'</td></tr>';
+}
+
 foreach ($INDEXES as $ix) {
     list($table, $name, $cols) = $ix;
 
