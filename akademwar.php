@@ -16,6 +16,11 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
+/* Гнома пускаем всегда: магом он быть не может, но у старых
+   персонажей в базе попадается klas='wizard' - без этой поблажки
+   они не могли попасть ни в одну академию. Дальше по странице
+   класс нужен воинский, поэтому тут же его и выставляем. */
+if(profa_klas($udata)=='Fighter'){ $udata['klas']='fighert'; }
 if($udata['klas']!='fighert'){echo"Вход только для воинов!";include($path.'inc/down.php');exit;}
 
 // делаем светлым и тёмным эльфам одинаковые скилы  //

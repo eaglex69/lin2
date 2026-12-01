@@ -225,6 +225,80 @@ if (isset($tables['shems'])) {
 }
 
 /* ------------------------------------------------------------------
+   Умения гномьих профессий. В базе их почти не было: у Кузнеца одно,
+   у Кладоискателя и Мастера - ни одного, поэтому верхние ступени
+   гномьей ветки ничего не давали. Досыпаем недостающие строки теми же
+   кривыми, что у равных по ступени умений других рас. Названия взяты
+   из уже существующих - значит, картинка pic/skils для них есть.
+   ------------------------------------------------------------------ */
+if (isset($tables['shop_mag'])) {
+    $gnom_skily = array(
+    array('Warsmith', 'Crush of Doom', 'Crush_of_Doom_ws', 'atack', 'ydar',
+          '490|679|788|824|963|1100|1240|1300|1410|1610|2010|2210|2460|2590|2770|3090|3480|4020',
+          '41|45|50|54|59|64|70|75|81|88|94|101|109|116|124|132|141|149',
+          '0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0', '0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0', '0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0',
+          '4580|5870|6970|7540|9450|9990|10580|114800|125500|138300|142900|159900|163200|169100|175500|182000|199800|222300',
+          '40|42|44|46|48|50|52|54|56|58|60|62|64|66|68|70|72|74', '40', 18),
+    array('Fortune Seeker', 'Double attack', 'Double_attack_fs', 'atack', 'rap',
+          '5210|5920|7720|15250|21860',
+          '183|211|247|287|372',
+          '0|0|0|0|0', '0|0|0|0|0', '0|0|0|0|0',
+          '12000000|15000000|15000000|15000000|15000000',
+          '76|80|85|90|101', '76', 5),
+    array('Fortune Seeker', 'Sand Bomb', 'Sand_Bomb_fs', 'atack', '',
+          '3650|4140|5400|10680|15300',
+          '128|148|173|201|260',
+          '0|0|0|0|0', '0|0|0|0|0', '0|0|0|0|0',
+          '8000000|10000000|10000000|10000000|10000000',
+          '76|80|85|90|101', '76', 5),
+    array('Maestro', 'Shield Stun Max', 'Shield_Stun_Max_ms', 'atack', '',
+          '5860|6660|8690|17160|24600',
+          '206|237|278|322|419',
+          '0|0|0|0|0', '0|0|0|0|0', '0|0|0|0|0',
+          '12000000|15000000|15000000|15000000|15000000',
+          '76|80|85|90|101', '76', 5),
+    array('Maestro', 'Tribunal', 'Tribunal_ms', 'hp', '',
+          '900|1700',
+          '175|205',
+          '0|0', '976|1150', '0|0',
+          '12000000|15000000',
+          '76|76', '76', 2),
+    );
+    $dobavleno = 0; $bylo = 0; $oshibka = '';
+    foreach ($gnom_skily as $sk) {
+        list($prof, $name, $lat, $tip, $ruka, $uron, $mp, $hp, $plushp, $plusmp, $cena, $lv, $lvl, $lvlmax) = $sk;
+        $est = mysql_query("SELECT `id` FROM `shop_mag` WHERE `storona`='gnom' AND `prof`='"
+            . mysql_real_escape_string($prof) . "' AND `name`='" . mysql_real_escape_string($name) . "' LIMIT 1");
+        if ($est && mysql_num_rows($est) > 0) { $bylo++; continue; }
+        $zapros = "INSERT INTO `shop_mag` (`city`,`klas`,`storona`,`prof`,`name`,`lat_name`,`tip`,`ruka`,"
+                . "`uron`,`mp`,`hp`,`plushp`,`plusmp`,`cena`,`lv`,`lvl`,`lvlmax`,`nead_res`) VALUES ("
+                . "'fornost','fighert','gnom'"
+                . ",'" . mysql_real_escape_string($prof)   . "'"
+                . ",'" . mysql_real_escape_string($name)   . "'"
+                . ",'" . mysql_real_escape_string($lat)    . "'"
+                . ",'" . mysql_real_escape_string($tip)    . "'"
+                . ",'" . mysql_real_escape_string($ruka)   . "'"
+                . ",'" . mysql_real_escape_string($uron)   . "'"
+                . ",'" . mysql_real_escape_string($mp)     . "'"
+                . ",'" . mysql_real_escape_string($hp)     . "'"
+                . ",'" . mysql_real_escape_string($plushp) . "'"
+                . ",'" . mysql_real_escape_string($plusmp) . "'"
+                . ",'" . mysql_real_escape_string($cena)   . "'"
+                . ",'" . mysql_real_escape_string($lv)     . "'"
+                . ",'" . mysql_real_escape_string($lvl)    . "'"
+                . ", " . intval($lvlmax) . ", 'net')";
+        if (mysql_query($zapros)) { $dobavleno++; }
+        else { $oshibka = mysql_error(); }
+    }
+    if ($oshibka != '') {
+        echo '<tr><td class="err">shop_mag</td><td class="err">умения гномов — '.htmlspecialchars($oshibka).'</td></tr>';
+    } else {
+        echo '<tr><td class="ok">shop_mag</td><td class="ok">умения гномьих профессий — добавлено: '
+            . intval($dobavleno) . ', уже было: ' . intval($bylo) . '</td></tr>';
+    }
+}
+
+/* ------------------------------------------------------------------
    БАЛАНС. Разбор 28.11.2026 показал три перекоса:
    1) до 50 уровня хватало двух убийств на уровень, а после 78 нужно
       было по полторы тысячи - таблица уровней переписана ровно;

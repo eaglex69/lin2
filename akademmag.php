@@ -19,6 +19,14 @@ include($path.'inc/zag.php');
 
 if($udata['klas']!='wizard'){echo"Вход только для магов!";include($path.'inc/down.php');exit;}
 
+/* У гномов магической ветки нет вовсе. Старые персонажи-гномы с
+   klas='wizard' попадали сюда и видели пустую академию - шлём их
+   туда, где их умения действительно есть. */
+if(profa_klas($udata)=='Fighter'){
+	echo"Гномы магии не учатся - вам в <a href=\"akademwar.php?\">Академию боя</a>.";
+	include($path.'inc/down.php');exit;
+}
+
 
 // делаем светлым и тёмным эльфам одинаковые скилы  //
 if ($udata['storona'] == 'darkelf'){$udata['storona'] = 'elf';}

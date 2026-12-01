@@ -355,8 +355,8 @@ echo'  <a href="oprosvip.php?">&#187; Бонус <font color=red><b> NeW </b></f
 echo'  <a href="to_towers.php?">&#187; Земли </a>'; //domin();
 echo'  <a href="arena.php?">&#187; Арена  <font color=#ffffff>('.$arer.')</font></a>';
 echo'  <a href="job.php?">&#187; Задания</a>';
-if($udata['klas']=="wizard"){echo'  <a href="akademmag.php?">&#187; Академия магии</a>';}
-if($udata['klas']=="fighert"){echo'  <a href="akademwar.php?">&#187; Академия войны</a>';}
+if(profa_klas($udata)=='Fighter'){echo'  <a href="akademwar.php?">&#187; Академия войны</a>';}
+else{echo'  <a href="akademmag.php?">&#187; Академия магии</a>';}
 echo'  <a href="asshome.php?">&#187; Гильдия наемников</a>';
 //echo' <a href="workshop.php?">&#187; Мастерская</a>  <a href="sklad.php?">&#187; Склад</a>';
 echo'  <a href="istok.php?">&#187; Источник Жизни</a>';
