@@ -7,208 +7,194 @@
    ни одного символа-картинки.
    --------------------------------------------------------------- */
 
-/* ================= шапка бойца (портрет + полосы) ================= */
+/* ============== панель игрока по макету ========================== *
+
+   Одна полоса наверху страницы: портрет в оправе со значком уровня и
+   конвертом, рядом ник и полоса опыта, справа три строчки денег с
+   кнопками "+", а в правом нижнем углу - круглая кнопка "назад".
+   Правое поле панели (40 точек) как раз под эту кнопку, поэтому
+   строчки денег на неё не налезают.                                  */
 
 .hud{
 	position:relative;
 	display:flex;
-	align-items:center;
-	gap:0;
-	margin:0 0 6px;
-	padding:3px 4px 4px;
+	align-items:flex-start;
+	min-height:80px;
+	padding:4px 40px 4px 6px;
+	background:url(g/lenta_tema.png) repeat;
+	border-bottom:2px solid #7a6243;
+	box-shadow:inset 0 -12px 18px rgba(0,0,0,.5);
 }
+.hud a{text-decoration:none}
+
+/* --- портрет --- */
 .hud__ava{
 	position:relative;
 	flex:0 0 auto;
-	width:54px;
-	height:54px;
+	display:block;
+	width:60px; height:60px;
 }
 .hud__ava img{
 	position:absolute;
-	left:11px; top:11px;
-	width:32px; height:32px;
+	left:7px; top:7px;
+	width:46px; height:46px;
 	border-radius:50%;
 	object-fit:cover;
-	background:#14171b;
+	background:#0d0d10;
 }
 .hud__ava b{
 	position:absolute;
 	left:0; top:0;
-	width:54px; height:54px;
-	background:url(g/hud_ava.png) no-repeat center;
+	width:60px; height:60px;
+	background:url(g/hud_koltso.png) no-repeat center;
 	background-size:100% 100%;
 }
-.hud__ava em{
+.hud__ava:active{transform:scale(.96)}
+
+/* --- значок уровня на краю оправы --- */
+.hud__lvl{
 	position:absolute;
-	left:50%; bottom:-3px;
-	transform:translateX(-50%);
-	min-width:17px;
-	padding:0 3px;
-	font:bold 9px/13px Tahoma,Arial,sans-serif;
-	font-style:normal;
-	text-align:center;
-	color:#f0dcae;
-	background:#2a2318;
-	border:1px solid #7a6243;
-	border-radius:7px;
-	z-index:2;
-}
-.hud__zav{
-	flex:0 0 auto;
-	width:12px; height:26px;
-	margin:0 -1px 0 0;
-	background:url(g/hud_zavitok.png) no-repeat center;
+	left:44px; top:38px;
+	z-index:3;
+	width:26px; height:26px;
+	background:url(g/hud_uroven.png) no-repeat center;
 	background-size:100% 100%;
-}
-.hud__korp{
-	flex:1 1 auto;
-	min-width:0;
-	box-sizing:border-box;
-	border:7px solid transparent;
-	border-image:url(g/hud_korpus.png) 11 stretch;
-	background:#0c0e10;
-	background-clip:padding-box;
-}
-.hud__ostr{
-	flex:0 0 auto;
-	width:12px; height:26px;
-	margin-left:-2px;
-	background:url(g/hud_ostrie.png) no-repeat center;
-	background-size:100% 100%;
-}
-.hud__ryad{
-	display:flex;
-	align-items:center;
-	gap:4px;
-}
-.hud__xp{
-	flex:0 0 auto;
-	min-width:38px;
-	padding:1px 4px;
-	font:bold 10px/12px Tahoma,Arial,sans-serif;
-	text-align:center;
-	color:#f0dcae;
-	background:#12151a;
-	border:1px solid #6e7681;
-	border-radius:2px;
-	white-space:nowrap;
-}
-.hud__pol{
-	position:relative;
-	flex:1 1 auto;
-	min-width:0;
-	height:14px;
-	background:#0a0c0e;
-	border-radius:2px;
-	overflow:hidden;
-	box-shadow:inset 0 1px 3px rgba(0,0,0,.9);
-}
-.hud__pol i{
-	display:block;
-	height:100%;
-	transition:width .4s ease;
-}
-.hud__pol.hp i{background:linear-gradient(to bottom,#a8f05a,#5cd02c 50%,#2f7a0d)}
-.hud__pol.mp i{background:linear-gradient(to bottom,#ffe98a,#e2c02a 50%,#8f7206)}
-.hud__pol b{
-	position:absolute;
-	left:0; right:0; top:0;
-	font:normal 9px/14px Tahoma,Arial,sans-serif;
+	font:bold 11px/25px Tahoma,Arial,sans-serif;
+	letter-spacing:-.5px;
 	text-align:center;
 	color:#fff;
-	text-shadow:0 1px 2px #000,0 0 3px #000;
-	white-space:nowrap;
-	overflow:hidden;
+	text-shadow:0 1px 2px #000;
 }
-.hud__mp{
-	height:9px;
-	margin-top:3px;
-}
-.hud__mp b{line-height:9px;font-size:8px}
-
-/* Деньги прямо под полосами: адена, Gold Bar и Coin of Luck. */
-.hud__dengi{
-	display:flex;
-	gap:3px;
-	margin-top:4px;
-}
-.hud__dengi span{
-	flex:1 1 0;
-	min-width:0;
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	gap:3px;
-	padding:1px 3px;
-	font:bold 10px/14px Tahoma,Arial,sans-serif;
-	color:#f0dcae;
-	background:#12151a;
-	border:1px solid #39414b;
-	border-radius:2px;
-	white-space:nowrap;
-	overflow:hidden;
-}
-.hud__dengi span.zoloto{color:#ffd98a}
-.hud__dengi span.udacha{color:#a8e4ff}
-.hud__dengi img{
-	width:13px; height:13px;
-	flex:0 0 auto;
-}
-.hud__dengi b{
-	min-width:0;
-	overflow:hidden;
-	text-overflow:ellipsis;
-}
-
-/* ================= верхняя лента города ========================== */
-
-.shapka{
-	position:relative;
-	display:flex;
-	align-items:center;
-	justify-content:space-between;
-	min-height:38px;
-	padding:4px 7px;
-	background:url(g/lenta_tema.png) repeat;
-	border-bottom:2px solid #7a6243;
-	box-shadow:inset 0 -9px 14px rgba(0,0,0,.45);
-}
-.shapka a{text-decoration:none}
-.shapka__nazad{
-	position:relative;
-	flex:0 0 auto;
-	width:30px; height:30px;
-	background:url(g/nav_knopka.png) no-repeat center;
-	background-size:100% 100%;
-}
-.shapka__nazad i{
+.hud__lvl em{
 	position:absolute;
-	left:7px; top:7px;
-	width:16px; height:16px;
-	background:url(g/top_nazad.png) no-repeat center;
-	background-size:100% 100%;
+	left:50%; top:23px;
+	transform:translateX(-50%);
+	padding:0 3px;
+	font:normal 8px/11px Tahoma,Arial,sans-serif;
+	font-style:normal;
+	color:#b0cef0;
+	background:#20344f;
+	border:1px solid #48668f;
+	border-radius:3px;
+	letter-spacing:0;
 }
-.shapka__nazad:active{transform:scale(.92)}
-.shapka__pochta{
-	position:relative;
-	flex:0 0 auto;
-	width:28px; height:28px;
-}
-.shapka__pochta img{width:28px;height:28px;display:block}
-.shapka__pochta:active{transform:scale(.92)}
-.shapka__pochta em{
+
+/* --- конверт почты в левом нижнем углу портрета --- */
+.hud__pochta{
 	position:absolute;
-	right:-4px; top:-5px;
-	min-width:14px;
+	left:2px; top:48px;
+	z-index:4;
+	width:22px; height:22px;
+}
+.hud__pochta img{width:22px;height:22px;display:block}
+.hud__pochta:active{transform:scale(.92)}
+.hud__pochta em{
+	position:absolute;
+	right:-7px; top:-5px;
+	min-width:13px;
 	padding:0 2px;
-	font:bold 9px/14px Tahoma,Arial,sans-serif;
+	font:bold 9px/13px Tahoma,Arial,sans-serif;
 	font-style:normal;
 	text-align:center;
 	color:#fff;
 	background:#c0301a;
 	border:1px solid #4a0f05;
-	border-radius:8px;
+	border-radius:7px;
 }
+
+/* --- ник и полоса опыта --- */
+.hud__sered{
+	flex:1 1 auto;
+	min-width:0;
+	padding:3px 6px 0 12px;
+}
+.hud__nik{
+	font:bold 13px/17px Georgia,'Times New Roman',serif;
+	color:#f6f1e6;
+	text-shadow:0 1px 2px #000,0 0 6px rgba(255,235,190,.25);
+	white-space:nowrap;
+	overflow:hidden;
+	text-overflow:ellipsis;
+}
+.hud__opyt{
+	position:relative;
+	height:15px;
+	margin-top:3px;
+	background:#13101a;
+	border:1px solid #4a4458;
+	border-radius:3px;
+	overflow:hidden;
+}
+.hud__opyt i{
+	display:block;
+	height:100%;
+	background:linear-gradient(to bottom,#cf7af0,#a84ad6 55%,#7a2bb5);
+}
+.hud__opyt b{
+	position:absolute;
+	right:4px; top:0;
+	font:bold 9px/13px Tahoma,Arial,sans-serif;
+	color:#ece0fa;
+	text-shadow:0 1px 2px #000;
+}
+
+/* --- деньги: три строчки со значком, суммой и кнопкой "+" --- */
+.hud__dengi{
+	flex:0 0 auto;
+	width:118px;
+	padding-top:2px;
+}
+.hud__dengi span{
+	display:flex;
+	align-items:center;
+	gap:2px;
+	height:18px;
+	margin-bottom:3px;
+}
+.hud__dengi img.m{
+	width:18px; height:18px;
+	flex:0 0 auto;
+}
+.hud__dengi b{
+	flex:1 1 auto;
+	min-width:0;
+	height:16px;
+	font:bold 10px/16px Tahoma,Arial,sans-serif;
+	text-align:center;
+	color:#ece4d2;
+	background:#100f14;
+	border:1px solid #3e3a4a;
+	border-radius:2px;
+	white-space:nowrap;
+	overflow:hidden;
+	text-overflow:ellipsis;
+}
+.hud__dengi .adena b{color:#ffd65c}
+.hud__dengi .udacha b{color:#bdf0c4}
+.hud__dengi .plus{
+	flex:0 0 auto;
+	width:17px; height:17px;
+	background:url(g/hud_plus.png) no-repeat center;
+	background-size:100% 100%;
+}
+.hud__dengi .plus:active{transform:scale(.9)}
+
+/* --- круглая кнопка "назад" в правом нижнем углу --- */
+.hud__nazad{
+	position:absolute;
+	right:5px; bottom:5px;
+	width:30px; height:30px;
+	background:url(g/nav_knopka.png) no-repeat center;
+	background-size:100% 100%;
+}
+.hud__nazad i{
+	position:absolute;
+	left:8px; top:8px;
+	width:15px; height:15px;
+	background:url(g/top_nazad.png) no-repeat center;
+	background-size:100% 100%;
+}
+.hud__nazad:active{transform:scale(.92)}
 
 /* ================= плитки разделов =============================== */
 
@@ -363,11 +349,16 @@ body{padding-bottom:66px}
 	}
 }
 
+@media (max-width:360px){
+	.hud__dengi{width:100px}
+	.hud__dengi b{font-size:9px}
+	.hud__sered{padding-left:10px;padding-right:4px}
+	.hud__nik{font-size:12px}
+}
+
 @media (max-width:340px){
 	.plitka{height:76px}
 	.plitka b{font-size:11px}
-	.hud__dengi span{font-size:9px;gap:2px}
-	.hud__dengi img{width:11px;height:11px}
 	.niz a span{width:36px;height:36px}
 	.niz a span img{left:8px;top:8px;width:20px;height:20px}
 }

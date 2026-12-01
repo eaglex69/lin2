@@ -830,7 +830,11 @@ function lico_igroka($udata)
 	elseif ($lvl < 76) { $st = 'A';  }
 	else               { $st = 'S';  }
 	$kl = (isset($udata['klas']) && $udata['klas'] == 'wizard') ? 'm' : 'f';
-	return 'pic/avatar/' . $udata['storona'] . '/' . $kl . '/' . $udata['pol'] . '/' . $st . '.png';
+	/* Сторона и пол могут быть пустыми у старых записей - тогда берём
+	   светлую сторону и мужской портрет, лишь бы не ругался PHP 8. */
+	$st_r = !empty($udata['storona']) ? $udata['storona'] : 'light';
+	$pol  = !empty($udata['pol'])     ? $udata['pol']     : 'man';
+	return 'pic/avatar/' . $st_r . '/' . $kl . '/' . $pol . '/' . $st . '.png';
 }
 
 /* Плитка раздела по присланному макету: картинка на всю плитку,
@@ -859,27 +863,68 @@ function plitka($href, $imya, $art = '', $dop = '', $chislo = '', $znak = false)
 	echo '<b>' . htmlspecialchars($imya) . '</b><u></u></a>';
 }
 
-/* Верхняя лента игры: слева кнопка "назад", справа почта. Больше
-   в ней ничего нет - ник, уровень и деньги переехали вниз, к полосам
-   здоровья, чтобы лента не занимала место зря.
+/* Панель игрока по присланному макету. Одна полоса наверху каждой
+   страницы, и в ней всё сразу:
 
-   Раньше лента была написана прямо внутри gorod.php, поэтому кнопки
-   возврата и почты были только на главной. Теперь она рисуется из
-   одного места и её зовёт inc/zag.php - значит, есть на каждой
-   странице игры.
+     портрет в круглой оправе, на нём значок уровня и конверт почты;
+     справа от портрета ник и полоса опыта;
+     дальше три строчки денег - адена, Gold Bar и Coin of Luck,
+     у каждой кнопка "+", ведущая туда, где эти деньги берут;
+     в правом нижнем углу круглая кнопка "назад".
 
-   Ширину лента не задаёт: стоит обычным блоком внутри игровой
-   колонки, а та ограничена 540 точками и стоит посередине. Поэтому
-   кнопки всегда в углах именно игры, а не браузера. */
-function shapka_verh($udata, $newmail = null)
+   Отдельной ленты сверху больше нет: кнопка возврата и почта стоят
+   прямо здесь, как на макете.
+
+   Ширину панель не задаёт - она обычный блок внутри игровой колонки,
+   а колонка ограничена 540 точками и стоит посередине экрана. */
+
+/* Полное число: без дробей, тысячи отделены пробелом. */
+function hud_chislo($n)
+{
+	return number_format((float)$n, 0, ',', ' ');
+}
+
+/* Короткое число для узких окошек: 68.2к, 30.7м, 1.2млрд.
+   Полная сумма при этом остаётся в подсказке. */
+function hud_kratko($n)
+{
+	$n = (float)$n;
+	if ($n < 0) { $n = 0; }
+	if ($n < 10000)      { return hud_chislo($n); }
+	if ($n < 1000000)    { $z = $n / 1000;       $h = 'к'; }
+	elseif ($n < 1.0e9)  { $z = $n / 1000000;    $h = 'м'; }
+	else                 { $z = $n / 1.0e9;      $h = 'млрд'; }
+	$t = ($z < 100) ? number_format($z, 1, '.', '') : number_format($z, 0, '.', '');
+	if (substr($t, -2) === '.0') { $t = substr($t, 0, -2); }
+	return $t . $h;
+}
+
+/* Одна строчка денег: значок, сумма в окошке и кнопка "+". */
+function hud_dengi_ryad($klass, $imya, $znak, $skolko, $kuda)
+{
+	echo '<span class="' . $klass . '" title="' . htmlspecialchars($imya) . ': '
+	   . hud_chislo($skolko) . '">';
+	echo '<img class="m" src="/theme/g/' . $znak . '" alt=""/>';
+	echo '<b>' . hud_kratko($skolko) . '</b>';
+	echo '<a class="plus" href="' . $kuda . '" title="' . htmlspecialchars($imya)
+	   . ': где взять"></a>';
+	echo '</span>';
+}
+
+/* $xp - процент опыта до следующего уровня, $rost - пометка "+", если
+   опыта накоплено больше, чем нужно на уровень, $newmail - число
+   непрочитанных писем (если страница уже его посчитала). */
+function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 {
 	if (empty($udata['usr'])) { return; }
 
-	$usr = mysql_real_escape_string($udata['usr']);
+	$xp  = max(0, min(100, round($xp)));
+	$lvl = intval($udata['lvl']);
 
 	/* Непрочитанные письма: если страница их уже посчитала - берём
 	   готовое число, иначе считаем сами одним запросом. */
 	if ($newmail === null) {
+		$usr = mysql_real_escape_string($udata['usr']);
 		$otv = mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE `user_to` = '" . $usr . "' AND `read` = '1'");
 		$newmail = $otv ? intval(mysql_result($otv, 0)) : 0;
 	}
@@ -899,63 +944,33 @@ function shapka_verh($udata, $newmail = null)
 		$klik  = ' onclick="if(history.length>1){history.back();return false}return true"';
 	}
 
-	echo '<div class="shapka">';
-	echo '<a class="shapka__nazad" href="' . $nazad . '"' . $klik . ' title="Назад"><i></i></a>';
-	echo '<a class="shapka__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
-	   . ($newmail > 0 ? '<em>' . $newmail . '</em>' : '') . '</a>';
-	echo '</div>';
-}
-
-/* Число в полосах: без дробей, тысячи отделены пробелом. */
-function hud_chislo($n)
-{
-	return number_format((float)$n, 0, ',', ' ');
-}
-
-/* Полосы состояния: портрет, опыт, здоровье, мана, а под ними деньги.
-
-   Раньше этот блок был написан дважды - в inc/zag.php и в gorod.php, -
-   и правку приходилось вносить в оба места. Теперь он один.
-
-   $xp - процент опыта до следующего уровня, $rost - пометка "+", если
-   опыта накоплено больше, чем нужно на уровень. */
-function hud_polosy($udata, $xp, $rost = '')
-{
-	$hp  = max(0, intval($udata['hp']));
-	$hpa = max(1, intval($udata['hpall']));
-	$mp  = max(0, intval($udata['mp']));
-	$mpa = max(1, intval($udata['mpall']));
-	$dhp = min(100, round($hp * 100 / $hpa));
-	$dmp = min(100, round($mp * 100 / $mpa));
-	$xp  = max(0, min(100, round($xp)));
-
 	echo '<div class="hud">';
-	echo '<div class="hud__ava"><img src="/' . htmlspecialchars(lico_igroka($udata)) . '" alt=""'
-	   . ' title="' . htmlspecialchars($udata['usr']) . '"/><b></b>'
-	   . '<em>' . intval($udata['lvl']) . htmlspecialchars($rost) . '</em></div>';
-	echo '<div class="hud__zav"></div>';
-	echo '<div class="hud__korp">';
-	echo '<div class="hud__ryad">';
-	echo '<span class="hud__xp" title="Опыт до следующего уровня">' . $xp . '%</span>';
-	echo '<div class="hud__pol hp" title="Здоровье"><i style="width:' . $dhp . '%"></i>'
-	   . '<b>' . hud_chislo($hp) . ' / ' . hud_chislo($hpa) . '</b></div>';
-	echo '</div>';
-	echo '<div class="hud__pol mp hud__mp" title="Мана"><i style="width:' . $dmp . '%"></i>'
-	   . '<b>' . hud_chislo($mp) . ' / ' . hud_chislo($mpa) . '</b></div>';
 
-	/* Деньги стоят прямо под полосами: адена, Gold Bar и Coin of Luck.
-	   Так они всегда на виду и не занимают отдельную строку сверху. */
+	/* портрет в оправе, на нём значок уровня и конверт */
+	echo '<a class="hud__ava" href="pers.php?" title="' . htmlspecialchars($udata['usr']) . '">';
+	echo '<img src="/' . htmlspecialchars(lico_igroka($udata)) . '" alt=""/><b></b></a>';
+	echo '<span class="hud__lvl" title="Уровень ' . $lvl . '">' . $lvl . htmlspecialchars($rost)
+	   . '<em>уровень</em></span>';
+	echo '<a class="hud__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
+	   . ($newmail > 0 ? '<em>' . $newmail . '</em>' : '') . '</a>';
+
+	/* ник и полоса опыта */
+	echo '<div class="hud__sered">';
+	echo '<div class="hud__nik">' . htmlspecialchars($udata['usr']) . '</div>';
+	echo '<div class="hud__opyt" title="Опыт до следующего уровня"><i style="width:' . $xp . '%"></i>'
+	   . '<b>' . $xp . '%</b></div>';
+	echo '</div>';
+
+	/* деньги: адена, Gold Bar и Coin of Luck */
 	echo '<div class="hud__dengi">';
-	echo '<span title="Адена"><img src="/theme/g/top_moneta.png" alt=""/><b>'
-	   . hud_chislo(isset($udata['money']) ? $udata['money'] : 0) . '</b></span>';
-	echo '<span class="zoloto" title="Gold Bar"><img src="/theme/g/pob_slitok.png" alt=""/><b>'
-	   . hud_chislo(isset($udata['gold']) ? $udata['gold'] : 0) . '</b></span>';
-	echo '<span class="udacha" title="Coin of Luck"><img src="/theme/g/top_kristall.png" alt=""/><b>'
-	   . hud_chislo(isset($udata['almaz']) ? $udata['almaz'] : 0) . '</b></span>';
+	hud_dengi_ryad('adena',  'Адена',        'top_moneta.png', isset($udata['money']) ? $udata['money'] : 0, 'bazar.php?');
+	hud_dengi_ryad('zoloto', 'Gold Bar',     'pob_slitok.png', isset($udata['gold'])  ? $udata['gold']  : 0, 'col_bonus.php?');
+	hud_dengi_ryad('udacha', 'Coin of Luck', 'hud_udacha.png', isset($udata['almaz']) ? $udata['almaz'] : 0, 'coin_sms.php?');
 	echo '</div>';
 
-	echo '</div>';
-	echo '<div class="hud__ostr"></div>';
+	/* кнопка возврата в правом нижнем углу */
+	echo '<a class="hud__nazad" href="' . $nazad . '"' . $klik . ' title="Назад"><i></i></a>';
+
 	echo '</div>';
 }
 
