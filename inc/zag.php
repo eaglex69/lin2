@@ -164,26 +164,11 @@ if ($hprez>100) {$hprez=100;};
 if ($mprez>100) {$mprez=100;};
 } else {$udata['hp']=0; $hprez=0; $mprez=$udata['mp']/max(1,$udata['mpall'])*100;}
 
-/* Шапка бойца по присланному макету: портрет в стальной оправе,
-   рядом окошко опыта, широкая полоса здоровья и тонкая - маны.
-   Ни одного значка-символа: оправа и остриё - картинки theme/g. */
-echo '<div class="hud">';
-echo '<div class="hud__ava">';
-echo '<img src="/'.htmlspecialchars(lico_igroka($udata)).'" alt="" title="'.htmlspecialchars($log).'"/>';
-echo '<b></b><em>'.intval($udata['lvl']).$rost.'</em>';
-echo '</div>';
-echo '<div class="hud__zav"></div>';
-echo '<div class="hud__korp">';
-echo '<div class="hud__ryad">';
-echo '<span class="hud__xp" title="Опыт до следующего уровня">'.round($exp).'%</span>';
-echo '<div class="hud__pol hp" title="Здоровье"><i style="width:'.$hprez.'%"></i>'
-   . '<b>'.number_format($udata['hp'],0,',',' ').' / '.number_format($udata['hpall'],0,',',' ').'</b></div>';
-echo '</div>';
-echo '<div class="hud__pol mp hud__mp" title="Мана"><i style="width:'.$mprez.'%"></i>'
-   . '<b>'.number_format($udata['mp'],0,',',' ').' / '.number_format($udata['mpall'],0,',',' ').'</b></div>';
-echo '</div>';
-echo '<div class="hud__ostr"></div>';
-echo '</div>';
+/* Полосы состояния рисует общая функция hud_polosy() из inc/func.php:
+   портрет в оправе, окошко опыта, здоровье, мана и деньги под ними.
+   Раньше этот блок был написан тут и ещё раз в gorod.php. */
+hud_polosy($udata, $exp, $rost);
+
 } // конец блока состояния
 
 

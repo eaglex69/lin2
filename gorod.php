@@ -68,12 +68,6 @@ $exp1 = isset($e1['exp']) ? (float)$e1['exp'] : 0;
 if($exp1>$exp0){ $xpp = round(((float)$udata['exp']-$exp0)/($exp1-$exp0)*100); } else { $xpp = 100; }
 if($xpp<0){$xpp=0;} if($xpp>100){$xpp=100;}
 
-$hpp = round($udata['hp']/max(1,$udata['hpall'])*100);
-if($hpp<0){$hpp=0;} if($hpp>100){$hpp=100;}
-
-$mpp = round($udata['mp']/max(1,$udata['mpall'])*100);
-if($mpp<0){$mpp=0;} if($mpp>100){$mpp=100;}
-
 /* Письма считает общая лента shapka_verh() - здесь этот запрос убран,
    чтобы не спрашивать базу об одном и том же дважды за страницу. */
 $onl     = mysql_num_rows(mysql_query("SELECT `usr` FROM `online` WHERE `laikas` > '$timeou'"));
@@ -95,23 +89,12 @@ $arer = $arer + mysql_num_rows($asd2);
    её рисует shapka_verh() из inc/func.php, а зовёт inc/zag.php.
    Здесь она больше не повторяется, иначе было бы две ленты подряд. */
 
-/* ------ полосы состояния ----------------------------------------- */
+/* ------ полосы состояния ----------------------------------------- *
 
-echo '<div class="hud">';
-echo '<div class="hud__ava"><img src="/'.htmlspecialchars(lico_igroka($udata)).'" alt=""/><b></b>'
-   . '<em>'.intval($udata['lvl']).'</em></div>';
-echo '<div class="hud__zav"></div>';
-echo '<div class="hud__korp">';
-echo '<div class="hud__ryad">';
-echo '<span class="hud__xp" title="Опыт до следующего уровня">'.intval($xpp).'%</span>';
-echo '<div class="hud__pol hp" title="Здоровье"><i style="width:'.$hpp.'%"></i>'
-   . '<b>'.number_format($udata['hp'], 0, ',', ' ').' / '.number_format($udata['hpall'], 0, ',', ' ').'</b></div>';
-echo '</div>';
-echo '<div class="hud__pol mp hud__mp" title="Мана"><i style="width:'.$mpp.'%"></i>'
-   . '<b>'.number_format($udata['mp'], 0, ',', ' ').' / '.number_format($udata['mpall'], 0, ',', ' ').'</b></div>';
-echo '</div>';
-echo '<div class="hud__ostr"></div>';
-echo '</div>';
+   Рисует общая функция hud_polosy() из inc/func.php - та же самая, что
+   и на остальных страницах, чтобы шапка нигде не разъезжалась. */
+
+hud_polosy($udata, $xpp);
 
 if($pl!='shop_zone'){
 

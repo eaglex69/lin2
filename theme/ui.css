@@ -126,14 +126,48 @@
 }
 .hud__mp b{line-height:9px;font-size:8px}
 
+/* Деньги прямо под полосами: адена, Gold Bar и Coin of Luck. */
+.hud__dengi{
+	display:flex;
+	gap:3px;
+	margin-top:4px;
+}
+.hud__dengi span{
+	flex:1 1 0;
+	min-width:0;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:3px;
+	padding:1px 3px;
+	font:bold 10px/14px Tahoma,Arial,sans-serif;
+	color:#f0dcae;
+	background:#12151a;
+	border:1px solid #39414b;
+	border-radius:2px;
+	white-space:nowrap;
+	overflow:hidden;
+}
+.hud__dengi span.zoloto{color:#ffd98a}
+.hud__dengi span.udacha{color:#a8e4ff}
+.hud__dengi img{
+	width:13px; height:13px;
+	flex:0 0 auto;
+}
+.hud__dengi b{
+	min-width:0;
+	overflow:hidden;
+	text-overflow:ellipsis;
+}
+
 /* ================= верхняя лента города ========================== */
 
 .shapka{
 	position:relative;
 	display:flex;
 	align-items:center;
-	gap:6px;
-	min-height:46px;
+	justify-content:space-between;
+	min-height:38px;
 	padding:4px 7px;
 	background:url(g/lenta_tema.png) repeat;
 	border-bottom:2px solid #7a6243;
@@ -141,11 +175,11 @@
 }
 .shapka a{text-decoration:none}
 .shapka__nazad{
+	position:relative;
 	flex:0 0 auto;
 	width:30px; height:30px;
 	background:url(g/nav_knopka.png) no-repeat center;
 	background-size:100% 100%;
-	position:relative;
 }
 .shapka__nazad i{
 	position:absolute;
@@ -155,64 +189,13 @@
 	background-size:100% 100%;
 }
 .shapka__nazad:active{transform:scale(.92)}
-.shapka__kto{
-	flex:1 1 auto;
-	min-width:0;
-	line-height:1.25;
-}
-.shapka__kto b{
-	display:block;
-	font-size:12px;
-	color:#f0dcae;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap;
-}
-.shapka__kto span{
-	display:block;
-	font-size:10px;
-	color:#968f80;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap;
-}
-.shapka__medal{
-	position:relative;
-	flex:0 0 auto;
-	width:42px; height:42px;
-	background:url(g/top_medal.png) no-repeat center;
-	background-size:100% 100%;
-}
-.shapka__medal b{
-	position:absolute;
-	left:0; right:0; top:0;
-	font:bold 14px/42px Tahoma,Arial,sans-serif;
-	text-align:center;
-	color:#f0dcae;
-	text-shadow:0 1px 2px #000;
-}
-.shapka__dengi{
-	flex:0 0 auto;
-	display:flex;
-	flex-direction:column;
-	gap:2px;
-}
-.shapka__dengi span{
-	display:flex;
-	align-items:center;
-	gap:4px;
-	font:bold 11px/16px Tahoma,Arial,sans-serif;
-	color:#f0dcae;
-	white-space:nowrap;
-}
-.shapka__dengi span.gold{color:#a8e4ff}
-.shapka__dengi img{width:16px;height:16px}
 .shapka__pochta{
 	position:relative;
 	flex:0 0 auto;
 	width:28px; height:28px;
 }
 .shapka__pochta img{width:28px;height:28px;display:block}
+.shapka__pochta:active{transform:scale(.92)}
 .shapka__pochta em{
 	position:absolute;
 	right:-4px; top:-5px;
@@ -383,7 +366,8 @@ body{padding-bottom:66px}
 @media (max-width:340px){
 	.plitka{height:76px}
 	.plitka b{font-size:11px}
-	.shapka__dengi span{font-size:10px}
+	.hud__dengi span{font-size:9px;gap:2px}
+	.hud__dengi img{width:11px;height:11px}
 	.niz a span{width:36px;height:36px}
 	.niz a span img{left:8px;top:8px;width:20px;height:20px}
 }

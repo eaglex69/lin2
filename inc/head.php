@@ -79,21 +79,11 @@ echo "\n" . '</head><body>';
      2) у открывающего <table ...> не было закрывающей скобки, и
         следующая строка <tr> уезжала к нему в атрибуты.
    Теперь таблица открыта правильно, строки закрыты. */
+/* Полоса с названием сайта сверху убрана: она занимала 48 точек на
+   каждой странице и ничего не делала. Рамка страницы начинается
+   сразу с игрового поля. */
 echo '
 <table width="100%" border="0" cellpadding="0" cellspacing="0">
-<tr>
-<td class="lt1"></td>
-<td height="48">
- <table width="100%" border="0" cellpadding="0" cellspacing="0">
- <tr>
- <td class="t1">&nbsp;</td>
- <td height="48" width="232" align="center" valign="middle" class="tc"><div><font color=#af9878><b>miniage <b>ru</b></b></font></div></td>
- <td class="t1">&nbsp;</td>
- </tr>
- </table>
-</td>
-<td class="rt1">&nbsp;</td>
-</tr>
 <tr>
 <td width="19" class="l">&nbsp;</td>
 <td class="centertd">';
