@@ -101,36 +101,36 @@ function boi_dolya($est, $vsego)
 function boi_stili()
 {
 	echo '<style>';
-	echo '.boi{position:relative;margin:0 0 8px;color:#efe6cf;font:13px Tahoma,Arial,sans-serif}';
+	echo '.boi{position:relative;margin:0 0 8px;color:#d7d0c2;font:13px Tahoma,Arial,sans-serif}';
 	echo '.boi a{text-decoration:none}';
 
 	/* панель бойца */
-	echo '.boi__bok{position:relative;display:flex;align-items:center;gap:7px;padding:6px;background:linear-gradient(to bottom,#2e2c25,#1d1c17);border:1px solid #6d5a2e;border-radius:7px}';
+	echo '.boi__bok{position:relative;display:flex;align-items:center;gap:7px;padding:6px;background:linear-gradient(to bottom,#2e2c25,#1d1c17);border:1px solid #5a4a33;border-radius:7px}';
 	echo '.boi__bok--ja{border-color:#3f7a37}';
-	echo '.boi__ava{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#15140f;border:2px solid #9a7735;box-shadow:0 0 8px rgba(0,0,0,.7)}';
+	echo '.boi__ava{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#121009;border:2px solid #7a6243;box-shadow:0 0 8px rgba(0,0,0,.7)}';
 	echo '.boi__bok--ja .boi__ava{border-color:#4e9a42}';
 	echo '.boi__ava img{width:100%;height:100%;object-fit:cover;display:block}';
 	echo '.boi__info{flex:1 1 auto;min-width:0}';
 
-	echo '.boi__bar{position:relative;height:13px;background:#120f0b;border:1px solid #4a4336;border-radius:7px;overflow:hidden}';
+	echo '.boi__bar{position:relative;height:13px;background:#120f0b;border:1px solid #3a352c;border-radius:7px;overflow:hidden}';
 	echo '.boi__bar i{display:block;height:100%;transition:width .45s ease}';
 	echo '.boi__bar.vrag i{background:linear-gradient(to bottom,#ef4a3a,#8e1f16)}';
 	echo '.boi__bar.ja i{background:linear-gradient(to bottom,#59d04a,#1f7a18)}';
 	echo '.boi__bar b{position:absolute;left:0;right:0;top:0;line-height:13px;text-align:center;font-size:9.5px;font-weight:normal;color:#fff;text-shadow:0 1px 2px #000}';
 
 	echo '.boi__cifry{display:flex;gap:4px;margin-top:5px}';
-	echo '.boi__cifry span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #4a4336;border-radius:4px;white-space:nowrap;overflow:hidden}';
+	echo '.boi__cifry span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #3a352c;border-radius:4px;white-space:nowrap;overflow:hidden}';
 	echo '.boi__cifry em{font-style:normal;font-size:12px}';
 
 	/* карточка с артом */
-	echo '.boi__imya{margin:9px 0 6px;text-align:center;font-size:15px;font-weight:bold;color:#e9c877;text-shadow:0 2px 4px #000}';
-	echo '.boi__karta{position:relative;margin:0 auto;max-width:300px;padding:7px;background:linear-gradient(to bottom,#3b3930,#22211b);border:2px solid #9a7735;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(233,200,119,.2),0 4px 14px rgba(0,0,0,.6)}';
+	echo '.boi__imya{margin:9px 0 6px;text-align:center;font-size:15px;font-weight:bold;color:#d2b47c;text-shadow:0 2px 4px #000}';
+	echo '.boi__karta{position:relative;margin:0 auto;max-width:300px;padding:7px;background:linear-gradient(to bottom,#322e26,#22211b);border:2px solid #7a6243;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(233,200,119,.2),0 4px 14px rgba(0,0,0,.6)}';
 	echo '.boi__karta img.art{display:block;width:100%;height:auto;border-radius:5px}';
 	echo '.boi__karta.bit{animation:boi_tryaska .32s}';
 	echo '@keyframes boi_tryaska{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}';
 
 	/* круглая кнопка удара */
-	echo '.boi__udar{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#c43a2c,#6d1710);border:3px solid #e9c877;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 0 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:4;cursor:pointer}';
+	echo '.boi__udar{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#c43a2c,#6d1710);border:3px solid #d2b47c;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 0 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:4;cursor:pointer}';
 	echo '.boi__udar img{width:30px;height:30px;border-radius:3px}';
 	echo '.boi__udar span{font-size:26px;line-height:1}';
 	echo '.boi__udar:active{transform:translateX(-50%) scale(.93)}';
@@ -148,21 +148,21 @@ function boi_stili()
 	echo '.boi__nizh{margin-top:30px}';
 
 	/* ряд умений: значок с полосой готовности под ним */
-	echo '.boi__skily{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding:7px;background:rgba(0,0,0,.26);border:1px solid #4a4336;border-radius:6px}';
+	echo '.boi__skily{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding:7px;background:rgba(0,0,0,.26);border:1px solid #3a352c;border-radius:6px}';
 	echo '.sk{position:relative;display:block;width:46px;text-decoration:none}';
-	echo '.sk__k{display:block;width:46px;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#4a4639,#2a2821);border:1px solid #9a7735;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}';
+	echo '.sk__k{display:block;width:46px;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}';
 	echo '.sk__k img{width:100%;height:100%;object-fit:cover;display:block}';
-	echo '.sk__k em{font-style:normal;font-size:15px;font-weight:bold;color:#e9c877}';
-	echo '.sk__p{display:block;height:5px;margin-top:3px;background:#15140f;border:1px solid #4a4336;border-radius:3px;overflow:hidden}';
-	echo '.sk__p i{display:block;height:100%;width:100%;background:linear-gradient(to bottom,#e9c877,#9a7735)}';
+	echo '.sk__k em{font-style:normal;font-size:15px;font-weight:bold;color:#d2b47c}';
+	echo '.sk__p{display:block;height:5px;margin-top:3px;background:#121009;border:1px solid #3a352c;border-radius:3px;overflow:hidden}';
+	echo '.sk__p i{display:block;height:100%;width:100%;background:linear-gradient(to bottom,#d2b47c,#7a6243)}';
 	echo '.sk.stynet .sk__k{filter:grayscale(.85) brightness(.55)}';
 	echo '.sk.stynet .sk__p i{background:linear-gradient(to bottom,#6fa8dc,#2f6ea8)}';
 	echo '.sk:not(.stynet) .sk__k{box-shadow:0 0 7px rgba(233,200,119,.45)}';
 	echo '.sk:not(.stynet):active .sk__k{transform:scale(.93)}';
-	echo '.boi__log{margin:8px 0 0;padding:6px 8px;min-height:18px;max-height:112px;overflow-y:auto;background:rgba(0,0,0,.3);border:1px solid #4a4336;border-radius:5px;font-size:11.5px;line-height:1.45}';
+	echo '.boi__log{margin:8px 0 0;padding:6px 8px;min-height:18px;max-height:112px;overflow-y:auto;background:rgba(0,0,0,.3);border:1px solid #3a352c;border-radius:5px;font-size:11.5px;line-height:1.45}';
 	echo '.boi__log div{padding:1px 0}';
 	echo '.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}';
-	echo '.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #9a7735;border-radius:6px}';
+	echo '.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #7a6243;border-radius:6px}';
 	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}}';
 	echo '</style>';
 }

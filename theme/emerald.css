@@ -1,26 +1,33 @@
 /* ==================================================================
-   Тема «Emerald» — тёмно-оливковые панели в золотой оправе,
-   зелёные и янтарные кнопки. Собрана из присланного набора,
-   спрайты в theme/g/, края нарезаны под border-image.
+   Тема «Обсидиан» — холодный графитовый фон, каменные панели в
+   тёмной металлической оправе с бронзовыми углами, красные кнопки.
+   Собрана по присланному мокапу: палитра снята с него пипеткой,
+   спрайты в theme/g/ нарисованы под него же и нарезаны под
+   border-image.
 
    Грузится ПОСЛЕ theme/osn.css и перебивает его правила.
    Здесь же перекрашиваются 1611 тегов <font color> движка.
    ================================================================== */
 
 :root{
-  --e-bg:        #1a1a17;
-  --e-panel:     #3c3a30;
-  --e-panel-dk:  #2b2a23;
-  --e-gold:      #e9c877;
-  --e-gold-lt:   #fff0bd;
-  --e-gold-dk:   #9a7735;
-  --e-ink:       #efe6cf;
-  --e-ink-soft:  #b8ae95;
-  --e-green:     #2f8b23;
-  --e-green-lt:  #56c23f;
-  --e-amber:     #d9a81a;
-  --e-red:       #b8352a;
-  --e-blue:      #2f8fd0;
+  --e-bg:        #26282c;   /* холодный графит, фон страницы */
+  --e-bg-dk:     #1b1d21;
+  --e-panel:     #3a362c;   /* тёплый камень панели */
+  --e-panel-dk:  #1f1d18;
+  --e-nutro:     #191713;   /* почти чёрное нутро ячеек и полей */
+  --e-stone-lt:  #4b4640;   /* светлая грань камня */
+  --e-gold:      #d2b47c;   /* бронза вместо золота */
+  --e-gold-lt:   #f0dcae;
+  --e-gold-dk:   #7a6243;
+  --e-ink:       #d7d0c2;
+  --e-ink-soft:  #968f80;
+  --e-green:     #4f8a2e;
+  --e-green-lt:  #74b84a;
+  --e-amber:     #d9801a;
+  --e-red:       #c0301a;
+  --e-red-lt:    #ff491d;
+  --e-red-dk:    #6b1304;
+  --e-blue:      #3f7fa8;
 }
 
 /* ------------------------------------------------------------------
@@ -30,9 +37,9 @@
    ------------------------------------------------------------------ */
 
 html{
-  background: #121210;
+  background: #1b1d21;
   background-image:
-    radial-gradient(90% 60% at 50% 0%, rgba(60,58,48,.55), rgba(0,0,0,0) 70%);
+    radial-gradient(90% 60% at 50% 0%, rgba(58,62,70,.55), rgba(0,0,0,0) 70%);
   background-attachment: fixed;
 }
 
@@ -44,7 +51,7 @@ body{
   font-size: 13px;
   line-height: 1.45;
   color: var(--e-ink);
-  background: #1a1a17;
+  background: var(--e-bg);
   box-shadow: 0 0 40px rgba(0,0,0,.7);
   padding-bottom: 58px;    /* место под нижнюю панель разделов */
 }
@@ -55,12 +62,12 @@ td, .centertd, .menu, .dot, .block{ overflow-wrap: break-word; word-wrap: break-
 a{ color: var(--e-gold); text-decoration: none; }
 a:hover{ color: var(--e-gold-lt); }
 
+/* перекладина - кованая полоса из набора */
 hr{
   width: 100%;
-  border: 0; height: 3px; margin: 9px 0;
-  background: linear-gradient(to right,
-    rgba(154,119,53,0), rgba(154,119,53,.9) 20%, rgba(233,200,119,.9) 50%,
-    rgba(154,119,53,.9) 80%, rgba(154,119,53,0));
+  border: 0; height: 7px; margin: 10px 0;
+  background: url(g/bar.png) repeat-x center / auto 100%;
+  box-shadow: 0 1px 3px rgba(0,0,0,.55);
 }
 
 /* ------------------------------------------------------------------
@@ -70,12 +77,13 @@ hr{
 
 .centertd{
   background: var(--e-panel-dk) url(g/panel.png) repeat;
-  background-size: 100% auto;
-  padding: 8px 9px 12px;
+  padding: 6px 8px 10px;
+  border: 14px solid transparent;
+  border-image: url(g/frame.png) 16 stretch;
 }
-.t1, .bb{ background: #2b2a23; }
-.l, .r{ background: #2b2a23; }
-.lt1, .rt1, .lb, .rb{ background: #2b2a23; }
+.t1, .bb{ background: var(--e-bg); }
+.l, .r{ background: var(--e-bg); }
+.lt1, .rt1, .lb, .rb{ background: var(--e-bg); }
 .tc{
   background: none;
   color: var(--e-gold);
@@ -96,21 +104,21 @@ hr{
   margin: 7px 0;
   padding: 10px 12px;
   color: var(--e-ink);
-  background: linear-gradient(to bottom, #444236, #332f27);
-  border: 2px solid var(--e-gold-dk);
+  background: #322e26 url(g/panel.png) repeat;
+  border: 1px solid #14120f;
   border-radius: 3px;
   box-shadow:
-    inset 0 0 0 1px rgba(233,200,119,.22),
-    inset 0 2px 12px rgba(0,0,0,.35),
-    0 2px 6px rgba(0,0,0,.5);
+    inset 0 0 0 1px rgba(122,98,67,.55),
+    inset 0 2px 14px rgba(0,0,0,.45),
+    0 2px 6px rgba(0,0,0,.55);
 }
 .head{ height: auto; min-height: 0; text-align: center; }
 .info{ margin: 4px 0; padding: 0; background: none; border: 0; box-shadow: none; }
 .inf{ height: auto; }
 .event{
   margin: 6px 0; padding: 6px 2px;
-  border-top: 1px dotted rgba(233,200,119,.3);
-  border-bottom: 1px dotted rgba(233,200,119,.3);
+  border-top: 1px dotted rgba(210,180,124,.28);
+  border-bottom: 1px dotted rgba(210,180,124,.28);
 }
 .lich{ margin: 6px 0; text-align: center; }
 
@@ -149,7 +157,7 @@ button, .button, .button_medium, .button_medium2, .button_medium3,
   font-family: Tahoma, Verdana, Arial, sans-serif;
   font-size: 13px;
   font-weight: bold;
-  color: #fff8e0;
+  color: #f2e8d8;
   text-shadow: 0 1px 2px rgba(0,0,0,.75);
   cursor: pointer;
   background: none;
@@ -175,11 +183,18 @@ input[type=submit]:hover, button:hover, a.e-btn:hover{
 }
 .silka a:active, button:active, input[type=submit]:active{ filter: brightness(.9); }
 
-/* янтарная кнопка */
+/* яркая красная - для главного действия (купить, принять) */
 a.e-btn.amber, .btn3, input.amber[type=submit], button.amber{
   border-image: url(g/btn_buy.png) 9 22 9 22 fill stretch;
-  color: #3a2706;
-  text-shadow: 0 1px 0 rgba(255,245,200,.5);
+  color: #ffe4d6;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8);
+}
+
+/* каменная - для второстепенного действия (отказаться, назад) */
+a.e-btn.stone, .btn2, input.stone[type=submit], button.stone{
+  border-image: url(g/btn_stone.png) 9 22 9 22 fill stretch;
+  color: #ded7c6;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8);
 }
 
 /* В osn.css эти кнопки заданы как a.button_medium / input.button_medium
@@ -224,8 +239,9 @@ textarea{ width: 100%; min-height: 84px; }
 select{
   height: auto; width: 100%; margin: 3px 0 6px; padding: 7px 6px;
   color: var(--e-ink);
-  background-color: #2b2a23;
-  border: 2px solid var(--e-gold-dk);
+  background-color: var(--e-nutro);
+  border: 1px solid #14120f;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.65);
   border-image: none;
 }
 input[type=checkbox], input[type=radio]{
@@ -234,7 +250,7 @@ input[type=checkbox], input[type=radio]{
 }
 input:focus, select:focus, textarea:focus{
   outline: 0; filter: brightness(1.1);
-  box-shadow: 0 0 9px rgba(233,200,119,.45);
+  box-shadow: 0 0 9px rgba(255,73,29,.4);
 }
 
 /* ------------------------------------------------------------------
@@ -254,20 +270,20 @@ input:focus, select:focus, textarea:focus{
 /* полосы */
 .e-bar{
   position: relative; height: 18px; margin: 4px 0;
-  background: #1c1b16;
-  border: 1px solid var(--e-gold-dk);
+  background: var(--e-nutro);
+  border: 1px solid #14120f;
   border-radius: 3px;
   box-shadow: inset 0 2px 5px rgba(0,0,0,.7);
   overflow: hidden;
 }
 .e-bar i{
   display: block; height: 100%;
-  background: linear-gradient(to bottom, #6fd957, #2f8b23 55%, #1d6416);
+  background: linear-gradient(to bottom, #74b84a, #4f8a2e 55%, #33601c);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
 }
-.e-bar.mp i{ background: linear-gradient(to bottom, #63c3f0, #2f8fd0 55%, #1b5f8f); }
-.e-bar.hp i{ background: linear-gradient(to bottom, #e2604f, #b8352a 55%, #7e1f16); }
-.e-bar.xp i{ background: linear-gradient(to bottom, #f2d473, #d9a81a 55%, #96720c); }
+.e-bar.mp i{ background: linear-gradient(to bottom, #6fb0d4, #3f7fa8 55%, #27536e); }
+.e-bar.hp i{ background: linear-gradient(to bottom, #ff6a44, #c0301a 55%, #6b1304); }
+.e-bar.xp i{ background: linear-gradient(to bottom, #f0a93f, #d9801a 55%, #8f4f0a); }
 .e-bar b{
   position: absolute; inset: 0;
   font-size: 11px; line-height: 18px; text-align: center;
@@ -293,7 +309,7 @@ input:focus, select:focus, textarea:focus{
   margin-top: 10px; padding: 8px 6px;
   text-align: center; font-size: 11.5px;
   color: var(--e-ink-soft);
-  border: 0; border-top: 2px solid rgba(154,119,53,.4);
+  border: 0; border-top: 1px solid rgba(122,98,67,.5);
 }
 
 .navig a, .navig b, .str a, .str b{
@@ -302,7 +318,7 @@ input:focus, select:focus, textarea:focus{
   border: 1px solid var(--e-gold-dk); border-radius: 2px;
   background: rgba(0,0,0,.25); color: var(--e-gold);
 }
-.navig b, .str b{ background: var(--e-green); color: #fff; }
+.navig b, .str b{ background: var(--e-red); border-color: #14120f; color: #fff; }
 
 /* ==================================================================
    Главная страница — город. Раскладка по второму макету.
@@ -314,19 +330,18 @@ input:focus, select:focus, textarea:focus{
 .hub__top{
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px;
-  background: linear-gradient(to bottom, #3b3930, #26251f);
-  border: 2px solid var(--e-gold-dk);
+  background: #322e26 url(g/panel.png) repeat;
+  border: 1px solid #14120f;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 1px rgba(233,200,119,.18);
+  box-shadow: inset 0 0 0 1px rgba(122,98,67,.5), inset 0 2px 12px rgba(0,0,0,.4);
 }
 .hub__lvl{
   flex: 0 0 auto;
-  width: 44px; height: 44px; line-height: 40px;
-  text-align: center; font-size: 17px; font-weight: bold;
+  width: 46px; height: 46px; line-height: 46px;
+  text-align: center; font-size: 16px; font-weight: bold;
   color: var(--e-gold-lt);
-  background: radial-gradient(circle at 50% 35%, #4a4637, #221f18);
-  border: 2px solid var(--e-gold);
-  border-radius: 50%;
+  /* та же круглая оправа, что и у портрета в шапке мокапа */
+  background: url(g/medal.png) no-repeat center / 100% 100%;
   text-shadow: 0 1px 3px #000;
 }
 .hub__who{ flex: 1 1 auto; min-width: 0; }
@@ -341,7 +356,7 @@ input:focus, select:focus, textarea:focus{
   text-align: center; font-size: 18px;
   border-radius: 4px;
   border: 1px solid var(--e-gold-dk);
-  background: linear-gradient(to bottom, #454236, #2a2821);
+  background: #322e26 url(g/panel.png) repeat;
 }
 
 /* три боевые цифры */
@@ -352,7 +367,7 @@ input:focus, select:focus, textarea:focus{
   text-align: center; font-size: 11.5px; font-weight: bold;
   color: var(--e-ink);
   background: rgba(0,0,0,.33);
-  border: 1px solid rgba(233,200,119,.25);
+  border: 1px solid rgba(122,98,67,.55);
   border-radius: 20px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -363,7 +378,7 @@ input:focus, select:focus, textarea:focus{
   margin: 7px 0;
   padding: 6px 8px;
   background: rgba(0,0,0,.28);
-  border: 1px solid rgba(233,200,119,.2);
+  border: 1px solid rgba(122,98,67,.5);
   border-radius: 20px;
   font-size: 12px; font-weight: bold;
 }
@@ -378,7 +393,7 @@ input:focus, select:focus, textarea:focus{
 .hub__money .plus{
   display: inline-block; width: 17px; height: 17px; line-height: 15px;
   text-align: center; font-size: 13px;
-  color: #3a2706; background: var(--e-amber);
+  color: #ffe4d6; background: var(--e-red);
   border-radius: 50%;
 }
 
@@ -390,17 +405,17 @@ input:focus, select:focus, textarea:focus{
   width: 18px; height: 18px; line-height: 16px;
   text-align: center; font-size: 14px;
   color: var(--e-ink-soft); cursor: pointer;
-  border: 1px solid rgba(233,200,119,.3); border-radius: 50%;
+  border: 1px solid rgba(122,98,67,.6); border-radius: 50%;
 }
 .hub__banner .cl:hover{ color: var(--e-gold); border-color: var(--e-gold); }
 .hub__banner{
   position: relative;
   margin: 8px 0;
   padding: 10px 12px;
-  background: linear-gradient(to right, #43342c, #2c2420);
+  background: linear-gradient(to right, #3b2a22, #241c18);
   border: 2px solid var(--e-gold-dk);
   border-radius: 5px;
-  box-shadow: inset 0 0 0 1px rgba(233,200,119,.18);
+  box-shadow: inset 0 0 0 1px rgba(122,98,67,.45);
 }
 .hub__banner h3{
   margin: 0 0 2px; font-size: 13px; letter-spacing: 1px;
@@ -412,7 +427,7 @@ input:focus, select:focus, textarea:focus{
   padding: 6px 16px;
   border: 0; border-width: 8px 16px; border-style: solid;
   border-image: url(g/btn_buy.png) 9 22 9 22 fill stretch;
-  color: #3a2706; font-weight: bold; font-size: 12px;
+  color: #ffe4d6; font-weight: bold; font-size: 12px;
 }
 
 /* ряд круглых разделов */
@@ -422,7 +437,7 @@ input:focus, select:focus, textarea:focus{
   padding: 8px 2px 6px;
   text-align: center; font-size: 10.5px;
   color: var(--e-ink);
-  background: linear-gradient(to bottom, #3e3b31, #2a2821);
+  background: #322e26 url(g/panel.png) repeat;
   border: 1px solid var(--e-gold-dk);
   border-radius: 5px;
 }
@@ -455,7 +470,7 @@ input:focus, select:focus, textarea:focus{
   background: linear-gradient(to bottom, rgba(58,55,45,.95), rgba(26,25,20,.98));
   border: 2px solid var(--e-gold-dk);
   border-radius: 5px;
-  box-shadow: inset 0 0 0 1px rgba(233,200,119,.15);
+  box-shadow: inset 0 0 0 1px rgba(122,98,67,.4);
   color: var(--e-ink);
 }
 .hub__card:hover{ border-color: var(--e-gold); filter: brightness(1.1); }
@@ -465,13 +480,13 @@ input:focus, select:focus, textarea:focus{
   font-size: 9px; letter-spacing: .5px; text-transform: uppercase;
   color: var(--e-ink-soft);
   background: rgba(0,0,0,.6);
-  border: 1px solid rgba(233,200,119,.25);
+  border: 1px solid rgba(122,98,67,.55);
   border-radius: 3px;
 }
 .hub__card .num{
   position: absolute; right: 7px; top: 6px;
   padding: 2px 7px; font-size: 10px; font-weight: bold;
-  color: #3a2706; background: var(--e-amber); border-radius: 3px;
+  color: #ffe4d6; background: var(--e-red); border-radius: 3px;
 }
 .hub__card b{
   display: block; font-size: 14px; color: var(--e-gold);
@@ -480,7 +495,7 @@ input:focus, select:focus, textarea:focus{
 .hub__card i{ font-style: normal; font-size: 11px; color: var(--e-ink-soft); }
 .hub__card.wide{ flex: 1 1 100%; }
 .hub__card.hot{ border-color: var(--e-red); }
-.hub__card.hot b{ color: #f09a8e; }
+.hub__card.hot b{ color: #ff8a70; }
 
 /* картинка города */
 .hub__town{
@@ -499,7 +514,7 @@ input:focus, select:focus, textarea:focus{
   z-index: 40;
   display: flex;
   max-width: 540px; margin: 0 auto;
-  background: linear-gradient(to bottom, #2e2c24, #1b1a15);
+  background: linear-gradient(to bottom, #2b2823, #161512);
   border-top: 2px solid var(--e-gold-dk);
   box-shadow: 0 -4px 14px rgba(0,0,0,.6);
 }
@@ -519,7 +534,7 @@ input:focus, select:focus, textarea:focus{
 .hub__tabs a.on b img{ opacity: 1; }
 .hub__tabs a.on{
   color: var(--e-gold);
-  background: linear-gradient(to bottom, rgba(233,200,119,.18), rgba(233,200,119,0));
+  background: linear-gradient(to bottom, rgba(255,73,29,.22), rgba(255,73,29,0));
   box-shadow: inset 0 2px 0 var(--e-gold);
 }
 
@@ -540,7 +555,7 @@ font[color="orange"], font[color="#ff6a00"], font[color="#fbb511"]{ color: #f0b4
 font[color="blue"], font[color="#547ef4"], font[color="#0026ff"]{ color: #6fb6e8 !important; }
 
 .silka a font, .adm a font, .inoy a font, .pic a font,
-.zagolovok font, .tc font, button font{ color: #fff8e0 !important; }
+.zagolovok font, .tc font, button font{ color: #f2e8d8 !important; }
 
 /* ------------------------------------------------------------------
    Узкие экраны
@@ -566,17 +581,82 @@ font[color="blue"], font[color="#547ef4"], font[color="#0026ff"]{ color: #6fb6e8
   padding: 6px 2px 5px;
   text-align: center; font-size: 10.5px;
   color: var(--e-ink);
-  background: linear-gradient(to bottom, #3e3b31, #2a2821);
+  background: #322e26 url(g/panel.png) repeat;
   border: 1px solid var(--e-gold-dk);
   border-radius: 5px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .admrow a:hover{ filter: brightness(1.2); color: var(--e-gold); }
 .admrow b{ display: block; font-size: 17px; line-height: 1.2; }
-.admrow i{ font-style: normal; color: #f0705f; }
+.admrow i{ font-style: normal; color: #ff7a5e; }
 
 .admin{ margin: 7px 0; }
 
 /* полосы жизни и маны в шапке хаба */
 .hub__vit{ display: flex; gap: 5px; margin: 5px 0 0; }
 .hub__vit .e-bar{ flex: 1 1 0; margin: 0; }
+
+/* ==================================================================
+   Обсидиан: детали оправы с мокапа
+   ================================================================== */
+
+/* круглый медальон под портрет */
+.e-medal{
+  position: relative;
+  display: inline-block;
+  width: 84px; height: 84px;
+  background: url(g/medal.png) no-repeat center / 100% 100%;
+  vertical-align: middle;
+}
+.e-medal img{
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%,-50%);
+  width: 74%; height: 74%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* каменная панель отдельно от каркаса: тот же камень в тёмной оправе */
+.e-ramka{
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--e-panel-dk) url(g/panel.png) repeat;
+  border: 14px solid transparent;
+  border-image: url(g/frame.png) 16 stretch;
+}
+
+/* утопленная плашка-строка: ею набраны подписи и итоги в мокапе */
+.e-vrez{
+  margin: 6px 0;
+  padding: 6px 10px;
+  background: var(--e-nutro);
+  border: 1px solid #14120f;
+  border-radius: 3px;
+  box-shadow: inset 0 2px 7px rgba(0,0,0,.7), 0 1px 0 rgba(122,98,67,.35);
+}
+
+/* сетка ячеек инвентаря */
+.e-setka{
+  display: flex; flex-wrap: wrap; gap: 5px;
+  justify-content: center;
+  padding: 7px;
+}
+
+/* красная круглая кнопка закрытия из угла окна */
+.e-zakryt{
+  display: inline-block;
+  width: 22px; height: 22px; line-height: 20px;
+  text-align: center; font-weight: bold; font-size: 13px;
+  color: #ffd9c9;
+  background: radial-gradient(circle at 50% 32%, #c0301a, #6b1304);
+  border: 1px solid #14120f; border-radius: 50%;
+  box-shadow: inset 0 1px 0 rgba(255,150,110,.4), 0 2px 4px rgba(0,0,0,.6);
+}
+.e-zakryt:hover{ filter: brightness(1.2); color: #fff; }
+
+/* на узком экране оправа тоньше, иначе она съедает ширину */
+@media (max-width: 400px){
+  .centertd{ border-width: 10px; }
+  .e-ramka{ border-width: 10px; }
+  .e-medal{ width: 68px; height: 68px; }
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Тема «Обсидиан»: рамки, камень, кнопки</title>
+<link rel="stylesheet" href="osn.css" type="text/css"/>
+<link rel="stylesheet" href="emerald.css" type="text/css"/>
+<style>
+body{max-width:560px}
+.pometka{margin:10px 0;padding:7px 9px;font:12px Tahoma;color:#968f80;background:rgba(0,0,0,.3);border-left:3px solid #7a6243}
+.pometka b{color:#d2b47c}
+.ryad{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ryad>*{margin:0!important}
+.podpis{margin:14px 0 4px;font:11px Tahoma;color:#968f80;letter-spacing:1px;text-transform:uppercase}
+.shapka{position:relative;text-align:center;margin-bottom:-26px;z-index:3}
+.ugol{position:absolute;right:4px;top:4px;z-index:4}
+.kamen{height:46px;border-radius:3px;border:1px solid #14120f;background:#322e26 url(g/panel.png) repeat;box-shadow:inset 0 0 0 1px rgba(122,98,67,.5)}
+</style>
+</head><body>
+
+<div class="pometka"><b>Новое оформление.</b> Собрано по присланной картинке:
+каменные панели в тёмной оправе с бронзовыми углами, красные кнопки,
+утопленные поля и ячейки, холодный графитовый фон.</div>
+
+<table width="100%" border="0" cellpadding="0" cellspacing="0"><tr>
+<td class="lt1"></td>
+<td height="48"><table width="100%" border="0" cellpadding="0" cellspacing="0"><tr>
+<td class="t1">&nbsp;</td>
+<td height="48" width="232" align="center" valign="middle" class="tc"><div><b>Lineage&nbsp;II</b></div></td>
+<td class="t1">&nbsp;</td>
+</tr></table></td>
+<td class="rt1">&nbsp;</td>
+</tr><tr>
+<td class="l" width="19">&nbsp;</td>
+<td class="centertd" valign="top">
+
+  <div class="shapka"><span class="e-medal"><img src="pic/mobs/g_orc.jpg" alt=""/></span></div>
+  <a class="e-zakryt ugol" href="#">&times;</a>
+
+  <div class="zagolovok">Armadura de Cuero +2</div>
+
+  <div class="podpis">Ячейки инвентаря</div>
+  <div class="e-setka">
+    <span class="e-slot"><img src="pic/mobs/g_orc.jpg" alt=""/><b class="n">2</b></span>
+    <span class="e-slot"><img src="pic/mobs/g_undead.jpg" alt=""/></span>
+    <span class="e-slot"><img src="pic/mobs/g_spider.jpg" alt=""/></span>
+    <span class="e-slot"></span><span class="e-slot"></span>
+    <span class="e-slot"></span><span class="e-slot"></span>
+    <span class="e-slot"></span><span class="e-slot"></span>
+    <span class="e-slot"></span>
+  </div>
+
+  <div class="e-vrez" style="text-align:center">&#128176; 100 342 адены</div>
+
+  <div class="podpis">Кнопки</div>
+  <div class="ryad">
+    <a class="e-btn" href="#">Войти</a>
+    <a class="e-btn amber" href="#">Принять</a>
+    <a class="e-btn stone" href="#">Отказаться</a>
+  </div>
+
+  <div class="podpis">Полосы</div>
+  <div class="e-bar hp"><i style="width:62%"></i><b>HP 3 246 / 5 200</b></div>
+  <div class="e-bar mp"><i style="width:40%"></i><b>MP 268 / 670</b></div>
+  <div class="e-bar xp"><i style="width:77%"></i><b>Опыт 77%</b></div>
+
+  <div class="podpis">Поля ввода</div>
+  <input class="text" type="text" value="Талеан"/>
+  <select><option>Тёмный эльф</option></select>
+
+  <hr/>
+
+  <div class="podpis">Блок текста</div>
+  <div class="menu">
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Приходит весть:
+    <a href="#">врата осаждены</a>, гарнизон держится третьи сутки.
+    <div class="e-vrez">Награда: <b style="color:#d2b47c">2 400 опыта</b></div>
+  </div>
+
+  <div class="podpis">Текстура камня</div>
+  <div class="kamen"></div>
+
+  <div class="podpis">Отдельная панель в оправе</div>
+  <div class="e-ramka">Такой же оправой можно обвести любой блок — класс <b>e-ramka</b>.</div>
+
+  <div class="navig"><b>1</b><a href="#">2</a><a href="#">3</a><a href="#">&gt;</a></div>
+
+</td>
+<td class="r" width="19">&nbsp;</td>
+</tr><tr>
+<td class="lb"></td>
+<td class="bb">&nbsp;</td>
+<td class="rb"></td>
+</tr></table>
+
+</body></html>

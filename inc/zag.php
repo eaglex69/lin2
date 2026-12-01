@@ -175,25 +175,21 @@ if ($mprez>100) {$mprez=100;};
 
 // полоса жизней
 //echo '<div style="border:0px solid #330000;background:#282828 url(../theme/pic/fon.png) repeat-x top;height:9px;width:100%;border-radius:1px;"><div style="background:#990000 url(../theme/pic/hp.png) repeat-x top;height:9px;border-radius:1px;width:'.$hprez.'%;"> </div></div>';
-echo "
-<div style='height:15px;background: #330000 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px; position: relative;'>
-<div style='height:15px;background: #990000 url(../theme/pic/hp.gif) repeat-x top;width:$hprez%;font-size: 11px; position: relative;'><div style='position: static;'><p align='left'><nobr>&nbsp;&nbsp;HP&nbsp;&nbsp;&nbsp;&nbsp;$udata[hp]/$udata[hpall]</nobr></p></div></div></div>";
+/* Полосы состояния рисуем классами темы: так они совпадают с
+   остальным оформлением и не тянут три gif-а из старого набора. */
+echo '<div class="e-bar hp"><i style="width:' . $hprez . '%"></i><b>HP ' . $udata['hp'] . ' / ' . $udata['hpall'] . '</b></div>';
 
 
 // полоса маны
 //echo '<div style="border:0px solid #000066;background:#282828 url(../theme/pic/fon.png) repeat-x top;height:9px;width:100%;border-radius:1px;"><div style="background:#3333FF url(../theme/pic/mp.png) repeat-x top;height:9px;border-radius:1px;width:'.$mprez.'%;"> </div></div>';
-echo "
-<div style='height:15px;background: #000066 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px;position: relative;'>
-<div style='height:15px;background: #3333FF url(../theme/pic/mp.gif) repeat-x top;width:$mprez%;font-size: 11px; position: relative;'><div style='position: static;'><p align='left'><nobr>&nbsp;&nbsp;MP&nbsp;&nbsp;&nbsp;&nbsp;$udata[mp]/$udata[mpall]</nobr></p></div></div></div>";
+echo '<div class="e-bar mp"><i style="width:' . $mprez . '%"></i><b>MP ' . $udata['mp'] . ' / ' . $udata['mpall'] . '</b></div>';
 
 
 // отображает опыт старая
 //echo '<br/><div style="background:1px #999999;height:2px;"><div style="background-color:#9900FF;height:2px;width:'.$exp.'%;"></div></div>';
 
 // отображает опыт
-echo '
-<div style="height:15px;background: #757575 url(../theme/pic/exp2.gif) repeat-x top;width:40%; font-size: 15px; position: relative;">
-<div style="height:15px;background: #B300FF url(../theme/pic/exp.gif) repeat-x top;width:'.$exp.'%;font-size: 11px; position: relative;"><div style="position: static;"><NOBR><p align="left">&nbsp;&nbsp;EXP&nbsp;&nbsp;&nbsp;&nbsp;'.$exp.'%</p></NOBR></div></div></div>';
+echo '<div class="e-bar xp"><i style="width:' . $exp . '%"></i><b>Опыт ' . $exp . '%</b></div>';
 echo "<br/></div>";
 } // конец блока состояния
 
