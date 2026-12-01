@@ -45,7 +45,9 @@ echo '.wb__art{position:relative;margin:10px 0 0;padding:6px;background:#2d2922 
 echo '.wb__art img{display:block;width:100%;height:auto;border-radius:4px}';
 echo '.wb__art.bit{animation:wb_tryaska .32s}';
 echo '@keyframes wb_tryaska{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}';
-echo '.wb__udar{display:flex;align-items:center;justify-content:center;width:74px;height:74px;margin:-34px auto 0;position:relative;z-index:3;font-size:32px;color:#fff;background:radial-gradient(circle at 50% 32%,#d14228,#6b1304);border:3px solid #e0b877;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,170,130,.4)}';
+echo '.wb__udar img{width:30px;height:30px}';
+	echo '.wb__pred img,.wb__sila img{width:14px;height:14px;vertical-align:-2px}';
+	echo '.wb__udar{display:flex;align-items:center;justify-content:center;width:74px;height:74px;margin:-34px auto 0;position:relative;z-index:3;font-size:32px;color:#fff;background:radial-gradient(circle at 50% 32%,#d14228,#6b1304);border:3px solid #e0b877;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,170,130,.4)}';
 echo '.wb__udar:active{transform:scale(.94)}';
 echo '.wb__udar.net{filter:grayscale(.8) brightness(.6);pointer-events:none}';
 echo '.wb__niz{margin-top:14px;padding:9px;background:#2d2922 url(theme/g/panel.png) repeat;border:1px solid #14120f;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(122,98,67,.5)}';
@@ -86,7 +88,7 @@ if ($b['status'] == 'on' && $b['hp'] > 0) {
 	echo '<div class="wb__art" id="wb-art"><img src="' . htmlspecialchars($kart) . '" alt="' . htmlspecialchars($b['name']) . '"/></div>';
 
 	$mogu = ($moi['sila'] >= 1 && $udata['hp'] > 0);
-	echo '<a class="wb__udar' . ($mogu ? '' : ' net') . '" href="wboss.php?mod=udar" title="Атаковать">&#9876;</a>';
+	echo '<a class="wb__udar' . ($mogu ? '' : ' net') . '" href="wboss.php?mod=udar" title="Атаковать"><img src="/theme/g/ik_mech.png" alt="Атаковать"/></a>';
 
 	if ($vesti) {
 		echo '<div class="wb__vest">' . implode('<br/>', $vesti) . '</div>';
@@ -96,8 +98,8 @@ if ($b['status'] == 'on' && $b['hp'] > 0) {
 	echo '<div class="wb__niz">';
 	echo '<div class="wb__ja"><i style="width:' . $dolyaj . '%"></i>';
 	echo '<b>HP ' . wboss_kratko($udata['hp']) . ' / ' . wboss_kratko($udata['hpall']) . '</b></div>';
-	echo '<div class="wb__pred">&#9888; Босс наносит примерно <b>' . intval($b['udar']) . '%</b> вашего здоровья за удар</div>';
-	echo '<div class="wb__sila"><span>Боевая энергия</span><span>&#9889; <b>' . intval($moi['sila']) . '</b> / ' . WBOSS_SILA . '</span></div>';
+	echo '<div class="wb__pred"><img src="/theme/g/vosklic.png" alt=""/> Босс наносит примерно <b>' . intval($b['udar']) . '%</b> вашего здоровья за удар</div>';
+	echo '<div class="wb__sila"><span>Боевая энергия</span><span><img src="/theme/g/ik_molniya.png" alt=""/> <b>' . intval($moi['sila']) . '</b> / ' . WBOSS_SILA . '</span></div>';
 	if ($moi['sila'] < WBOSS_SILA) {
 		echo '<div class="wb__sila"><span>Единица восстанавливается</span><span>' . (WBOSS_REGEN / 60) . ' мин</span></div>';
 	}

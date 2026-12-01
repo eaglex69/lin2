@@ -72,21 +72,10 @@ function mob_art($mob)
 	return 'pic/mob.png';
 }
 
-/* Портрет игрока - тот же, что на странице персонажа. */
+/* Портрет игрока берём общей функцией из inc/func.php. */
 function boi_lico($udata)
 {
-	if (is_file('foto/' . $udata['usr'] . '.gif')) {
-		return 'foto/' . $udata['usr'] . '.gif';
-	}
-	$lvl = intval($udata['lvl']);
-	if     ($lvl < 20) { $st = 'NG'; }
-	elseif ($lvl < 40) { $st = 'D';  }
-	elseif ($lvl < 52) { $st = 'C';  }
-	elseif ($lvl < 62) { $st = 'B';  }
-	elseif ($lvl < 76) { $st = 'A';  }
-	else               { $st = 'S';  }
-	$kl = ($udata['klas'] == 'wizard') ? 'm' : 'f';
-	return 'pic/avatar/' . $udata['storona'] . '/' . $kl . '/' . $udata['pol'] . '/' . $st . '.png';
+	return lico_igroka($udata);
 }
 
 function boi_dolya($est, $vsego)
@@ -121,6 +110,7 @@ function boi_stili()
 	echo '.boi__cifry{display:flex;gap:4px;margin-top:5px}';
 	echo '.boi__cifry span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #3a352c;border-radius:4px;white-space:nowrap;overflow:hidden}';
 	echo '.boi__cifry em{font-style:normal;font-size:12px}';
+	echo '.boi__cifry img{width:14px;height:14px;flex:0 0 auto}';
 
 	/* карточка с артом */
 	echo '.boi__imya{margin:9px 0 6px;text-align:center;font-size:15px;font-weight:bold;color:#d2b47c;text-shadow:0 2px 4px #000}';
@@ -129,11 +119,12 @@ function boi_stili()
 	echo '.boi__karta.bit{animation:boi_tryaska .32s}';
 	echo '@keyframes boi_tryaska{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}';
 
-	/* круглая кнопка удара */
-	echo '.boi__udar{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#c43a2c,#6d1710);border:3px solid #d2b47c;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 0 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:4;cursor:pointer}';
-	echo '.boi__udar img{width:30px;height:30px;border-radius:3px}';
-	echo '.boi__udar span{font-size:26px;line-height:1}';
-	echo '.boi__udar:active{transform:translateX(-50%) scale(.93)}';
+	/* пульт боя: всегда внизу экрана, прокрутка его не уносит */
+	echo '.boi__pult{position:fixed;left:0;right:0;bottom:66px;z-index:35;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:7px 8px;background:url(/theme/g/lenta_tema.png) repeat;border-top:2px solid #7a6243;box-shadow:0 -6px 16px rgba(0,0,0,.65)}';
+	echo '@media (min-width:560px){.boi__pult{left:50%;right:auto;width:540px;transform:translateX(-50%)}}';
+	echo '.boi__udar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#e2614c,#8e1f12 62%,#4e0c05);border:3px solid #d2b47c;box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 2px 10px rgba(255,190,150,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}';
+	echo '.boi__udar img{width:32px;height:32px}';
+	echo '.boi__udar:active{transform:scale(.93)}';
 	echo '.boi__udar.zanyat{opacity:.45;pointer-events:none}';
 
 	/* всплывающие цифры урона */
@@ -145,10 +136,12 @@ function boi_stili()
 	echo '.boi__hit b.lech{color:#7ce06a}';
 	echo '@keyframes boi_vverh{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}18%{opacity:1;transform:translate(-50%,0) scale(1.2)}34%{transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-72px) scale(.9)}}';
 
-	echo '.boi__nizh{margin-top:30px}';
+	echo '.boi__nizh{margin-top:10px}';
 
 	/* ряд умений: значок с полосой готовности под ним */
-	echo '.boi__skily{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding:7px;background:rgba(0,0,0,.26);border:1px solid #3a352c;border-radius:6px}';
+	echo '.boi__skily{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 0 4px;-webkit-overflow-scrolling:touch}';
+	echo '.boi__skily:empty{display:none}';
+	echo '.boi__skily .sk{flex:0 0 auto}';
 	echo '.sk{position:relative;display:block;width:46px;text-decoration:none}';
 	echo '.sk__k{display:block;width:46px;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}';
 	echo '.sk__k img{width:100%;height:100%;object-fit:cover;display:block}';
@@ -163,30 +156,36 @@ function boi_stili()
 	echo '.boi__log div{padding:1px 0}';
 	echo '.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}';
 	echo '.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #7a6243;border-radius:6px}';
-	/* карточка итогов боя - по присланному макету */
-	echo '.pobeda{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,8,10,.78);animation:pob_vhod .25s ease-out}';
+	/* карточка итогов боя - всё картинками из theme/g, без значков-символов */
+	echo '.pobeda{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(10,7,5,.8);animation:pob_vhod .25s ease-out}';
 	echo '@keyframes pob_vhod{from{opacity:0}to{opacity:1}}';
-	echo '.pobeda__k{position:relative;width:100%;max-width:320px;animation:pob_vsplyt .35s cubic-bezier(.2,1.5,.5,1)}';
-	echo '@keyframes pob_vsplyt{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}';
-	echo '.pobeda__lenta{position:relative;z-index:2;margin:0 -6px -12px;padding:9px 10px;text-align:center;font-size:20px;font-weight:bold;letter-spacing:2px;color:#fff3e2;text-shadow:0 2px 4px rgba(0,0,0,.8);background:linear-gradient(to bottom,#d14228,#8e1a10 60%,#6b1304);border:2px solid #2a1a12;border-radius:5px;box-shadow:inset 0 1px 0 rgba(255,170,130,.5),0 5px 14px rgba(0,0,0,.6)}';
-	echo '.pobeda__lenta b{display:block;font-size:11px;font-weight:normal;letter-spacing:1px;color:#ffc9b4}';
-	echo '.pobeda__telo{position:relative;padding:22px 14px 14px;text-align:center;background:#2d2922 url(theme/g/panel.png) repeat;border:12px solid transparent;border-image:url(theme/g/frame.png) 16 stretch;box-shadow:0 10px 26px rgba(0,0,0,.7)}';
-	echo '.pobeda__glav{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;font-weight:bold;color:#fff;text-shadow:0 3px 6px rgba(0,0,0,.85)}';
-	echo '.pobeda__glav span{font-size:30px;color:#f0a93f;text-shadow:0 0 14px rgba(240,169,63,.8)}';
-	echo '.pobeda__chego{margin-top:-2px;font-size:11px;letter-spacing:1px;color:#968f80}';
-	echo '.pobeda__best{margin:7px 0 10px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#d2b47c}';
-	echo '.pobeda__nagr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px;padding:8px 6px;background:rgba(0,0,0,.4);border:1px solid #14120f;border-radius:5px;box-shadow:inset 0 2px 7px rgba(0,0,0,.7)}';
-	echo '.pobeda__nagr i{display:flex;align-items:center;gap:4px;font-style:normal;font-size:14px;font-weight:bold;color:#efe6d4}';
-	echo '.pobeda__nagr em{font-style:normal;font-size:17px}';
-	echo '.pobeda__drop{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#b9b1a0}';
-	echo '.pobeda__drop b{color:#74b84a}';
-	echo '.pobeda__knop{display:flex;justify-content:center;gap:18px;margin-top:4px}';
-	echo '.pobeda__knop a{display:block;width:62px;text-decoration:none;color:#b9b1a0;font-size:10px;line-height:1.3}';
-	echo '.pobeda__knop u{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 4px;font-size:25px;text-decoration:none;color:#fff;border-radius:50%;border:3px solid #1b1710;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 5px 12px rgba(0,0,0,.6)}';
-	echo '.pobeda__knop .idti u{background:radial-gradient(circle at 50% 30%,#7fc24a,#3f7a1e)}';
-	echo '.pobeda__knop .dom u{background:radial-gradient(circle at 50% 30%,#4a8fc2,#1f5584)}';
-	echo '.pobeda__knop a:active u{transform:scale(.93)}';
-	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}}';
+	echo '.pobeda__k{position:relative;width:100%;max-width:320px;animation:pob_vsplyt .4s cubic-bezier(.2,1.45,.5,1)}';
+	echo '@keyframes pob_vsplyt{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}';
+	echo '.pobeda__verh{display:block;width:96%;height:auto;margin:0 auto -30px;position:relative;z-index:1}';
+	echo '.pobeda__lenta{position:relative;z-index:3;height:54px;margin:0 -10px;padding:0 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url(theme/g/pob_lenta.png) no-repeat center;background-size:100% 100%}';
+	echo '.pobeda__lenta span{font-size:19px;font-weight:bold;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 #0a2b55,0 -2px 0 #0a2b55,2px 0 0 #0a2b55,-2px 0 0 #0a2b55,0 3px 5px rgba(0,0,0,.5)}';
+	echo '.pobeda__lenta b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:normal;letter-spacing:1px;color:#cfe8ff}';
+	echo '.pobeda__telo{position:relative;z-index:2;margin-top:-8px;padding:22px 16px 16px;text-align:center;background:url(theme/g/pob_bumaga.png) repeat;border:24px solid transparent;border-image:url(theme/g/pob_ramka.png) 28 stretch;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}';
+	echo '.pobeda__vetka{position:absolute;bottom:2px;width:50px;height:101px;z-index:4;pointer-events:none}';
+	echo '.pobeda__vetka.l{left:-16px}.pobeda__vetka.p{right:-16px}';
+	echo '.pobeda__glav{display:flex;align-items:center;justify-content:center;gap:7px;font-size:30px;font-weight:bold;color:#fff;text-shadow:0 2px 0 #7a5424,0 -2px 0 #7a5424,2px 0 0 #7a5424,-2px 0 0 #7a5424,0 4px 6px rgba(90,60,20,.5)}';
+	echo '.pobeda__glav img{width:38px;height:38px;flex:0 0 auto}';
+	echo '.pobeda__chego{margin-top:1px;font-size:10px;letter-spacing:2px;color:#8a6b3a}';
+	echo '.pobeda__best{margin:6px 0 11px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#6e5128}';
+	echo '.pobeda__nagr{margin:0 0 12px;padding:6px 9px;background:rgba(255,252,240,.42);border:1px solid #bda275;border-radius:8px;box-shadow:inset 0 2px 6px rgba(120,92,48,.3)}';
+	echo '.pobeda__nagr div{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12px;color:#3f2d13;text-align:left}';
+	echo '.pobeda__nagr div+div{border-top:1px solid rgba(146,117,70,.28)}';
+	echo '.pobeda__nagr img{width:24px;height:24px;flex:0 0 auto}';
+	echo '.pobeda__nagr b{flex:1 1 auto;min-width:0;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+	echo '.pobeda__nagr em{flex:0 0 auto;font-style:normal;font-weight:bold;color:#2f2008}';
+	echo '.pobeda__knop{display:flex;justify-content:center;gap:24px;margin-top:2px}';
+	echo '.pobeda__knop a{display:block;width:66px;text-decoration:none;color:#6e5128;font-size:10px;line-height:1.3}';
+	echo '.pobeda__knop u{display:block;width:58px;height:58px;margin:0 auto 3px;text-decoration:none;background-repeat:no-repeat;background-position:center;background-size:100% 100%}';
+	echo '.pobeda__knop .idti u{background-image:url(theme/g/pob_knopka_zel.png)}';
+	echo '.pobeda__knop .dom u{background-image:url(theme/g/pob_knopka_sin.png)}';
+	echo '.pobeda__knop a:active u{transform:scale(.92)}';
+	echo 'body{padding-bottom:152px}';
+	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}.boi__udar{width:56px;height:56px}}';
 	echo '</style>';
 }
 
@@ -205,9 +204,9 @@ function boi_vrag($mob)
 	echo '<div class="boi__bar vrag"><i id="vrag-hp" style="width:' . $d . '%"></i>'
 	   . '<b id="vrag-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
 	echo '<div class="boi__cifry">';
-	echo '<span title="Физическая атака">&#9876;<em>' . intval($mob['patt']) . '</em></span>';
-	echo '<span title="Физическая защита">&#128737;<em>' . intval($mob['pdef']) . '</em></span>';
-	echo '<span title="Уровень">&#11088;<em>' . intval($mob['lvl']) . '</em></span>';
+	echo '<span title="Физическая атака"><img src="/theme/g/ik_mech.png" alt=""/><em>' . intval($mob['patt']) . '</em></span>';
+	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($mob['pdef']) . '</em></span>';
+	echo '<span title="Уровень"><img src="/theme/g/ik_zvezda.png" alt=""/><em>' . intval($mob['lvl']) . '</em></span>';
 	echo '</div>';
 	echo '</div></div>';
 
@@ -216,12 +215,22 @@ function boi_vrag($mob)
 	echo '<div class="boi__karta" id="boi-karta">';
 	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
 	echo '<div class="boi__hit" id="hit-vrag"></div>';
+	echo '</div>';
+}
+
+/* Пульт боя. Висит внизу экрана и не уезжает при прокрутке: после
+   удара не нужно искать кнопку, она всегда на месте. Внутрь пульта
+   попадают значки умений, кнопку рисуем здесь же. */
+function boi_pult_nach()
+{
+	echo '<div class="boi__pult"><div class="boi__skily" id="boi-skily">';
+}
+
+function boi_pult_kon()
+{
+	echo '</div>';
 	echo '<a class="boi__udar" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать">';
-	if (is_file('pic/skils/att.jpg')) {
-		echo '<img src="pic/skils/att.jpg" alt="Атаковать"/>';
-	} else {
-		echo '<span>&#9876;</span>';
-	}
+	echo '<img src="/theme/g/ik_mech.png" alt="Атаковать"/>';
 	echo '</a>';
 	echo '</div>';
 }
@@ -242,9 +251,9 @@ function boi_igrok($udata)
 	echo '<div class="boi__bar ja"><i id="ja-hp" style="width:' . boi_dolya($hp, $all) . '%"></i>'
 	   . '<b id="ja-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
 	echo '<div class="boi__cifry">';
-	echo '<span title="Физическая атака">&#9876;<em>' . intval($udata['patt']) . '</em></span>';
-	echo '<span title="Физическая защита">&#128737;<em>' . intval($udata['pdef']) . '</em></span>';
-	echo '<span title="Мана">&#128302;<em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
+	echo '<span title="Физическая атака"><img src="/theme/g/ik_mech.png" alt=""/><em>' . intval($udata['patt']) . '</em></span>';
+	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($udata['pdef']) . '</em></span>';
+	echo '<span title="Мана"><img src="/theme/g/ik_kaplya.png" alt=""/><em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
 	echo '</div>';
 	echo '</div></div>';
 }
@@ -292,39 +301,56 @@ function boi_itog($d)
 {
 	echo '<div class="pobeda" id="pobeda">';
 	echo '<div class="pobeda__k">';
-	echo '<div class="pobeda__lenta">ПОБЕДА<b>' . htmlspecialchars(isset($d['mob']) ? $d['mob'] : '') . '</b></div>';
+	echo '<img class="pobeda__verh" src="theme/g/pob_korona.png" alt=""/>';
+	echo '<div class="pobeda__lenta"><span>ПОБЕДА</span><b>'
+	   . htmlspecialchars(isset($d['mob']) ? $d['mob'] : '') . '</b></div>';
 	echo '<div class="pobeda__telo">';
 
-	echo '<div class="pobeda__glav"><span>&#9733;</span>' . boi_chislo($d['exp']) . '</div>';
+	echo '<div class="pobeda__glav"><img src="theme/g/pob_zvezda.png" alt=""/>'
+	   . boi_chislo($d['exp']) . '</div>';
 	echo '<div class="pobeda__chego">ОПЫТА</div>';
 	if (!empty($d['wins'])) {
 		echo '<div class="pobeda__best">ВСЕГО ПОБЕД: ' . boi_chislo($d['wins']) . '</div>';
 	}
 
-	echo '<div class="pobeda__nagr">';
-	if (!empty($d['money'])) { echo '<i>&#128176;<em>' . boi_chislo($d['money']) . '</em></i>'; }
-	if (!empty($d['sp']))    { echo '<i>&#128142;<em>' . boi_chislo($d['sp']) . '</em></i>'; }
-	if (!empty($d['gold']))  { echo '<i>&#129689;<em>' . boi_chislo($d['gold']) . '</em></i>'; }
-	if (!empty($d['luck']))  { echo '<i>&#127808;<em>' . boi_chislo($d['luck']) . '</em></i>'; }
-	echo '</div>';
-
-	$str = array();
+	/* Перечисляем поимённо всё, что упало: значок, название, сколько. */
+	$ryad = array();
+	if (!empty($d['money'])) { $ryad[] = array('pob_moneta.png', 'Адена',         '&times;' . boi_chislo($d['money'])); }
+	if (!empty($d['sp']))    { $ryad[] = array('pob_kamen.png',  'Очки умений',   '&times;' . boi_chislo($d['sp'])); }
+	if (!empty($d['gold']))  { $ryad[] = array('pob_slitok.png', 'Золото',        '&times;' . boi_chislo($d['gold'])); }
+	if (!empty($d['luck']))  { $ryad[] = array('pob_klever.png', 'Монета удачи',  '&times;' . boi_chislo($d['luck'])); }
 	if (!empty($d['drop'])) {
 		foreach ($d['drop'] as $v) {
-			$str[] = 'Выпало: <b>' . htmlspecialchars($v['name']) . '</b>'
-			       . ($v['kol'] > 1 ? ' &times;' . intval($v['kol']) : '');
+			$ryad[] = array('pob_meshok.png', htmlspecialchars($v['name']),
+			                $v['kol'] > 1 ? '&times;' . boi_chislo($v['kol']) : '&times;1');
 		}
 	}
-	if (!empty($d['spoil'])) { $str[] = strip_tags($d['spoil'], '<b><br>'); }
-	if (!empty($d['pit']))   { $str[] = htmlspecialchars($d['pit']['name']) . ': +' . boi_chislo($d['pit']['exp']) . ' опыта'; }
-	if ($str) { echo '<div class="pobeda__drop">' . implode('<br/>', $str) . '</div>'; }
+	if (!empty($d['spoil'])) {
+		$tx = trim(strip_tags(str_replace(array('<br/>', '<br>'), ' ', $d['spoil'])));
+		if ($tx !== '') { $ryad[] = array('pob_meshok.png', htmlspecialchars($tx), ''); }
+	}
+	if (!empty($d['pit'])) {
+		$ryad[] = array('pob_zvezda.png', htmlspecialchars($d['pit']['name']),
+		                '+' . boi_chislo($d['pit']['exp']));
+	}
+	if ($ryad) {
+		echo '<div class="pobeda__nagr">';
+		foreach ($ryad as $r) {
+			echo '<div><img src="theme/g/' . $r[0] . '" alt=""/><b>' . $r[1] . '</b>'
+			   . ($r[2] !== '' ? '<em>' . $r[2] . '</em>' : '') . '</div>';
+		}
+		echo '</div>';
+	}
 
 	echo '<div class="pobeda__knop">';
-	echo '<a class="idti" href="okrestnosti.php?"><u>&#10142;</u>В окрестности</a>';
-	echo '<a class="dom" href="to_gorod.php?"><u>&#127968;</u>В город</a>';
+	echo '<a class="idti" href="okrestnosti.php?"><u></u>В окрестности</a>';
+	echo '<a class="dom" href="to_gorod.php?"><u></u>В город</a>';
 	echo '</div>';
 
-	echo '</div></div></div>';
+	echo '</div>';
+	echo '<img class="pobeda__vetka l" src="theme/g/pob_vetka_l.png" alt=""/>';
+	echo '<img class="pobeda__vetka p" src="theme/g/pob_vetka_p.png" alt=""/>';
+	echo '</div></div>';
 }
 
 /* Числа в карточке - с пробелами между тысячами, без дробей. */
@@ -467,6 +493,10 @@ function razbor(zapisi){
 
 function konec(d){
 	if(knopka){ knopka.classList.add('zanyat'); }
+	/* бой кончился - пульт внизу больше не нужен */
+	var pult = document.querySelector('.boi__pult');
+	if(pult){ pult.style.display = 'none'; }
+	document.body.style.paddingBottom = '70px';
 	/* карточка победы - это окно поверх страницы, ему место в body,
 	   а не внутри панели боя */
 	if(d.html && d.html.indexOf('pobeda__k') >= 0){
@@ -524,7 +554,9 @@ document.addEventListener('click', function(e){
 	if(h.indexOf('mod=ataka') < 0){ return; }
 	if(h.indexOf('udar=no') >= 0){ return; }
 	e.preventDefault();
+	e.stopPropagation();
 	if(a.classList && a.classList.contains('stynet')){ return; }
+	if(a.classList && a.classList.contains('zanyat')){ return; }
 	hod(h);
 });
 })();

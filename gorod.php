@@ -91,100 +91,95 @@ $arer = $arer + mysql_num_rows($asd2);
 $nick = htmlspecialchars($udata['usr']);
 $gorod = htmlspecialchars($udata['city']);
 
-echo '<div class="hub">';
+/* ------ верхняя лента по макету --------------------------------- */
 
-/* ------ строка состояния ----------------------------------------- */
+$nazad = ($pl == 'shop_zone') ? 'gorod.php?' : 'office.php?';
 
-echo '<div class="hub__top">';
-echo '<div class="hub__lvl">'.intval($udata['lvl']).'</div>';
-echo '<div class="hub__who">';
-echo '<b class="hub__name">'.$nick.'</b>';
-echo '<div class="e-bar xp"><i style="width:'.$xpp.'%"></i><b>Опыт '.$xpp.'%</b></div>';
+echo '<div class="shapka">';
+echo '<a class="shapka__nazad" href="'.$nazad.'" title="Назад"><i></i></a>';
+echo '<div class="shapka__kto"><b>'.$nick.'</b><span>'.$gorod.'</span></div>';
+echo '<div class="shapka__medal" title="Уровень"><b>'.intval($udata['lvl']).'</b></div>';
+echo '<div class="shapka__dengi">';
+echo '<span title="Адена"><img src="/theme/g/top_moneta.png" alt=""/>'.number_format($udata['money'], 0, ',', ' ').'</span>';
+echo '<span class="gold" title="Голд"><img src="/theme/g/top_kristall.png" alt=""/>'.number_format($udata['gold'], 0, ',', ' ').'</span>';
 echo '</div>';
-echo '<a class="hub__mail" href="msg.php?" title="Почта">&#9993;'.($newmail>0 ? '<sup>'.intval($newmail).'</sup>' : '').'</a>';
-echo '</div>';
-
-/* Полосы жизни и маны. Общая шапка движка на главной не выводится,
-   поэтому HP и MP показываем здесь. */
-echo '<div class="hub__vit">';
-echo '<div class="e-bar hp"><i style="width:'.$hpp.'%"></i><b>HP '.number_format($udata['hp'], 0, ',', ' ').' / '.number_format($udata['hpall'], 0, ',', ' ').'</b></div>';
-echo '<div class="e-bar mp"><i style="width:'.$mpp.'%"></i><b>MP '.number_format($udata['mp'], 0, ',', ' ').' / '.number_format($udata['mpall'], 0, ',', ' ').'</b></div>';
+echo '<a class="shapka__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
+   . ($newmail > 0 ? '<em>'.intval($newmail).'</em>' : '') . '</a>';
 echo '</div>';
 
-echo '<div class="hub__chips">';
-echo '<div class="hub__chip">&#9876; '.number_format($udata['patt'], 0, ',', ' ').'</div>';
-echo '<div class="hub__chip">&#128737; '.number_format($udata['pdef'], 0, ',', ' ').'</div>';
-echo '<div class="hub__chip">&#10084; '.number_format($udata['hp'], 0, ',', ' ').'</div>';
+/* ------ полосы состояния ----------------------------------------- */
+
+echo '<div class="hud">';
+echo '<div class="hud__ava"><img src="/'.htmlspecialchars(lico_igroka($udata)).'" alt=""/><b></b>'
+   . '<em>'.intval($udata['lvl']).'</em></div>';
+echo '<div class="hud__zav"></div>';
+echo '<div class="hud__korp">';
+echo '<div class="hud__ryad">';
+echo '<span class="hud__xp" title="Опыт до следующего уровня">'.intval($xpp).'%</span>';
+echo '<div class="hud__pol hp" title="Здоровье"><i style="width:'.$hpp.'%"></i>'
+   . '<b>'.number_format($udata['hp'], 0, ',', ' ').' / '.number_format($udata['hpall'], 0, ',', ' ').'</b></div>';
 echo '</div>';
-
-/* ------ деньги ---------------------------------------------------- */
-
-echo '<div class="hub__money">';
-echo '<span>&#128176; '.number_format($udata['money'], 0, ',', ' ').'</span>';
-echo '<a href="bank.php?" class="plus" title="Банк">+</a>';
-echo '<span>&#9679; '.number_format($udata['gold'], 0, ',', ' ').'</span>';
-echo '<span class="mi">&#128100; '.intval($onl).'</span>';
+echo '<div class="hud__pol mp hud__mp" title="Мана"><i style="width:'.$mpp.'%"></i>'
+   . '<b>'.number_format($udata['mp'], 0, ',', ' ').' / '.number_format($udata['mpall'], 0, ',', ' ').'</b></div>';
 echo '</div>';
-
-/* ------ ряд разделов ---------------------------------------------- */
-
-echo '<div class="hub__icons">';
-echo '<a href="job.php?"><b>&#128220;</b>Задачи</a>';
-echo '<a href="index.php?mod=news"><b>&#128226;</b>События</a>';
-echo '<a href="rating.php?"><b>&#127942;</b>Рейтинг</a>';
-echo '<a href="pitomec.php?"><b>&#128062;</b>Питомник</a>';
-echo '<a href="inventar.php?"><b>&#127890;</b>Коллекция</a>';
+echo '<div class="hud__ostr"></div>';
 echo '</div>';
 
 if($pl!='shop_zone'){
 
 /* ================= Поля сражений ================================== */
 
-echo '<div class="hub__sec">Поля Сражений</div>';
-echo '<div class="hub__cards">';
+echo '<div class="razdel">Поля сражений</div>';
+echo '<div class="plitki">';
 
-echo '<a class="hub__card" href="to_world.php?"><span class="tag">Охота</span><b>Окрестности</b><i>Монстры и добыча</i></a>';
+plitka('to_world.php?', 'Окрестности', 'okrestnosti');
 
-/* Мировой босс: карточка видна всегда, но подсвечена только пока он жив. */
+/* Мировой босс: плитка подсвечена, пока он жив. */
 include_once($path.'inc/wboss.php');
 $wb = wboss_tek();
 if (is_array($wb)) {
 	wboss_takt($wb);
 	$wbzhiv = ($wb['status'] == 'on' && $wb['hp'] > 0);
 	$wbdol  = $wb['hpall'] > 0 ? max(0, min(100, round($wb['hp'] * 100 / $wb['hpall']))) : 0;
-	echo '<a class="hub__card' . ($wbzhiv ? ' hot' : '') . '" href="wboss.php?">'
-	   . '<span class="tag">Рейд</span>'
-	   . ($wbzhiv ? '<span class="num">' . $wbdol . '%</span>' : '')
-	   . '<b>Мировой босс</b><i>'
-	   . ($wbzhiv ? htmlspecialchars($wb['name']) : 'Появится через ' . wboss_zhdat($wb))
-	   . '</i></a>';
+	plitka('wboss.php?', $wbzhiv ? 'Мировой босс' : 'Босс придёт через '.wboss_zhdat($wb),
+	       'wboss', 'b', $wbzhiv ? $wbdol.'%' : '', $wbzhiv);
 }
-echo '<a class="hub__card hot" href="arena.php?"><span class="tag">ПвП</span>'.($arer>0 ? '<span class="num">'.intval($arer).'</span>' : '').'<b>Арена Крови</b><i>Бои между игроками</i></a>';
-echo '<a class="hub__card" href="to_zamok.php?"><span class="tag">Осада</span><b>Замок</b><i>'.(!empty($clan['name']) ? htmlspecialchars($clan['name']) : 'Свободен').'</i></a>';
-echo '<a class="hub__card" href="job.php?"><span class="tag">Квест</span><b>Задания</b><i>Награда за работу</i></a>';
-if($udata['klas']=="wizard"){
-echo '<a class="hub__card" href="akademmag.php?"><span class="tag">Магия</span><b>Академия</b><i>Обучение заклинаниям</i></a>';}
-if($udata['klas']=="fighert"){
-echo '<a class="hub__card" href="akademwar.php?"><span class="tag">Бой</span><b>Академия</b><i>Обучение приёмам</i></a>';}
-echo '<a class="hub__card" href="fish.php?"><span class="tag">Отдых</span><b>Озеро</b><i>Рыбалка</i></a>';
+plitka('arena.php?', 'Арена Крови', 'arena', '', $arer > 0 ? intval($arer) : '', $arer > 0);
+plitka('to_zamok.php?', 'Замок: '.(!empty($clan['name']) ? $clan['name'] : 'свободен'), 'zamok', 'b');
+plitka('job.php?', 'Задания', 'zadaniya');
+if($udata['klas']=="wizard"){ plitka('akademmag.php?', 'Академия магии', 'akademiya', 'b'); }
+if($udata['klas']=="fighert"){ plitka('akademwar.php?', 'Академия боя', 'akademiya', 'b'); }
+plitka('fish.php?', 'Озеро', 'ozero', 'b');
 
 echo '</div>';
 
 /* ================= Город и торговля =============================== */
 
-echo '<div class="hub__sec">Город и Торговля</div>';
-echo '<div class="hub__cards">';
+echo '<div class="razdel">Город и торговля</div>';
+echo '<div class="plitki">';
 
-echo '<a class="hub__card wide" href="gorod.php?pl=shop_zone"><span class="tag">Рынок</span>'.($cbaz>0 ? '<span class="num">'.intval($cbaz).'</span>' : '').'<b>Торговая площадь</b><i>Магазины, базар, лавки</i></a>';
-echo '<a class="hub__card" href="bank.php?"><span class="tag">Финансы</span><b>Банк</b><i>Вклад и перевод</i></a>';
-echo '<a class="hub__card" href="sklad.php?"><span class="tag">Хранение</span><b>Склад</b><i>Личные вещи</i></a>';
-echo '<a class="hub__card" href="home.php?"><span class="tag">Клан</span><b>Кланхолл</b><i>Свои и союзники</i></a>';
-echo '<a class="hub__card" href="hram.php?"><span class="tag">Храм</span><b>Загс</b><i>Брак и обряды</i></a>';
-echo '<a class="hub__card" href="portal.php?"><span class="tag">Дорога</span><b>Телепорт</b><i>Переход в другой город</i></a>';
-echo '<a class="hub__card" href="baf_vip.php?"><span class="tag">Усиление</span><b>ВИП Баф</b><i>Временные бонусы</i></a>';
-echo '<a class="hub__card" href="lotomy.php?"><span class="tag">Азарт</span><b>Казино</b><i>Ставка и удача</i></a>';
-echo '<a class="hub__card" href="gallery.php?"><span class="tag">Галерея</span><b>Фото</b><i>Снимки игроков</i></a>';
+plitka('gorod.php?pl=shop_zone', 'Торговая площадь', 'rynok', 'wide', $cbaz > 0 ? intval($cbaz) : '');
+plitka('bank.php?', 'Банк', 'bank');
+plitka('sklad.php?', 'Склад', 'sklad', 'b');
+plitka('home.php?', 'Кланхолл', 'klan', 'b');
+plitka('hram.php?', 'Загс', 'hram');
+plitka('portal.php?', 'Телепорт', 'teleport');
+plitka('baf_vip.php?', 'ВИП баф', 'vipbaf', 'b');
+plitka('lotomy.php?', 'Казино', 'kazino', 'b');
+plitka('gallery.php?', 'Галерея', 'galereya');
 
+echo '</div>';
+
+/* ================= Прочее ========================================= */
+
+echo '<div class="razdel">Прочее</div>';
+echo '<div class="plitki">';
+plitka('job.php?', 'Задачи дня', 'zadaniya');
+plitka('index.php?mod=news', 'События', 'novosti', 'b');
+plitka('rating.php?', 'Рейтинг', 'reyting', 'b');
+plitka('pitomec.php?', 'Питомник', 'pitomnik');
+plitka('inventar.php?', 'Коллекция', 'kollekciya');
+plitka('opt.php?', 'Настройки', 'nastroiki', 'b');
 echo '</div>';
 
 /* ------ картинка города ------------------------------------------- */
@@ -209,32 +204,31 @@ $towns = array(
 'Aden Castle Town'       => '/pic/town/аден.png',
 'Casino Royal'           => '/pic/roz/gorod.jpg',
 );
-echo '<div class="hub__sec">'.$gorod.'</div>';
+echo '<div class="razdel">'.$gorod.'</div>';
 if(isset($towns[$udata['city']])){
 echo '<div class="hub__town"><img src="'.htmlspecialchars($towns[$udata['city']]).'" alt=""/></div>';
 }
+echo '<div class="razdel">Сейчас в игре: '.intval($onl).'</div>';
 
 }else{
 
 /* ================= Торговая площадь =============================== */
 
-echo '<div class="hub__sec">Торговая площадь</div>';
-echo '<div class="hub__cards">';
+echo '<div class="razdel">Торговая площадь</div>';
+echo '<div class="plitki">';
 
-echo '<a class="hub__card" href="shop.php?"><span class="tag">Лавка</span><b>Магазин шмота</b><i>Оружие и броня</i></a>';
-echo '<a class="hub__card" href="shop_lux.php?"><span class="tag">Люкс</span><b>Люкс Магазин</b><i>Редкие вещи</i></a>';
-echo '<a class="hub__card" href="shop_vip.php?"><span class="tag">VIP</span><b>VIP Shop</b><i>За донат</i></a>';
-echo '<a class="hub__card" href="shop_gold.php?"><span class="tag">Слитки</span><b>Gold Bar</b><i>Обмен валюты</i></a>';
-echo '<a class="hub__card" href="shopsoul.php?"><span class="tag">Расход</span><b>SoulShots</b><i>Заряды для оружия</i></a>';
-echo '<a class="hub__card" href="bazar_vip.php?"><span class="tag">Базар</span><b>Базар шмота</b><i>Торг между игроками</i></a>';
-echo '<a class="hub__card" href="col_bonus.php?"><span class="tag">NPC</span><b>Коллекционер</b><i>Обмен ресурсов</i></a>';
-echo '<a class="hub__card wide" href="gorod.php?"><span class="tag">Назад</span><b>Центр города</b><i>Вернуться на площадь</i></a>';
+plitka('shop.php?', 'Магазин шмота', 'shop');
+plitka('shop_lux.php?', 'Люкс магазин', 'lux', 'b');
+plitka('shop_vip.php?', 'VIP Shop', 'vipshop', 'b');
+plitka('shop_gold.php?', 'Gold Bar', 'goldbar');
+plitka('shopsoul.php?', 'SoulShots', 'soulshot');
+plitka('bazar_vip.php?', 'Базар шмота', 'bazar', 'b', $cbaz > 0 ? intval($cbaz) : '');
+plitka('col_bonus.php?', 'Коллекционер', 'collector', 'b');
+plitka('gorod.php?', 'Назад в город', 'rynok', 'wide');
 
 echo '</div>';
 
 }
-
-echo '</div>';
 
 ////////////////////////
 }

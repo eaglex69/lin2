@@ -720,10 +720,10 @@ $req = mysql_query("SELECT * FROM `mag` WHERE
  && `tip` != 'bafhp'  && `tip` != 'bafmp'  && `tip` != 'spoil'   && `tip` != 'spoilall'");
 
 
+/* Пульт с кнопкой удара рисуем всегда - даже когда умений нет. */
+boi_pult_nach();
 if(mysql_num_rows($req)>=1)
 {
-
-echo '<div class="boi__skily">';
 $i = 0;
 While($mag = mysql_fetch_array($req))
 {
@@ -753,8 +753,8 @@ boi_skil($mag, $ost);
 $i++;
 
 }
-echo '</div>';
 }
+boi_pult_kon();
 
 /* Лог идёт сразу за умениями и закрывает панель боя. Раньше он стоял
    ниже, уже за чужими </div>, и выпадал из панели. */

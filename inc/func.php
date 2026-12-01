@@ -815,5 +815,48 @@ function navig2($page, $link, $pages){
 
 }
 
+/* Портрет игрока: своё фото, иначе сословный аватар по уровню.
+   Нужен и шапке страницы, и карточке боя - поэтому лежит здесь. */
+function lico_igroka($udata)
+{
+	if (!empty($udata['usr']) && is_file('foto/' . $udata['usr'] . '.gif')) {
+		return 'foto/' . $udata['usr'] . '.gif';
+	}
+	$lvl = intval($udata['lvl']);
+	if     ($lvl < 20) { $st = 'NG'; }
+	elseif ($lvl < 40) { $st = 'D';  }
+	elseif ($lvl < 52) { $st = 'C';  }
+	elseif ($lvl < 62) { $st = 'B';  }
+	elseif ($lvl < 76) { $st = 'A';  }
+	else               { $st = 'S';  }
+	$kl = (isset($udata['klas']) && $udata['klas'] == 'wizard') ? 'm' : 'f';
+	return 'pic/avatar/' . $udata['storona'] . '/' . $kl . '/' . $udata['pol'] . '/' . $st . '.png';
+}
+
+/* Плитка раздела по присланному макету: картинка на всю плитку,
+   бронзовая оправа поверх, подпись внизу.
+
+   $art - имя файла в theme/g/plitki без расширения. Если своей
+   картинки ещё нет, плитка возьмёт запасную текстуру из темы. */
+function plitka($href, $imya, $art = '', $dop = '', $chislo = '', $znak = false)
+{
+	static $est = null;
+	if ($est === null) {
+		$est = array();
+		foreach (array('theme/g/plitki') as $d) {
+			if (is_dir($d)) {
+				foreach (scandir($d) as $f) {
+					if (substr($f, -4) === '.jpg') { $est[substr($f, 0, -4)] = 1; }
+				}
+			}
+		}
+	}
+	$st = ($art !== '' && isset($est[$art]))
+	    ? ' style="background-image:url(/theme/g/plitki/' . $art . '.jpg)"' : '';
+	echo '<a class="plitka' . ($dop !== '' ? ' ' . $dop : '') . '" href="' . $href . '"' . $st . '>';
+	if ($znak)          { echo '<i></i>'; }
+	if ($chislo !== '') { echo '<em>' . htmlspecialchars($chislo) . '</em>'; }
+	echo '<b>' . htmlspecialchars($imya) . '</b><u></u></a>';
+}
 
 ?>

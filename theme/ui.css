@@ -1,0 +1,388 @@
+/* ---------------------------------------------------------------
+   Оформление по присланным макетам: шапка бойца с полосами,
+   верхняя лента города, плитки разделов и нижняя панель.
+
+   Файл грузится после выбранной темы, поэтому одинаково работает
+   при любой теме. Все значки - картинки из theme/g, в разметке нет
+   ни одного символа-картинки.
+   --------------------------------------------------------------- */
+
+/* ================= шапка бойца (портрет + полосы) ================= */
+
+.hud{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:0;
+	margin:0 0 6px;
+	padding:3px 4px 4px;
+}
+.hud__ava{
+	position:relative;
+	flex:0 0 auto;
+	width:54px;
+	height:54px;
+}
+.hud__ava img{
+	position:absolute;
+	left:11px; top:11px;
+	width:32px; height:32px;
+	border-radius:50%;
+	object-fit:cover;
+	background:#14171b;
+}
+.hud__ava b{
+	position:absolute;
+	left:0; top:0;
+	width:54px; height:54px;
+	background:url(g/hud_ava.png) no-repeat center;
+	background-size:100% 100%;
+}
+.hud__ava em{
+	position:absolute;
+	left:50%; bottom:-3px;
+	transform:translateX(-50%);
+	min-width:17px;
+	padding:0 3px;
+	font:bold 9px/13px Tahoma,Arial,sans-serif;
+	font-style:normal;
+	text-align:center;
+	color:#f0dcae;
+	background:#2a2318;
+	border:1px solid #7a6243;
+	border-radius:7px;
+	z-index:2;
+}
+.hud__zav{
+	flex:0 0 auto;
+	width:12px; height:26px;
+	margin:0 -1px 0 0;
+	background:url(g/hud_zavitok.png) no-repeat center;
+	background-size:100% 100%;
+}
+.hud__korp{
+	flex:1 1 auto;
+	min-width:0;
+	box-sizing:border-box;
+	border:7px solid transparent;
+	border-image:url(g/hud_korpus.png) 11 stretch;
+	background:#0c0e10;
+	background-clip:padding-box;
+}
+.hud__ostr{
+	flex:0 0 auto;
+	width:12px; height:26px;
+	margin-left:-2px;
+	background:url(g/hud_ostrie.png) no-repeat center;
+	background-size:100% 100%;
+}
+.hud__ryad{
+	display:flex;
+	align-items:center;
+	gap:4px;
+}
+.hud__xp{
+	flex:0 0 auto;
+	min-width:38px;
+	padding:1px 4px;
+	font:bold 10px/12px Tahoma,Arial,sans-serif;
+	text-align:center;
+	color:#f0dcae;
+	background:#12151a;
+	border:1px solid #6e7681;
+	border-radius:2px;
+	white-space:nowrap;
+}
+.hud__pol{
+	position:relative;
+	flex:1 1 auto;
+	min-width:0;
+	height:14px;
+	background:#0a0c0e;
+	border-radius:2px;
+	overflow:hidden;
+	box-shadow:inset 0 1px 3px rgba(0,0,0,.9);
+}
+.hud__pol i{
+	display:block;
+	height:100%;
+	transition:width .4s ease;
+}
+.hud__pol.hp i{background:linear-gradient(to bottom,#a8f05a,#5cd02c 50%,#2f7a0d)}
+.hud__pol.mp i{background:linear-gradient(to bottom,#ffe98a,#e2c02a 50%,#8f7206)}
+.hud__pol b{
+	position:absolute;
+	left:0; right:0; top:0;
+	font:normal 9px/14px Tahoma,Arial,sans-serif;
+	text-align:center;
+	color:#fff;
+	text-shadow:0 1px 2px #000,0 0 3px #000;
+	white-space:nowrap;
+	overflow:hidden;
+}
+.hud__mp{
+	height:9px;
+	margin-top:3px;
+}
+.hud__mp b{line-height:9px;font-size:8px}
+
+/* ================= верхняя лента города ========================== */
+
+.shapka{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:6px;
+	min-height:46px;
+	padding:4px 7px;
+	background:url(g/lenta_tema.png) repeat;
+	border-bottom:2px solid #7a6243;
+	box-shadow:inset 0 -9px 14px rgba(0,0,0,.45);
+}
+.shapka a{text-decoration:none}
+.shapka__nazad{
+	flex:0 0 auto;
+	width:30px; height:30px;
+	background:url(g/nav_knopka.png) no-repeat center;
+	background-size:100% 100%;
+	position:relative;
+}
+.shapka__nazad i{
+	position:absolute;
+	left:7px; top:7px;
+	width:16px; height:16px;
+	background:url(g/top_nazad.png) no-repeat center;
+	background-size:100% 100%;
+}
+.shapka__nazad:active{transform:scale(.92)}
+.shapka__kto{
+	flex:1 1 auto;
+	min-width:0;
+	line-height:1.25;
+}
+.shapka__kto b{
+	display:block;
+	font-size:12px;
+	color:#f0dcae;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+.shapka__kto span{
+	display:block;
+	font-size:10px;
+	color:#968f80;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+.shapka__medal{
+	position:relative;
+	flex:0 0 auto;
+	width:42px; height:42px;
+	background:url(g/top_medal.png) no-repeat center;
+	background-size:100% 100%;
+}
+.shapka__medal b{
+	position:absolute;
+	left:0; right:0; top:0;
+	font:bold 14px/42px Tahoma,Arial,sans-serif;
+	text-align:center;
+	color:#f0dcae;
+	text-shadow:0 1px 2px #000;
+}
+.shapka__dengi{
+	flex:0 0 auto;
+	display:flex;
+	flex-direction:column;
+	gap:2px;
+}
+.shapka__dengi span{
+	display:flex;
+	align-items:center;
+	gap:4px;
+	font:bold 11px/16px Tahoma,Arial,sans-serif;
+	color:#f0dcae;
+	white-space:nowrap;
+}
+.shapka__dengi span.gold{color:#a8e4ff}
+.shapka__dengi img{width:16px;height:16px}
+.shapka__pochta{
+	position:relative;
+	flex:0 0 auto;
+	width:28px; height:28px;
+}
+.shapka__pochta img{width:28px;height:28px;display:block}
+.shapka__pochta em{
+	position:absolute;
+	right:-4px; top:-5px;
+	min-width:14px;
+	padding:0 2px;
+	font:bold 9px/14px Tahoma,Arial,sans-serif;
+	font-style:normal;
+	text-align:center;
+	color:#fff;
+	background:#c0301a;
+	border:1px solid #4a0f05;
+	border-radius:8px;
+}
+
+/* ================= плитки разделов =============================== */
+
+.razdel{
+	margin:10px 8px 6px;
+	padding:0 0 4px;
+	font:bold 12px/1 Tahoma,Arial,sans-serif;
+	letter-spacing:1px;
+	color:#d2b47c;
+	text-transform:uppercase;
+	border-bottom:1px solid rgba(122,98,67,.45);
+}
+.plitki{
+	display:grid;
+	grid-template-columns:1fr 1fr;
+	gap:8px;
+	padding:0 8px;
+}
+.plitka{
+	position:relative;
+	display:block;
+	height:84px;
+	overflow:hidden;
+	text-decoration:none;
+	background:#241d14 url(g/plita_fon_a.png) center/cover no-repeat;
+}
+.plitka.b{background-image:url(g/plita_fon_b.png)}
+.plitka.wide{grid-column:1 / span 2;height:92px}
+.plitka u{
+	position:absolute;
+	left:0; top:0; right:0; bottom:0;
+	box-sizing:border-box;
+	border:14px solid transparent;
+	border-image:url(g/plita_a.png) 22 stretch;
+	pointer-events:none;
+	z-index:3;
+}
+.plitka.b u{border-image-source:url(g/plita_b.png)}
+.plitka b{
+	position:absolute;
+	left:0; right:0; bottom:0;
+	z-index:2;
+	padding:14px 8px 7px;
+	font:bold 12px/1.15 Tahoma,Arial,sans-serif;
+	text-align:center;
+	color:#f0dcae;
+	text-shadow:0 1px 3px #000,0 0 6px #000;
+	background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,0));
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+.plitka i{
+	position:absolute;
+	left:50%; top:3px;
+	margin-left:-8px;
+	width:16px; height:16px;
+	z-index:4;
+	background:url(g/vosklic.png) no-repeat center;
+	background-size:100% 100%;
+}
+.plitka em{
+	position:absolute;
+	right:6px; top:5px;
+	z-index:4;
+	min-width:16px;
+	padding:0 4px;
+	font:bold 10px/16px Tahoma,Arial,sans-serif;
+	font-style:normal;
+	text-align:center;
+	color:#f0dcae;
+	background:rgba(20,16,10,.85);
+	border:1px solid #7a6243;
+	border-radius:9px;
+}
+.plitka:active{transform:scale(.97)}
+
+/* ================= нижняя панель ================================= */
+
+.niz{
+	position:fixed;
+	left:0; right:0; bottom:0;
+	z-index:40;
+	display:flex;
+	justify-content:space-around;
+	align-items:flex-start;
+	padding:4px 2px 3px;
+	background:url(g/lenta_tema.png) repeat;
+	border-top:2px solid #7a6243;
+	box-shadow:0 -5px 14px rgba(0,0,0,.6);
+}
+.niz a{
+	position:relative;
+	flex:1 1 0;
+	min-width:0;
+	display:block;
+	text-align:center;
+	text-decoration:none;
+	font:normal 9px/1.2 Tahoma,Arial,sans-serif;
+	color:#b9b1a0;
+}
+.niz a span{
+	position:relative;
+	display:block;
+	width:40px; height:40px;
+	margin:0 auto 2px;
+	background:url(g/nav_knopka.png) no-repeat center;
+	background-size:100% 100%;
+}
+.niz a.on span{
+	background-image:url(g/nav_knopka_on.png);
+	box-shadow:0 0 10px rgba(210,180,124,.5);
+	border-radius:50%;
+}
+.niz a span img{
+	position:absolute;
+	left:9px; top:9px;
+	width:22px; height:22px;
+}
+.niz a.on{color:#f0dcae}
+.niz a em{
+	position:absolute;
+	right:50%; top:-2px;
+	margin-right:-22px;
+	min-width:13px;
+	padding:0 2px;
+	font:bold 9px/13px Tahoma,Arial,sans-serif;
+	font-style:normal;
+	color:#fff;
+	background:#c0301a;
+	border:1px solid #4a0f05;
+	border-radius:7px;
+}
+.niz a:active span{transform:scale(.93)}
+
+/* нижняя панель закрывает низ страницы - освобождаем место */
+body{padding-bottom:66px}
+
+@media (max-width:340px){
+	.plitka{height:76px}
+	.plitka b{font-size:11px}
+	.shapka__dengi span{font-size:10px}
+	.niz a span{width:36px;height:36px}
+	.niz a span img{left:8px;top:8px;width:20px;height:20px}
+}
+
+/* ================= мелочи ======================================== */
+
+/* значки в админском ряду и в хлебных ссылках - теперь картинки */
+.admrow b img{width:18px;height:18px;display:block;margin:0 auto}
+
+/* картинка города под плитками */
+.hub__town{
+	margin:0 8px 10px;
+	padding:5px;
+	background:#1f1d18;
+	border:1px solid #14120f;
+	box-shadow:inset 0 0 0 1px rgba(122,98,67,.5);
+}
+.hub__town img{display:block;width:100%;border-radius:2px}

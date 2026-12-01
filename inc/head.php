@@ -60,6 +60,10 @@ echo "\n" . '<link rel="stylesheet" href="/theme/osn.css" type="text/css" />';
 if ($style !== 'osn') {
 	echo "\n" . '<link rel="stylesheet" href="/theme/'.$style.'.css" type="text/css" />';
 }
+/* Общий слой оформления по макетам: шапка с полосами, плитки города и
+   нижняя панель. Грузится последним, поэтому выглядит одинаково при
+   любой выбранной теме. */
+echo "\n" . '<link rel="stylesheet" href="/theme/ui.css" type="text/css" />';
 /*------------------------------------------------------------------------------------------------------*/
 
 

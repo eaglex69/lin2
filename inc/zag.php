@@ -142,55 +142,44 @@ include($path.'inc/lvl.php');
    выводится - вместе со своими запросами. */
 $na_glavnoy = (strpos($_SERVER['SCRIPT_NAME'], 'gorod.php') !== false);
 if (!$na_glavnoy) {
-echo'<div class="head">';
-
 
 include($path.'inc/opit.php');
 
-if ($exp>100) 
+$rost = '';
+if ($exp>100)
 {
-$lvlplus="<font color=red>+</font>";
+$rost = '+';
 $exp=100;
 }
 
-$req222 = mysql_query("SELECT * FROM `color_akk` WHERE `usr` = '$log' LIMIT 1"); // защита от нескольких акк
-$avto=mysql_num_rows($req222);
-if($avto==1){
-$col = mysql_fetch_array($req222);
-echo '<font color="#'.$col['color'].'"><b>'.$log.' </b></font>'; 
-}else{
-echo '<font color="#ffffcc">'.$log.' | </font>';}
-echo '<font color="#ffffcc">'.$udata['lvl'].'  ур.  '.$lvlplus.'</font> <font color=#ffffff></font><br/>';
-
-
 if ($udata['hp']>=0){
-$hprez=$udata['hp']/$udata['hpall']*100;
-$mprez=$udata['mp']/$udata['mpall']*100;
+$hprez=$udata['hp']/max(1,$udata['hpall'])*100;
+$mprez=$udata['mp']/max(1,$udata['mpall'])*100;
 
 if ($hprez>100) {$hprez=100;};
 if ($mprez>100) {$mprez=100;};
-} else {$udata['hp']=0; $hprez=0;}
+} else {$udata['hp']=0; $hprez=0; $mprez=$udata['mp']/max(1,$udata['mpall'])*100;}
 
-
-
-// полоса жизней
-//echo '<div style="border:0px solid #330000;background:#282828 url(../theme/pic/fon.png) repeat-x top;height:9px;width:100%;border-radius:1px;"><div style="background:#990000 url(../theme/pic/hp.png) repeat-x top;height:9px;border-radius:1px;width:'.$hprez.'%;"> </div></div>';
-/* Полосы состояния рисуем классами темы: так они совпадают с
-   остальным оформлением и не тянут три gif-а из старого набора. */
-echo '<div class="e-bar hp"><i style="width:' . $hprez . '%"></i><b>HP ' . $udata['hp'] . ' / ' . $udata['hpall'] . '</b></div>';
-
-
-// полоса маны
-//echo '<div style="border:0px solid #000066;background:#282828 url(../theme/pic/fon.png) repeat-x top;height:9px;width:100%;border-radius:1px;"><div style="background:#3333FF url(../theme/pic/mp.png) repeat-x top;height:9px;border-radius:1px;width:'.$mprez.'%;"> </div></div>';
-echo '<div class="e-bar mp"><i style="width:' . $mprez . '%"></i><b>MP ' . $udata['mp'] . ' / ' . $udata['mpall'] . '</b></div>';
-
-
-// отображает опыт старая
-//echo '<br/><div style="background:1px #999999;height:2px;"><div style="background-color:#9900FF;height:2px;width:'.$exp.'%;"></div></div>';
-
-// отображает опыт
-echo '<div class="e-bar xp"><i style="width:' . $exp . '%"></i><b>Опыт ' . $exp . '%</b></div>';
-echo "<br/></div>";
+/* Шапка бойца по присланному макету: портрет в стальной оправе,
+   рядом окошко опыта, широкая полоса здоровья и тонкая - маны.
+   Ни одного значка-символа: оправа и остриё - картинки theme/g. */
+echo '<div class="hud">';
+echo '<div class="hud__ava">';
+echo '<img src="/'.htmlspecialchars(lico_igroka($udata)).'" alt="" title="'.htmlspecialchars($log).'"/>';
+echo '<b></b><em>'.intval($udata['lvl']).$rost.'</em>';
+echo '</div>';
+echo '<div class="hud__zav"></div>';
+echo '<div class="hud__korp">';
+echo '<div class="hud__ryad">';
+echo '<span class="hud__xp" title="Опыт до следующего уровня">'.round($exp).'%</span>';
+echo '<div class="hud__pol hp" title="Здоровье"><i style="width:'.$hprez.'%"></i>'
+   . '<b>'.number_format($udata['hp'],0,',',' ').' / '.number_format($udata['hpall'],0,',',' ').'</b></div>';
+echo '</div>';
+echo '<div class="hud__pol mp hud__mp" title="Мана"><i style="width:'.$mprez.'%"></i>'
+   . '<b>'.number_format($udata['mp'],0,',',' ').' / '.number_format($udata['mpall'],0,',',' ').'</b></div>';
+echo '</div>';
+echo '<div class="hud__ostr"></div>';
+echo '</div>';
 } // конец блока состояния
 
 
@@ -320,7 +309,7 @@ $wm = 0;
 $wmr = mysql_fetch_array(mysql_query("SELECT COUNT(*) AS `n` FROM `zakaz_col_wm`"));
 if (is_array($wmr)) { $wm = intval($wmr['n']); }
 if ($wm !== 0) { $wm1 = "+$wm"; }
-$gmsilka = '<a href="/gm/"><b>&#9874;</b>GM'.($wm1!=='' ? '<i>'.$wm1.'</i>' : '').'</a>';}
+$gmsilka = '<a href="/gm/"><b><img src="/theme/g/em_shlem.png" alt=""/></b>GM'.($wm1!=='' ? '<i>'.$wm1.'</i>' : '').'</a>';}
 
 $tk7 = mysql_query("SELECT * FROM `tiket_tm` WHERE news != ''");
 $avt = mysql_num_rows($tk7);
@@ -337,9 +326,9 @@ if ($rez>0){$rezl = "(+$rez)";}														//
 /* Админ-ссылки: один ряд из четырёх значков. */
 echo '<div class="admrow">';
 echo $gmsilka;
-echo '<a href="/adm_chat.php?"><b>&#128172;</b>АЧ</a>';
-echo '<a href="/adm_panel.php?"><b>&#9881;</b>АП</a>';
-echo '<a href="/tiket_adm.php"><b>&#128221;</b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
+echo '<a href="/adm_chat.php?"><b><img src="/theme/g/em_replika.png" alt=""/></b>АЧ</a>';
+echo '<a href="/adm_panel.php?"><b><img src="/theme/g/em_shesteryonka.png" alt=""/></b>АП</a>';
+echo '<a href="/tiket_adm.php"><b><img src="/theme/g/em_svitok.png" alt=""/></b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
 echo '</div>';
 echo "</div>";
 }
@@ -347,9 +336,9 @@ echo "</div>";
 if($udata['dostup']==2 or $udata['dostup']==3){
 /* Панель модератора: тот же ряд значков. */
 echo '<div class="admrow">';
-echo '<a href="/mod_panel.php?"><b>&#9876;</b>М-П</a>';
-echo '<a href="/adm_chat.php?"><b>&#128172;</b>Адм-Чат</a>';
-echo '<a href="/tiket_adm.php"><b>&#128221;</b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
+echo '<a href="/mod_panel.php?"><b><img src="/theme/g/em_mech.png" alt=""/></b>М-П</a>';
+echo '<a href="/adm_chat.php?"><b><img src="/theme/g/em_replika.png" alt=""/></b>Адм-Чат</a>';
+echo '<a href="/tiket_adm.php"><b><img src="/theme/g/em_svitok.png" alt=""/></b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
 echo '</div>';
 echo "</div>";																//
 }
