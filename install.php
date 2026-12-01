@@ -18,6 +18,15 @@ ini_set('display_errors', '1');
 @set_time_limit(0);
 session_start();
 
+/* Начиная с PHP 8.1 mysqli при любой ошибке бросает исключение, а весь
+   установщик написан в старом стиле "запрос вернул false - разбираемся".
+   Без этой строки первая же мелочь (таблица уже есть, строка-дубль,
+   неверный пароль) вылетает необработанным Fatal error вместо понятного
+   сообщения на экране. Возвращаем поведение PHP 5. */
+if (function_exists('mysqli_report')) {
+    mysqli_report(defined('MYSQLI_REPORT_OFF') ? MYSQLI_REPORT_OFF : 0);
+}
+
 define('DUMP_FILE',   'shema.sql');
 define('CONFIG_FILE', 'inc/config.php');
 define('TIME_BUDGET', 15);   // секунд на один проход импорта
@@ -46,7 +55,11 @@ if ($already && $step < 90) {
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 function db_connect($host, $user, $pass, $name = null) {
-    $link = @new mysqli($host, $user, $pass, $name);
+    try {
+        $link = @new mysqli($host, $user, $pass, $name);
+    } catch (Exception $e) {
+        return array(null, $e->getMessage());
+    }
     if ($link->connect_errno) {
         return array(null, $link->connect_error);
     }
@@ -324,7 +337,13 @@ if ($step === 3) {
            . '<p>Импорт выполняет <code>CREATE TABLE IF NOT EXISTS</code>, то есть существующие '
            . 'таблицы он не тронет, но добавит строки из дампа в те, что совпадут по имени. '
            . 'Если это рабочая база с игроками — остановитесь и сделайте резервную копию.</p>'
-           . '<p><a class="btn" href="install.php?step=3&amp;go=1">Всё равно импортировать</a> '
+           . '<p>Если прошлая установка оборвалась на полпути и база осталась наполовину '
+           . 'залитой, выберите второй вариант: он сносит все таблицы и импортирует дамп '
+           . 'начисто. Данные игроков при этом теряются безвозвратно.</p>'
+           . '<p><a class="btn" href="install.php?step=3&amp;go=1">Дозалить поверх</a> '
+           . '<a class="btn d" href="install.php?step=3&amp;go=1&amp;wipe=1" '
+           . 'onclick="return confirm(\'Все таблицы в базе будут удалены. Продолжить?\')">'
+           . 'Очистить базу и импортировать заново</a> '
            . '<a class="btn" style="background:#3a3a44;color:#ddd" href="install.php?step=2">Назад</a></p>'
            . '</div>';
         render_foot();
@@ -340,6 +359,23 @@ if ($step === 3) {
         exit;
     }
 
+    /* Очистка базы перед импортом - только на первом проходе и только по
+       отдельной кнопке. Нужна после оборванной установки: таблицы уже
+       созданы, часть строк залита, и дозаливка наплодила бы дубли. */
+    if ($from === 0 && !empty($_GET['wipe'])) {
+        $tabs = array();
+        if ($res = $link->query('SHOW TABLES')) {
+            while ($row = $res->fetch_row()) { $tabs[] = $row[0]; }
+        }
+        if ($tabs) {
+            $link->query('SET FOREIGN_KEY_CHECKS = 0');
+            foreach ($tabs as $t) {
+                $link->query('DROP TABLE IF EXISTS `' . str_replace('`', '``', $t) . '`');
+            }
+            $link->query('SET FOREIGN_KEY_CHECKS = 1');
+        }
+    }
+
     $stmts = sql_split(file_get_contents(DUMP_FILE));
     $total = count($stmts);
     $start = time();
@@ -348,10 +384,22 @@ if ($step === 3) {
 
     while ($done < $total) {
         $q = $stmts[$done];
-        if (!$link->query($q)) {
+        /* На PHP 8.1+ отчёты об ошибках mysqli выключены выше, но хостер
+           мог включить их обратно через auto_prepend - поэтому исключение
+           ловим и здесь, иначе вместо понятного списка ошибок установщик
+           упал бы с Fatal error. */
+        $ok = false; $eno = 0; $etx = '';
+        try {
+            $ok = $link->query($q);
+            if (!$ok) { $eno = $link->errno; $etx = $link->error; }
+        } catch (Exception $ex) {
+            $eno = (int)$ex->getCode();
+            $etx = $ex->getMessage();
+        }
+        if (!$ok) {
             // дубликаты и уже существующие таблицы при повторе не считаем ошибкой
-            if (!in_array($link->errno, array(1050, 1060, 1061, 1062, 1068, 1091))) {
-                $fail[] = array($done, $link->errno, $link->error, substr($q, 0, 120));
+            if (!in_array($eno, array(1050, 1060, 1061, 1062, 1068, 1091))) {
+                $fail[] = array($done, $eno, $etx, substr($q, 0, 120));
             }
         }
         $done++;
@@ -367,7 +415,9 @@ if ($step === 3) {
             echo '<li>запрос #' . (int)$f[0] . ', ошибка ' . (int)$f[1] . ': ' . h($f[2])
                . '<br><code>' . h($f[3]) . '…</code></li>';
         }
-        echo '</ul><p><a class="btn" href="install.php?step=2">Назад к настройкам базы</a></p></div>';
+        echo '</ul><p>Если база осталась наполовину залитой, вернитесь назад и выберите '
+           . '«Очистить базу и импортировать заново».</p>'
+           . '<p><a class="btn" href="install.php?step=2">Назад к настройкам базы</a></p></div>';
         render_foot();
         exit;
     }

@@ -465,12 +465,16 @@ if (isset($tables['shop_mag']) || isset($tables['mag'])) {
         }
     }
     /* Пустое слово NULL в колонке оружия: такого оружия нет ни у кого,
-       и умение не показывалось в бою. Значит - подходит любому. */
+       и умение не показывалось в бою. Значит - подходит любому.
+       На базах, залитых со старого дампа, там лежит настоящий SQL NULL,
+       поэтому его ловим отдельной проверкой. */
     if (isset($tables['shop_mag'])) {
-        mysql_query("UPDATE `shop_mag` SET `ruka` = '' WHERE `ruka` IN ('NULL','no','0')");
+        mysql_query("UPDATE `shop_mag` SET `ruka` = ''
+            WHERE `ruka` IS NULL OR `ruka` IN ('NULL','no','0')");
     }
     if (isset($tables['mag'])) {
-        mysql_query("UPDATE `mag` SET `ruka` = '' WHERE `ruka` IN ('NULL','no','0')");
+        mysql_query("UPDATE `mag` SET `ruka` = ''
+            WHERE `ruka` IS NULL OR `ruka` IN ('NULL','no','0')");
         /* Умения, выученные раньше, не получали пометку "включено" и
            пропадали из боя. Выключенным считаем только слово no. */
         mysql_query("UPDATE `mag` SET `activ` = 'yes' WHERE `activ` != 'no'");
