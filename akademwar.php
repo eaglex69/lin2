@@ -299,6 +299,7 @@ mysql_query("INSERT INTO
         `name` = '$mag[name]',
         `lat_name` = '$mag[lat_name]',
         `tip` = '$mag[tip]',
+        `activ` = 'yes',
         `ruka` = '$mag[ruka]',
         `klas` = '$mag[klas]',
         `uron` = '$mag_uron',   

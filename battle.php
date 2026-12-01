@@ -95,9 +95,13 @@ function boi_konec($konec = 'go')
 	   дорисовывает полосу готовности, не дёргая сервер лишний раз */
 	$skily = array();
 	$seichas = time();
-	$rs = mysql_query("SELECT id,time FROM `mag` WHERE `usr`='$log' and `time` > '$seichas'");
+	$rs = mysql_query("SELECT id,time,mp,lvl FROM `mag` WHERE `usr`='$log' and `time` > '$seichas'");
 	while ($s = mysql_fetch_assoc($rs)) {
-		$skily[] = array('id' => intval($s['id']), 'ost' => intval($s['time']) - $seichas);
+		$skily[] = array(
+			'id'    => intval($s['id']),
+			'ost'   => intval($s['time']) - $seichas,
+			'vsego' => skil_otkat(skil_shag($s['mp'], $s['lvl']), $u['mpall']),
+		);
 	}
 
 	$otvet = array(
@@ -686,14 +690,24 @@ $reqs = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log'");
 $reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
 $item = mysql_fetch_array($reqi);
 //$req = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' and `ruka` = '$item[ruka]'");
-$req = mysql_query("SELECT * FROM `mag` WHERE
-`activ` != 'no' && `usr` = '$log' && `tip` = 'hp' or
-`activ` != 'no' && `usr` = '$log' && `tip` = 'hp' or
-`activ` != 'no' && `usr` = '$log' && `tip` = 'hpot' or
-`activ` != 'no' && `usr` = '$log' && `tip` = 'atack' && `ruka` = '' or
-`activ` != 'no' && `ruka` = '$item[ruka]' && `usr` = '$log' &&
-`tip` != 'bafzash' && `tip` != 'bafzat'  && `tip` != 'bafkrit'  && `tip` != 'resp'  && `tip` != 'bafat'
- && `tip` != 'bafhp'  && `tip` != 'bafmp'  && `tip` != 'spoil'   && `tip` != 'spoilall'");
+/* Какое оружие в руках. Если оружия нет - пустая строка, тогда
+   покажем только умения, которым оружие не нужно. */
+$ruka = isset($item['ruka']) ? mysql_real_escape_string($item['ruka']) : '';
+
+/* Список умений для боя.
+   Раньше условия были свалены в кучу через && и or без скобок, и база
+   понимала их не так, как задумано: только что выученное умение в бой
+   не попадало. Теперь правило простое и записано по-человечески:
+   умение показываем, если оно наше, не выключено, не из постоянных
+   усилений - и либо лечебное, либо подходит оружию в руках
+   (пустая рука у умения значит "подходит любому оружию"). */
+$podhodit = ruka_uslovie($ruka);
+$req = mysql_query("SELECT * FROM `mag`
+ WHERE `usr` = '$log'
+   AND `activ` != 'no'
+   AND `tip` NOT IN ('bafzash','bafzat','bafkrit','resp','bafat','bafhp','bafmp','spoil','spoilall')
+   AND (`tip` = 'hp' OR `tip` = 'hpot' OR $podhodit)
+ ORDER BY `id`");
 
 
 /* Ряд умений идёт сразу под панелью игрока, как на макете. */
@@ -703,18 +717,16 @@ if(mysql_num_rows($req)>=1)
 $i = 0;
 While($mag = mysql_fetch_array($req))
 {
-$mag['lvl']=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$mag['lvl']];//мп
-
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$mag['lvl']];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$mag['lvl']];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$mag['lvl']];//+урон
+/* Берём значения на текущем уровне умения через skil_shag(): раньше
+   тут было прямое обращение по номеру, и если цепочка короче уровня,
+   PHP 8 печатал предупреждение прямо в ответ и бой "залипал". */
+$uroven_skila=intval($mag['lvl']);
+$mag['lvl']=$uroven_skila-1;
+$magmana=skil_shag($mag['mp'], $uroven_skila); // цена в мане числом - по ней считаем откат
+$mag['mp']=$magmana;
+$mag['hp']=skil_shag($mag['hp'], $uroven_skila);
+$mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
+$mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
 if ($mag['uron']>=1){$mag['uron'] = "+$mag[uron] DM";}		else	{$mag['uron'] = "";}
 if ($mag['mp']>=1)  {$mag['mp'] = " / -$mag[mp] MP";}			else	{$mag['mp'] = "";}
@@ -725,7 +737,8 @@ if ($mag['plusmp']>=1) {$mag['plusmp'] = "+$mag[plusmp] MP";}	else	{$mag['plusmp
 // заполняется, и когда заполнилась - умение снова готово.
 $time=time();
 $ost = ($mag['time']>$time) ? ($mag['time']-$time) : 0;
-boi_skil($mag, $ost);
+$vsego = skil_otkat($magmana, $udata['mpall']);
+boi_skil($mag, $ost, $vsego);
 $i++;
 
 }
@@ -892,7 +905,13 @@ boi_konec('go');
 }
 $reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
 $item = mysql_fetch_array($reqi);
-$reqin = mysql_query("SELECT * FROM `mag` WHERE `id` = '$ud[1]' and `usr` = '$log' and `ruka` = '$item[ruka]' or `id` = '$ud[1]' and `usr` = '$log' and `ruka` = ''");
+$ruka = isset($item['ruka']) ? mysql_real_escape_string($item['ruka']) : '';
+/* Та же проверка, что и в списке умений: подходит ли оружие. Скобки
+   обязательны, без них база читала условие по-своему. */
+$podhodit = ruka_uslovie($ruka);
+$reqin = mysql_query("SELECT * FROM `mag`
+ WHERE `id` = '$ud[1]' AND `usr` = '$log'
+   AND (`tip` = 'hp' OR `tip` = 'hpot' OR $podhodit)");
 if (mysql_num_rows($reqin)==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Оружие не подходит умению',kto='system',place='battle',timer='$timer'");
 boi_konec('go');
@@ -901,18 +920,14 @@ boi_konec('go');
 
 $mag = mysql_fetch_array($req);
 
-$mag['lvl']=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$mag['lvl']];//мп
-
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$mag['lvl']];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$mag['lvl']];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$mag['lvl']];//+урон
+/* те же значения на текущем уровне умения, без прямого обращения
+   по номеру - цепочка может оказаться короче уровня */
+$uroven_skila=intval($mag['lvl']);
+$mag['lvl']=$uroven_skila-1;
+$mag['mp']=skil_shag($mag['mp'], $uroven_skila);
+$mag['hp']=skil_shag($mag['hp'], $uroven_skila);
+$mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
+$mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
 if ($mag['hp']>=$udata['hp']){
 mysql_query("INSERT INTO log SET usr='$log',text='Нехватает здоровья',kto='system',place='battle',timer='$timer'");
@@ -936,7 +951,10 @@ if ($mag['time']>$time and $mag['time']!==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Умение еще не готово',kto='system',place='battle',timer='$timer'");
 boi_konec('go');
 }else{ // если скил откатился то его использует и пишет время в таблицу
-$timenew=time()+BOI_OTKAT;
+// Откат у каждого умения свой: чем дороже удар по мане, тем дольше
+// ждать. Дешёвые удары готовы через 8 секунд, самые дорогие - через 60.
+$otkat_sek=skil_otkat($mag['mp'], $udata['mpall']);
+$timenew=time()+$otkat_sek;
 
 mysql_query("UPDATE `mag` SET `time` = '$timenew' WHERE `id` = '$ud[1]'");
 }
@@ -967,7 +985,9 @@ if($udata['klas']=='wizard')	{ // если маг скил умножает ат
 			$uron = $mag['uron'] + $uron + $bonus;
 										}
 
-$uron="".number_format($uron, 0, ',', "")."";
+/* здесь стоял number_format: он превращал число в строку посреди
+   расчёта, и на больших значениях урон считался неверно */
+$uron=round($uron);
 
 
 if ($udata['klas']=="wizard") {$mobdef = $mob['mdef'];} // защита маг

@@ -911,6 +911,84 @@ function hud_dengi_ryad($klass, $imya, $znak, $skolko, $kuda)
 	echo '</span>';
 }
 
+/* Процент опыта до следующего уровня. Считается в одном месте, иначе
+   страницы расходятся: в городе была своя формула со сдвигом на уровень
+   и полоса там всегда показывала около нуля. В таблице lvl строка с
+   номером N хранит, сколько всего опыта нужно, чтобы уйти с N на N+1 -
+   значит текущий уровень идёт от строки N-1 до строки N. */
+function opyt_procent($udata)
+{
+	$lvl = intval($udata['lvl']);
+	$snizu = 0; $sverhu = 0;
+	$r = mysql_query("SELECT `exp` FROM `lvl` WHERE `lvl` = '" . $lvl . "' LIMIT 1");
+	if ($r && ($v = mysql_fetch_array($r))) { $sverhu = (float)$v['exp']; }
+	if ($lvl > 0) {
+		$r = mysql_query("SELECT `exp` FROM `lvl` WHERE `lvl` = '" . ($lvl - 1) . "' LIMIT 1");
+		if ($r && ($v = mysql_fetch_array($r))) { $snizu = (float)$v['exp']; }
+	}
+	if ($sverhu <= $snizu) { return 100; }
+	$p = ((float)$udata['exp'] - $snizu) / ($sverhu - $snizu) * 100;
+	if ($p < 0) { $p = 0; }
+	/* выше 100 не срезаем: страница по этому признаку ставит пометку "+" */
+	return round($p, 2);
+}
+
+/* Значение цепочки "20|22|24|..." на нужном уровне умения. Уровни
+   умения считаются с единицы, в цепочке они идут с нуля. */
+function skil_shag($cepochka, $uroven)
+{
+	$ch = explode('|', (string)$cepochka);
+	$i  = max(0, intval($uroven) - 1);
+	if ($i >= count($ch)) { $i = count($ch) - 1; }
+	return intval($ch[$i]);
+}
+
+/* Сколько секунд умение стынет после удара. Раньше было ровно десять
+   секунд для всех - и для слабого тычка, и для самого сильного удара.
+   Теперь откат считается от цены в мане: умение на шестнадцатую часть
+   запаса стынет привычные 10 секунд, дорогое - дольше, дешёвое -
+   быстрее. Меньше 8 и больше 60 секунд не бывает. */
+function skil_otkat($mana, $mpall)
+{
+	$mana  = max(0, intval($mana));
+	$mpall = max(1, intval($mpall));
+	$sek   = round(160 * $mana / $mpall);
+	if ($sek < 8)  { $sek = 8; }
+	if ($sek > 60) { $sek = 60; }
+	return intval($sek);
+}
+
+/* Какое оружие подходит умению. В умениях записан свой вид оружия, а в
+   магазине продаются другие названия, из-за чего целым видам оружия -
+   копьям, дубинам, двуручным мечам - не подходило ни одно умение.
+   Здесь перечислено, что считается одним и тем же. */
+function ruka_gruppa($ruka)
+{
+	$pary = array(
+		'me4'    => array('me4', 'sdv'),        /* мечи и двуручные мечи   */
+		'sdv'    => array('sdv', 'me4'),
+		'koppik' => array('koppik', 'rap'),     /* копья и древковое       */
+		'rap'    => array('rap', 'koppik'),
+		'ydar'   => array('ydar', 'ps', 'kas'), /* дубины, булавы, кастеты */
+		'ps'     => array('ps', 'ydar'),
+		'kas'    => array('kas', 'ydar'),
+	);
+	$ruka = (string)$ruka;
+	$svoi = isset($pary[$ruka]) ? $pary[$ruka] : array($ruka);
+	/* пустая рука у умения значит "подходит любому оружию" */
+	return array_values(array_unique(array_merge($svoi, array('', 'no', 'NULL'))));
+}
+
+/* Кусок запроса: подходит ли умение оружию, которое сейчас в руках. */
+function ruka_uslovie($ruka)
+{
+	$spisok = array();
+	foreach (ruka_gruppa($ruka) as $r) {
+		$spisok[] = "'" . mysql_real_escape_string($r) . "'";
+	}
+	return "`ruka` IS NULL OR `ruka` IN (" . implode(',', $spisok) . ")";
+}
+
 /* $xp - процент опыта до следующего уровня, $rost - пометка "+", если
    опыта накоплено больше, чем нужно на уровень, $newmail - число
    непрочитанных писем (если страница уже его посчитала). */
@@ -954,9 +1032,22 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '<a class="hud__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
 	   . ($newmail > 0 ? '<em>' . $newmail . '</em>' : '') . '</a>';
 
-	/* ник и полоса опыта */
+	/* ник и три полосы: здоровье, мана, опыт */
+	$hp    = isset($udata['hp'])    ? max(0, (int)$udata['hp'])    : 0;
+	$hpall = isset($udata['hpall']) ? max(1, (int)$udata['hpall']) : 1;
+	$mp    = isset($udata['mp'])    ? max(0, (int)$udata['mp'])    : 0;
+	$mpall = isset($udata['mpall']) ? max(1, (int)$udata['mpall']) : 1;
+	if ($hp > $hpall) { $hpall = $hp; }
+	if ($mp > $mpall) { $mpall = $mp; }
+	$hpp = min(100, round($hp * 100 / $hpall));
+	$mpp = min(100, round($mp * 100 / $mpall));
+
 	echo '<div class="hud__sered">';
 	echo '<div class="hud__nik">' . htmlspecialchars($udata['usr']) . '</div>';
+	echo '<div class="hud__pol hud__pol--hp" title="Здоровье"><i style="width:' . $hpp . '%"></i>'
+	   . '<b>' . hud_kratko($hp) . ' / ' . hud_kratko($hpall) . '</b></div>';
+	echo '<div class="hud__pol hud__pol--mp" title="Мана"><i style="width:' . $mpp . '%"></i>'
+	   . '<b>' . hud_kratko($mp) . ' / ' . hud_kratko($mpall) . '</b></div>';
 	echo '<div class="hud__opyt" title="Опыт до следующего уровня"><i style="width:' . $xp . '%"></i>'
 	   . '<b>' . $xp . '%</b></div>';
 	echo '</div>';

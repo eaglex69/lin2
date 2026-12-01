@@ -61,12 +61,10 @@ $pic = "<img src=\"/pic/clan/".htmlspecialchars($wh['emblema'])."\" alt=\"cl\"/>
 
 /* ------ цифры для строки состояния ------------------------------- */
 
-$e0 = mysql_fetch_array(mysql_query("SELECT `exp` FROM `lvl` WHERE `lvl`='".intval($udata['lvl'])."' LIMIT 1"));
-$e1 = mysql_fetch_array(mysql_query("SELECT `exp` FROM `lvl` WHERE `lvl`='".(intval($udata['lvl'])+1)."' LIMIT 1"));
-$exp0 = isset($e0['exp']) ? (float)$e0['exp'] : 0;
-$exp1 = isset($e1['exp']) ? (float)$e1['exp'] : 0;
-if($exp1>$exp0){ $xpp = round(((float)$udata['exp']-$exp0)/($exp1-$exp0)*100); } else { $xpp = 100; }
-if($xpp<0){$xpp=0;} if($xpp>100){$xpp=100;}
+/* Опыт считает общая функция opyt_procent() из inc/func.php. Здесь
+   раньше стояла своя формула, сдвинутая на один уровень вверх, из-за
+   неё полоса на разных страницах показывала разные числа. */
+$xpp = opyt_procent($udata);
 
 /* Письма считает сама панель игрока hud_polosy() - здесь этот запрос
    убран, чтобы не спрашивать базу об одном и том же дважды. */

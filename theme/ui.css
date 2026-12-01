@@ -102,7 +102,7 @@
 	border-radius:7px;
 }
 
-/* --- ник и полоса опыта --- */
+/* --- ник и три полосы: здоровье, мана, опыт --- */
 .hud__sered{
 	flex:1 1 auto;
 	min-width:0;
@@ -116,9 +116,36 @@
 	overflow:hidden;
 	text-overflow:ellipsis;
 }
+.hud__pol{
+	position:relative;
+	height:11px;
+	margin-top:3px;
+	background:#13101a;
+	border:1px solid #4a4458;
+	border-radius:3px;
+	overflow:hidden;
+}
+.hud__pol i{
+	display:block;
+	height:100%;
+}
+.hud__pol b{
+	position:absolute;
+	left:0; right:0; top:0;
+	text-align:center;
+	font:bold 8px/10px Tahoma,Arial,sans-serif;
+	color:#f4ece0;
+	text-shadow:0 1px 2px #000,0 0 3px #000;
+	white-space:nowrap;
+}
+.hud__pol--hp{border-color:#5a2420;}
+.hud__pol--hp i{background:linear-gradient(to bottom,#ef6a52,#c0301a 55%,#8c1d0c);}
+.hud__pol--mp{border-color:#1f3a5a;}
+.hud__pol--mp i{background:linear-gradient(to bottom,#6fb6f0,#2f78c8 55%,#1a4d8c);}
+
 .hud__opyt{
 	position:relative;
-	height:15px;
+	height:13px;
 	margin-top:3px;
 	background:#13101a;
 	border:1px solid #4a4458;
@@ -133,7 +160,7 @@
 .hud__opyt b{
 	position:absolute;
 	right:4px; top:0;
-	font:bold 9px/13px Tahoma,Arial,sans-serif;
+	font:bold 9px/11px Tahoma,Arial,sans-serif;
 	color:#ece0fa;
 	text-shadow:0 1px 2px #000;
 }
@@ -354,6 +381,10 @@ body{padding-bottom:66px}
 	.hud__dengi b{font-size:9px}
 	.hud__sered{padding-left:10px;padding-right:4px}
 	.hud__nik{font-size:12px}
+	.hud__pol{height:10px;margin-top:2px}
+	.hud__pol b{font-size:7px;line-height:9px}
+	.hud__opyt{height:12px;margin-top:2px}
+	.hud__opyt b{line-height:10px}
 }
 
 @media (max-width:340px){

@@ -279,11 +279,12 @@ function boi_igrok($udata)
 
 /* Значок умения. Откат показываем не числом секунд, а полосой под
    значком: она заполняется, и когда заполнилась - умение готово. */
-function boi_skil($mag, $ost)
+function boi_skil($mag, $ost, $vsego = 0)
 {
 	$ost   = max(0, intval($ost));
+	$vsego = intval($vsego) > 0 ? intval($vsego) : BOI_OTKAT;
 	$gotov = ($ost <= 0);
-	$dolya = $gotov ? 100 : round((BOI_OTKAT - min($ost, BOI_OTKAT)) * 100 / BOI_OTKAT);
+	$dolya = $gotov ? 100 : round(($vsego - min($ost, $vsego)) * 100 / $vsego);
 
 	/* Подпись собираем бережно: у части умений колонки пустые, а на
 	   PHP 8 обращение к отсутствующему ключу печатает предупреждение
@@ -293,6 +294,7 @@ function boi_skil($mag, $ost)
 		if (isset($mag[$k])) { $sob .= $mag[$k]; }
 	}
 	$podpis = trim($sob);
+	$podpis = trim($podpis . ' / откат ' . $vsego . ' сек');
 	$imya   = isset($mag['name']) ? $mag['name'] : '';
 	$kart   = 'pic/skils/' . $imya . '.jpg';
 
@@ -300,6 +302,7 @@ function boi_skil($mag, $ost)
 	   . ' href="battle.php?mod=ataka&amp;udar=mag?' . intval($mag['id']) . '"'
 	   . ' id="sk' . intval($mag['id']) . '"'
 	   . ' data-ost="' . $ost . '"'
+	   . ' data-vsego="' . $vsego . '"'
 	   . ' title="' . htmlspecialchars($imya . ($podpis !== '' ? ' ' . $podpis : '')) . '">';
 	echo '<span class="sk__k">';
 	if (is_file($kart)) {
@@ -444,10 +447,12 @@ function chislo(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 /* Полоса готовности умения: заполняется за оставшиеся секунды, по
    окончании значок снова загорается. */
 var OTKAT = OTKAT_SEK;
-function styt(a, ost){
+function styt(a, ost, vsego){
 	if(!a){ return; }
 	var p = a.querySelector('.sk__p i');
 	if(!p){ return; }
+	/* у каждого умения свой откат: он записан в самом значке */
+	vsego = vsego || parseInt(a.getAttribute('data-vsego'), 10) || OTKAT;
 	if(a.__t){ clearTimeout(a.__t); a.__t = 0; }
 	if(ost <= 0){
 		a.classList.remove('stynet');
@@ -456,7 +461,7 @@ function styt(a, ost){
 		return;
 	}
 	a.classList.add('stynet');
-	var bylo = Math.max(0, Math.min(100, (OTKAT - ost) * 100 / OTKAT));
+	var bylo = Math.max(0, Math.min(100, (vsego - ost) * 100 / vsego));
 	p.style.transition = 'none';
 	p.style.width = bylo + '%';
 	void p.offsetWidth;
@@ -470,10 +475,15 @@ function styt(a, ost){
 
 function skily(spisok){
 	var vse = document.querySelectorAll('.sk');
-	var est = {};
-	for(var i=0;i<spisok.length;i++){ est['sk'+spisok[i].id] = spisok[i].ost; }
+	var est = {}, vsg = {};
+	for(var i=0;i<spisok.length;i++){
+		est['sk'+spisok[i].id] = spisok[i].ost;
+		vsg['sk'+spisok[i].id] = spisok[i].vsego || 0;
+		var zn = document.getElementById('sk'+spisok[i].id);
+		if(zn && spisok[i].vsego){ zn.setAttribute('data-vsego', spisok[i].vsego); }
+	}
 	for(var j=0;j<vse.length;j++){
-		styt(vse[j], est[vse[j].id] ? est[vse[j].id] : 0);
+		styt(vse[j], est[vse[j].id] ? est[vse[j].id] : 0, vsg[vse[j].id] || 0);
 	}
 }
 

@@ -656,7 +656,8 @@ if ($usdata['titul']=='' or $usdata['titul']=='no')
 {$usdata['titul']='Нет';}
 echo "<font color=#f4d06e><img src=\"pic/prof.png\" > Титул: <font color=#ffffcc>$usdata[titul]</font><br/>";
 
-include($path.'inc/opit.php');
+/* полоса опыта того игрока, чью анкету смотрим */
+$exp2 = opyt_procent($usdata);
 
 if ($exp2>100){ $lvlplus="<font color=red> + </font>"; $exp2=100;}
 echo '<table><tr>';

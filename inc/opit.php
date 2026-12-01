@@ -1,19 +1,12 @@
 <?php
+/* Процент опыта до следующего уровня.
 
+   Раньше здесь была своя копия расчёта на старом объекте $mysql, а на
+   главной странице - вторая, сдвинутая на один уровень. Числа на
+   разных страницах не совпадали. Теперь всё считает одна общая
+   функция opyt_procent() из inc/func.php, а этот файл оставлен для
+   старых страниц, которые его подключают, и просто кладёт результат
+   в привычные переменные $exp и $exp2. */
 
-$asd = $mysql->num_rows($mysql->query("SELECT * FROM lvl")); // ������� �������
-$lv = $mysql->super_query("SELECT * FROM lvl WHERE `lvl` = '".$udata['lvl']."' LIMIT 1"); // ����
-
-$ln = $udata['lvl']-1;
-$lvnext = $mysql->super_query("SELECT * FROM lvl WHERE `lvl` = '".$ln."' LIMIT 1"); // ����� ��� ������
-
-$exp=round((($udata['exp']-$lvnext['exp'])/($lv['exp']-$lvnext['exp']))*100,2);
-
-if($exp>"100"){ $exp="100";}
-
-if($udata['lvl']>=$asd){ $exp="100";}
-
-
-
-
-?>
+$exp = opyt_procent(isset($usdata['exp']) ? $usdata : $udata);
+$exp2 = $exp;

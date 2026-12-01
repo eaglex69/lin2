@@ -143,7 +143,10 @@ include($path.'inc/lvl.php');
 $na_glavnoy = (strpos($_SERVER['SCRIPT_NAME'], 'gorod.php') !== false);
 if (!$na_glavnoy) {
 
-include($path.'inc/opit.php');
+/* Процент опыта берём у общей функции opyt_procent() - той же самой,
+   что и на главной. Раньше у города и у остальных страниц были две
+   разные формулы, и после нового уровня полоса показывала ноль. */
+$exp = opyt_procent($udata);
 
 $rost = '';
 if ($exp>100)
