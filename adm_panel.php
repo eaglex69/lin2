@@ -44,6 +44,8 @@ echo"<a href=\"adm_panel.php?mod=deluser\">Удалить юзера</a><hr>";
 echo"<a href=\"/gm/logi.php\">Логи</a><hr>";
 echo"<a href=\"/gm/new_smot.php\">Создать новую вещь</a>";
 echo"<a href=\"adm_panel.php?mod=5\">Создать нового монстра(Босса)</a>";
+echo"<a href=\"adm_wboss.php?\">Мировой босс (рейд на весь сервер)</a>";
+echo"<a href=\"adm_pic.php?\">Картинки сайта (замена любой)</a>";
 echo"<a href=\"/gm/redshmot.php\">Работа с готовыми вещами</a><hr/>";
 
 //echo"<a href=\"adm_panel.php?mod=4\">Создать новую локацию</a>";

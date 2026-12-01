@@ -1107,6 +1107,50 @@ CREATE TABLE IF NOT EXISTS `user_kill` (
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `wboss` (мировой босс - один на весь сервер)
+--
+
+CREATE TABLE IF NOT EXISTS `wboss` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(64) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'Мировой босс',
+  `lvl` int(11) NOT NULL DEFAULT '80',
+  `hp` bigint(20) NOT NULL DEFAULT '0',
+  `hpall` bigint(20) NOT NULL DEFAULT '30000000',
+  `patt` int(11) NOT NULL DEFAULT '12000',
+  `pdef` int(11) NOT NULL DEFAULT '8000',
+  `udar` int(11) NOT NULL DEFAULT '20',
+  `exp` bigint(20) NOT NULL DEFAULT '5000000',
+  `money` bigint(20) NOT NULL DEFAULT '2000000',
+  `chas` int(11) NOT NULL DEFAULT '4',
+  `status` varchar(8) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'off',
+  `sled` int(11) NOT NULL DEFAULT '0',
+  `nachal` int(11) NOT NULL DEFAULT '0',
+  `pic` varchar(96) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'pic/wboss.jpg',
+  `ubil` varchar(32) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `wboss_bit` (вклад игроков в бой с мировым боссом)
+--
+
+CREATE TABLE IF NOT EXISTS `wboss_bit` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `zabeg` int(11) NOT NULL DEFAULT '0',
+  `usr` varchar(32) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
+  `uron` bigint(20) NOT NULL DEFAULT '0',
+  `sila` int(11) NOT NULL DEFAULT '30',
+  `last` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `zabeg_usr` (`zabeg`,`usr`),
+  KEY `zabeg_uron` (`zabeg`,`uron`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `domination` (очки доминации сторон)
 -- Таблицы не было в дампе, хотя её читают шесть файлов:
 -- index_site.php и магазины sell.php, shopaura.php, shoppit.php,

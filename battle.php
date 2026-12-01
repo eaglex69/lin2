@@ -578,61 +578,54 @@ mysql_query("UPDATE `user_kill` SET `killing` = '$u_k[killing]'  WHERE `quest` =
 }
 }
 
-echo"<font color=#6FCD72><center><b> <img src=\"pic/winl.png\" alt=\"\"/> ВЫ ПОБЕДИЛИ МОНСТРА ! </b></font> ";
-echo '<hr>';
-if(!empty($drop['name'])){
-echo"<b>Выпало: $drop[name] x$coldrop</b><br/>";
-}
-echo "$spoilall";
-if(!empty($shems['name'])){
+/* Итоги боя собираем в один набор и показываем карточкой победы
+   (inc/boi_vid.php), а не россыпью строк под трупом монстра. */
+$sp = $mob['exp'] / 10 / $pat;
+$mob['exp']   = $mob['exp'] / $pat;
+$mob['money'] = $mob['money'] / $pat;
 
-if($shems['unknow']=='0'){$shems['name']='Скрыт';}
+$itog = array(
+	'exp'   => $mob['exp'],
+	'sp'    => $sp,
+	'money' => empty($nmoney) ? 0 : $mob['money'],
+	'gold'  => empty($gold) ? 0 : $gold,
+	'wins'  => $nwins,
+	'mob'   => $mob['name'],
+	'drop'  => array(),
+);
+if (!empty($drop['name']))  { $itog['drop'][] = array('name' => $drop['name'], 'kol' => $coldrop); }
+if (!empty($shems['name'])) {
+	if ($shems['unknow'] == '0') { $shems['name'] = 'Скрыт'; }
+	$itog['drop'][] = array('name' => 'Схема: ' . $shems['name'], 'kol' => 1);
+}
+if (!empty($spoilall)) { $itog['spoil'] = $spoilall; }
+if (!empty($pexp))     { $itog['pit'] = array('name' => $pit['name'], 'exp' => $pexp1); }
 
-echo"Схема: $shems[name]<br/>";
-}
-$sp=$mob['exp']/10/$pat;
-$mob['exp']=$mob['exp']/$pat;
-$mob['money']=$mob['money']/$pat;
-if(!empty($nmoney)){
-echo'<font color=#ffffcc><b><i>Выпало:</b></i> <b> <font color=#f4d06e> '.number_format($mob['money'], 0, ',', "`").'</b> аден, ';
-}
-echo'получено<b> <font color=#f4d06e>'.number_format($mob['exp'], 0, ',', "`").'</b> опыта, ';
-echo'<b> <font color=#f4d06e>'.number_format($sp, 0, ',', "`").'</b> SP ';
-if(!empty($gold)){
-echo'и <b> <font color=#f4d06e>'.number_format($gold, 0, ',', "`").'</b> Gold Bar ';
-}
-
-if(!empty($pexp)){
-echo"<br/><font color=#f4d06e>".number_format($pexp1, 0, ',', "`")." опыта получил $pit[name]<br/></font>";
-}
-echo '</div><div style="text-align:center;">';
 $igla=rand(1,100);
-//if ($log=='KraToS'){$igla = 100;}
 $ig_rand_skoko=rand(3,7);
 if ($igla >= 40){
 $ignew = $udata['ig']+$ig_rand_skoko;
 mysql_query("UPDATE users SET ig = '$ignew' WHERE usr = '$log'");
 $reqev = mysql_query("SELECT * FROM `eve_ny` WHERE `ids` = '$udata[id]' and `usr` = '$log'");
 $eve = mysql_fetch_array($reqev);
-if(mysql_num_rows($reqev)>=1) 
+if(mysql_num_rows($reqev)>=1)
 {
 $skoko=$eve['skoko']+1;
-mysql_query("UPDATE eve_ny SET skoko='$skoko' WHERE ids='$udata[id]' and usr='$log'");} 
-else{ 
-mysql_query("INSERT INTO eve_ny SET usr='$log',ids='$udata[id]',skoko='1'"); 
+mysql_query("UPDATE eve_ny SET skoko='$skoko' WHERE ids='$udata[id]' and usr='$log'");}
+else{
+mysql_query("INSERT INTO eve_ny SET usr='$log',ids='$udata[id]',skoko='1'");
 }
 }
 
 $col_rand=rand(1,10000);
-//if ($log=='KraToS'){$col_rand = 1000;}
 $col_rand_skoko=rand(1,10);
 if ($col_rand >= 8500){
 $col_new = $udata['almaz']+$col_rand_skoko;
 mysql_query("UPDATE users SET almaz = '$col_new' WHERE usr = '$log'");
-echo '<div class=dot><font color=#6FCD72>Выпало '.$col_rand_skoko.' Coin of Luck</font></div>';
+$itog['luck'] = $col_rand_skoko;
 }
-echo"<div class=news><a href=\"okrestnosti.php?\"><img src=\"pic/skils/drop.png\" height=25 width=25></a></div></div></center>";
 
+boi_itog($itog);
 
 boi_konec('pobeda');
 }

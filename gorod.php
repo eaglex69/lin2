@@ -144,6 +144,21 @@ echo '<div class="hub__sec">Поля Сражений</div>';
 echo '<div class="hub__cards">';
 
 echo '<a class="hub__card" href="to_world.php?"><span class="tag">Охота</span><b>Окрестности</b><i>Монстры и добыча</i></a>';
+
+/* Мировой босс: карточка видна всегда, но подсвечена только пока он жив. */
+include_once($path.'inc/wboss.php');
+$wb = wboss_tek();
+if (is_array($wb)) {
+	wboss_takt($wb);
+	$wbzhiv = ($wb['status'] == 'on' && $wb['hp'] > 0);
+	$wbdol  = $wb['hpall'] > 0 ? max(0, min(100, round($wb['hp'] * 100 / $wb['hpall']))) : 0;
+	echo '<a class="hub__card' . ($wbzhiv ? ' hot' : '') . '" href="wboss.php?">'
+	   . '<span class="tag">Рейд</span>'
+	   . ($wbzhiv ? '<span class="num">' . $wbdol . '%</span>' : '')
+	   . '<b>Мировой босс</b><i>'
+	   . ($wbzhiv ? htmlspecialchars($wb['name']) : 'Появится через ' . wboss_zhdat($wb))
+	   . '</i></a>';
+}
 echo '<a class="hub__card hot" href="arena.php?"><span class="tag">ПвП</span>'.($arer>0 ? '<span class="num">'.intval($arer).'</span>' : '').'<b>Арена Крови</b><i>Бои между игроками</i></a>';
 echo '<a class="hub__card" href="to_zamok.php?"><span class="tag">Осада</span><b>Замок</b><i>'.(!empty($clan['name']) ? htmlspecialchars($clan['name']) : 'Свободен').'</i></a>';
 echo '<a class="hub__card" href="job.php?"><span class="tag">Квест</span><b>Задания</b><i>Награда за работу</i></a>';

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Карточка победы</title>
+<link rel="stylesheet" href="osn.css" type="text/css"/>
+<link rel="stylesheet" href="emerald.css" type="text/css"/>
+<style>body{max-width:540px;background:#26282c}
+.pometka{margin:10px 0;padding:7px 9px;font:12px Tahoma;color:#968f80;background:rgba(0,0,0,.3);border-left:3px solid #7a6243}
+.pometka b{color:#d2b47c}
+.pobeda{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,8,10,.78);animation:pob_vhod .25s ease-out}
+@keyframes pob_vhod{from{opacity:0}to{opacity:1}}
+.pobeda__k{position:relative;width:100%;max-width:320px;animation:pob_vsplyt .35s cubic-bezier(.2,1.5,.5,1)}
+@keyframes pob_vsplyt{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.pobeda__lenta{position:relative;z-index:2;margin:0 -6px -12px;padding:9px 10px;text-align:center;font-size:20px;font-weight:bold;letter-spacing:2px;color:#fff3e2;text-shadow:0 2px 4px rgba(0,0,0,.8);background:linear-gradient(to bottom,#d14228,#8e1a10 60%,#6b1304);border:2px solid #2a1a12;border-radius:5px;box-shadow:inset 0 1px 0 rgba(255,170,130,.5),0 5px 14px rgba(0,0,0,.6)}
+.pobeda__lenta b{display:block;font-size:11px;font-weight:normal;letter-spacing:1px;color:#ffc9b4}
+.pobeda__telo{position:relative;padding:22px 14px 14px;text-align:center;background:#2d2922 url(g/panel.png) repeat;border:12px solid transparent;border-image:url(g/frame.png) 16 stretch;box-shadow:0 10px 26px rgba(0,0,0,.7)}
+.pobeda__glav{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;font-weight:bold;color:#fff;text-shadow:0 3px 6px rgba(0,0,0,.85)}
+.pobeda__glav span{font-size:30px;color:#f0a93f;text-shadow:0 0 14px rgba(240,169,63,.8)}
+.pobeda__chego{margin-top:-2px;font-size:11px;letter-spacing:1px;color:#968f80}
+.pobeda__best{margin:7px 0 10px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#d2b47c}
+.pobeda__nagr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px;padding:8px 6px;background:rgba(0,0,0,.4);border:1px solid #14120f;border-radius:5px;box-shadow:inset 0 2px 7px rgba(0,0,0,.7)}
+.pobeda__nagr i{display:flex;align-items:center;gap:4px;font-style:normal;font-size:14px;font-weight:bold;color:#efe6d4}
+.pobeda__nagr em{font-style:normal;font-size:17px}
+.pobeda__drop{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#b9b1a0}
+.pobeda__drop b{color:#74b84a}
+.pobeda__knop{display:flex;justify-content:center;gap:18px;margin-top:4px}
+.pobeda__knop a{display:block;width:62px;text-decoration:none;color:#b9b1a0;font-size:10px;line-height:1.3}
+.pobeda__knop u{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 4px;font-size:25px;text-decoration:none;color:#fff;border-radius:50%;border:3px solid #1b1710;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 5px 12px rgba(0,0,0,.6)}
+.pobeda__knop .idti u{background:radial-gradient(circle at 50% 30%,#7fc24a,#3f7a1e)}
+.pobeda__knop .dom u{background:radial-gradient(circle at 50% 30%,#4a8fc2,#1f5584)}
+.pobeda__knop a:active u{transform:scale(.93)}
+</style>
+</head><body>
+<div class="pometka"><b>Карточка победы.</b> Выскакивает поверх страницы сразу после того, как монстр убит.</div>
+<div class="pobeda" style="position:relative;inset:auto;background:none;padding:0">
+<div class="pobeda__k">
+<div class="pobeda__lenta">ПОБЕДА<b>Turek Orc Archer</b></div>
+<div class="pobeda__telo">
+<div class="pobeda__glav"><span>&#9733;</span>3 500</div>
+<div class="pobeda__chego">ОПЫТА</div>
+<div class="pobeda__best">ВСЕГО ПОБЕД: 20 548</div>
+<div class="pobeda__nagr"><i>&#128176;<em>100</em></i><i>&#128142;<em>35</em></i><i>&#127808;<em>2</em></i></div>
+<div class="pobeda__drop">Выпало: <b>Adena</b> &times;3<br/>Волчонок: +117 опыта</div>
+<div class="pobeda__knop">
+<a class="idti" href="#"><u>&#10142;</u>В окрестности</a>
+<a class="dom" href="#"><u>&#127968;</u>В город</a>
+</div>
+</div></div></div>
+</body></html>

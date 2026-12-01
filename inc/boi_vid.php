@@ -163,6 +163,29 @@ function boi_stili()
 	echo '.boi__log div{padding:1px 0}';
 	echo '.boi__log .k_user{color:#8fd97f}.boi__log .k_enemy{color:#ff7a68}.boi__log .k_system{color:#aaa396}';
 	echo '.boi__itog{margin-top:8px;padding:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid #7a6243;border-radius:6px}';
+	/* карточка итогов боя - по присланному макету */
+	echo '.pobeda{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,8,10,.78);animation:pob_vhod .25s ease-out}';
+	echo '@keyframes pob_vhod{from{opacity:0}to{opacity:1}}';
+	echo '.pobeda__k{position:relative;width:100%;max-width:320px;animation:pob_vsplyt .35s cubic-bezier(.2,1.5,.5,1)}';
+	echo '@keyframes pob_vsplyt{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}';
+	echo '.pobeda__lenta{position:relative;z-index:2;margin:0 -6px -12px;padding:9px 10px;text-align:center;font-size:20px;font-weight:bold;letter-spacing:2px;color:#fff3e2;text-shadow:0 2px 4px rgba(0,0,0,.8);background:linear-gradient(to bottom,#d14228,#8e1a10 60%,#6b1304);border:2px solid #2a1a12;border-radius:5px;box-shadow:inset 0 1px 0 rgba(255,170,130,.5),0 5px 14px rgba(0,0,0,.6)}';
+	echo '.pobeda__lenta b{display:block;font-size:11px;font-weight:normal;letter-spacing:1px;color:#ffc9b4}';
+	echo '.pobeda__telo{position:relative;padding:22px 14px 14px;text-align:center;background:#2d2922 url(theme/g/panel.png) repeat;border:12px solid transparent;border-image:url(theme/g/frame.png) 16 stretch;box-shadow:0 10px 26px rgba(0,0,0,.7)}';
+	echo '.pobeda__glav{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;font-weight:bold;color:#fff;text-shadow:0 3px 6px rgba(0,0,0,.85)}';
+	echo '.pobeda__glav span{font-size:30px;color:#f0a93f;text-shadow:0 0 14px rgba(240,169,63,.8)}';
+	echo '.pobeda__chego{margin-top:-2px;font-size:11px;letter-spacing:1px;color:#968f80}';
+	echo '.pobeda__best{margin:7px 0 10px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#d2b47c}';
+	echo '.pobeda__nagr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px;padding:8px 6px;background:rgba(0,0,0,.4);border:1px solid #14120f;border-radius:5px;box-shadow:inset 0 2px 7px rgba(0,0,0,.7)}';
+	echo '.pobeda__nagr i{display:flex;align-items:center;gap:4px;font-style:normal;font-size:14px;font-weight:bold;color:#efe6d4}';
+	echo '.pobeda__nagr em{font-style:normal;font-size:17px}';
+	echo '.pobeda__drop{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#b9b1a0}';
+	echo '.pobeda__drop b{color:#74b84a}';
+	echo '.pobeda__knop{display:flex;justify-content:center;gap:18px;margin-top:4px}';
+	echo '.pobeda__knop a{display:block;width:62px;text-decoration:none;color:#b9b1a0;font-size:10px;line-height:1.3}';
+	echo '.pobeda__knop u{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 4px;font-size:25px;text-decoration:none;color:#fff;border-radius:50%;border:3px solid #1b1710;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 5px 12px rgba(0,0,0,.6)}';
+	echo '.pobeda__knop .idti u{background:radial-gradient(circle at 50% 30%,#7fc24a,#3f7a1e)}';
+	echo '.pobeda__knop .dom u{background:radial-gradient(circle at 50% 30%,#4a8fc2,#1f5584)}';
+	echo '.pobeda__knop a:active u{transform:scale(.93)}';
 	echo '@media (max-width:360px){.boi__karta{max-width:100%}.boi__ava{width:44px;height:44px}}';
 	echo '</style>';
 }
@@ -259,6 +282,55 @@ function boi_skil($mag, $ost)
 	echo '</span>';
 	echo '<span class="sk__p"><i style="width:' . $dolya . '%"></i></span>';
 	echo '</a>';
+}
+
+/* Карточка итогов боя. Показывается поверх страницы после победы -
+   вместо прежней россыпи строк под трупом монстра.
+
+   $d: exp, sp, money, gold, wins, mob, drop[], spoil, pit, luck */
+function boi_itog($d)
+{
+	echo '<div class="pobeda" id="pobeda">';
+	echo '<div class="pobeda__k">';
+	echo '<div class="pobeda__lenta">ПОБЕДА<b>' . htmlspecialchars(isset($d['mob']) ? $d['mob'] : '') . '</b></div>';
+	echo '<div class="pobeda__telo">';
+
+	echo '<div class="pobeda__glav"><span>&#9733;</span>' . boi_chislo($d['exp']) . '</div>';
+	echo '<div class="pobeda__chego">ОПЫТА</div>';
+	if (!empty($d['wins'])) {
+		echo '<div class="pobeda__best">ВСЕГО ПОБЕД: ' . boi_chislo($d['wins']) . '</div>';
+	}
+
+	echo '<div class="pobeda__nagr">';
+	if (!empty($d['money'])) { echo '<i>&#128176;<em>' . boi_chislo($d['money']) . '</em></i>'; }
+	if (!empty($d['sp']))    { echo '<i>&#128142;<em>' . boi_chislo($d['sp']) . '</em></i>'; }
+	if (!empty($d['gold']))  { echo '<i>&#129689;<em>' . boi_chislo($d['gold']) . '</em></i>'; }
+	if (!empty($d['luck']))  { echo '<i>&#127808;<em>' . boi_chislo($d['luck']) . '</em></i>'; }
+	echo '</div>';
+
+	$str = array();
+	if (!empty($d['drop'])) {
+		foreach ($d['drop'] as $v) {
+			$str[] = 'Выпало: <b>' . htmlspecialchars($v['name']) . '</b>'
+			       . ($v['kol'] > 1 ? ' &times;' . intval($v['kol']) : '');
+		}
+	}
+	if (!empty($d['spoil'])) { $str[] = strip_tags($d['spoil'], '<b><br>'); }
+	if (!empty($d['pit']))   { $str[] = htmlspecialchars($d['pit']['name']) . ': +' . boi_chislo($d['pit']['exp']) . ' опыта'; }
+	if ($str) { echo '<div class="pobeda__drop">' . implode('<br/>', $str) . '</div>'; }
+
+	echo '<div class="pobeda__knop">';
+	echo '<a class="idti" href="okrestnosti.php?"><u>&#10142;</u>В окрестности</a>';
+	echo '<a class="dom" href="to_gorod.php?"><u>&#127968;</u>В город</a>';
+	echo '</div>';
+
+	echo '</div></div></div>';
+}
+
+/* Числа в карточке - с пробелами между тысячами, без дробей. */
+function boi_chislo($n)
+{
+	return number_format(floor($n), 0, ',', ' ');
 }
 
 /* Лог боя. Заодно запоминаем номер последней строки: скрипт попросит у
@@ -394,11 +466,19 @@ function razbor(zapisi){
 }
 
 function konec(d){
+	if(knopka){ knopka.classList.add('zanyat'); }
+	/* карточка победы - это окно поверх страницы, ему место в body,
+	   а не внутри панели боя */
+	if(d.html && d.html.indexOf('pobeda__k') >= 0){
+		var okno = document.createElement('div');
+		okno.innerHTML = d.html;
+		while(okno.firstChild){ document.body.appendChild(okno.firstChild); }
+		return;
+	}
 	var mesto = document.createElement('div');
 	mesto.className = 'boi__itog';
 	mesto.innerHTML = d.html && d.html.replace(/<[^>]*>/g,'').trim() ? d.html : 'Бой окончен.';
 	boi.appendChild(mesto);
-	if(knopka){ knopka.classList.add('zanyat'); }
 	mesto.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 

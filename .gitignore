@@ -9,3 +9,5 @@ Thumbs.db
 # Метки времени фоновой уборки — создаёт движок
 inc/.uborka
 inc/.uborka_okr
+
+inc/.wboss
