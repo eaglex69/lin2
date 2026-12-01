@@ -47,7 +47,28 @@ echo "Здравствуй, $log! Мы обучем тебя новыми при
 <hr/>
 Получай определенные профессии и мы будем обучать тебя новой силе.<br/><br/>";
 
-echo"<div class=inoy><a href=\"profa.php?\">Получение професии</a>";
+/* Профессию искали и не находили: раньше тут была одна ссылка без
+   единого слова о том, что за ней. Показываем прямо здесь, какая
+   ступень открыта сейчас и какая будет следующей. */
+$moya_prof = (isset($udata['prof']) && $udata['prof'] != '') ? $udata['prof'] : 'no';
+$vetka_prof = profa_vetka($udata);
+echo"<hr/><b><font color=#f4d06e>Профессия:</font></b> ";
+echo ($moya_prof == 'no') ? 'ещё не получена' : htmlspecialchars($moya_prof);
+echo"<br/>";
+if (!$vetka_prof) {
+	echo"<font color=grey>Для вашей расы и класса профессии в базе не заведены - сообщите администрации.</font><br/>";
+} else {
+	$gotovo = array(); $pozzhe = array();
+	foreach ($vetka_prof as $imya_prof => $pr_prof) {
+		if ($pr_prof['next'] != $moya_prof) { continue; }
+		if (intval($udata['lvl']) >= intval($pr_prof['lvl'])) { $gotovo[] = htmlspecialchars($imya_prof); }
+		else { $pozzhe[] = htmlspecialchars($imya_prof).' (с '.intval($pr_prof['lvl']).' ур.)'; }
+	}
+	if ($gotovo) { echo"Можно получить сейчас: <b>".implode(', ', $gotovo)."</b><br/>"; }
+	if ($pozzhe) { echo"<font color=grey>Дальше: ".implode(', ', $pozzhe)."</font><br/>"; }
+	if (!$gotovo && !$pozzhe) { echo"<font color=grey>Вы на вершине своей ветки.</font><br/>"; }
+}
+echo"<div class=inoy><a href=\"profa.php?\">Все профессии</a>";
 echo"<a href=\"akademwar.php?mod=new\">Выучить умение</a>";
 echo"<a href=\"akademwar.php?mod=up\">Повысить умение</a></div>";
 

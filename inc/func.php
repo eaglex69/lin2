@@ -1243,6 +1243,46 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '</div>';
 }
 
+/* ================== профессии ===================================== *
+
+   В таблице profa класс записан словами Fighter / mage, а у игрока в
+   базе лежит fighert / wizard. Гномам магия недоступна с регистрации,
+   но старые персонажи-гномы с классом мага встречаются - им всегда
+   отдаём воинскую ветку, иначе профессий у них не будет вообще. */
+
+function profa_klas($udata)
+{
+	if (isset($udata['storona']) && $udata['storona'] == 'gnom') { return 'Fighter'; }
+	return (isset($udata['klas']) && $udata['klas'] == 'wizard') ? 'mage' : 'Fighter';
+}
+
+/* Вся ветка расы и класса, ключ - название профессии. */
+function profa_vetka($udata)
+{
+	$storona = mysql_real_escape_string(isset($udata['storona']) ? $udata['storona'] : '');
+	$klas    = mysql_real_escape_string(profa_klas($udata));
+	$out = array();
+	$req = mysql_query("SELECT * FROM `profa`
+		WHERE `storona` = '$storona' AND `klas` = '$klas'
+		ORDER BY `lvl`, `id`");
+	if ($req) {
+		while ($r = mysql_fetch_assoc($req)) { $out[$r['name']] = $r; }
+	}
+	return $out;
+}
+
+/* Сколько ступеней можно взять прямо сейчас - для значка на плитке. */
+function profa_dostupno($udata)
+{
+	$moya = (isset($udata['prof']) && $udata['prof'] != '') ? $udata['prof'] : 'no';
+	$lvl  = isset($udata['lvl']) ? intval($udata['lvl']) : 0;
+	$n = 0;
+	foreach (profa_vetka($udata) as $imya => $pr) {
+		if ($pr['next'] == $moya && $lvl >= intval($pr['lvl'])) { $n++; }
+	}
+	return $n;
+}
+
 /* ================== ремесло (мастерская) ========================== *
 
    Крафт открыт всем. Профессия ремесленника не пускает в мастерскую,

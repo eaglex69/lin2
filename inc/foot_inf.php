@@ -23,8 +23,7 @@ $taim = 150;$date = time();$timeout = $date - $taim;
 $online = mysql_num_rows(mysql_query("SELECT * FROM online WHERE laikas > '$timeout'"));
 echo "<br/><a href=\"/online.php?\"><span style=color:#af9878;><b>Online:</span> <span style=color:#af9878;>$online</b></span></a></p>" ;
 echo '<script type="text/javascript" src="http://mobtop.ru/c/111178.js"></script><noscript><a href="http://mobtop.ru/in/111178"><img src="http://mobtop.ru/111178.gif" alt="MobTop.Ru - Рейтинг и статистика мобильных сайтов"/></a></noscript></a>'; 
-echo '<a href="http://statok.net/go/12918"><img src="http://statok.net/imageOther/12918" alt="Statok.net" /></a></a>'; 
-echo '<a href="http://waplog.net/c.shtml?604415"><img src="http://c.waplog.net/604415.cnt" alt="waplog" /></a></a>';
+/* Счётчики statok.net и waplog.net убраны: сервисы закрыты. */
 }
 ///////////////////////////////////////////////////////////
 $times = date("H:i:s");

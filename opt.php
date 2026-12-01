@@ -33,7 +33,7 @@ if($avto==0) // создаем юзеру таблицу настроек есл
         `chat` = 'yes',
         `paty` = 'yes',
         `foot` = 'pic',
-        `theme` = 'style',
+        `theme` = 'emerald',
         `pic` = 'yes',
         `sneg`='yes',
         `privat` = 'yes'");}
@@ -47,7 +47,6 @@ $ressave = mysql_query ("UPDATE options SET
         pic='$_POST[pic]',
         paty='$_POST[paty]',
         foot='$_POST[foot]',
-        theme='$_POST[theme]',
        sneg='$_POST[sneg]',
         privat='$_POST[privat]'
 		 WHERE usr='$log' LIMIT 1");
@@ -90,28 +89,9 @@ echo "<div class=menu><b><p>Настройки:</p></b><hr/>";
 echo '<hr/><form action="opt.php?mod=save" method="post">';
 
 	
-/*	------------------------		Выбор ТЕМЫ		-------------------------		*/
-
-echo " Выбор темы:<br/>";
-
-/* Список тем движка. Файл лежит в theme/<ключ>.css */
-$themes = array(
-'emerald' => 'Изумруд (новая)',
-'sphere'  => 'Пергамент',
-'quest'   => 'Квест',
-'osn'     => 'Основная',
-);
-$cur = isset($user['theme']) ? $user['theme'] : '';
-if (!isset($themes[$cur])) { $cur = 'emerald'; }
-echo "<select name=\"theme\">";
-foreach ($themes as $k => $n) {
-echo '<option value="'.$k.'"'.($k==$cur ? ' selected="selected"' : '').'>'.$n.'</option>';
-}
-echo "</select>";
-
-
-
-
+/* Выбор темы убран: тема в движке осталась одна, самая новая.
+   Старые наборы стилей (Пергамент, Квест, Основная) удалены - они
+   отстали от вёрстки и ломали новые страницы. */
 
 /*-----------------		--------------		-----------------------------			------------------*/		
 									

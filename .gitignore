@@ -12,3 +12,7 @@ inc/.uborka_okr
 
 inc/.wboss
 inc/.shems
+
+# Кэш питона от скриптов рисования графики
+__pycache__/
+*.pyc

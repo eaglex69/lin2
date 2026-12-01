@@ -89,6 +89,9 @@ $ckraft = mysql_result(mysql_query("SELECT COUNT(*) FROM `kraft` WHERE `usr` = '
 zad_vhod($log);
 $czad = zad_gotovo($log, $udata);
 
+/* Сколько ступеней профессии можно взять прямо сейчас - число на плитку. */
+$cprof = profa_dostupno($udata);
+
 /* ------ панель игрока --------------------------------------------- *
 
    Рисует общая функция hud_polosy() из inc/func.php - та же самая, что
@@ -122,6 +125,10 @@ plitka('to_zamok.php?', 'Замок: '.(!empty($clan['name']) ? $clan['name'] : 
 plitka('job.php?', 'Задания', 'zadaniya', '', $czad > 0 ? intval($czad) : '', $czad > 0);
 if($udata['klas']=="wizard"){ plitka('akademmag.php?', 'Академия магии', 'akademiya', 'b'); }
 if($udata['klas']=="fighert"){ plitka('akademwar.php?', 'Академия боя', 'akademiya', 'b'); }
+/* Профессии были спрятаны одной строчкой внутри академии, и игроки их
+   просто не находили. Ставим отдельной плиткой; если ступень открыта
+   прямо сейчас - подсвечиваем её значком. */
+plitka('profa.php?', 'Профессии', 'profa', '', $cprof > 0 ? intval($cprof) : '', $cprof > 0);
 plitka('fish.php?', 'Озеро', 'ozero', 'b');
 
 echo '</div>';
@@ -179,7 +186,10 @@ $towns = array(
 'Aden Castle Town'       => '/pic/town/аден.png',
 'Casino Royal'           => '/pic/roz/gorod.jpg',
 );
-echo '<div class="razdel">'.$gorod.'</div>';
+/* Тут стояла переменная $gorod, которую никто не задавал, - заголовок
+   выходил пустым, а PHP 8 ругался. Берём название города игрока. */
+$imya_goroda = !empty($udata['city']) ? $udata['city'] : 'Город';
+echo '<div class="razdel">'.htmlspecialchars($imya_goroda).'</div>';
 if(isset($towns[$udata['city']])){
 echo '<div class="hub__town"><img src="'.htmlspecialchars($towns[$udata['city']]).'" alt=""/></div>';
 }

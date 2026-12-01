@@ -1,6 +1,6 @@
 <?php
 /**
- * Установщик Miniage / lin2.
+ * Установщик «Тёмные миры» / lin2.
  *
  * Намеренно написан на mysqli и длинных тегах <?php, чтобы запускаться
  * и на PHP 5, и на PHP 7/8 - иначе он не смог бы сообщить о том, что
@@ -145,7 +145,7 @@ function sql_split($sql) {
 function render_head() {
     echo '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
        . '<meta name="viewport" content="width=device-width,initial-scale=1">'
-       . '<title>Установка Miniage</title><style>'
+       . '<title>Установка «Тёмные миры»</title><style>'
        . 'body{background:#1b1b1f;color:#ddd;font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}'
        . '.wrap{max-width:720px;margin:0 auto}'
        . 'h1{font-size:22px;color:#f4d06e;margin:0 0 4px}'
@@ -166,7 +166,7 @@ function render_head() {
        . '.bar i{display:block;height:100%;background:#f4d06e}'
        . 'ul{margin:8px 0 0 18px;padding:0}li{margin:4px 0}'
        . '</style></head><body><div class="wrap">'
-       . '<h1>Установка Miniage</h1><p class="sub">Браузерная L2-игра · установка в четыре шага</p>';
+       . '<h1>Установка «Тёмные миры»</h1><p class="sub">Браузерная L2-игра · установка в четыре шага</p>';
 }
 
 function render_foot() { echo '</div></body></html>'; }

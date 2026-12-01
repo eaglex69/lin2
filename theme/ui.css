@@ -561,3 +561,231 @@ body{padding-bottom:66px}
 	border:1px solid #4a3c24;
 	border-radius:2px;
 }
+
+/* ================== ветка профессий =============================== *
+
+   Профессии игроки не находили: за одной строчкой в академии пряталась
+   вся система. Теперь это дерево карточками - видно, что получено,
+   что открыто прямо сейчас и что ждёт уровня. */
+
+.prof__shapka{
+	margin:8px 0;
+	padding:9px 11px;
+	font:11px/1.6 Tahoma,Arial,sans-serif;
+	color:#d8cbb0;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.prof__shapka b{color:#f3e4bb}
+.prof__net{color:#9a8f7a}
+.prof__pusto{
+	margin:8px 0;
+	padding:9px 11px;
+	font:11px/1.6 Tahoma,Arial,sans-serif;
+	color:#c9b88f;
+	background:#241d14;
+	border:1px solid #4a3c24;
+	border-left:3px solid #c99a2e;
+	border-radius:4px;
+}
+.prof{
+	margin:0 0 7px;
+	padding:8px 10px;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-left:3px solid #4a4458;
+	border-radius:4px;
+}
+.prof--est{border-left-color:#5f8c3a;background:#1b1f17}
+.prof--mozhno{border-left-color:#c99a2e;background:#241f14}
+.prof--zhdet{border-left-color:#7a6243}
+.prof--zakryt{opacity:.55}
+.prof__verh{
+	display:flex;
+	align-items:baseline;
+	gap:6px;
+}
+.prof__znak{
+	flex:0 0 auto;
+	font-size:11px;
+	color:#8c8272;
+}
+.prof--est .prof__znak{color:#7cb342}
+.prof--mozhno .prof__znak{color:#f5be33}
+.prof__imya{
+	flex:1 1 auto;
+	font:bold 12px/1.4 Tahoma,Arial,sans-serif;
+	color:#f3e4bb;
+}
+.prof__lvl{
+	flex:0 0 auto;
+	font:9px/1.3 Tahoma,Arial,sans-serif;
+	color:#9a8f7a;
+	text-transform:uppercase;
+	letter-spacing:.4px;
+}
+.prof__str{
+	margin-top:3px;
+	font:10px/1.5 Tahoma,Arial,sans-serif;
+	color:#b6a98e;
+}
+.prof__ok{color:#7cb342}
+.prof__zhdu{color:#c9b88f}
+.prof__knopki{margin-top:6px}
+.prof__knopki a{
+	display:inline-block;
+	margin:0 5px 0 0;
+	padding:5px 11px;
+	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+	text-decoration:none;
+	background:#262219;
+	border:1px solid #4a3c24;
+	border-radius:3px;
+}
+.prof__vzyat{
+	color:#1b1b17 !important;
+	background:linear-gradient(#f0c96a,#c99a2e 55%,#8c6410) !important;
+	border-color:#8c6410 !important;
+}
+.prof__kraft{
+	margin:0 0 8px;
+	padding:9px 11px;
+	font:11px/1.6 Tahoma,Arial,sans-serif;
+	color:#b6a98e;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.prof__kraft b{color:#f3e4bb}
+
+/* ================== инвентарь ===================================== *
+
+   Был столбик из восемнадцати строк, теперь сетка карточек: иконка,
+   название, число в углу. Пустые разделы приглушены, чтобы взгляд
+   цеплялся за то, где что-то есть. */
+
+.inv__shapka{
+	margin:8px 0;
+	padding:9px 11px;
+	font:12px/1.5 Tahoma,Arial,sans-serif;
+	color:#f3e4bb;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.inv__grad{font:10px/1.5 Tahoma,Arial,sans-serif;color:#9a8f7a}
+.inv__grad b{color:#d2b47c}
+.inv__verh{display:flex;gap:6px;margin:0 0 8px}
+.inv__verh a{
+	flex:1 1 0;
+	padding:8px 4px;
+	font:bold 11px/1.2 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+	text-align:center;
+	text-decoration:none;
+	background:#262219;
+	border:1px solid #4a3c24;
+	border-radius:4px;
+}
+.invs{
+	display:grid;
+	grid-template-columns:repeat(4,1fr);
+	gap:6px;
+	margin:0 0 4px;
+}
+.invk{
+	position:relative;
+	display:block;
+	padding:8px 3px 6px;
+	text-align:center;
+	text-decoration:none;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.invk img{
+	display:block;
+	width:32px;
+	height:32px;
+	margin:0 auto 4px;
+}
+.invk b{
+	display:block;
+	font:bold 9px/1.25 Tahoma,Arial,sans-serif;
+	color:#d8cbb0;
+}
+.invk em{
+	position:absolute;
+	top:-4px;
+	right:-4px;
+	min-width:9px;
+	padding:1px 4px;
+	font:bold 9px/1.3 Tahoma,Arial,sans-serif;
+	font-style:normal;
+	color:#1b1b17;
+	background:linear-gradient(#f0c96a,#c99a2e);
+	border:1px solid #8c6410;
+	border-radius:8px;
+}
+.invk--pusto{opacity:.42}
+.invk--pusto b{color:#8c8272}
+.inv__pusto{
+	margin:10px 0;
+	padding:14px 11px;
+	font:11px/1.5 Tahoma,Arial,sans-serif;
+	color:#8c8272;
+	text-align:center;
+	background:#1d1b17;
+	border:1px dashed #3a362c;
+	border-radius:4px;
+}
+
+/* карточка одной вещи в разделе */
+.invv{
+	display:flex;
+	gap:9px;
+	margin:0 0 7px;
+	padding:8px 10px;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.invv__pic{
+	flex:0 0 auto;
+	width:40px;
+	height:40px;
+	background:#13110d;
+	border:1px solid #4a3c24;
+	border-radius:3px;
+}
+.invv__telo{flex:1 1 auto;min-width:0}
+.invv__imya{
+	display:block;
+	font:bold 12px/1.4 Tahoma,Arial,sans-serif;
+	color:#f3e4bb;
+	text-decoration:none;
+}
+.invv__knopki{margin-top:6px}
+.invv__knopki a{
+	display:inline-block;
+	margin:0 5px 0 0;
+	padding:5px 10px;
+	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+	text-decoration:none;
+	background:#262219;
+	border:1px solid #4a3c24;
+	border-radius:3px;
+}
+.invv__odet{
+	color:#1b1b17 !important;
+	background:linear-gradient(#f0c96a,#c99a2e 55%,#8c6410) !important;
+	border-color:#8c6410 !important;
+}
+.invv__snos{color:#c08070 !important;border-color:#5a2420 !important}
+
+@media (max-width:360px){
+	.invs{grid-template-columns:repeat(3,1fr)}
+}

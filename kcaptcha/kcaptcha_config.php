@@ -34,7 +34,7 @@ $no_spaces = true;
 
 # show credits
 $show_credits = true; # set to false to remove credits line. Credits adds 12 pixels to image height
-$credits = 'miniage.ru'; # if empty, HTTP_HOST will be shown
+$credits = ''; # пусто - подставится сам домен сайта
 
 # CAPTCHA image colors (RGB, 0-255)
 //$foreground_color = array(0, 0, 0);

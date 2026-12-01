@@ -166,7 +166,7 @@ if ($avto == 1) {
 $_SESSION['nick'] = $reg_nick;
 $_SESSION['password'] = $reg_pass;
 Setcookie("reg", "1", 3600*24);
-echo "Добро пожаловать в игру Miniage!<br/>";
+echo "Добро пожаловать в Тёмные миры!<br/>";
 echo "Логин: $reg_nick<br/>
 Пароль: $pass</div>";
 echo "<div class=\"inoy\"><a href=\"account.php?mod=intro\">Далее</a></div>";

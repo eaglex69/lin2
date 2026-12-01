@@ -163,9 +163,11 @@ $rt = mysql_query("SHOW TABLES");
 while ($r = mysql_fetch_array($rt)) { $tables[strtolower($r[0])] = true; }
 
 /* ------------------------------------------------------------------
-   Починка схемы. options.theme объявлена как varchar(5), а названия
-   тем длиннее: 'emerald' сохранялся обрезанным до 'emera', файла
-   theme/emera.css нет, и страницы грузились вообще без оформления.
+   Тема оформления. Раньше их было четыре, и колонка options.theme
+   объявлена как varchar(5) - длинные названия сохранялись обрезанными
+   ('emerald' -> 'emera'), файла theme/emera.css нет, и страницы
+   грузились вообще без оформления. Сейчас тема в движке одна, поэтому
+   колонку расширяем и всем проставляем её.
    ------------------------------------------------------------------ */
 if (isset($tables['options'])) {
     $shirina = 0;
@@ -173,14 +175,14 @@ if (isset($tables['options'])) {
     if ($rc && ($c = mysql_fetch_assoc($rc))) {
         if (preg_match('/\((\d+)\)/', $c['Type'], $mm)) { $shirina = (int)$mm[1]; }
     }
-    if ($shirina >= 16) {
-        echo '<tr><td class="skip">options</td><td class="skip">theme — уже расширена</td></tr>';
-    } elseif (mysql_query("ALTER TABLE `options` MODIFY `theme` varchar(16) NOT NULL DEFAULT 'emerald'")) {
-        mysql_query("UPDATE `options` SET `theme`='emerald' WHERE `theme`='emera'");
-        mysql_query("UPDATE `options` SET `theme`='sphere'  WHERE `theme`='spher'");
-        echo '<tr><td class="ok">options</td><td class="ok">theme — расширена до 16 символов, обрезанные названия восстановлены</td></tr>';
+    if ($shirina < 16) {
+        mysql_query("ALTER TABLE `options` MODIFY `theme` varchar(16) NOT NULL DEFAULT 'emerald'");
+    }
+    if (mysql_query("UPDATE `options` SET `theme` = 'emerald' WHERE `theme` != 'emerald'")) {
+        echo '<tr><td class="ok">оформление</td><td class="ok">тема одна на всех — переведено игроков: '
+            . intval(mysql_affected_rows()) . '</td></tr>';
     } else {
-        echo '<tr><td class="err">options</td><td class="err">theme — '.htmlspecialchars(mysql_error()).'</td></tr>';
+        echo '<tr><td class="err">оформление</td><td class="err">'.htmlspecialchars(mysql_error()).'</td></tr>';
     }
 }
 

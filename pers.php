@@ -631,11 +631,9 @@ echo '<input class="button" type="submit" value="Повысить" /></form><hr/
 
 
 
-echo "<center>
-Официальная группа | Вконтакте<br/>
-  <a href=\"http://vk.com/miniage\"><img src='pic/ico_vk.png' alt='vk'/></a> 
-
-</center><hr/>";
+/* Ссылка на старую группу игры убрана вместе с переименованием в
+   «Тёмные миры»: группы с таким адресом больше нет, картинка вела
+   в никуда. */
 
 if($udata['dostup'] >= 4)
 {

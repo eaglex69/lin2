@@ -102,52 +102,73 @@ $souls = mysql_result(mysql_query("SELECT COUNT(*) FROM soulshots WHERE usr='$lo
 
 
 
-echo "<p> <font color=#f4d06e>  Инвентарь: &#160 </b></font>";
-if($udata['lvl']>0 and $udata['lvl']<20) echo'Для использования вам доступны вещи NG грейда';
-if($udata['lvl']>19 and $udata['lvl']<40) echo'Для использования вам доступны вещи D грейда';
-if($udata['lvl']>39 and $udata['lvl']<52) echo'Для использования вам доступны вещи С грейда';
-if($udata['lvl']>51 and $udata['lvl']<62) echo'Для использования вам доступны вещи B грейда';
-if($udata['lvl']>61 and $udata['lvl']<76) echo'Для использования вам доступны вещи A грейда';
-if($udata['lvl']>75 and $udata['lvl']<91) echo'Для использования вам доступны вещи S грейда';
-if($udata['lvl']>90 and $udata['lvl']<111) echo'Для использования вам доступны вещи R грейда';
-if($udata['lvl']>110) echo'Для использования вам доступны вещи R111 грейда </p> </div><hr/>';
-echo "<br/>";
+/* --- Инвентарь плитками -------------------------------------------
+   Раньше это был столбик из восемнадцати строчек "картинка - ссылка -
+   число в скобках": на телефоне он занимал два экрана, попасть пальцем
+   в ссылку было тяжело, а пустые разделы ничем не отличались от
+   полных. Теперь три раздела карточками: иконка, название, число
+   сверху справа. Пустые приглушены. */
 
+$grad = 'NG';
+$lv = intval($udata['lvl']);
+if      ($lv > 110) { $grad = 'R111'; }
+elseif  ($lv > 90)  { $grad = 'R'; }
+elseif  ($lv > 75)  { $grad = 'S'; }
+elseif  ($lv > 61)  { $grad = 'A'; }
+elseif  ($lv > 51)  { $grad = 'B'; }
+elseif  ($lv > 39)  { $grad = 'C'; }
+elseif  ($lv > 19)  { $grad = 'D'; }
 
+echo '<div class="inv__shapka">';
+echo '<b>Инвентарь</b><br/>';
+echo '<span class="inv__grad">Вам доступны вещи грейда <b>' . $grad . '</b></span>';
+echo '</div>';
 
+echo '<div class="inv__verh"><a href="pers.php?act=shmot">Надетое на вас</a>'
+   . '<a href="workshop.php?">Мастерская</a></div>';
 
+/* Одна карточка раздела. Значки свои, из theme/g/inv - картинок
+   предметов (shmot/) на сервере может не быть. */
+function inv_karta($href, $imya, $ikonka, $kol)
+{
+	$kol = intval($kol);
+	echo '<a class="invk' . ($kol > 0 ? '' : ' invk--pusto') . '" href="' . $href . '">';
+	if ($kol > 0) { echo '<em>' . $kol . '</em>'; }
+	echo '<img src="/theme/g/inv/' . $ikonka . '.png" alt=""/>';
+	echo '<b>' . htmlspecialchars($imya) . '</b></a>';
+}
 
+echo '<div class="razdel">Снаряжение</div>';
+echo '<div class="invs">';
+inv_karta('inventar.php?mod=item&amp;o=weapon', 'Оружие',   'oruzhie',  $weapon);
+inv_karta('inventar.php?mod=item&amp;o=shit',   'Щиты',     'shit',  $shit);
+inv_karta('inventar.php?mod=item&amp;o=golova', 'Шлемы',    'shlem',  $golova);
+inv_karta('inventar.php?mod=item&amp;o=body',   'Доспехи',  'dospeh',  $body);
+inv_karta('inventar.php?mod=item&amp;o=pants',  'Штаны',    'shtany', $pants);
+inv_karta('inventar.php?mod=item&amp;o=ruki',   'Рукавицы', 'rukavicy',  $ruki);
+inv_karta('inventar.php?mod=item&amp;o=nogi',   'Сапоги',   'sapogi',  $nogi);
+inv_karta('inventar.php?mod=item&amp;o=plash',  'Плащи',    'plash', $plash);
+echo '</div>';
 
+echo '<div class="razdel">Украшения</div>';
+echo '<div class="invs">';
+inv_karta('inventar.php?mod=item&amp;o=amulet', 'Амулеты',       'amulet',  $amulet);
+inv_karta('inventar.php?mod=item&amp;o=poyas',  'Серьга левая',  'serga',  $poyas);
+inv_karta('inventar.php?mod=item&amp;o=rpoyas', 'Серьга правая', 'serga',  $rpoyas);
+inv_karta('inventar.php?mod=item&amp;o=kolco',  'Кольцо левое',  'kolco', $kolco);
+inv_karta('inventar.php?mod=item&amp;o=rkolco', 'Кольцо правое', 'kolco', $rkolco);
+echo '</div>';
 
-echo "<img src=\"shmot/inventar/66.png\"/><a href=\"pers.php?act=shmot\">Снять вещи</a><br/>";
-echo "<br/>";
+echo '<div class="razdel">Припасы и ремесло</div>';
+echo '<div class="invs">';
+inv_karta('inventar.php?mod=soulshots', 'Soulshots', 'soulshot', $souls);
+inv_karta('inventar.php?mod=res',       'Ресурсы',   'resursy', $res);
+inv_karta('inventar.php?mod=shems',     'Рецепты',   'recept', $shems);
+inv_karta('inventar.php?mod=shemy',     'Схемы',     'shema', $shemy);
+inv_karta('inventar.php?mod=pits',      'Для питомца', 'pitomec', $pits);
+echo '</div>';
 
-echo"<img src=\"shmot/inventar/3.png\" alt='шлем'/><a href=\"inventar.php?mod=item&amp;o=golova\">Шлемы</a> <font color=#ffffcc>($golova)</font><br/>";
-echo"<img src=\"shmot/inventar/2.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=weapon\">Оружие</a> <font color=#ffffcc>($weapon)</font><br/>";
-echo"<img src=\"shmot/inventar/7.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=shit\">Щиты</a> <font color=#ffffcc>	($shit)</font><br/>";
-echo"<img src=\"shmot/inventar/5.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=ruki\">Рукавицы</a> <font color=#ffffcc>($ruki)</font><br/>";
-echo"<img src=\"shmot/inventar/4.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=body\">Доспехи</a> <font color=#ffffcc>($body)</font><br/>";
-echo"<img src=\"shmot/inventar/18.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=pants\">Штаны</a> <font color=#ffffcc>($pants)</font><br/>";
-echo"<img src=\"shmot/inventar/6.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=nogi\">Сапоги</a> <font color=#ffffcc>($nogi)</font><br/>";
-
-echo "<hr>";
-echo"<img src=\"shmot/inventar/17.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=plash\">Плащи</a> <font color=#ffffcc>($plash)</font><br/>";
-echo"<img src=\"shmot/inventar/8.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=amulet\">Амулеты</a> <font color=#ffffcc>($amulet)</font><br/>";
-echo"<img src=\"shmot/inventar/9.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=poyas\">Левые серьги</a> <font color=#ffffcc>($poyas)</font><br/>";
-echo"<img src=\"shmot/inventar/9.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=rpoyas\">Правые серьги</a> <font color=#ffffcc>($rpoyas)</font><br/>";
-echo"<img src=\"shmot/inventar/10.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=kolco\">Левые кольца</a> <font color=#ffffcc>($kolco)</font><br/>";
-echo"<img src=\"shmot/inventar/10.png\" alt='оружие'/><a href=\"inventar.php?mod=item&amp;o=rkolco\">Правые кольца</a> <font color=#ffffcc>($rkolco)</font><br/>";
-
-
-echo "<hr>";
-echo"<img src=\"shmot/inventar/13.png\" alt='оружие'/><a href=\"inventar.php?mod=soulshots\">Soulshots</a> <font color=#ffffcc>($souls)</font><br/>";
-echo"<img src=\"shmot/inventar/16.png\" alt='оружие'/><a href=\"inventar.php?mod=res\">Ресурсы</a> <font color=#ffffcc>($res)</font><br/>";
-echo"<img src=\"shmot/inventar/12.png\" alt='оружие'/><a href=\"inventar.php?mod=shems\">Рецепты</a> <font color=#ffffcc>($shems)</font><br/>";
-echo"<img src=\"shmot/inventar/12.png\" alt='оружие'/><a href=\"inventar.php?mod=shemy\">Схемы</a> <font color=#ffffcc>($shemy)</font><br/>";
-echo"<img src=\"shmot/inventar/15.png\" alt='оружие'/><a href=\"inventar.php?mod=pits\">Вещи для питомцев</a> <font color=#ffffcc>($pits)</font><br/>";
-
-
-
+echo '<div class="inoy"><a href="gorod.php?">В город</a></div>';
 
 break;
 
@@ -310,14 +331,25 @@ $u=explode('*',$mag['name']);
 $cena=round($mag['cena']/4);
 
 
-echo"<img src=\"shmot/$u[0].png\"  align='left' width='32' height='32' alt='' style='margin-right:10px;border:1px solid #383838'/> <a href=\"inventar.php?mod=info&amp;id=$mag[id]\">$mag[name]</a> <br/>
- [<a href=\"dress.php?tip=$_GET[o]&amp;id=$mag[id]\">Одеть</a>] [<a href=\"inventar.php?mod=item&o=$_GET[o]&off=$mag[id]\">Выкинуть</a>]<hr/>";
+/* Карточка вещи: картинка слева, название и кнопки справа.
+   Раньше тут были квадратные скобки вокруг ссылок - на телефоне в
+   них было не попасть. */
+$o_bez = htmlspecialchars($_GET['o']);
+echo"<div class='invv'>";
+echo"<img class='invv__pic' src=\"shmot/$u[0].png\" alt=''/>";
+echo"<div class='invv__telo'>";
+echo"<a class='invv__imya' href=\"inventar.php?mod=info&amp;id=$mag[id]\">$mag[name]</a>";
+echo"<div class='invv__knopki'>";
+echo"<a class='invv__odet' href=\"dress.php?tip=$o_bez&amp;id=$mag[id]\">Одеть</a>";
+echo"<a href=\"inventar.php?mod=info&amp;id=$mag[id]\">Подробнее</a>";
+echo"<a class='invv__snos' href=\"inventar.php?mod=item&amp;o=$o_bez&amp;off=$mag[id]\">Выкинуть</a>";
+echo"</div></div></div>";
 }
 }else{
-echo"<b>Нет вещей</b><br/>";
+echo"<div class='inv__pusto'>В этом разделе пусто.</div>";
 }
 
-echo"<br/><a href=\"inventar.php?\"> Назад</a>";
+echo"<div class='inoy'><a href=\"inventar.php?\">Назад в инвентарь</a></div>";
 
 break;
 case 'pits':
