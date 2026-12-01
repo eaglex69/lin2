@@ -83,6 +83,9 @@ $asd2 = mysql_query("SELECT laikas, usr FROM online WHERE laikas > '$timeou' and
 $arer = $arer + mysql_num_rows($asd2);
 }}
 
+/* Сколько рецептов лежит в книге крафта - покажем числом на плитке. */
+$ckraft = mysql_result(mysql_query("SELECT COUNT(*) FROM `kraft` WHERE `usr` = '$log'"), 0);
+
 /* ------ панель игрока --------------------------------------------- *
 
    Рисует общая функция hud_polosy() из inc/func.php - та же самая, что
@@ -126,6 +129,9 @@ echo '<div class="plitki">';
 plitka('gorod.php?pl=shop_zone', 'Торговая площадь', 'rynok', 'wide', $cbaz > 0 ? intval($cbaz) : '');
 plitka('bank.php?', 'Банк', 'bank');
 plitka('sklad.php?', 'Склад', 'sklad', 'b');
+/* Мастерская и базар ресурсов раньше были в игре, но ссылок на них не
+   было нигде - до крафта просто нельзя было добраться. */
+plitka('workshop.php?', 'Мастерская', 'sklad', '', $ckraft > 0 ? intval($ckraft) : '');
 plitka('home.php?', 'Кланхолл', 'klan', 'b');
 plitka('hram.php?', 'Загс', 'hram');
 plitka('portal.php?', 'Телепорт', 'teleport');
@@ -188,6 +194,7 @@ plitka('shop_vip.php?', 'VIP Shop', 'vipshop', 'b');
 plitka('shop_gold.php?', 'Gold Bar', 'goldbar');
 plitka('shopsoul.php?', 'SoulShots', 'soulshot');
 plitka('bazar_vip.php?', 'Базар шмота', 'bazar', 'b', $cbaz > 0 ? intval($cbaz) : '');
+plitka('bazar_res.php?', 'Базар ресурсов', 'rynok');
 plitka('col_bonus.php?', 'Коллекционер', 'collector', 'b');
 plitka('gorod.php?', 'Назад в город', 'rynok', 'wide');
 

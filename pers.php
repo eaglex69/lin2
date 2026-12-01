@@ -667,8 +667,8 @@ echo"<a href=\"pers.php?act=shmot\">  Вооружение</a>";
 echo"<a href='msg.php'> Почта</a>";
 echo"<a href=\"anketa.php?go=go&nick=$log\">  Анкета</a>";
 
-if ($udata['prof']=='Artisan' or $udata['prof']=='Warsmith'  or $udata['prof']=='Maestro')
-{echo "<a href=\"workshop.php?\"> Книга рецептов</a>";}
+/* Мастерская открыта всем, поэтому и ссылка видна всем. */
+echo "<a href=\"workshop.php?\"> Книга рецептов</a>";
 
 echo '		<a href="/index.php?mod=exit"> Выход </span></a>';
 

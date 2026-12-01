@@ -604,9 +604,10 @@ if ($mag['lat_name'] == "FestivalAdena"){echo "<div class=inoy><a href=\"obm_fs_
 //////////////////////////////
 //если гном крафтер выучить
 if ($mag['tip']=='rec'){
-if ($udata['prof']=='Artisan' or $udata['prof']=='Warsmith'  or $udata['prof']=='Maestro'){ // доступ по профам
-echo "<div class=inoy><a href=\"workshop.php?mod=go&go=$mag[id]\">Записать в книгу</a></div>";
-}}
+/* Раньше кнопка показывалась только гномам-ремесленникам. Теперь
+   рецепт может записать любой - профессия лишь даёт надбавку. */
+echo "<div class=inoy><a href=\"workshop.php?mod=go&amp;go=$mag[id]\">Записать в книгу</a></div>";
+}
 
 }elseif($_GET['act']=='shems'){
 $req = mysql_query("SELECT * FROM `shems` WHERE `usr` = '$log' and `id`='$_GET[id]'");

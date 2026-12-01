@@ -974,4 +974,73 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '</div>';
 }
 
+/* ================== ремесло (мастерская) ========================== *
+
+   Крафт открыт всем. Профессия ремесленника не пускает в мастерскую,
+   а даёт надбавку: выше шанс удачи, меньше расход ресурсов и лучше
+   качество готовой вещи. Ранги: 1 Artisan, 2 Warsmith, 3 Maestro. */
+
+function kraft_rang($prof)
+{
+	if ($prof === 'Artisan')  { return 1; }
+	if ($prof === 'Warsmith') { return 2; }
+	if ($prof === 'Maestro')  { return 3; }
+	return 0;
+}
+
+/* Русское название ранга - для подсказок на странице. */
+function kraft_imya_ranga($rang)
+{
+	$imena = array(0 => 'без ремесла', 1 => 'Artisan', 2 => 'Warsmith', 3 => 'Maestro');
+	return isset($imena[$rang]) ? $imena[$rang] : 'без ремесла';
+}
+
+/* Сколько ресурсов уйдёт на самом деле: профессия даёт скидку
+   10 / 20 / 30 процентов. Меньше одной единицы не бывает. */
+function kraft_rashod($kol, $rang)
+{
+	$kol = max(1, intval($kol));
+	$dolya = array(0 => 100, 1 => 90, 2 => 80, 3 => 70);
+	$d = isset($dolya[$rang]) ? $dolya[$rang] : 100;
+	return max(1, (int)round($kol * $d / 100));
+}
+
+/* Шанс удачи в процентах. $rang - ранг игрока, $nuzhno - ранг рецепта
+   (1 - вещи до 40 уровня, 2 - до 72, 3 - выше). */
+function kraft_shans($rang, $nuzhno)
+{
+	$rang   = intval($rang);
+	$nuzhno = max(1, intval($nuzhno));
+	if ($rang <= 0)       { return 50; }   /* без профессии */
+	if ($rang >= $nuzhno) { return 85; }   /* профессия подходит рецепту */
+	return 65;                             /* профессия есть, но младше */
+}
+
+/* Качество вещи в процентах от магазинной. Записывается в книгу один
+   раз - вместе с рецептом, поэтому игрок заранее видит, что получит.
+
+   Раньше здесь стоял множитель от 4 до 15 раз: крафтовая вещь выходила
+   в разы сильнее такой же покупной. Теперь надбавка небольшая и
+   зависит от профессии. */
+function kraft_kachestvo($rang)
+{
+	$ramki = array(
+		0 => array(105, 120),
+		1 => array(110, 130),
+		2 => array(115, 140),
+		3 => array(120, 150),
+	);
+	$r = isset($ramki[$rang]) ? $ramki[$rang] : $ramki[0];
+	return rand($r[0], $r[1]);
+}
+
+/* Ранг рецепта по уровню вещи. */
+function kraft_rang_recepta($nlvl)
+{
+	$nlvl = intval($nlvl);
+	if ($nlvl < 40) { return 1; }
+	if ($nlvl < 72) { return 2; }
+	return 3;
+}
+
 ?>

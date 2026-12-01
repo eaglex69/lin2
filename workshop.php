@@ -12,77 +12,106 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
+/* Мастерская открыта всем.
 
-//if ($udata[dostup]<4){echo' <p><font color=red>Доступ в мастерскую закрыт</font></p>';include($path.'inc/down.php');exit;}
+   Раньше сюда пускали только гномов-ремесленников (Artisan, Warsmith,
+   Maestro), а получить такую профессию мог только гном - то есть крафт
+   был закрыт почти для всех. Теперь ремесло доступно каждому, а
+   профессия даёт надбавку: выше шанс удачи, меньше расход ресурсов и
+   лучше качество вещи.
 
+   Номера в ссылках раньше подставлялись в запрос как есть - теперь
+   приводятся к целому числу. */
 
-// доступ по профам
-if ($udata['prof']!='Artisan' && $udata['prof']!='Warsmith'  && $udata['prof']!='Maestro'){echo' <p><font color=red>Доступ в мастерскую закрыт</font></p>';include($path.'inc/down.php');exit;}
-// приравнюем номер профы
-if ($udata['prof']=='Artisan'){$prof = 1;}	if ($udata['prof']=='Warsmith'){$prof = 2;}	if ($udata['prof']=='Maestro'){$prof = 3;}
-//-----------------
+$rang = kraft_rang(isset($udata['prof']) ? $udata['prof'] : '');
+$del  = isset($_GET['del']) ? abs(intval($_GET['del'])) : 0;
+$go   = isset($_GET['go'])  ? abs(intval($_GET['go']))  : 0;
+$mod  = isset($_GET['mod']) ? $_GET['mod'] : '';
 
-//-----------------Убираем рецепт с книгу-----------------------------------------------------------------
-if (isset($_GET['del'])){
+/* Название ресурса по-русски: в книге хранится латинское имя. */
+function kraft_imya_resa($lat_name)
+{
+	$lat = mysql_real_escape_string($lat_name);
+	$r   = mysql_query("SELECT `name` FROM `mdrop` WHERE `lat_name`='" . $lat . "' LIMIT 1");
+	$d   = $r ? mysql_fetch_array($r) : false;
+	return (!empty($d['name'])) ? $d['name'] : $lat_name;
+}
 
-$av47 = mysql_num_rows(mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$_GET[del]' LIMIT 1"));
-	
+/* Сколько такого ресурса лежит у игрока. */
+function kraft_est_resa($log, $lat_name)
+{
+	$lat = mysql_real_escape_string($lat_name);
+	$r   = mysql_query("SELECT `kol` FROM `res` WHERE `usr`='" . $log . "' and `lat_name`='" . $lat . "' LIMIT 1");
+	$d   = $r ? mysql_fetch_array($r) : false;
+	return empty($d['kol']) ? 0 : intval($d['kol']);
+}
+
+//-----------------Убираем рецепт с книги-----------------------------
+if ($del > 0) {
+
+$av47 = mysql_num_rows(mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$del' LIMIT 1"));
+
 	if($av47==1){
 
-	mysql_query("DELETE FROM `kraft` WHERE `id`='$_GET[del]' and `usr`='$log' LIMIT 1"); // удаляем со списка
-
+	mysql_query("DELETE FROM `kraft` WHERE `id`='$del' and `usr`='$log' LIMIT 1"); // удаляем со списка
 
 echo "<p><font color=#999900> Удалено </font></p><hr/>";
 
 }}
-//-------------------------------------------------------------------------------------------------------------
-switch($_GET['mod']){
+//---------------------------------------------------------------------
+switch($mod){
 
 default:
 
-//-----------------Добавляем рецепт в книгу-----------------------------------------------------------------
-if ($_GET['mod']=='go'){
+//-----------------Добавляем рецепт в книгу----------------------------
+if ($mod=='go'){
 
-$req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");
+$req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
 $recept = mysql_fetch_array($req); // открыли рецепт
 
-$reqsh = mysql_query("SELECT * FROM `shop` WHERE `id`='$recept[give]' LIMIT 1");
-$shmot = mysql_fetch_array($reqsh); // открыли шмот
+if (empty($recept) or $recept['tip'] != 'rec') {
+	echo '<font color=red><p> Это не рецепт. </p></font><hr/>';
+} else {
 
-// выщитуем шмот с 1 по 40 уровень 1 профа, 41-72 эт 2-я профа и с 73 третья
-if ($shmot['nlvl'] < 40){$profa = 1;}
-if ($shmot['nlvl'] >= 40 and $shmot['nlvl'] < 72){$profa = 2;}
-if ($shmot['nlvl'] >= 72){$profa = 3;}
-//--------
+$dayot = abs(intval($recept['give']));
+$reqsh = mysql_query("SELECT * FROM `shop` WHERE `id`='$dayot' LIMIT 1");
+$shmot = $reqsh ? mysql_fetch_array($reqsh) : false; // открыли шмот
 
+if (empty($shmot['name'])) {
+	/* Такое бывало у старых записей: в рецепте не указана вещь.
+	   Раньше в книгу писалась пустая строка, и создать её было
+	   невозможно - теперь честно говорим, что рецепт испорчен. */
+	echo '<font color=red><p> Рецепт испорчен: вещь не указана. Его можно только выкинуть. </p></font><hr/>';
+} else {
 
-		$avto=mysql_num_rows($req);
-		if($avto==0){echo'<font color=red><p> Ошибка! Доступ закрыт.</p></font><hr/>';}else{
+	$nlvl = intval($shmot['nlvl']); if ($nlvl <= 0) { $nlvl = 7; }
+	$profa = kraft_rang_recepta($nlvl); // какой ранг ремесла нужен рецепту
 
-		$req2 = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `lat_name`='$recept[lat_name]' LIMIT 1");
-		$avto2=mysql_num_rows($req2);
-		if($avto2>0){echo'<font color=red><p> Такой рецепт уже есть! </p></font>';}else{
+	$req2 = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `lat_name`='$recept[lat_name]' LIMIT 1");
+	$avto2=mysql_num_rows($req2);
+	if($avto2>0){echo'<font color=red><p> Такой рецепт уже есть! </p></font>';}else{
 
-// пишем ресы для крафта
-$droprand=rand(8,60); // ресурсы на рандом
-if ($droprand==60) {$droprand=59;}
-if ($droprand==11 or $droprand==12) {$droprand=13;}
-$reqshop = mysql_query("SELECT * FROM `mdrop` WHERE `id` = '$droprand' LIMIT 1"); // случайный с таблици
+// какой ресурс и сколько нужно
+$reqshop = mysql_query("SELECT * FROM `mdrop` WHERE `tip`='res' ORDER BY RAND() LIMIT 1");
 $rezresurs=mysql_fetch_array($reqshop);
-$skoko=rand(14,26); if ($shmot['nlvl']<=0){$shmot['nlvl'] = 7;} $skoko=$skoko*$shmot['nlvl'];
-$reit=rand(4,15);
-$patt=$reit*$shmot['patt'];
-$pdef=$reit*$shmot['pdef'];
-$matt=$reit*$shmot['matt'];
-$mdef=$reit*$shmot['mdef'];
-// ---------------------		
-		
+/* Раньше было rand(14,26) штук на каждый уровень вещи - для вещи 76
+   уровня выходило под две тысячи одного ресурса. Теперь вдвое меньше. */
+$skoko = rand(5,9) * $nlvl;
+
+// качество: небольшая надбавка к магазинным характеристикам
+$kach = kraft_kachestvo($rang);
+$patt = round($shmot['patt'] * $kach / 100);
+$pdef = round($shmot['pdef'] * $kach / 100);
+$matt = round($shmot['matt'] * $kach / 100);
+$mdef = round($shmot['mdef'] * $kach / 100);
+// ---------------------
+
 mysql_query("INSERT INTO
         `kraft` SET
         `usr` = '$log',
-        `idd` = '$recept[give]',
+        `idd` = '$dayot',
         `profa` = '$profa',
-        `lvl` = '$shmot[nlvl]',
+        `lvl` = '$nlvl',
         `name` = '$shmot[name]',
         `res` = '$rezresurs[lat_name]|$skoko',
         `patt` = '$patt',
@@ -94,20 +123,31 @@ mysql_query("INSERT INTO
 // если такой рецепт один удаляем иначе минусуем
 if ($recept['kol']>1){ // более одного минусуем
 $nkol=$recept['kol']-1;
-mysql_query("UPDATE `res` SET `kol` = '$nkol' WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");     
+mysql_query("UPDATE `res` SET `kol` = '$nkol' WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
 }else{ //иначе удаляем
-mysql_query("DELETE FROM `res` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");
+mysql_query("DELETE FROM `res` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
 
 }
 
-echo "<p><font color=#999900> Рецепт записан в книгу </font></p><hr/>";
+echo "<p><font color=#999900> Рецепт записан в книгу. Качество вещи: $kach% от магазинной. </font></p><hr/>";
 
-}}}
-//----------------------------------------------------------------------------------------------------------
+}}}}
+//---------------------------------------------------------------------
 
 
 echo "<p><font color=grey> &#160 Книга крафта</font></p><hr/>";
 
+/* Коротко про надбавку, чтобы было понятно, зачем нужна профессия. */
+$shans_bez = kraft_shans(0, 1);
+$shans_s   = kraft_shans(3, 1);
+if ($rang > 0) {
+	echo "<p><font color=#9999CC>Ваше ремесло: <b>" . kraft_imya_ranga($rang) . "</b>.</font></p>";
+} else {
+	echo "<p><font color=grey>Ремесла нет: удача $shans_bez%, ресурсы без скидки.<br/>"
+	   . "С ремеслом (Artisan, Warsmith, Maestro) удача до $shans_s%, ресурсов нужно меньше, "
+	   . "а вещи выходят лучше. Ремесло берут в Академии.</font></p>";
+}
+echo "<hr/>";
 
 $req = mysql_query("SELECT * FROM `kraft` WHERE `usr`='$udata[usr]' ORDER BY lvl");
 $avto=mysql_num_rows($req);
@@ -115,13 +155,14 @@ if ($avto>0){
 
 While($mag = mysql_fetch_array($req))
 {
-$mag['name'] = htmlspecialchars(stripslashes(addslashes($mag['name'])));
+$mag['name'] = htmlspecialchars(stripslashes($mag['name']));
+$u=explode('*',$mag['name']);
 
-		$reqkr = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");
-		$kr = mysql_fetch_array($reqkr);
-
-if ($kr['lvl']<=$udata['lvl']){echo"<div class=inoy><a href=\"?mod=kraft&go=$mag[id]\"><img src=\"shmot/$mag[name].png\"  height=30 width=30/> $mag[name] </a></div> ";}
-else {echo"<div class=dot><a href=\"?mod=kraft&go=$mag[id]\"><img src=\"shmot/$mag[name].png\"  height=30 width=30/> $mag[name] </a></div> ";}
+/* Раньше тут стоял запрос с номером из ссылки, которого на этой
+   странице нет, поэтому проверка уровня никогда не срабатывала и все
+   рецепты выглядели доступными. Теперь смотрим на саму строку. */
+if ($mag['lvl']<=$udata['lvl']){echo"<div class=inoy><a href=\"?mod=kraft&amp;go=$mag[id]\"><img src=\"shmot/$u[0].png\"  height=30 width=30/> $mag[name] </a></div> ";}
+else {echo"<div class=dot><a href=\"?mod=kraft&amp;go=$mag[id]\"><img src=\"shmot/$u[0].png\"  height=30 width=30/> $mag[name] <font color=grey>[с $mag[lvl] ур.]</font></a></div> ";}
 
 }
 }else{echo "<p><font color=orange> &#160 Нет рецептов </font></p><hr/>";}
@@ -134,10 +175,10 @@ case 'kraft';
 
 echo '<font color=#9999CC> <p><b>Вы собираетесь создать:</b></p></font>';
 
-		$reqkr = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");
+		$reqkr = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
 		$avtokr=mysql_num_rows($reqkr);
 		$kr = mysql_fetch_array($reqkr);
-		
+
 if($avtokr==0){
 echo'<font color=red><p> Доступ закрыт! </p></font>';
 include($path.'inc/down.php');exit;}
@@ -192,21 +233,26 @@ echo "
 Маг. защ.: $kr[mdef]<br/>";}
 
 $res=explode('|',$kr['res']);
-// приравнюем номер профы
-$prof = 0;
-if ($udata['prof']=='Artisan'){$prof = 1;}
-if ($udata['prof']=='Warsmith'){$prof = 2;}
-if ($udata['prof']=='Maestro'){$prof = 3;}
-if ($kr['profa']==1){$pr = 'Artisan';}	if ($kr['profa']==2){$pr = 'Warsmith';}	if ($kr['profa']==3){$pr = 'Maestro';}
+$lat_name = isset($res[0]) ? $res[0] : '';
+$bazovo   = isset($res[1]) ? intval($res[1]) : 0;
+$nuzhno   = kraft_rashod($bazovo, $rang);
+$imya_res = kraft_imya_resa($lat_name);
+$est_res  = kraft_est_resa($log, $lat_name);
+$shans    = kraft_shans($rang, $kr['profa']);
+$pr       = kraft_imya_ranga(intval($kr['profa']));
 //-----------------
 echo "<hr/>
 <b><u>Нужно</b></u>		<br/>
-Русорсов:				$res[0] x $res[1]<br/>
-Уровень: 				$kr[lvl]<br/>
-Професия:				$pr<br/>
-";
+Ресурсов:				$imya_res x $nuzhno <font color=" . ($est_res >= $nuzhno ? '#057F46' : 'red') . ">(у вас $est_res)</font><br/>";
+if ($nuzhno < $bazovo) { echo "<font color=#057F46>Скидка ремесла: было $bazovo</font><br/>"; }
+echo "Уровень: 				$kr[lvl]<br/>
+Ремесло рецепта:		$pr<br/>
+Шанс удачи:				<b>$shans%</b>";
+if ($rang <= 0) { echo " <font color=grey>(с ремеслом больше)</font>"; }
+echo "<br/><font color=grey>При неудаче возвращается половина ресурсов.</font><br/>";
 
-if ($prof>=$kr['profa'] and $udata['lvl']>=$kr['lvl']){echo"<div class=inoy><a href=\"?mod=kraft_yes&go=$kr[id]\"> Создать </a></div> ";}
+if ($udata['lvl']>=$kr['lvl']){echo"<div class=inoy><a href=\"?mod=kraft_yes&amp;go=$kr[id]\"> Создать </a></div> ";}
+else {echo"<p><font color=red>Нужен $kr[lvl] уровень.</font></p>";}
 echo"<div class=inoy><a href=\"?del=$kr[id]\"><font color=red> Удалить </font></a></div> ";
 echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';
 
@@ -215,17 +261,12 @@ break;
 //-------------после подтверждения создаём вещь---------------------
 case 'kraft_yes';
 
-	$reqkr = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1"); 
+	$reqkr = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
 $avtokr=mysql_num_rows($reqkr);			$kr = mysql_fetch_array($reqkr);
-		
+
 if($avtokr==0){echo'<font color=red><p> Доступ закрыт! </p></font>';include($path.'inc/down.php');exit;} // проверка чей рецепт
 
-// те же проверки, что и на странице рецепта - иначе крафт делался прямой ссылкой
-$prof = 0;
-if ($udata['prof']=='Artisan'){$prof = 1;}
-if ($udata['prof']=='Warsmith'){$prof = 2;}
-if ($udata['prof']=='Maestro'){$prof = 3;}
-if($prof<$kr['profa']){echo'<font color=red><p> Нужна профессия! </p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;}
+// та же проверка, что и на странице рецепта - иначе крафт делался прямой ссылкой
 if($udata['lvl']<$kr['lvl']){echo'<font color=red><p> Маленький уровень! </p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;}
 
 
@@ -235,21 +276,30 @@ $mag = mysql_fetch_array($req);				$avto=mysql_num_rows($req);
 if($avto=="0"){echo'<font color=red><p> Нет такой вещи! </p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;} // если шмота нет
 
 $r=explode("|",$kr['res']);
-$lat_name=$r[0];
-$kol=$r[1];
+$lat_name = isset($r[0]) ? $r[0] : '';
+$bazovo   = isset($r[1]) ? intval($r[1]) : 0;
+$nuzhno   = kraft_rashod($bazovo, $rang);
+$imya_res = kraft_imya_resa($lat_name);
 
-$req15 = mysql_query("SELECT * FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_name' and `kol`>='$kol' LIMIT 1");
+$lat_bez = mysql_real_escape_string($lat_name);
+$req15 = mysql_query("SELECT * FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_bez' and `kol`>='$nuzhno' LIMIT 1");
 $avto15=mysql_num_rows($req15);
 
-if($avto15==0){echo'<font color=red><p> Недостаточно ресурсов! Нужно <b>'.$lat_name.' x '.$kol.'</b>.</p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;} // проверка на ресурсы
+if($avto15==0){echo'<font color=red><p> Недостаточно ресурсов! Нужно <b>'.htmlspecialchars($imya_res).' x '.$nuzhno.'</b>.</p></font>';echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';include($path.'inc/down.php');exit;} // проверка на ресурсы
 
-$reqre = mysql_query("SELECT * FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_name' LIMIT 1");
+/* Сначала бросок, потом списание: при неудаче половина ресурсов
+   возвращается, раньше сгорало всё. */
+$shans  = kraft_shans($rang, $kr['profa']);
+$udacha = (rand(1,100) <= $shans);
+$spisat = $udacha ? $nuzhno : (int)ceil($nuzhno / 2);
+
+$reqre = mysql_query("SELECT * FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_bez' LIMIT 1");
 $re = mysql_fetch_array($reqre);
-if(($re['kol']-$kol)<=0){
-mysql_query("DELETE FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_name' LIMIT 1");//чистим логи
+if(($re['kol']-$spisat)<=0){
+mysql_query("DELETE FROM `res` WHERE `usr`='$log' and `lat_name`='$lat_bez' LIMIT 1");
 }else{
-$ros=$re['kol']-$kol;
-mysql_query("UPDATE `res` SET `kol` = '$ros' WHERE `usr`='$log' and `lat_name`='$lat_name' LIMIT 1");
+$ros=$re['kol']-$spisat;
+mysql_query("UPDATE `res` SET `kol` = '$ros' WHERE `usr`='$log' and `lat_name`='$lat_bez' LIMIT 1");
 }
 
 
@@ -261,8 +311,7 @@ $mag['cena']=round($mag['cena']/2);
 //-----------------------------------------
 
 //------------------------------------------
-$procent=rand(1,100);
-if($procent>55){
+if($udacha){
 mysql_query("INSERT INTO
         `item` SET
         `usr` = '$log',
@@ -279,12 +328,18 @@ mysql_query("INSERT INTO
         `spirit` = '$mag[spirit]',
         `nlvl` = '$mag[nlvl]',
         `image` = 'not'");
-mysql_query("DELETE FROM `kraft` WHERE `usr` = '$log' and `id`='$_GET[go]' LIMIT 1");
-echo "<font color=#996666><p>Вещь <b>$mag[name]</b> созданна и помещенна в инвентарь!</p></font>";echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';}
-else{echo'Вещь сломана!<br/>Крафт не удался<br/>'; echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';}
-	
+mysql_query("DELETE FROM `kraft` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
+echo "<font color=#996666><p>Вещь <b>$mag[name]</b> создана и помещена в инвентарь!</p></font>";
+echo "<font color=grey>Ушло ресурсов: " . htmlspecialchars($imya_res) . " x $spisat</font><br/>";
+echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';}
+else{
+$vernuli = $nuzhno - $spisat;
+echo '<font color=red><p>Крафт не удался, вещь сломана.</p></font>';
+echo "<font color=grey>Потрачено: " . htmlspecialchars($imya_res) . " x $spisat, возвращено $vernuli. Рецепт остался в книге.</font><br/>";
+echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </div>';}
 
-	
+
+
 break;
 
 }

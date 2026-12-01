@@ -97,7 +97,10 @@ return $sectoday;
 
 
 
-function display_pagin($my_page, $total, $script, $display){
+/* Было: обычный метод, который зовут как статический (в PHP 8 это
+   обрывает страницу), и четвёртый довод без значения по умолчанию -
+   а зовут функцию с тремя. Из-за этого базар ресурсов не открывался. */
+static function display_pagin($my_page, $total, $script, $display = 10){
     if(empty($display)){
     $display = 10;
     }
@@ -109,10 +112,10 @@ function display_pagin($my_page, $total, $script, $display){
             //����������� - �����
     echo '<div class="navigation">';
     if($my_page > 1){
-        echo '<a href="'.$script.''.($my_page-1).'">�����</a>';
+        echo '<a href="'.$script.''.($my_page-1).'">Назад</a>';
     }
     if($my_page < $last_page){
-        echo '<a href="'.$script.''.($my_page+1).'">������</a>';
+        echo '<a href="'.$script.''.($my_page+1).'">Вперёд</a>';
     }
     echo '</div>';
    
