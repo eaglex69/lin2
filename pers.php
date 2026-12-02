@@ -484,7 +484,7 @@ echo"<hr/><font color=#f4d06e></b><br/>
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-echo"<table class='msg'>";
+echo "<hr/>";   /* тут тоже открывалась таблица без закрытия */
 
 $k_p = mysql_num_rows(mysql_query("SELECT * FROM `gifts` WHERE `id_user` = '$udata[id]'"));
 if ($k_p > 0){

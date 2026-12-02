@@ -292,9 +292,12 @@ if($usdata['dostup']==1){
 echo"<font color=silver><i> Консультант </i></font><br/>";
 }
 
-if($udata['dostup']>1 and $udata['dostup']>=$usdata['dotup']){
-$acc=mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `id` = '".$usdata['account']."' "));
-echo'Персонаж находится на аккаунте <b><font color=#f4d06e>'.$acc['nick'].'</b></br>';
+if($udata['dostup']>1 and $udata['dostup']>=$usdata['dostup']){
+$acc=mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `id` = '".intval($usdata['account'])."' LIMIT 1"));
+/* Аккаунт может быть уже удалён - тогда строки нет, и обращение
+   к $acc['nick'] роняло предупреждение поверх анкеты. */
+$acc_nick = !empty($acc['nick']) ? htmlspecialchars($acc['nick']) : 'аккаунт удалён';
+echo'Персонаж находится на аккаунте <b><font color=#f4d06e>'.$acc_nick.'</b></br>';
 }
 
 echo'<font color=#ffffcc>Ресетов <font color=#f4d06e>'.$usdata['res'].' ';
@@ -315,23 +318,26 @@ echo $kln;
 
 echo"</b></font></b>";
 
-$whiel = mysql_query("SELECT * FROM `msg_users` WHERE `user_id` = '$udata[id]'");
-$lists = mysql_fetch_array($whiel);
+/* Есть ли этот игрок у меня в контактах. Раньше спрашивалась колонка
+   user_id, которой в msg_users нет (там usr и contact), запрос падал,
+   и плюсик предлагал добавить даже тех, кто уже в списке. */
+$whiel = mysql_query("SELECT `id` FROM `msg_users`
+ WHERE `usr` = '".mysql_real_escape_string($log)."'
+   AND `contact` = '".mysql_real_escape_string($nick)."' LIMIT 1");
+$jest_v_kontaktah = (mysql_num_rows($whiel) == 1);
 
-if ($nick == $lists['contact']){echo "<br/>";} else{echo "<a href=\"search.php?go=adding&nick=$nick\"> + </a><br>";}
+if ($jest_v_kontaktah or $nick == $log){echo "<br/>";} else{echo "<a href=\"search.php?go=adding&amp;nick=$nick\"> + </a><br>";}
 // если есть бафы
-$reqi222 = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' and 
-`tip` = 'bafat' or `usr` = '$log' and
-`tip` = 'bafkrit' or `usr` = '$log' and
-`tip` = 'bafzash' or `usr` = '$log' and
-`tip` = 'resp' or `usr` = '$log' and
-`tip` = 'bafzat' or `usr` = '$log' and
-`tip` = 'bafhp'");
+/* Значки усилений - тоже хозяина анкеты. Запрос спрашивал '$log',
+   то есть меня, и рядом с чужим ником горели мои бафы. */
+$reqi222 = mysql_query("SELECT * FROM `mag`
+ WHERE `usr` = '$nick' AND `tip` IN
+ ('bafat','bafkrit','bafzash','resp','bafzat','bafhp')");
 
 //////////////////////////////////////////////////////////////////////////////////////////////
 //	статус 
 if (!empty($usdata['status'])){
-echo "<small><img src=\"pic/pers.png\" > <font color=#af9878><b><i> $udata[status] </i></b></center></font></small>";
+echo "<small><img src=\"pic/pers.png\" > <font color=#af9878><b><i> $usdata[status] </i></b></center></font></small>";
 echo '</div>';
 }
 if($usdata['lvl']<20){
@@ -365,10 +371,11 @@ echo"<img src=\"pic/energy.png\" > <font color=skyblue>Мана : $usdata[mp]/$u
 
 $reqbf = mysql_query("SELECT * FROM `baf` WHERE `usr`='$nick'");
 $avto=mysql_num_rows($reqbf);
+$at = 0; $df = 0; $bafat = ''; $pmdef = '';   /* с нуля, иначе PHP 8 ругается */
 while($mag = mysql_fetch_array($reqbf))
 {
-$at=$mag['bafat']+$at;
-$df=$mag['pmdef']+$df;
+$at=intval($mag['bafat'])+$at;
+$df=intval($mag['pmdef'])+$df;
 if (!empty($mag['bafat'])){$bafat="<font color=#FFffcc><small>+	[".number_format($at, 0, ',', "`")."]</small></font>";}
 if (!empty($mag['pmdef'])){$pmdef="<font color=#FFffcc><small>+	[".number_format($df, 0, ',', "`")."]</small></font>";}
 }
@@ -390,13 +397,17 @@ $avto=mysql_num_rows($req);
 echo'<font color=#f4d06e><img src="pic/olymp.png" alt=""/> Рейтинг: <font color=#FFffcc>'.$avto.'</b><br/>';
 $req = mysql_query("SELECT * FROM `karma` WHERE `usr` = '$nick' and `from`='$log' LIMIT 1");
 $avto=mysql_num_rows($req);
-if($avto==0 and $udata['lvl']>=101 and $log!=$nick){
+/* Порог был 101 уровень - такого в игре нет (предел 85), поэтому
+   кнопка рейтинга не показывалась никому. */
+if($avto==0 and $udata['lvl']>=KARMA_S_URO and $log!=$nick){
 echo"<a href=\"karma.php?usr=$nick\"><font color=#f4d06e>[увеличить рейтинг]</a><br/>";
 }
 echo'<br/> <font color=#f4d06e><img src="pic/battles.png" alt=""/> Побед : <font color=#FFffcc>'.$usdata['wins'].'<br/>';
 echo'<font color=#f4d06e><img src="pic/ipvp.png" alt=""/> Поражений : <font color=#FFffcc>'.$usdata['loses'].' <br/>';
 
-$reqs= mysql_query("SELECT id,name FROM `pit` WHERE `usr` = ''.$nick.'' and `status`='on'");
+/* Было `usr` = ''.$nick.'' - внутри двойных кавычек это уходит в
+   запрос как есть, и питомец чужого игрока никогда не находился. */
+$reqs= mysql_query("SELECT id,name FROM `pit` WHERE `usr` = '$nick' and `status`='on'");
 $avtos=mysql_num_rows($reqs);
 if($avtos==1){
 $pit = mysql_fetch_array($reqs);
@@ -453,7 +464,7 @@ $vip['time']=$vip['time']-time();
 												
 													if ($time_sek<0) {
 																	$time_min=$time_min-1;
-																	$time_sek = floor($udata['time']-($time_min*60));
+																	$time_sek = floor($vip['time']-($time_min*60));
 																	}
 	
 											echo "<font color=#6fcd72>Осталось :<font color=#6fcd72> $time_dd Дн. $time_ch Ч.";
@@ -481,9 +492,9 @@ $antitime_min = floor($anti['time']/60);
 $antitime_sek = floor($anti['time']-($antitime_min*60));
 if ($antitime_sek<0) {
 $antitime_min=$antitime_min-1;
-$antitime_sek = floor($udata['time']-($antitime_min*60));
+$antitime_sek = floor($anti['time']-($antitime_min*60));
 }
-echo "$antitime_dd дн. $antitime_ch ч. $antitime_min мин. $time_sek сек.";
+echo "$antitime_dd дн. $antitime_ch ч. $antitime_min мин. $antitime_sek сек.";
 echo "</font><hr/>";
 }
 
@@ -571,7 +582,10 @@ if ($avto == 1) {
     $ban = mysql_fetch_array($req);
     
     if($ban['ban_time']<$t){
-    mysql_query("DELETE FROM `block` WHERE `usr` = '$usdata[usr]'");
+    /* Просрочен бан - убираем строку бана. Здесь удалялась строка
+       из `block`: открыв анкету игрока со старым баном, можно было
+       случайно снять с него совсем другое наказание. */
+    mysql_query("DELETE FROM `ban` WHERE `usr` = '$usdata[usr]'");
     }else{
     echo"<b>
 	<font color=#ff4040>Игрок ЗАБАНЕН! </font><br/> 
@@ -609,7 +623,7 @@ echo " $ban[ban_time] часов.";
  if ($udata['dostup']>3){
  echo "<br/><font color=#f4d06e> Номер блока <u>$ban[id]</u> </font> <a href=\"adm_panel.php?mod=12&amp;id=$ban[id]\"><font color=#ff4040>[x]</font></a>";
  
- if ($ban['cena']>0){echo "<br/><font color=#2F4F4F> Цена разбл: - $ban[cena] CoL</font>";}
+ if (!empty($ban['cena'])){echo "<br/><font color=#2F4F4F> Цена разбл: - $ban[cena] CoL</font>";}
  
  }
  
@@ -619,11 +633,13 @@ echo " $ban[ban_time] часов.";
     echo "</font></b></b><hr/>";}
 	echo "</b>";
 //-----------------------------------------------------------------------------------------
-if ($usdata['prof']=='' or $usdata['prof']=='no'){$usdata['prof']='Нет';}
+if (!isset($usdata['prof']) || $usdata['prof']=='' || $usdata['prof']=='no'){$usdata['prof']='Нет';}
 echo "<font color=#f4d06e><img src=\"pic/prof.png\" > Проффесия: <font color=#ffffcc>$usdata[prof]</font><br/>";
-if ($usdata['titul']=='' or $usdata['titul']=='no')
-{$usdata['titul']='Нет';}
-echo "<font color=#f4d06e><img src=\"pic/prof.png\" > Титул: <font color=#ffffcc>$usdata[titul]</font><br/>";
+/* Колонки titul в users нет - читать её напрямую нельзя, иначе
+   PHP 8 ругается при каждом открытии анкеты. */
+$titul = (isset($usdata['titul']) && $usdata['titul'] != '' && $usdata['titul'] != 'no')
+       ? $usdata['titul'] : 'Нет';
+echo "<font color=#f4d06e><img src=\"pic/prof.png\" > Титул: <font color=#ffffcc>".htmlspecialchars($titul)."</font><br/>";
 
 /* полоса опыта того игрока, чью анкету смотрим */
 $exp2 = opyt_procent($usdata);
@@ -632,19 +648,22 @@ if ($exp2>100){ $lvlplus="<font color=red> + </font>"; $exp2=100;}
 echo '<table><tr>';
 echo'<td>';
 echo"<font color=#f4d06e><img src=\"pic/rate.png\" > Уровень:<font color=#ffffcc> $usdata[lvl] <br/>";
-echo" <font color=#f4d06e><img src=\"pic/rate.png\" > Опыт :<font color=#ffffcc>      ".number_format($udata['exp'], 0, ',', "`")."<br/>";
-echo" <font color=#f4d06e><img src=\"pic/battles.png\" > Очки умений :<font color=#ffffcc> 		".number_format($udata['sp'], 0, ',', "`")."<br/>";
+/* Чужая анкета - и цифры в ней чужие. Здесь стояло $udata, то есть
+   данные того, кто смотрит: игрок видел в анкете соседа свой опыт,
+   свои очки умений и свои деньги. */
+echo" <font color=#f4d06e><img src=\"pic/rate.png\" > Опыт :<font color=#ffffcc>      ".number_format($usdata['exp'], 0, ',', "`")."<br/>";
+echo" <font color=#f4d06e><img src=\"pic/battles.png\" > Очки умений :<font color=#ffffcc> 		".number_format($usdata['sp'], 0, ',', "`")."<br/>";
 echo'</td>';
 echo'<td>';
 if($udata['dostup']>3){
 
-echo" <font color=#f4d06e><img src=\"pic/col.png\" > Аден :<font color=#ffffcc> ".number_format($udata['money'], 0, ',', " ")."<br/>";
-echo" <font color=#f4d06e><img src=\"pic/col.png\" > Gold Bar :<font color=#ffffcc> ".number_format($udata['gold'], 0, ',', " ")."<br/>";
-echo" <font color=#f4d06e><img src=\"pic/col.png\" > Coin of Luck :<font color=#ffffcc> ".number_format($udata['almaz'], 0, ',', " ")."</font><br/>";
-/*$usdata[wmr] = $usdata[wmr]/100;
-echo"<font color=#CC6633><b>WMR: ".number_format($usdata[wmr], 2, ',', "`")."</font></b> <a href=\"/gm/wmr_obmen.php?pers=$usdata[usr]\"> + </a>";*/
-echo'</td>';
+echo" <font color=#f4d06e><img src=\"pic/col.png\" > Аден :<font color=#ffffcc> ".number_format($usdata['money'], 0, ',', " ")."<br/>";
+echo" <font color=#f4d06e><img src=\"pic/col.png\" > Gold Bar :<font color=#ffffcc> ".number_format($usdata['gold'], 0, ',', " ")."<br/>";
+echo" <font color=#f4d06e><img src=\"pic/col.png\" > Coin of Luck :<font color=#ffffcc> ".number_format($usdata['almaz'], 0, ',', " ")."</font><br/>";
 }
+/* Ячейку закрываем всегда: она закрывалась внутри условия, и у
+   обычного игрока таблица оставалась недоделанной. */
+echo'</td>';
 echo'</tr></table>';
 
 
@@ -720,14 +739,14 @@ $blog =mysql_result(mysql_query("SELECT COUNT(*) FROM `blog` WHERE `nick` = '$us
 $req654s55 = mysql_query("SELECT * FROM `rekc` WHERE `kogo` = '$nick'");
 $rekc=mysql_num_rows($req654s55);
 echo' <img src="pic/olymp.png" alt=""/> Рекомендации: <a href="/rekc.php?who='.$nick.'"><font color=#ffffcc>'.$rekc.'</a><a href="/rekc.php?nick='.$nick.'&"><font color=#ffffcc>  (+) <font color=#af9878> |</a></br>';
-echo"<table class='msg'>";
+echo "<hr/>";   /* здесь открывалась таблица, которую никто не закрывал */
  $gallery =mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `user` = '$usdata[usr]'"), 0);
 echo'<a href="search.php?go=gallery_user&nick='.$nick.'"> <img src="pic/fot.png" alt=""/> Фотографии юзера</a><font color=#ffffcc>  '.$gallery.'</br>';
-if($udata['dostup']>2 and $udata['dostup']>=$usdata['dotup']){
+if($udata['dostup']>2 and $udata['dostup']>=$usdata['dostup']){
 echo'<a href="players.php?a=account&amp;id='.$usdata['account'].'">Все персонажи этого аккаунта</a></div>';}
 echo "<font color=#007F46>$usdata[dat_reg]</font></div>";
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-echo"<table class='msg'>";
+echo "<hr/>";   /* здесь открывалась таблица, которую никто не закрывал */
 $k_p = mysql_num_rows(mysql_query("SELECT * FROM `gifts` WHERE `id_user` = '$usdata[id]'"));
 if ($k_p > 0){
 echo "<div class=silka><small><a href=\"gifts_2.php?id=$usdata[id]\" title=\"Все\">Все подарки <font color=silver><font color=#ffffcc> $k_p</font></a></small>";
@@ -743,10 +762,10 @@ echo '<sub>Нет подарков</sub>';
 $q = mysql_query("SELECT * FROM `gifts` WHERE `id_user` = '$usdata[id]' ORDER BY time DESC LIMIT 4");
 while ($f = mysql_fetch_array($q))
 {
-$a = mysql_fetch_array(mysql_query("SELECT * FROM `user` WHERE `id` = '$f[ot_id]' LIMIT 1"));
 echo" <img src='/gifts/".$f['id_gifts'].".gif' width='32' height='32' alt='' class='icon'/> ";
 }
-echo "<div class=inoy><a href=\"/gifts.php?id=$usdata[id]&pod=1\">Подарить подарок</a></div></td></tr></table>";
+/* Закрывающие теги таблицы остались от разметки, которой давно нет. */
+echo "<div class=inoy><a href=\"/gifts.php?id=$usdata[id]&amp;pod=1\">Подарить подарок</a></div>";
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -794,7 +813,7 @@ echo "<div class=inoy><a href=\"/gifts.php?id=$usdata[id]&pod=1\">Подарит
 				echo "</center></div></b></b></font></font>";
 if ($udata['dostup']>1 and $usdata['dostup']<5){ // мд и выше видят IP
 
-$ip_br = explode("|||",$usdata['ip_br']);
+$ip_br = explode("|||", isset($usdata['ip_br']) ? (string)$usdata['ip_br'] : '');
 
 if (empty($ip_br[0])){$ip_br[0] = "нет данных";}
 if (empty($ip_br[1])){$ip_br[1] = "нет данных";}

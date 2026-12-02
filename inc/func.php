@@ -1,6 +1,22 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
 
+/* С какого уровня можно поднимать другим рейтинг (карму).
+   Раньше в коде стояло 101, а выше 85 в игре не растут. */
+if (!defined('KARMA_S_URO')) { define('KARMA_S_URO', 20); }
+
+/* Кто-то постучался в служебную страницу без прав.
+   Отмечаем это в общем журнале - наказание решает администратор,
+   а не сама страница. */
+function ohrana_zapis($kto, $stranica)
+{
+    $kto      = mysql_real_escape_string((string)$kto);
+    $stranica = mysql_real_escape_string((string)$stranica);
+    $kogda    = date('d.m.Y H:i');
+    mysql_query("INSERT INTO `logi` (`id`, `tip`, `text`) VALUES
+        (NULL, 'ohrana', 'Игрок $kto постучался в $stranica - $kogda')");
+}
+
 function str2gradient($text,$from='', $to='', $mode="hex")
  {
  if($mode=="hex")

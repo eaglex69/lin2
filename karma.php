@@ -12,8 +12,8 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
-$nick=$_GET['usr'];
-$nick = htmlspecialchars(stripslashes($nick));
+$nick = isset($_GET['usr']) ? $_GET['usr'] : '';
+$nick = mysql_real_escape_string(htmlspecialchars(stripslashes($nick)));
 
 $req = mysql_query("SELECT `id` FROM `users` WHERE `usr` = '$nick'");
 ////////////////////////////
@@ -26,8 +26,10 @@ $usdata = mysql_fetch_array($req);
 
 $req = mysql_query("SELECT * FROM `karma` WHERE `usr` = '$nick' and `from`='$log' LIMIT 1");
 $avto=mysql_num_rows($req);
-if($avto==1 or $udata['lvl']<101 or $log==$nick){
-echo'Невозможно увеличить карму, возможно вы голосовали за этого игрока! Либо вы ниже 101 лвл!';
+/* Порог 101 уровня недостижим (предел 85) - рейтинг не работал вовсе. */
+if($avto==1 or $udata['lvl']<KARMA_S_URO or $log==$nick){
+echo 'Поднять рейтинг нельзя: вы уже голосовали за этого игрока, у вас меньше '.KARMA_S_URO.' уровня, либо это ваша анкета.<br/>';
+echo '<a href="search.php?nick='.$nick.'&amp;go=go">Назад</a>';
 include($path.'inc/down.php');exit;
 }
 
