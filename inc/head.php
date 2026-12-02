@@ -17,13 +17,17 @@ header('Cache-Control: no-cache, must-revalidate');
 header('Pragma: no-cache');
 header('Content-type: text/html; charset=UTF-8');
 
-echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-echo "\n" . '<!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN" "http://www.wapforum.org/DTD/xhtml-mobile10.dtd">';
-echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru">';
+/* Обычный современный тип страницы. Раньше здесь стоял XHTML Mobile
+   с заголовком application/xhtml+xml: по такому объявлению телефон
+   считает страницу старой wap-разметкой и берёт урезанный набор
+   стилей - без него не работали ни сетка, ни flex, и всё, что должно
+   стоять рядами (плитки города, числа в бою), вытягивалось в столбик. */
+echo '<!DOCTYPE html>';
+echo "\n" . '<html lang="ru">';
 /* Без этой строки телефон рисует страницу в виртуальные 980px и
    уменьшает её целиком: вёрстка выглядит мелкой и разъезжается. */
 echo "\n" . "<head><meta name='viewport' content='width=device-width, initial-scale=1'/>
-<meta http-equiv='content-type' content='application/xhtml+xml; charset=utf-8'/>
+<meta http-equiv='content-type' content='text/html; charset=utf-8'/>
 <meta name='google-site-verification' content='SLDULLi_vnVsXEtqnTJY2D_WJLeyyIEpEv3ij-WF-OY' />
 <meta name='google-site-verification' content='bp9g83Rt2lovVNjvxSP27NrFKSPOftVsi_FRmkyjuWQ' />
 <meta name='yandex-verification' content='53feb7d73bbd3a08' />

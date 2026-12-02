@@ -42,6 +42,7 @@ body.gate-body{
   position: relative;
   width: 100%;
   max-width: 500px;
+  margin: 0 auto;        /* карточка по центру и там, где нет flex */
   min-height: 100vh;
   display: flex;
   flex-direction: column;

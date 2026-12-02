@@ -138,9 +138,17 @@ echo '.pc__head{text-align:center;padding:4px 2px 10px}';
 echo '.pc__head b{display:block;font-size:19px;letter-spacing:.5px;color:#d2b47c;text-shadow:0 2px 4px #000}';
 echo '.pc__head img{vertical-align:middle;margin-right:5px}';
 echo '.pc__sub{display:block;font-size:11.5px;color:#968f80}';
-echo '.pc__body{display:flex;align-items:stretch;gap:6px}';
-echo '.pc__col{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}';
-echo '.pc__fig{flex:1 1 auto;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding:4px;background:radial-gradient(60% 50% at 50% 95%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%),linear-gradient(to bottom,#231f1a,#191713);border:1px solid #7a6243;border-radius:4px}';
+/* Два столбца ячеек по краям, фигура между ними. Раскладка держится
+   на float, а flex только ровняет её по высоте: на телефонах со
+   старым браузером flex не работает, и кукла с ячейками вытягивалась
+   в длинный столбик. */
+echo '.pc__body{display:flex;align-items:stretch;overflow:hidden}';
+echo '.pc__col{display:flex;flex-direction:column;flex:0 0 auto;width:54px}';
+echo '.pc__col--l{float:left;order:1;margin-right:6px}';
+echo '.pc__col--p{float:right;order:3;margin-left:6px}';
+echo '.pc__col .pc-slot{margin-bottom:6px}';
+echo '.pc__col .pc-slot:last-child{margin-bottom:0}';
+echo '.pc__fig{flex:1 1 auto;order:2;min-width:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:4px;background:radial-gradient(60% 50% at 50% 95%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%),linear-gradient(to bottom,#231f1a,#191713);border:1px solid #7a6243;border-radius:4px}';
 echo '.pc__fig img{max-width:100%;max-height:300px;filter:drop-shadow(0 3px 7px rgba(0,0,0,.75))}';
 echo '.pc-slot{position:relative;display:block;width:54px;height:54px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:4px;text-align:center;overflow:hidden;text-decoration:none}';
 echo '.pc-slot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:76%;max-height:76%}';
@@ -149,13 +157,15 @@ echo '.pc-slot.full{border-color:#d2b47c;box-shadow:inset 0 0 10px rgba(233,200,
 echo '.pc-slot.full .l{color:#d2b47c}';
 echo '.pc-slot:hover{filter:brightness(1.25)}';
 echo '.pc__status{margin:7px 0 0;padding:5px 8px;text-align:center;font-size:11.5px;color:#968f80;background:rgba(0,0,0,.25);border-left:3px solid #7a6243;border-radius:2px}';
-echo '.pc__foot{display:flex;gap:6px;align-items:flex-start;margin-top:8px}';
-echo '.pc__stats{flex:1 1 auto;min-width:0;padding:7px 9px;background:rgba(0,0,0,.26);border:1px solid #7a6243;border-radius:4px}';
+echo '.pc__foot{display:flex;align-items:flex-start;overflow:hidden;margin-top:8px}';
+echo '.pc__stats{flex:1 1 auto;order:1;min-width:0;overflow:hidden;padding:7px 9px;background:rgba(0,0,0,.26);border:1px solid #7a6243;border-radius:4px}';
 echo '.pc__stats-t{margin-bottom:5px;font-weight:bold;font-size:12px;color:#d2b47c;text-align:center}';
 echo '.pc__grid{width:100%;margin-top:5px;border-collapse:collapse}';
 echo '.pc__grid td{width:50%;padding:2px 4px;font-size:11px;color:#968f80;border-bottom:1px dotted rgba(233,200,119,.15)}';
 echo '.pc__grid em{display:block;font-style:normal;font-weight:bold;font-size:12.5px;color:#d7d0c2}';
-echo '.pc__extra{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}';
+echo '.pc__extra{display:flex;flex-direction:column;flex:0 0 auto;order:2;float:right;margin-left:6px}';
+echo '.pc__extra > *{margin-bottom:6px}';
+echo '.pc__extra > *:last-child{margin-bottom:0}';
 echo '@media (max-width:360px){.pc-slot{width:44px;height:44px}.pc__fig img{max-height:230px}}';
 echo '</style>';
 
@@ -172,14 +182,17 @@ echo '</span>';
 echo '</div>';
 
 // --- кукла: ячейки слева, фигура, ячейки справа ---
+/* Оба столбца ячеек идут в разметке раньше фигуры: тогда они
+   встают по краям даже без flex (на старых телефонах), а порядок
+   на экране задаёт order - левый, фигура, правый. */
 echo '<div class="pc__body">';
-echo '<div class="pc__col">';
+echo '<div class="pc__col pc__col--l">';
 foreach ($slots_l as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
 echo '</div>';
-echo '<div class="pc__fig"><img src="' . $figura . '" alt="' . htmlspecialchars($log) . '"/></div>';
-echo '<div class="pc__col">';
+echo '<div class="pc__col pc__col--p">';
 foreach ($slots_r as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
 echo '</div>';
+echo '<div class="pc__fig"><img src="' . $figura . '" alt="' . htmlspecialchars($log) . '"/></div>';
 echo '</div>';
 
 if (!empty($udata['status'])) {
@@ -188,6 +201,11 @@ if (!empty($udata['status'])) {
 
 // --- низ: характеристики слева, оставшиеся ячейки справа ---
 echo '<div class="pc__foot">';
+
+/* правый столбик идёт раньше: см. выше про плавающие блоки */
+echo '<div class="pc__extra">';
+foreach ($slots_x as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
+echo '</div>';
 
 echo '<div class="pc__stats">';
 echo '<div class="pc__stats-t">Характеристики</div>';
@@ -200,10 +218,6 @@ echo '<td>Маг. защита<em>' . intval($udata['mdef']) . '</em></td></tr><
 echo '<td>Побед<em>'       . intval($udata['wins']) . '</em></td>';
 echo '<td>Поражений<em>'   . intval($udata['loses']) . '</em></td>';
 echo '</tr></table>';
-echo '</div>';
-
-echo '<div class="pc__extra">';
-foreach ($slots_x as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
 echo '</div>';
 
 echo '</div>';

@@ -132,10 +132,15 @@ echo '<div class="inv__verh"><a href="pers.php?act=shmot">Надетое на в
 function inv_karta($href, $imya, $ikonka, $kol)
 {
 	$kol = intval($kol);
+	/* Карточка лежит в своей ячейке: ряды по четыре держатся на float,
+	   а не на CSS-сетке - сетку не знают старые телефоны, и разделы
+	   вытягивались в один столбик. */
+	echo '<div class="invc">';
 	echo '<a class="invk' . ($kol > 0 ? '' : ' invk--pusto') . '" href="' . $href . '">';
 	if ($kol > 0) { echo '<em>' . $kol . '</em>'; }
 	echo '<img src="/theme/g/inv/' . $ikonka . '.png" alt=""/>';
 	echo '<b>' . htmlspecialchars($imya) . '</b></a>';
+	echo '</div>';
 }
 
 echo '<div class="razdel">Снаряжение</div>';

@@ -26,6 +26,7 @@
 	display:flex;
 	align-items:flex-start;
 	min-height:86px;
+	overflow:hidden;      /* держит плавающие блоки, если flex не работает */
 	padding:4px 46px 4px 6px;
 	background:url(g/lenta_tema.png) repeat;
 	border-bottom:2px solid #7a6243;
@@ -36,6 +37,8 @@
 /* --- портрет --- */
 .hud__ava{
 	position:relative;
+	float:left;           /* запасная раскладка там, где нет flex */
+	order:1;
 	flex:0 0 auto;
 	display:block;
 	width:60px; height:60px;
@@ -128,7 +131,9 @@
 /* --- ник и три полосы: здоровье, мана, опыт --- */
 .hud__sered{
 	flex:1 1 auto;
+	order:2;
 	min-width:0;
+	overflow:hidden;      /* без flex занимает всё, что осталось между портретом и деньгами */
 	padding:3px 6px 0 12px;
 }
 .hud__nik{
@@ -190,17 +195,21 @@
 
 /* --- деньги: три строчки со значком, суммой и кнопкой "+" --- */
 .hud__dengi{
+	float:right;
+	order:3;
 	flex:0 0 auto;
 	width:118px;
 	padding-top:2px;
 }
 .hud__dengi span{
-	display:flex;
-	align-items:center;
-	gap:2px;
+	display:table;        /* ряд из трёх ячеек собирается в любом браузере */
+	table-layout:fixed;
+	width:100%;
+	border-spacing:1px 0;
 	height:18px;
 	margin-bottom:3px;
 }
+.hud__dengi span > *{display:table-cell;vertical-align:middle}
 .hud__dengi img.m{
 	width:18px; height:18px;
 	flex:0 0 auto;
@@ -257,12 +266,22 @@
 	text-transform:uppercase;
 	border-bottom:1px solid rgba(122,98,67,.45);
 }
+/* Два столбца на float, а не на CSS-сетке: сетку не знают ни старые
+   телефоны, ни режимы экономии трафика, и у таких игроков плитки
+   вставали в один столбик. Поле между плитками даёт отступ ячейки
+   (4 + 4 точки), по краям - поле самого ряда. */
 .plitki{
-	display:grid;
-	grid-template-columns:1fr 1fr;
-	gap:8px;
-	padding:0 8px;
+	margin:0 4px;
+	overflow:hidden;      /* ряд сам закрывает плавающие ячейки */
 }
+.plitki:after{content:"";display:block;clear:both}
+.pl{
+	float:left;
+	width:50%;
+	box-sizing:border-box;
+	padding:0 4px 8px;
+}
+.pl--wide{width:100%}
 .plitka{
 	position:relative;
 	display:block;
@@ -271,13 +290,15 @@
 	text-decoration:none;
 	border:1px solid rgba(122,98,67,.55);
 	border-radius:4px;
-	background:#241d14 url(g/plita_fon_a.png) center/cover no-repeat;
+	/* размер фона отдельным свойством: сокращение "center/cover"
+	   старые браузеры не понимают и теряют всю строку фона */
+	background:#241d14 url(g/plita_fon_a.png) no-repeat center;
+	background-size:cover;
 }
 .plitka.b{background-image:url(g/plita_fon_b.png)}
-.plitka.wide{grid-column:1 / span 2;height:92px}
+.pl--wide .plitka{height:92px}
 /* Резная рамка с заклёпками по углам убрана: она рисовалась поверх
    плитки и обрезала подпись снизу. Остался тонкий кант. */
-.plitka u{display:none}
 .plitka b{
 	position:absolute;
 	left:0; right:0; bottom:0;
@@ -326,6 +347,7 @@
 	display:flex;
 	justify-content:space-around;
 	align-items:flex-start;
+	overflow:hidden;      /* держит кнопки в ряд там, где нет flex */
 	padding:4px 2px 3px;
 	background:url(g/lenta_tema.png) repeat;
 	border-top:2px solid #7a6243;
@@ -333,6 +355,9 @@
 }
 .niz a{
 	position:relative;
+	float:left;           /* шесть кнопок поровну: запасная раскладка без flex */
+	width:16.66%;
+	box-sizing:border-box;
 	flex:1 1 0;
 	min-width:0;
 	display:block;
@@ -622,8 +647,9 @@ body{padding-bottom:66px}
 .prof__verh{
 	display:flex;
 	align-items:baseline;
-	gap:6px;
 }
+.prof__verh > *{margin-right:6px}
+.prof__verh > *:last-child{margin-right:0}
 .prof__znak{
 	flex:0 0 auto;
 	font-size:11px;
@@ -717,7 +743,6 @@ body{padding-bottom:66px}
 .pro__text:last-child{margin-bottom:0}
 .pro__svoj{
 	display:flex;
-	gap:8px;
 	margin:5px 0 0;
 	padding:6px 8px;
 	font:10px/1.5 Tahoma,Arial,sans-serif;
@@ -727,6 +752,7 @@ body{padding-bottom:66px}
 }
 .pro__svoj b{
 	flex:0 0 42%;
+	margin-right:8px;
 	color:#d2b47c;
 	font-weight:bold;
 }
@@ -741,11 +767,12 @@ body{padding-bottom:66px}
 .top__vkladki{
 	display:flex;
 	flex-wrap:wrap;
-	gap:5px;
-	margin:8px 0;
+	margin:8px -5px 3px 0;
 }
 .top__vkladki a{
+	display:inline-block;
 	flex:1 1 30%;
+	margin:0 5px 5px 0;
 	padding:8px 4px;
 	font:bold 10px/1.25 Tahoma,Arial,sans-serif;
 	color:#d2b47c;
@@ -772,7 +799,6 @@ body{padding-bottom:66px}
 .top__str{
 	display:flex;
 	align-items:center;
-	gap:8px;
 	margin:0 0 5px;
 	padding:7px 9px;
 	background:#1d1b17;
@@ -781,7 +807,10 @@ body{padding-bottom:66px}
 }
 .top__str--ja{border-color:#6b5327;background:#231f16}
 .top__mesto{
+	display:inline-block;
 	flex:0 0 26px;
+	width:26px;
+	margin-right:8px;
 	font:bold 13px/1 Tahoma,Arial,sans-serif;
 	color:#7a6243;
 	text-align:center;
@@ -852,7 +881,8 @@ body{padding-bottom:66px}
 	background:#231f16;
 	box-shadow:inset 0 0 0 1px rgba(210,180,124,.12);
 }
-.vest__verh{display:flex;align-items:center;gap:7px}
+.vest__verh{display:flex;align-items:center}
+.vest__novo{margin-left:7px}
 .vest__imya{
 	flex:1 1 auto;
 	min-width:0;
@@ -900,12 +930,14 @@ body{padding-bottom:66px}
 .vest__stran{
 	display:flex;
 	align-items:center;
-	gap:6px;
-	margin:10px 0 4px;
+	margin:10px -6px 4px 0;
 }
 .vest__stran a,
 .vest__stran span{
+	display:inline-block;
 	flex:1 1 0;
+	margin:0 6px 0 0;
+	box-sizing:border-box;
 	padding:7px 4px;
 	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
 	text-align:center;
@@ -930,7 +962,8 @@ body{padding-bottom:66px}
 	border:1px solid #3a362c;
 	border-radius:4px;
 }
-.kom__verh{display:flex;align-items:center;gap:7px}
+.kom__verh{display:flex;align-items:center}
+.kom__data{margin:0 7px}
 .kom__nik{
 	font:bold 11px/1.3 Tahoma,Arial,sans-serif;
 	color:#d2b47c;
@@ -973,9 +1006,18 @@ body{padding-bottom:66px}
 }
 .inv__grad{font:10px/1.5 Tahoma,Arial,sans-serif;color:#9a8f7a}
 .inv__grad b{color:#d2b47c}
-.inv__verh{display:flex;gap:6px;margin:0 0 8px}
+/* Две кнопки поровну. Ряд собран таблицей: ячейки таблицы
+   понимает любой браузер, а поле между ними даёт border-spacing. */
+.inv__verh{
+	display:table;
+	table-layout:fixed;
+	width:100%;
+	border-spacing:6px 0;
+	margin:0 -6px 8px;
+}
 .inv__verh a{
-	flex:1 1 0;
+	display:table-cell;
+	width:50%;
 	padding:8px 4px;
 	font:bold 11px/1.2 Tahoma,Arial,sans-serif;
 	color:#d2b47c;
@@ -985,11 +1027,18 @@ body{padding-bottom:66px}
 	border:1px solid #4a3c24;
 	border-radius:4px;
 }
+/* Четыре карточки в ряд на float: CSS-сетку старые телефоны
+   пропускают, и разделы вставали в столбик. Поле между карточками
+   даёт отступ ячейки (3 + 3 точки). */
 .invs{
-	display:grid;
-	grid-template-columns:repeat(4,1fr);
-	gap:6px;
-	margin:0 0 4px;
+	margin:0 -3px 4px;
+}
+.invs:after{content:"";display:block;clear:both}
+.invc{
+	float:left;
+	width:25%;
+	box-sizing:border-box;
+	padding:0 3px 6px;
 }
 .invk{
 	position:relative;
@@ -1041,7 +1090,7 @@ body{padding-bottom:66px}
 /* карточка одной вещи в разделе */
 .invv{
 	display:flex;
-	gap:9px;
+	overflow:hidden;      /* держит картинку слева там, где нет flex */
 	margin:0 0 7px;
 	padding:8px 10px;
 	background:#1d1b17;
@@ -1049,14 +1098,16 @@ body{padding-bottom:66px}
 	border-radius:4px;
 }
 .invv__pic{
+	float:left;
 	flex:0 0 auto;
 	width:40px;
 	height:40px;
+	margin-right:9px;
 	background:#13110d;
 	border:1px solid #4a3c24;
 	border-radius:3px;
 }
-.invv__telo{flex:1 1 auto;min-width:0}
+.invv__telo{flex:1 1 auto;min-width:0;overflow:hidden}
 .invv__imya{
 	display:block;
 	font:bold 12px/1.4 Tahoma,Arial,sans-serif;

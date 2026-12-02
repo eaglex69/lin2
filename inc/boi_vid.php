@@ -94,12 +94,15 @@ function boi_stili()
 	echo '.boi a{text-decoration:none}';
 
 	/* панель бойца */
-	echo '.boi__bok{position:relative;display:flex;align-items:center;gap:7px;padding:6px;background:linear-gradient(to bottom,#2e2c25,#1d1c17);border:1px solid #5a4a33;border-radius:7px}';
+	/* Портрет слева, полосы справа. Держится на float, а flex только
+	   выравнивает по середине там, где он есть: без него панель всё
+	   равно собирается правильно. */
+	echo '.boi__bok{position:relative;display:flex;align-items:center;padding:6px;overflow:hidden;background:linear-gradient(to bottom,#2e2c25,#1d1c17);border:1px solid #5a4a33;border-radius:7px}';
 	echo '.boi__bok--ja{border-color:#3f7a37}';
-	echo '.boi__ava{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#121009;border:2px solid #7a6243;box-shadow:0 0 8px rgba(0,0,0,.7)}';
+	echo '.boi__ava{float:left;flex:0 0 auto;width:52px;height:52px;margin-right:7px;border-radius:50%;overflow:hidden;background:#121009;border:2px solid #7a6243;box-shadow:0 0 8px rgba(0,0,0,.7)}';
 	echo '.boi__bok--ja .boi__ava{border-color:#4e9a42}';
 	echo '.boi__ava img{width:100%;height:100%;object-fit:cover;display:block}';
-	echo '.boi__info{flex:1 1 auto;min-width:0}';
+	echo '.boi__info{flex:1 1 auto;min-width:0;overflow:hidden}';
 
 	echo '.boi__bar{position:relative;height:13px;background:#120f0b;border:1px solid #3a352c;border-radius:7px;overflow:hidden}';
 	echo '.boi__bar i{display:block;height:100%;transition:width .45s ease}';
@@ -107,10 +110,14 @@ function boi_stili()
 	echo '.boi__bar.ja i{background:linear-gradient(to bottom,#59d04a,#1f7a18)}';
 	echo '.boi__bar b{position:absolute;left:0;right:0;top:0;line-height:13px;text-align:center;font-size:9.5px;font-weight:normal;color:#fff;text-shadow:0 1px 2px #000}';
 
-	echo '.boi__cifry{display:flex;gap:4px;margin-top:5px}';
-	echo '.boi__cifry span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #3a352c;border-radius:4px;white-space:nowrap;overflow:hidden}';
-	echo '.boi__cifry em{font-style:normal;font-size:12px}';
-	echo '.boi__cifry img{width:14px;height:14px;flex:0 0 auto}';
+	/* Три числа - атака, защита и мана - стоят в один ряд. Ряд собран
+	   таблицей, а не flex: на телефонах со старым браузером (и в
+	   режимах экономии трафика) flex не работает, и числа уезжали в
+	   столбик. Ячейки таблицы в столбик не встают никогда. */
+	echo '.boi__cifry{display:table;table-layout:fixed;width:100%;border-spacing:4px 0;margin:5px 0 0}';
+	echo '.boi__cifry span{display:table-cell;width:33%;vertical-align:middle;text-align:center;padding:3px 2px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid #3a352c;border-radius:4px;white-space:nowrap;overflow:hidden}';
+	echo '.boi__cifry em{font-style:normal;font-size:12px;vertical-align:middle}';
+	echo '.boi__cifry img{width:14px;height:14px;margin-right:3px;vertical-align:middle}';
 
 	/* карточка с артом */
 	echo '.boi__imya{margin:9px 0 6px;text-align:center;font-size:15px;font-weight:bold;color:#d2b47c;text-shadow:0 2px 4px #000}';
@@ -141,10 +148,16 @@ function boi_stili()
 	/* Ряд умений стоит сразу под панелью игрока. Пока умений немного,
 	   значки растягиваются на всю ширину; если их набралось много,
 	   ряд прокручивается вбок. */
-	echo '.boi__skily{display:flex;gap:6px;margin:8px 0 0;padding:0 0 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}';
+	/* Значки умений идут строкой. Строка держится на inline-block и
+	   запрете переноса - это работает в любом браузере; где есть flex,
+	   значки вдобавок растягиваются на всю ширину. Поле между ними -
+	   отступ справа, а не gap: gap в flex понимают только новые
+	   браузеры. */
+	echo '.boi__skily{display:flex;white-space:nowrap;margin:8px 0 0;padding:0 0 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}';
 	echo '.boi__skily:empty{display:none}';
-	echo '.boi__skily .sk{flex:1 1 0;min-width:46px;max-width:84px}';
-	echo '.sk{position:relative;display:block;text-decoration:none}';
+	echo '.boi__skily .sk{flex:1 1 0;width:46px;min-width:46px;max-width:84px;margin-right:6px}';
+	echo '.boi__skily .sk:last-child{margin-right:0}';
+	echo '.sk{position:relative;display:inline-block;vertical-align:top;text-decoration:none}';
 	echo '.sk__k{display:flex;width:100%;height:46px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:5px;overflow:hidden;align-items:center;justify-content:center}';
 	echo '.sk__k img{width:100%;height:100%;object-fit:cover;display:block}';
 	echo '.sk__k em{font-style:normal;font-size:15px;font-weight:bold;color:#d2b47c}';

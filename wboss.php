@@ -33,10 +33,12 @@ $moi = wboss_moi($b, $log);
 echo '<style>';
 echo '.wb{margin:0 0 10px;color:#d7d0c2;font:13px Tahoma,Arial,sans-serif}';
 echo '.wb a{text-decoration:none}';
-echo '.wb__verh{display:flex;align-items:center;gap:9px;padding:7px;background:#2d2922 url(theme/g/panel.png) repeat;border:1px solid #14120f;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(122,98,67,.5)}';
-echo '.wb__znak{flex:0 0 auto;width:52px;height:52px;border-radius:5px;overflow:hidden;border:2px solid #7a6243;background:#15130f}';
+/* Портрет слева, имя и полоса справа: раскладка на float, чтобы
+   она не рассыпалась на телефонах без flex. */
+echo '.wb__verh{display:flex;align-items:center;overflow:hidden;padding:7px;background:#2d2922 url(theme/g/panel.png) repeat;border:1px solid #14120f;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(122,98,67,.5)}';
+echo '.wb__znak{float:left;flex:0 0 auto;width:52px;height:52px;margin-right:9px;border-radius:5px;overflow:hidden;border:2px solid #7a6243;background:#15130f}';
 echo '.wb__znak img{width:100%;height:100%;object-fit:cover;display:block}';
-echo '.wb__zag{flex:1 1 auto;min-width:0}';
+echo '.wb__zag{flex:1 1 auto;min-width:0;overflow:hidden}';
 echo '.wb__imya{font-size:14px;font-weight:bold;letter-spacing:1px;color:#f0dcae;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
 echo '.wb__pol{position:relative;height:16px;margin-top:5px;background:#120f0b;border:1px solid #14120f;border-radius:8px;overflow:hidden}';
 echo '.wb__pol i{display:block;height:100%;background:linear-gradient(to bottom,#ff6a44,#c0301a 55%,#6b1304);transition:width .4s}';
@@ -56,7 +58,8 @@ echo '.wb__ja i{display:block;height:100%;background:linear-gradient(to bottom,#
 echo '.wb__ja b{position:absolute;inset:0;font-size:10px;line-height:16px;text-align:center;color:#fff;text-shadow:0 1px 2px #000;font-weight:normal}';
 echo '.wb__pred{margin:7px 0 0;font-size:11.5px;color:#d9a05a}';
 echo '.wb__pred b{color:#ff7a5e}';
-echo '.wb__sila{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11.5px;color:#968f80}';
+echo '.wb__sila{display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin-top:6px;font-size:11.5px;color:#968f80}';
+echo '.wb__sila span:first-child{float:left}.wb__sila span:last-child{float:right}';
 echo '.wb__sila b{color:#f0dcae;font-size:13px}';
 echo '.wb__vest{margin:10px 0 0;padding:8px 10px;background:rgba(0,0,0,.4);border:1px solid #14120f;border-left:3px solid #c0301a;border-radius:4px;font-size:12px;line-height:1.6}';
 echo '.wb__top{margin-top:12px}';

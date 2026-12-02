@@ -857,10 +857,21 @@ function plitka($href, $imya, $art = '', $dop = '', $chislo = '', $znak = false)
 	}
 	$st = ($art !== '' && isset($est[$art]))
 	    ? ' style="background-image:url(/theme/g/plitki/' . $art . '.jpg)"' : '';
-	echo '<a class="plitka' . ($dop !== '' ? ' ' . $dop : '') . '" href="' . $href . '"' . $st . '>';
+
+	/* Каждая плитка лежит в своей ячейке. Раньше ряды держались на
+	   CSS-сетке (grid), а её не знают ни старые телефоны, ни режимы
+	   экономии трафика - у таких игроков плитки выстраивались в один
+	   столбик. Ячейки стоят на float: так два столбца получаются в
+	   любом браузере, а поля между плитками делает отступ ячейки. */
+	$shirokaya = (strpos($dop, 'wide') !== false);
+	$klass     = trim(preg_replace('/\s+/', ' ', str_replace('wide', '', $dop)));
+
+	echo '<div class="pl' . ($shirokaya ? ' pl--wide' : '') . '">';
+	echo '<a class="plitka' . ($klass !== '' ? ' ' . $klass : '') . '" href="' . $href . '"' . $st . '>';
 	if ($znak)          { echo '<i></i>'; }
 	if ($chislo !== '') { echo '<em>' . htmlspecialchars($chislo) . '</em>'; }
 	echo '<b>' . htmlspecialchars($imya) . '</b></a>';
+	echo '</div>';
 }
 
 /* Панель игрока по присланному макету. Одна полоса наверху каждой
@@ -1381,6 +1392,16 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	$hpp = min(100, round($hp * 100 / $hpall));
 	$mpp = min(100, round($mp * 100 / $mpall));
 
+	/* Деньги идут в разметке раньше полос: столбик прижат вправо
+	   плавающим блоком, а он должен стоять до соседа - иначе на
+	   телефонах без flex он срывается под шапку. */
+	/* деньги: адена, Gold Bar и Coin of Luck */
+	echo '<div class="hud__dengi">';
+	hud_dengi_ryad('adena',  'Адена',        'top_moneta.png', isset($udata['money']) ? $udata['money'] : 0, 'bazar.php?');
+	hud_dengi_ryad('zoloto', 'Gold Bar',     'pob_slitok.png', isset($udata['gold'])  ? $udata['gold']  : 0, 'col_bonus.php?');
+	hud_dengi_ryad('udacha', 'Coin of Luck', 'hud_udacha.png', isset($udata['almaz']) ? $udata['almaz'] : 0, 'coin_sms.php?');
+	echo '</div>';
+
 	echo '<div class="hud__sered">';
 	echo '<div class="hud__nik">' . htmlspecialchars($udata['usr']) . '</div>';
 	echo '<div class="hud__pol hud__pol--hp" title="Здоровье"><i style="width:' . $hpp . '%"></i>'
@@ -1389,13 +1410,6 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	   . '<b>' . hud_kratko($mp) . ' / ' . hud_kratko($mpall) . '</b></div>';
 	echo '<div class="hud__opyt" title="Опыт до следующего уровня"><i style="width:' . $xp . '%"></i>'
 	   . '<b>' . $xp . '%</b></div>';
-	echo '</div>';
-
-	/* деньги: адена, Gold Bar и Coin of Luck */
-	echo '<div class="hud__dengi">';
-	hud_dengi_ryad('adena',  'Адена',        'top_moneta.png', isset($udata['money']) ? $udata['money'] : 0, 'bazar.php?');
-	hud_dengi_ryad('zoloto', 'Gold Bar',     'pob_slitok.png', isset($udata['gold'])  ? $udata['gold']  : 0, 'col_bonus.php?');
-	hud_dengi_ryad('udacha', 'Coin of Luck', 'hud_udacha.png', isset($udata['almaz']) ? $udata['almaz'] : 0, 'coin_sms.php?');
 	echo '</div>';
 
 	/* кнопка возврата в правом нижнем углу */
