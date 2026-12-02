@@ -110,7 +110,7 @@ echo"<a href=\"search.php?go=go&amp;nick=$chat[usr]\">$chat[usr] <font color=#af
 
 echo "<form action=\"clanroom.php?go=add\" method=\"post\"><br/>
 <input name=\"msg\" maxlength=\"200\"/><br/>";
-echo '<div align="left"><input class="button_medium3" class="button" type="submit" value=""/></form>';
+echo '<div align="left"><input class="button_medium3" type="submit" value="Написать"/></form></div>';
 
 echo '<br/><div style="border-bottom		:#666 solid  1px; padding		: 1% 1% 1% 1%; width:55%;">';
 if ($start > 0) {echo '<a href="clanroom.php?start='.($start - 5).'">Назад</a> |';}else {echo "Назад |";}

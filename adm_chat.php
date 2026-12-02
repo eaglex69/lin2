@@ -22,15 +22,10 @@ switch($_GET['mod']){
 
 default:
 /*
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="">',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{
+    return smaily($string);   // общая замена смайлов живёт в inc/func.php
+}
 */
 /////////////
 $rand = rand(1000,9999);
@@ -230,15 +225,10 @@ mysql_query("INSERT INTO adm_chat SET nick = '$log', komentaras = '$msg', kada =
 $rand = rand(1000,9999);
 //start
 /*
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="">',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{
+    return smaily($string);   // общая замена смайлов живёт в inc/func.php
+}
 */
 /////////////
 $rand = rand(1000,9999);

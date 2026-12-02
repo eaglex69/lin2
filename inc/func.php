@@ -5,6 +5,88 @@ defined('PROTECTOR') or die('Error: restricted access');
    Раньше в коде стояло 101, а выше 85 в игре не растут. */
 if (!defined('KARMA_S_URO')) { define('KARMA_S_URO', 20); }
 
+/* ------------------------------------------------------------------
+   Смайлы. Папки pic/smiles может не быть вовсе - раньше каждая
+   страница звала opendir() напрямую, и на PHP 8 отсутствие папки
+   роняло страницу целиком: чат, почта, блоги и форум открывались
+   пустыми. Теперь список берётся один раз и спокойно бывает пустым.
+   ------------------------------------------------------------------ */
+function smaily_spisok()
+{
+    static $spisok = null;
+    if ($spisok !== null) { return $spisok; }
+
+    global $path;
+    $papka = (isset($path) ? $path : '') . 'pic/smiles';
+    $spisok = array();
+    if (is_dir($papka)) {
+        $ruka = @opendir($papka);
+        if ($ruka) {
+            while (($fajl = readdir($ruka)) !== false) {
+                if (preg_match('~\.(gif|png)$~i', $fajl)) { $spisok[] = $fajl; }
+            }
+            closedir($ruka);
+        }
+    }
+    sort($spisok);
+    return $spisok;
+}
+
+/* Меняем в тексте :код на картинку. Нет картинок - текст как был. */
+function smaily($tekst)
+{
+    global $path;
+    $pri = (isset($path) ? $path : '');
+    $spisok = smaily_spisok();
+    /* Длинные коды раньше коротких: иначе :smeh внутри :smehi
+       подменился бы кусками. */
+    usort($spisok, 'smaily_dlinnee');
+    foreach ($spisok as $fajl) {
+        $kod = preg_replace('~\.(gif|png)$~i', '', $fajl);
+        $tekst = str_replace(':' . $kod,
+            ' <img src="' . $pri . 'pic/smiles/' . $fajl . '" alt=":' . $kod . '" class="smail"/> ', $tekst);
+    }
+    return $tekst;
+}
+
+function smaily_dlinnee($a, $b)
+{
+    return strlen($b) - strlen($a);
+}
+
+/* Панель выбора смайлов под полем ввода. Пустая папка - ничего не
+   рисуем, чтобы не оставлять кнопку, открывающую пустоту.
+   $pole - имя поля, куда класть код смайла. */
+function smaily_panel($pole = 'zin', $v_ryadu = 7)
+{
+    $spisok = smaily_spisok();
+    if (!$spisok) { return; }
+    global $path;
+    $pri  = (isset($path) ? $path : '');
+    $pole = htmlspecialchars($pole, ENT_QUOTES);
+
+    echo '<script type="text/javascript">'
+       . 'function smail_vstavit(kod, pole){'
+       . 'var f=document.getElementsByName(pole)[0];'
+       . 'if(f){f.value+=" "+kod+" ";f.focus();}return false;}'
+       . 'function smail_panel(){'
+       . 'var t=document.getElementById("okno_smailov");'
+       . 'if(t){t.style.display=(t.style.display=="none")?"":"none";}return false;}'
+       . '</script>';
+
+    echo '<input class="button_medium4" type="button" value="Смайлы" onclick="smail_panel()"/>';
+    echo '<table id="okno_smailov" class="smaily" style="display:none"><tr>';
+    $n = 0;
+    foreach ($spisok as $fajl) {
+        if ($n > 0 && $n % $v_ryadu == 0) { echo '</tr><tr>'; }
+        $kod = ':' . preg_replace('~\.(gif|png)$~i', '', $fajl);
+        echo '<td onclick="smail_vstavit(\'' . $kod . '\',\'' . $pole . '\')" title="' . $kod . '">'
+           . '<img src="' . $pri . 'pic/smiles/' . $fajl . '" alt="' . $kod . '" class="smail"/></td>';
+        $n++;
+    }
+    echo '</tr></table>';
+}
+
 /* Кто-то постучался в служебную страницу без прав.
    Отмечаем это в общем журнале - наказание решает администратор,
    а не сама страница. */

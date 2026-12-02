@@ -17,15 +17,10 @@ echo " <a href=\"/chat.php?chat_on\"><font color=green>Открыть чат</fo
 //---------------------------------------------------------
 
 
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",' <img src="/pic/smiles/'.$file.'" alt="" height="25" width="25"> ',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string);
+}
 /////////////
 $rand = rand(1000,9999);
 ///////////////////
@@ -47,7 +42,7 @@ if (isset($_GET['otv'])){$nick = "$_GET[otv], ";}
 echo //"	<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> 
 		"	<textarea name=\"zin\" rows=\"3\" maxlength=\"5000\">$nick</textarea><br/>";
 		
-echo '<input class="button_medium3" class="button" type="submit" value=""/></form></div>';
+echo '<input class="button_medium3" type="submit" value="Написать"/></form></div>';
 
 
 

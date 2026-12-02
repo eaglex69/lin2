@@ -10,21 +10,23 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
-$dir = opendir ("pic/smiles");
-while ($file = readdir ($dir)) 
-{ if (preg_match("~.gif$~", "$file"))
-{$a[]=$file;}}  
-closedir ($dir); 
-sort($a);
+/* Папки со смайлами может не быть - тогда просто показываем,
+   что их нет. Раньше страница падала на opendir(). */
+$a = smaily_spisok();
+if (!$a) {
+echo '<b>Смайлы пока не установлены.</b><br/>';
+echo "<a href=\"chat.php?\">Назад</a>";
+include($path.'inc/down.php');exit;
+}
 
 $total = count($a); 
 if (empty($_GET['start'])) $start = 0;
-else $start = $_GET['start'];
+else $start = abs(intval($_GET['start']));
 if ($total < $start + 20){ $end = $total; }
 else {$end = $start + 20; }
 for ($i = $start; $i < $end; $i++){ 
 
-$smkod=str_replace(".gif","",$a[$i]);
+$smkod=preg_replace('~\.(gif|png)$~i','',$a[$i]);
 
 echo '<div style="margin-right:10px;border:1px solid #383838" class="dot"><img src="pic/smiles/'.$a[$i].'" alt="">'; 
 echo '- :'.$smkod.'</div>';

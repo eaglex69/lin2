@@ -30,15 +30,10 @@ if(isset($topic['id'])){
 		$from = ($page-1)*10;
 
 //start
-function smiles($msg){
-$dir = opendir ("../pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$msg=str_replace(":$file2",'<img src="../pic/smiles/'.$file.'" alt="" height="30" width="30">',$msg);
-}}
-closedir ($dir);
-return $msg;  }
+function smiles($msg)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($msg);
+}
 
 
 //end
@@ -160,7 +155,7 @@ echo '</font>';
 			echo '<font color=#ffffcc>Добавить сообщение:</font><br/>';
 			echo '<form action="posting.php?act=msg_add&amp;id='.$topic['id'].'&amp;page='.$page.'" method="post" name="form">';
 			echo '<textarea name="text" rows="3"></textarea><br/>';
-			echo '<div align="left"><input class="button_medium3" class="button" type="submit" value=""/></form>';
+			echo '<div align="left"><input class="button_medium3" type="submit" value="Ответить"/></form></div>';
 	}else{
 		echo 'Вы не можете добавить сообщение, т.к. тема закрыта!<br/><br/>';
 	}

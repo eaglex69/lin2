@@ -104,7 +104,7 @@ echo "<form action=\"?go\" method=\"POST\">
 <small><font color=#f4d06e>Укажите WM перевода (R,U,B,Z). Код транзикции!</font></small><br/>
 <textarea name=\"com\" maxlength=\"100\">$com_post</textarea><br/>
 
-<input type=\"submit\" value=\"\" class=\"button_medium3\"><hr/>";
+<input type=\"submit\" value=\"Оплатить\" class=\"button_medium3\"><hr/>";
 
 
 echo '<p><font color=#f4d06e> 

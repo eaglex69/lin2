@@ -16,35 +16,29 @@ switch($_GET['mod']){
 
 default:
 
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="">',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string);
+}
 /////////////
 $rand = rand(1000,9999);
 ///////////////////
 
 
-echo'<div class="hid" align="left"><div class=chat2>';
+echo'<div class="hid" align="left">';
 
-echo "<a href=\"chat.php?\"><img src=\"pic/ob9777.png\" ></a> 
-<img src=\"pic/torg2.png\" > </a><br/><br/>" ;
+/* Вместо отсутствующих картинок - понятные подписи. */
+echo '<div class="inoy">';
+echo '<a href="chat.php?">Общий чат</a>';
+echo '<a href="smile.php?">Справка по смайлам</a>';
+echo '<a href="tchat.php?r=' . $rand . '">Обновить</a>';
+echo '</div>';
+echo "<form action=\"tchat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+echo "<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> <input type=\"submit\" value=\"Написать\" class=\"button_medium3\"></form>";
+smaily_panel('zin');
 
-
-echo "<a href=\"smile.php?\"><img src=\"pic/смайл.png\" ></a>
-<a href=\"tchat.php?r=$rand\"><img src=\"pic/обн.png\" ></a>";
-echo "<form action=\"tchat.php?mod=writes\" method=\"POST\">";
-echo "<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> <input type=\"submit\" value=\"\" class=\"button_medium3\"></div>";
-
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
+/* Номер страницы может не прийти вовсе. */
+$_GET['page'] = isset($_GET['page']) ? abs(intval($_GET['page'])) : 0;
 $next = $_GET['page'] + 1;
 $back = $_GET['page'] - 1;
 $num = $_GET['page'] * 10;
@@ -86,6 +80,7 @@ $cl = "<font color=#$color[color]>";}else{
 $cl = "";}
 
 
+$silka = '';   /* иначе крестик удаления прилипал к следующим сообщениям */
 if($udata['dostup']>=2){
 $silka = " <a href=\"tchat.php?mod=del_post&amp;p=$dsa[id]\"><font color=red>x</font></a>";
 }
@@ -94,7 +89,7 @@ if($dsa['nick']=="AntiYou")
 {
 echo "
 <hr/><font color=#af9878>$time | $pic $antiyou<b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить $silka</a>
 :<br/><font color=#ffffcc></b> $koment </font>";
 }else{
 
@@ -102,18 +97,18 @@ if ($ud['dostup']>=4)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
-<a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"tchat.php?nick=$nickas&amp;mod=write\">ответить $silka</a>
 <br/><font color=#ffffcc></b> $koment </font>";
 }else{
 if ($ud['dostup']==2 or $ud['dostup']==3)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
-<a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"tchat.php?nick=$nickas&amp;mod=write\">ответить $silka</a>
 <br/><font color=#ffffcc></b> $koment </font>";}else{
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$cl$nickas</font></a>
-<a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"tchat.php?nick=$nickas&amp;mod=write\">ответить $silka</a>
 <br/><font color=#ffffcc></b> $koment ";
 }}}
 
@@ -135,11 +130,11 @@ elseif ($_GET['page'] == 0)
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($_GET['page'] < $puslap)
 {echo "<a href=\"tchat.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
-echo "</div>";
+echo '</div>';   /* закрываем обёртку страницы (class=hid) */
 break;
 
 case 'del_post':
@@ -148,12 +143,13 @@ if($udata['dostup'] >= 2)
 if(empty($_GET['p'])){
 echo"Не выбран пост!<br/>";
 }else{
-$asd = mysql_query("SELECT * FROM tchat WHERE id='$_GET[p]' LIMIT 1");
+$post_id = abs(intval($_GET['p']));
+$asd = mysql_query("SELECT * FROM tchat WHERE id='$post_id' LIMIT 1");
 $avto=mysql_num_rows($asd);
 if($avto==0){
 echo'Нет такого поста!<br/>';
 }else{
-mysql_query("DELETE FROM `tchat` WHERE id='$_GET[p]' LIMIT 1");
+mysql_query("DELETE FROM `tchat` WHERE id='$post_id' LIMIT 1");
 echo'Пост успешно удалён!<br/>';
 echo "<a href=\"tchat.php?\">Назад</a>";
 }
@@ -237,28 +233,25 @@ if($data_dbr >= $data_kom && $msg != "")
 mysql_query("INSERT INTO tchat SET nick = '$log', komentaras = '$msg', kada = '$data', time = '$time'");
 $rand = rand(1000,9999);
 //start
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="">',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string);
+}
 /////////////
 $rand = rand(1000,9999);
 ///////////////////
 echo'<div class="hid" align="left">';
-echo "<a href=\"smile.php?\"><img src=\"pic/смайл.png\" ></a>
-<a href=\"tchat.php?r=$rand\"><img src=\"pic/обн.png\" ></a>";
-echo "<form action=\"tchat.php?mod=writes\" method=\"POST\">";
-echo "<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> <input type=\"submit\" value=\"\" class=\"button_medium3\"></div>";
+echo '<div class="inoy">';
+echo '<a href="chat.php?">Общий чат</a>';
+echo '<a href="smile.php?">Справка по смайлам</a>';
+echo '<a href="tchat.php?r=' . $rand . '">Обновить</a>';
+echo '</div>';
+echo "<form action=\"tchat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+echo "<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> <input type=\"submit\" value=\"Написать\" class=\"button_medium3\"></form>";
+smaily_panel('zin');
 
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
+/* Номер страницы может не прийти вовсе. */
+$_GET['page'] = isset($_GET['page']) ? abs(intval($_GET['page'])) : 0;
 $next = $_GET['page'] + 1;
 $back = $_GET['page'] - 1;
 $num = $_GET['page'] * 10;
@@ -301,6 +294,7 @@ $pic = "<img src=\"pic/clan/$wh[emblema]\" alt=\"cl\"/>";}}
 ////////////////////////////////////////////////
 
 
+$silka = '';   /* иначе крестик удаления прилипал к следующим сообщениям */
 if($udata['dostup']>=2){
 $silka = " <a href=\"tchat.php?mod=del_post&amp;p=$dsa[id]\"><font color=red>x</font></a>";
 }
@@ -310,18 +304,18 @@ if ($ud['dostup']>=4)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
-<a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"tchat.php?nick=$nickas&amp;mod=write\">ответить $silka</a>
 <br/><font color=#ffffcc></b> $koment </font>";
 }else{
 if ($ud['dostup']==2 or $ud['dostup']==3)
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#f4d06e>$nickas</font></a>
-<a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"tchat.php?nick=$nickas&amp;mod=write\">ответить $silka</a>
 <br/><font color=#ffffcc></b> $koment </font>";}else{
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$cl$nickas</font></a>
-<a href=\"tchat.php?nick=$nickas&amp;mod=write\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"tchat.php?nick=$nickas&amp;mod=write\">ответить $silka</a>
 :<br/><font color=#ffffcc></b> $koment ";
 }}
 
@@ -343,11 +337,11 @@ elseif ($_GET['page'] == 0)
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($_GET['page'] < $puslap)
 {echo "<a href=\"tchat.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
-echo "</div>";
+echo '</div>';   /* закрываем обёртку страницы (class=hid) */
 //end
 }
 elseif($data_dbr < $data_kom)

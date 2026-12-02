@@ -20,15 +20,10 @@ include($path.'inc/down.php');
 }else{
 $pers = $_GET['n'];
 echo "<p><font color=#057F46><b>Переписка с $_GET[n]:</b></font></p><hr/>";
-function smilesmsg($string54545){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
-}}
-closedir ($dir);
-return $string54545;  }
+function smilesmsg($string54545)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string54545);
+}
 $result = mysql_result(mysql_query("SELECT COUNT(*) FROM `msg_r` WHERE user_to = '$log'"),0);
 $result2 = mysql_result(mysql_query("SELECT COUNT(*) FROM `msg_i` WHERE user_to = '$pers'"),0);
 if ($result == 0 or $result2 == 0)

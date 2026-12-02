@@ -71,7 +71,7 @@ printf("<option value=\"%s\">%s</option><br/>",$lists['contact'],$lists['contact
 echo "</select><br/>";
 echo "Текст письма:<br/>";
 echo "<textarea name=\"text\" rows=3></textarea><br/><br/>";
-echo "<input type=\"submit\" value=\"\" class=\"button_medium3\"></form>";
+echo "<input type=\"submit\" value=\"Отправить\" class=\"button_medium3\"></form>";
 echo "<br/><a href=\"msg.php?\">Назад</a><br/>";
 break;
 
@@ -80,7 +80,7 @@ if(!empty($_GET['go_user'])){
 echo "<form method=\"post\" action=\"msg.php?mod=save_info&amp;to=$_GET[go_user]\">Кому:<b>$_GET[go_user]</b>";
 echo "<br/>Текст письма:<br/>";
 echo "<textarea name=\"text\" rows=3></textarea><br/><br/>";
-echo "<input type=\"submit\" value=\"\" class=\"button_medium3\"></form>";
+echo "<input type=\"submit\" value=\"Отправить\" class=\"button_medium3\"></form>";
 echo"<br/><a href=\"msg.php?\">Назад</a><br/>";
 }else{
 echo'Не выбран получатель!';
@@ -316,15 +316,10 @@ break;
 case 'read':
 
 
-function smilesmsg($string54545){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-//if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
+function smilesmsg($string54545)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string54545);
 }
-closedir ($dir);
-return $string54545;  }
 
 
 
@@ -407,15 +402,10 @@ break;
 case 'sys':
 
 
-function smilesmsg($string54545){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-//if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
+function smilesmsg($string54545)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string54545);
 }
-closedir ($dir);
-return $string54545;  }
 
 
 
@@ -495,15 +485,10 @@ break;
 case 'ras':
 
 
-function smilesmsg($string54545){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-//if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
+function smilesmsg($string54545)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string54545);
 }
-closedir ($dir);
-return $string54545;  }
 
 
 
@@ -634,7 +619,7 @@ if (isset($_GET['user']))
 echo "<form method=\"post\" action=\"msg.php?mod=send_message\" name=\"guestbookmsg\">Кому: $_GET[user]<br/>";
 echo "Текст письма:<br/>";
 echo "<input type=\"hidden\" name=\"to\" value=\"$_GET[user]\">";
-echo "<textarea name=\"text\" rows=5 cols=15 wrap=\"off\"></textarea><br/><input type=\"submit\" value=\"\" class=\"button_medium3\">";
+echo "<textarea name=\"text\" rows=5 cols=15 wrap=\"off\"></textarea><br/><input type=\"submit\" value=\"Отправить\" class=\"button_medium3\">";
 
 
 ?>
@@ -647,51 +632,13 @@ echo "<textarea name=\"text\" rows=5 cols=15 wrap=\"off\"></textarea><br/><input
             return false;
         }
     </script>
-<input class="button_medium4" type="button" value="" onclick="xhs('id123')" />
-<table id="id123" style="display: none;">
-
-
 </form>
 <?php
+/* Панель смайлов рисует общий помощник: он же молчит, когда
+   папки со смайлами нет. Раньше тут открывалась таблица прямо
+   внутри формы и не закрывалась. */
+smaily_panel('text');
 
-//----------------------------------------
-$dir = opendir ("pic/smiles");
-while ($file = readdir ($dir)) 
-{ if (preg_match("~.gif$~", "$file"))
-{$a[]=$file;}}  
-closedir ($dir); 
-sort($a);
-
-$total = count($a); $start = 0; // стар значени от какого
-if ($total < $start + 460){ $end = $total; }
-else {$end = $start + 460; }
-
-echo "<tr>";
-
-for ($i = $start; $i < $end; $i++){ 
-
-$smkod=str_replace(".gif","",$a[$i]);
-
-
-if ($i==10){echo "</tr><tr>";}if ($i==20){echo "</tr><tr>";}if ($i==30){echo "</tr><tr>";}if ($i==40){echo "</tr><tr>";}
-if ($i==50){echo "</tr><tr>";}if ($i==60){echo "</tr><tr>";}if ($i==70){echo "</tr><tr>";}if ($i==80){echo "</tr><tr>";}
-if ($i==90){echo "</tr><tr>";}if ($i==100){echo "</tr><tr>";}
-if ($i==110){echo "</tr><tr>";}if ($i==120){echo "</tr><tr>";}if ($i==130){echo "</tr><tr>";}if ($i==140){echo "</tr><tr>";}
-if ($i==150){echo "</tr><tr>";}if ($i==160){echo "</tr><tr>";}if ($i==170){echo "</tr><tr>";}if ($i==180){echo "</tr><tr>";}
-if ($i==190){echo "</tr><tr>";}
-
-if ($i==200){echo "</tr><tr>";}
-
-
-?>
-    <td style="cursor: pointer;" class="dot" onclick='InsertSmile("<?php echo":$smkod";?>")'><img src='/pic/smiles/<?php echo"$a[$i]";?>' title="<?php echo":$smkod";?>" height='20' width='20' alt='<?php echo"$smkod";?>' / ></td>
-<?php
-
-}
-echo "</tr>";
-
-
-echo "</table></div>";
 
 
 

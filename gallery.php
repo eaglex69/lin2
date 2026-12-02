@@ -114,15 +114,10 @@ if($avt>=1)
 {
 
 
-function smilesmsg($string54545){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
-}}
-closedir ($dir);
-return $string54545;  }
+function smilesmsg($string54545)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string54545);
+}
 
 
 

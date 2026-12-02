@@ -660,3 +660,26 @@ font[color="blue"], font[color="#547ef4"], font[color="#0026ff"]{ color: #6fb6e8
   .e-ramka{ border-width: 10px; }
   .e-medal{ width: 68px; height: 68px; }
 }
+
+/* ------------------------------------------------------------------
+   Смайлы в переписке и панель их выбора
+   ------------------------------------------------------------------ */
+img.smail{
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  border: 0;
+}
+table.smaily{
+  width: 100%;
+  margin: 4px 0 8px;
+  border-collapse: collapse;
+  background: rgba(29,27,23,.6);
+  border: 1px solid #3b2d18;
+}
+table.smaily td{
+  padding: 5px 0;
+  text-align: center;
+  cursor: pointer;
+}
+table.smaily td:hover{ background: rgba(210,180,124,.18); }

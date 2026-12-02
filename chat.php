@@ -53,15 +53,10 @@ switch($_GET['mod']){
 default:
 
 
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",' <img src="pic/smiles/'.$file.'" alt="" > ',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string);
+}
 /////////////
 $rand = rand(1000,9999);
 ///////////////////
@@ -95,20 +90,25 @@ function InsertSmile(SmileId)
 
 echo'<div class="hid" align="left">';
 
-echo "</b><img src=\"pic/ob97772.png\" > </a> 
-<a href=\"tchat.php?\"><img src=\"pic/torg1.png\" > </a><br/><br/>" ;
-
-
-echo "<a href=\"smile.php?\"><img src=\"pic/смайл.png\" ></a>
-<a href=\"chat.php?r=$rand\"><img src=\"pic/обн.png\" ></a>";
+/* Раньше тут стояли одни картинки без подписей, а самих картинок
+   в сборке нет - выходил ряд пустых квадратиков. Пишем словами. */
+echo '<div class="inoy">';
+echo '<a href="tchat.php?">Торговый чат</a>';
+echo '<a href="smile.php?">Справка по смайлам</a>';
+echo '<a href="chat.php?r=' . $rand . '">Обновить</a>';
+echo '</div>';
 echo "<form action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
 
-if (isset($_GET['otv'])){$nick = "$_GET[otv], ";}
+/* Ник собеседника подставляем в поле безопасно: раньше он уходил
+   в разметку как есть. */
+$nick = isset($_GET['otv']) ? htmlspecialchars($_GET['otv'], ENT_QUOTES) . ', ' : '';
 
-echo //"	<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> 
-		"		<textarea name=\"zin\" rows=\"2\" maxlength=\"5000\">$nick</textarea><br/>";
-		
-echo '<div align="left"><input class="button_medium3" class="button" type="submit" value=""/></form>';
+echo "<textarea name=\"zin\" rows=\"2\" maxlength=\"5000\">$nick</textarea><br/>";
+
+/* У кнопки не было подписи (value=""), и на экране оставался
+   голый цветной прямоугольник. */
+echo '<input class="button_medium3" type="submit" value="Написать"/>';
+echo '</form>';
 
 
 ?>
@@ -121,54 +121,16 @@ echo '<div align="left"><input class="button_medium3" class="button" type="submi
             return false;
         }
      </script>
-<input class="button_medium4" type="button" value="" onclick="xhs('id123')" />
-<table id="id123" style="display: none;">
-
-<?php 
-
-//----------------------------------------
-$dir = opendir ("pic/smiles");
-while ($file = readdir ($dir)) 
-{ if (preg_match("~.gif$~", "$file"))
-{$a[]=$file;}}  
-closedir ($dir); 
-sort($a);
-
-$total = count($a); $start = 0; // стар значени от какого
-if ($total < $start + 460){ $end = $total; }
-else {$end = $start + 460; }
-echo "</div></div>";
-echo "<tr>";
-
-for ($i = $start; $i < $end; $i++){ 
-
-$smkod=str_replace(".gif","",$a[$i]);
-
-
-if ($i==10){echo "</tr><tr>";}if ($i==20){echo "</tr><tr>";}if ($i==30){echo "</tr><tr>";}if ($i==40){echo "</tr><tr>";}
-if ($i==50){echo "</tr><tr>";}if ($i==60){echo "</tr><tr>";}if ($i==70){echo "</tr><tr>";}if ($i==80){echo "</tr><tr>";}
-if ($i==90){echo "</tr><tr>";}if ($i==100){echo "</tr><tr>";}
-if ($i==110){echo "</tr><tr>";}if ($i==120){echo "</tr><tr>";}if ($i==130){echo "</tr><tr>";}if ($i==140){echo "</tr><tr>";}
-if ($i==150){echo "</tr><tr>";}if ($i==160){echo "</tr><tr>";}if ($i==170){echo "</tr><tr>";}if ($i==180){echo "</tr><tr>";}
-if ($i==190){echo "</tr><tr>";}
-
-if ($i==200){echo "</tr><tr>";}
-
-
-?>
-    <td style="cursor: pointer;" class="dot" onclick='InsertSmile("<?php echo":$smkod";?>")'><img src='/pic/smiles/<?php echo"$a[$i]";?>' title="<?php echo":$smkod";?>" height='30' width='30' alt='<?php echo"$smkod";?>' / ></td>
 <?php
+/* Панель смайлов рисует общий помощник - он же молчит, если папки
+   со смайлами нет. Раньше здесь открывалась таблица, внутрь которой
+   попадали закрывающие теги соседних блоков, и дальше вся переписка
+   уезжала в невидимую часть страницы. */
+echo '</div>';
+smaily_panel('zin');
 
-}
-echo "</tr>";
-
-
-echo "</table></div>";
-
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
+/* Номер страницы берём аккуратно: его может не быть вовсе. */
+$_GET['page'] = isset($_GET['page']) ? abs(intval($_GET['page'])) : 0;
 $next = $_GET['page'] + 1;
 $back = $_GET['page'] - 1;
 $num = $_GET['page'] * 10;
@@ -204,6 +166,7 @@ $pic = "<img src=\"pic/clan/$wh[emblema]\" alt=\"cl\"/>";}}
 $antiyou = "<img src=\"pic/smiles/align2.gif\" alt=\"antiyou\"/>";
 
 
+$silka = '';   /* иначе крестик удаления прилипал ко всем следующим */
 if($udata['dostup']>=2){
 $silka = " <a href=\"chat.php?mod=del_post&amp;p=$dsa[id]\"><font color=#ff4040>x</font></a>";
 }
@@ -215,7 +178,7 @@ if($ud['dostup']==5 and $dsa['nick']!=='AntiYou')
 $nickas1=str2gradient("$nickas", "f11717", "ffff00");
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";
 }else{
 if ($ud['dostup']==4)
@@ -223,7 +186,7 @@ if ($ud['dostup']==4)
 $nickas1=str2gradient("$nickas", "ffa500", "21f117");
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";
 }else{
 if ($ud['dostup']==2 or $ud['dostup']==3)
@@ -231,7 +194,7 @@ if ($ud['dostup']==2 or $ud['dostup']==3)
 $nickas1=str2gradient("$nickas", "547ef4", "547ef4");
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";}else{
 
 // если есть цветной ник, то грузим цвет
@@ -242,7 +205,7 @@ $colors = mysql_fetch_array($req222);
 
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#$colors[color]> $nickas</font></a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b> $koment ";
 }else{
 
@@ -252,7 +215,7 @@ if ($dsa['nick']!=='AntiYou')
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"> $nickas</font></a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b> $koment ";
 }}}}}
 
@@ -273,11 +236,11 @@ elseif ($_GET['page'] == 0)
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($_GET['page'] < $puslap)
 {echo "<a href=\"chat.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
-echo "</div>";
+/* Лишний закрывающий тег: этот блок свой div не открывал. */
 break;
 
 case 'del_post':
@@ -286,12 +249,13 @@ if($udata['dostup'] >= 2)
 if(empty($_GET['p'])){
 echo"Не выбран пост!<br/>";
 }else{
-$asd = mysql_query("SELECT * FROM komentarai WHERE id='$_GET[p]' LIMIT 1");
+$post_id = abs(intval($_GET['p']));
+$asd = mysql_query("SELECT * FROM komentarai WHERE id='$post_id' LIMIT 1");
 $avto=mysql_num_rows($asd);
 if($avto==0){
 echo'Нет такого поста!<br/>';
 }else{
-mysql_query("DELETE FROM `komentarai` WHERE id='$_GET[p]' LIMIT 1");
+mysql_query("DELETE FROM `komentarai` WHERE id='$post_id' LIMIT 1");
 echo'Пост успешно удалён!<br/>';
 echo "<a href=\"chat.php?\">Назад</a>";
 }
@@ -330,7 +294,7 @@ include($path.'inc/down.php');
 exit;
 }
 
-$msg=$_POST['zin'];
+$msg = isset($_POST['zin']) ? $_POST['zin'] : '';
 
 // пишем защиту от повтора сообщений
 $pov = mysql_fetch_array(mysql_query("SELECT * FROM komentarai WHERE nick = '$log' ORDER BY id DESC LIMIT 1"));
@@ -375,15 +339,10 @@ mysql_query("INSERT INTO komentarai SET nick = '$log', komentaras = '$msg', kada
 mysql_query("UPDATE `users` SET `post` = `post` + 1 WHERE `usr` = '".$log."'");
 $rand = rand(1000,9999);
 //start
-function smiles($string){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string);
-}}
-closedir ($dir);
-return $string;  }
+function smiles($string)
+{   /* общая замена смайлов живёт в inc/func.php */
+    return smaily($string);
+}
 
 
 
@@ -391,18 +350,19 @@ return $string;  }
 $rand = rand(1000,9999);
 ///////////////////
 echo'<div class="hid" align="left">';
-echo "<a href=\"smile.php?\"><img src=\"pic/смайл.png\" ></a>
-<a href=\"chat.php?r=$rand\"><img src=\"pic/обн.png\" ></a>";
-echo "<form action=\"chat.php?mod=writes\" method=\"POST\">";
-echo //"<input type=\"text\" name=\"zin\" maxlength=\"5000\"/> 
-		"	<textarea name=\"zin\" rows=\"3\" maxlength=\"5000\"></textarea><br/>";
-echo '<input class="button_medium3" class="button" type="submit" value=""/></form></br>';		
+echo '<div class="inoy">';
+echo '<a href="smile.php?">Справка по смайлам</a>';
+echo '<a href="chat.php?r=' . $rand . '">Обновить</a>';
+echo '</div>';
+echo "<form action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"5000\"></textarea><br/>";
+echo '<input class="button_medium3" type="submit" value="Написать"/>';
+echo '</form>';
+echo '</div>';
 
 
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
+/* Номер страницы берём аккуратно: его может не быть вовсе. */
+$_GET['page'] = isset($_GET['page']) ? abs(intval($_GET['page'])) : 0;
 $next = $_GET['page'] + 1;
 $back = $_GET['page'] - 1;
 $num = $_GET['page'] * 10;
@@ -436,6 +396,7 @@ $pic = "<img src=\"pic/clan/$wh[emblema]\" alt=\"cl\"/>";}}
 ////////////////////////////////////////////////
 $antiyou = "<img src=\"pic/smiles/align2.gif\" alt=\"antiyou\"/>";
 
+$silka = '';   /* иначе крестик удаления прилипал ко всем следующим */
 if($udata['dostup']>=2){
 $silka = " <a href=\"chat.php?mod=del_post&amp;p=$dsa[id]\"><font color=#ff4040>x</font></a>";
 }
@@ -444,7 +405,7 @@ if($ud['dostup']>4 and $dsa['nick']=='AntiYou')
 $nickas1=str2gradient("$nickas", "f11717", "ffff00");
 echo "
 <hr/><font color=#af9878>$time | $antiyou<b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";
 }
 
@@ -453,7 +414,7 @@ if($ud['dostup']>4 and $dsa['nick']!=='AntiYou')
 $nickas1=str2gradient("$nickas", "f11717", "ffff00");
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";
 }else{
 if ($ud['dostup']==4)
@@ -461,7 +422,7 @@ if ($ud['dostup']==4)
 $nickas1=str2gradient("$nickas", "ffa500", "21f117");
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";
 }else{
 if ($ud['dostup']==2 or $ud['dostup']==3)
@@ -469,7 +430,7 @@ if ($ud['dostup']==2 or $ud['dostup']==3)
 $nickas1=str2gradient("$nickas", "547ef4", "547ef4");
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\">$nickas1</a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b>$koment";}else{
 
 // если есть цветной ник, то грузим цвет
@@ -480,7 +441,7 @@ $colors = mysql_fetch_array($req222);
 
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"><font color=#$colors[color]> $nickas</font></a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b> $koment ";
 }else{
 
@@ -490,7 +451,7 @@ if ($dsa['nick']!=='AntiYou')
 {
 echo "
 <hr/><font color=#af9878>$time | $pic <b><a href=\"search.php?nick=$nickas&amp;go=go\"> $nickas</font></a>
-<a href=\"chat.php?otv=$nickas\"><img src=\"pic/чат.png\" > $silka</a>
+<a href=\"chat.php?otv=$nickas\">ответить</a> $silka
 <br/><font color=#ffffcc></b> $koment ";
 }}}}}
 
@@ -511,11 +472,11 @@ elseif ($_GET['page'] == 0)
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($_GET['page'] < $puslap)
 {echo "<a href=\"chat.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
-echo "</div>";
+/* Лишний закрывающий тег: этот блок свой div не открывал. */
 //end
 }
 elseif($data_dbr < $data_kom)
