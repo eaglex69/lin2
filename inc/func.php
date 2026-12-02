@@ -860,7 +860,7 @@ function plitka($href, $imya, $art = '', $dop = '', $chislo = '', $znak = false)
 	echo '<a class="plitka' . ($dop !== '' ? ' ' . $dop : '') . '" href="' . $href . '"' . $st . '>';
 	if ($znak)          { echo '<i></i>'; }
 	if ($chislo !== '') { echo '<em>' . htmlspecialchars($chislo) . '</em>'; }
-	echo '<b>' . htmlspecialchars($imya) . '</b><u></u></a>';
+	echo '<b>' . htmlspecialchars($imya) . '</b></a>';
 }
 
 /* Панель игрока по присланному макету. Одна полоса наверху каждой
@@ -1155,6 +1155,89 @@ function ruka_gruppa($ruka)
 	$svoi = isset($pary[$ruka]) ? $pary[$ruka] : array($ruka);
 	/* пустая рука у умения значит "подходит любому оружию" */
 	return array_values(array_unique(array_merge($svoi, array('', 'no', 'NULL'))));
+}
+
+/* ------------------------------------------------------------------
+   Описание профессии из колонки profa.info.
+
+   В базе всё лежит одной строкой через вертикальную черту:
+   название, затем абзац текста, затем пары "подпись|значение" -
+   например "Предпочитаемая экипировка:| меч, щит". Старый вывод
+   склеивал куски подряд со случайными <b> и переносами, и на экране
+   выходила каша из слипшихся слов.
+
+   Здесь строка разбирается по-человечески: заголовок, абзацы
+   описания и аккуратный список свойств. Мусорные куски вроде
+   "- - - - -" выбрасываются.
+   ------------------------------------------------------------------ */
+function profa_opisanie($info)
+{
+	$kuski = explode('|', (string)$info);
+	foreach ($kuski as $i => $k) {
+		$kuski[$i] = trim(str_replace(array("\r\n", "\r"), "\n", $k));
+	}
+
+	/* Заголовок - первый непустой кусок. */
+	$zagolovok = '';
+	while ($kuski && $zagolovok === '') { $zagolovok = array_shift($kuski); }
+
+	/* Дальше - текст описания: всё до первой подписи. Подпись легко
+	   узнать по двоеточию в конце. */
+	$opisanie = array();
+	while ($kuski && substr(rtrim($kuski[0]), -1) !== ':') {
+		$t = array_shift($kuski);
+		if ($t !== '' && trim($t, " \n-\xE2\x80\x93\xE2\x80\x94") !== '') { $opisanie[] = $t; }
+	}
+
+	/* Остаток - пары "подпись: значение". */
+	$svojstva = array();
+	while ($kuski) {
+		$podpis = trim(array_shift($kuski));
+		$znach  = $kuski ? trim(array_shift($kuski)) : '';
+		if ($podpis === '' && $znach === '') { continue; }
+		if (substr($podpis, -1) === ':') { $podpis = substr($podpis, 0, -1); }
+		if (trim($podpis, " \n-") === '' && trim($znach, " \n-") === '') { continue; }
+		if ($znach === '') { $opisanie[] = $podpis; continue; }
+		$svojstva[] = array($podpis, $znach);
+	}
+
+	$out = '';
+	if ($zagolovok !== '') {
+		$out .= '<div class="pro__imya">' . htmlspecialchars($zagolovok) . '</div>';
+	}
+	foreach ($opisanie as $abzac) {
+		foreach (explode("\n", $abzac) as $stroka) {
+			$stroka = trim($stroka);
+			if ($stroka === '') { continue; }
+			$out .= '<p class="pro__text">' . htmlspecialchars($stroka) . '</p>';
+		}
+	}
+	foreach ($svojstva as $par) {
+		$out .= '<div class="pro__svoj"><b>' . htmlspecialchars($par[0]) . '</b>'
+		      . '<span>' . htmlspecialchars($par[1]) . '</span></div>';
+	}
+	if ($out === '') { $out = '<p class="pro__text">Описание не заполнено.</p>'; }
+	return '<div class="pro">' . $out . '</div>';
+}
+
+/* Подходит ли умение тому, что сейчас в руках. Та же логика, что и в
+   ruka_uslovie(), но для одной уже прочитанной строки - нужна, чтобы
+   показать умение в бою серым, а не прятать его совсем. */
+function ruka_podhodit($ruka_umeniya, $ruka_v_rukah)
+{
+	if (skil_bez_oruzhiya($ruka_umeniya)) { return true; }
+	return in_array((string)$ruka_umeniya, ruka_gruppa($ruka_v_rukah), true);
+}
+
+/* Почему умение сейчас недоступно - человеческим языком. */
+function skil_pochemu($ruka_umeniya, $ruka_v_rukah)
+{
+	$nado = skil_ruka_imya($ruka_umeniya, 'vin');
+	if ($nado === '') { $nado = 'другое оружие'; }
+	if (skil_bez_oruzhiya($ruka_v_rukah)) {
+		return 'нужно взять в руки ' . $nado;
+	}
+	return 'не тем оружием: нужен ' . skil_ruka_imya($ruka_umeniya);
 }
 
 /* Кусок запроса: подходит ли умение оружию, которое сейчас в руках. */

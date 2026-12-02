@@ -194,20 +194,18 @@ if ($prof['next']==$udata['prof'] && $prof['storona']==$udata['storona'] && $pro
 		if($act!='by'){
 
 
-$mag = $prof;   /* строку уже взяли выше, второй запрос был лишним */
+/* Описание собирает общий помощник: раньше куски строки info
+   склеивались подряд и на экране выходила каша из слипшихся слов. */
+echo profa_opisanie($prof['info']);
 
-$maginf = array_pad(explode("|", $mag['info']), 6, '');
-$inf5 = ($maginf[5] !== '') ? "<b>$maginf[4]</b>$maginf[5]<br/>" : '';
-
-echo "<b>	$maginf[0]		<br/></b> 
-			$maginf[1]		<br/>
-	<b>		$maginf[2]		</b>
-			$maginf[3]		<br/> $inf5 <br/>";
-
-
-if ($udata['lvl']>=$prof['lvl'])		{echo"<br/><a href=\"profa.php?mod=prof&amp;act=by&amp;id=$id\"><b>Получить</b></a>";}
-else {echo "<b>Старик:</b><br/><font color=green><b>Професия будет доступна с $prof[lvl] уровня. </b></font>";}
-			echo "<br/><a href=\"profa.php?\">Назад</a>";
+if ($udata['lvl']>=$prof['lvl']) {
+	echo '<div class="prof__knopki"><a class="prof__vzyat" href="profa.php?mod=prof&amp;act=by&amp;id='
+	   . $id . '">Получить профессию</a></div>';
+} else {
+	echo '<div class="prof__pusto">Старик качает головой: профессия откроется с <b>'
+	   . intval($prof['lvl']) . '</b> уровня, у вас пока ' . intval($udata['lvl']) . '.</div>';
+}
+echo '<div class="prof__nazad"><a href="profa.php?">К ветке профессий</a></div>';
 	
 								
 							}else
@@ -285,16 +283,20 @@ if (!$mag) {
 	exit;
 }
 
-$maginf = array_pad(explode("|", $mag['info']), 6, '');
-$inf5 = ($maginf[5] !== '') ? "<b>$maginf[4]</b>$maginf[5]<br/>" : '';
+echo profa_opisanie($mag['info']);
 
-echo "<b>	$maginf[0]		<br/></b> 
-			$maginf[1]		<br/>
-	<b>		$maginf[2]		</b>
-			$maginf[3]		<br/> $inf5";
+/* Коротко о месте ступени в ветке - чтобы из описания было видно,
+   откуда она растёт и с какого уровня доступна. */
+$otkuda = ($mag['next'] == 'no' || $mag['next'] == '')
+        ? 'начало пути' : 'растёт из «' . $mag['next'] . '»';
+echo '<div class="prof__shapka">' . htmlspecialchars($otkuda)
+   . ' &middot; с <b>' . intval($mag['lvl']) . '</b> уровня';
+if (kraft_rang($mag['name']) > 0) {
+	echo ' &middot; ремесло: <b>' . kraft_imya_ranga(kraft_rang($mag['name'])) . '</b>';
+}
+echo '</div>';
 
-
-			echo "<a href=\"profa.php?\">Назад</a>";
+echo '<div class="prof__nazad"><a href="profa.php?">К ветке профессий</a></div>';
 break;
 //		-------			--------			----------	---
 //---------------------------------------------------------

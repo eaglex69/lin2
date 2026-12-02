@@ -151,6 +151,16 @@ function boi_stili()
 	echo '.sk__p{display:block;height:5px;margin-top:3px;background:#121009;border:1px solid #3a352c;border-radius:3px;overflow:hidden}';
 	echo '.sk__p i{display:block;height:100%;width:100%;background:linear-gradient(to bottom,#d2b47c,#7a6243)}';
 	echo '.sk.stynet .sk__k{filter:grayscale(.85) brightness(.55)}';
+	/* умение, которому не подходит оружие: серое, с замком, без нажатия */
+	echo '.sk.nelzya{cursor:default}';
+	echo '.sk.nelzya .sk__k{filter:grayscale(1) brightness(.45);border-color:#4a4036}';
+	echo '.sk.nelzya .sk__p{opacity:.35}';
+	echo '.sk__zamok{position:absolute;right:2px;top:2px;width:12px;height:12px;'
+	   . 'background:rgba(18,15,9,.85);border:1px solid #7a6243;border-radius:3px}';
+	echo '.sk__zamok:before{content:"";position:absolute;left:3px;top:2px;width:4px;height:3px;'
+	   . 'border:1px solid #d2b47c;border-bottom:0;border-radius:3px 3px 0 0}';
+	echo '.sk__zamok:after{content:"";position:absolute;left:2px;top:5px;width:6px;height:4px;'
+	   . 'background:#d2b47c;border-radius:1px}';
 	echo '.sk.stynet .sk__p i{background:linear-gradient(to bottom,#6fa8dc,#2f6ea8)}';
 	echo '.sk:not(.stynet) .sk__k{box-shadow:0 0 7px rgba(233,200,119,.45)}';
 	echo '.sk:not(.stynet):active .sk__k{transform:scale(.93)}';
@@ -279,7 +289,7 @@ function boi_igrok($udata)
 
 /* Значок умения. Откат показываем не числом секунд, а полосой под
    значком: она заполняется, и когда заполнилась - умение готово. */
-function boi_skil($mag, $ost, $vsego = 0)
+function boi_skil($mag, $ost, $vsego = 0, $nelzya = '')
 {
 	$ost   = max(0, intval($ost));
 	$vsego = intval($vsego) > 0 ? intval($vsego) : BOI_OTKAT;
@@ -304,22 +314,32 @@ function boi_skil($mag, $ost, $vsego = 0)
 	$imya   = isset($mag['name']) ? $mag['name'] : '';
 	$kart   = 'pic/skils/' . $imya . '.jpg';
 
-	echo '<a class="sk' . ($gotov ? '' : ' stynet') . '"'
-	   . ' href="battle.php?mod=ataka&amp;udar=mag?' . intval($mag['id']) . '"'
+	/* Умение, которому не подходит оружие в руках, раньше просто
+	   исчезало из ряда. Теперь оно на месте, но серое и без ссылки,
+	   а в подписи сказано, чего не хватает. */
+	$zapret = ($nelzya !== '');
+	$teg    = $zapret ? 'span' : 'a';
+	$vsplyv = $imya
+	        . ($zapret ? "\n" . $nelzya : '')
+	        . ($chto   !== '' ? "\n" . $chto   : '')
+	        . ($podpis !== '' ? "\n" . $podpis : '');
+
+	echo '<' . $teg . ' class="sk' . ($zapret ? ' nelzya' : ($gotov ? '' : ' stynet')) . '"'
+	   . ($zapret ? '' : ' href="battle.php?mod=ataka&amp;udar=mag?' . intval($mag['id']) . '"')
 	   . ' id="sk' . intval($mag['id']) . '"'
 	   . ' data-ost="' . $ost . '"'
 	   . ' data-vsego="' . $vsego . '"'
-	   . ' title="' . htmlspecialchars($imya . ($chto !== '' ? "\n" . $chto : '')
-	                                         . ($podpis !== '' ? "\n" . $podpis : '')) . '">';
+	   . ' title="' . htmlspecialchars($vsplyv) . '">';
 	echo '<span class="sk__k">';
 	if (is_file($kart)) {
 		echo '<img src="' . htmlspecialchars($kart) . '" alt="' . htmlspecialchars($imya) . '"/>';
 	} else {
 		echo '<em>' . htmlspecialchars(mb_substr($imya, 0, 2, 'UTF-8')) . '</em>';
 	}
+	if ($zapret) { echo '<b class="sk__zamok"></b>'; }
 	echo '</span>';
-	echo '<span class="sk__p"><i style="width:' . $dolya . '%"></i></span>';
-	echo '</a>';
+	echo '<span class="sk__p"><i style="width:' . ($zapret ? 0 : $dolya) . '%"></i></span>';
+	echo '</' . $teg . '>';
 }
 
 /* Карточка итогов боя. Показывается поверх страницы после победы -
@@ -456,6 +476,9 @@ function chislo(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 var OTKAT = OTKAT_SEK;
 function styt(a, ost, vsego){
 	if(!a){ return; }
+	/* умение, которому не подходит оружие, откатом не живёт:
+	   оно серое всегда, пока оружие не сменят */
+	if(a.classList && a.classList.contains('nelzya')){ return; }
 	var p = a.querySelector('.sk__p i');
 	if(!p){ return; }
 	/* у каждого умения свой откат: он записан в самом значке */

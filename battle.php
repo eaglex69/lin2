@@ -713,18 +713,16 @@ $item = mysql_fetch_array($reqi);
 $ruka = isset($item['ruka']) ? mysql_real_escape_string($item['ruka']) : '';
 
 /* Список умений для боя.
-   Раньше условия были свалены в кучу через && и or без скобок, и база
-   понимала их не так, как задумано: только что выученное умение в бой
-   не попадало. Теперь правило простое и записано по-человечески:
-   умение показываем, если оно наше, не выключено, не из постоянных
-   усилений - и либо лечебное, либо подходит оружию в руках
-   (пустая рука у умения значит "подходит любому оружию"). */
-$podhodit = ruka_uslovie($ruka);
+   Раньше умения, не подходящие оружию в руках, из списка просто
+   выпадали. У воина три стартовых удара - под меч, под лук и под
+   кинжал, - и с мечом в руках игрок видел ровно одно умение, считая,
+   что остальные пропали. Теперь показываем все боевые умения, а те,
+   что не подходят оружию, рисуем серыми с подписью, чего не хватает.
+   Нажать их всё равно нельзя - проверка оружия стоит и в самом ударе. */
 $req = mysql_query("SELECT * FROM `mag`
  WHERE `usr` = '$log'
    AND `activ` != 'no'
    AND `tip` NOT IN ('bafzash','bafzat','bafkrit','resp','bafat','bafhp','bafmp','spoil','spoilall')
-   AND (`tip` = 'hp' OR `tip` = 'hpot' OR $podhodit)
  ORDER BY `id`");
 
 
@@ -756,7 +754,11 @@ if ($mag['plusmp']>=1) {$mag['plusmp'] = "+$mag[plusmp] MP";}	else	{$mag['plusmp
 $time=time();
 $ost = ($mag['time']>$time) ? ($mag['time']-$time) : 0;
 $vsego = skil_otkat($magmana, $udata['mpall']);
-boi_skil($mag, $ost, $vsego);
+/* лечебные умения работают с любым оружием, остальным оружие нужно */
+$svoe = ($mag['tip']=='hp' or $mag['tip']=='hpot'
+         or ruka_podhodit($mag['ruka'], $ruka));
+$pochemu = $svoe ? '' : skil_pochemu($mag['ruka'], $ruka);
+boi_skil($mag, $ost, $vsego, $pochemu);
 $i++;
 
 }

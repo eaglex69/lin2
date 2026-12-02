@@ -144,18 +144,15 @@ $bonus=$mybonus;$kuda=$mykuda;
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$my[mag]' and `usr` = '$log' LIMIT 1");
 $mag = mysql_fetch_array($req);
 
-$mag['lvl']=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$mag['lvl']];//мп
-
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$mag['lvl']];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$mag['lvl']];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$mag['lvl']];//+урон
+/* Значения на текущем уровне умения берёт skil_shag(): прямое
+   обращение по номеру печатало предупреждение PHP 8 прямо в страницу,
+   если цепочка оказывалась короче уровня. */
+$uroven_skila=intval($mag['lvl']);
+$mag['lvl']=$uroven_skila-1;
+$mag['mp']=skil_shag($mag['mp'], $uroven_skila);
+$mag['hp']=skil_shag($mag['hp'], $uroven_skila);
+$mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
+$mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
 $uron=$mag['uron'];
 
@@ -206,18 +203,15 @@ $bonus=$hebonus;$kuda=$hekuda;
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$pk[mag]' and `usr` = '$pk[usr]' LIMIT 1");
 $mag = mysql_fetch_array($req);
 
-$mag['lvl']=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$mag['lvl']];//мп
-
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$mag['lvl']];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$mag['lvl']];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$mag['lvl']];//+урон
+/* Значения на текущем уровне умения берёт skil_shag(): прямое
+   обращение по номеру печатало предупреждение PHP 8 прямо в страницу,
+   если цепочка оказывалась короче уровня. */
+$uroven_skila=intval($mag['lvl']);
+$mag['lvl']=$uroven_skila-1;
+$mag['mp']=skil_shag($mag['mp'], $uroven_skila);
+$mag['hp']=skil_shag($mag['hp'], $uroven_skila);
+$mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
+$mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
 $uron=$mag['uron'];
 
@@ -304,25 +298,37 @@ echo "
 
 echo '<input class="button" type="submit" value="Ok" /></form><br/>';
 
-$ma = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' LIMIT 1");
+/* Здесь стоял LIMIT 1 - на арене показывалось ровно одно умение,
+   сколько бы их ни было изучено. Берём все боевые; те, к которым не
+   подходит оружие в руках, остаются в списке, но без ссылки. */
+$reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
+$itm = mysql_fetch_array($reqi);
+$ruka = isset($itm['ruka']) ? $itm['ruka'] : '';
+$ma = mysql_query("SELECT * FROM `mag`
+ WHERE `usr` = '$log'
+   AND `activ` != 'no'
+   AND `tip` NOT IN ('bafzash','bafzat','bafkrit','resp','bafat','bafhp','bafmp','spoil','spoilall')
+ ORDER BY `id`");
 if(mysql_num_rows($ma)>=1)
 {
 While($mag = mysql_fetch_array($ma))
 {
-$mag['lvl']=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$mag['lvl']];//мп
+$svoe = ($mag['tip']=='hp' or $mag['tip']=='hpot' or ruka_podhodit($mag['ruka'], $ruka));
+/* Значения на текущем уровне умения берёт skil_shag(): прямое
+   обращение по номеру печатало предупреждение PHP 8 прямо в страницу,
+   если цепочка оказывалась короче уровня. */
+$uroven_skila=intval($mag['lvl']);
+$mag['lvl']=$uroven_skila-1;
+$mag['mp']=skil_shag($mag['mp'], $uroven_skila);
+$mag['hp']=skil_shag($mag['hp'], $uroven_skila);
+$mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
+$mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$mag['lvl']];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$mag['lvl']];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$mag['lvl']];//+урон
-
+if($svoe){
 echo"<br/><a href=\"combat.php?mod=mag&amp;id=$mag[id]\">$mag[name]</a> ($mag[uron],$mag[mp],$mag[hp],$mag[plushp])";
+}else{
+echo"<br/><span style=\"color:#8c8272\">$mag[name] - ".skil_pochemu($mag['ruka'], $ruka)."</span>";
+}
 }
 }else{
 echo'<br/><b>Нет умений</b>';
@@ -363,18 +369,25 @@ header ("Location: combat.php?");exit;
 
 $mag = mysql_fetch_array($req);
 
-$mag['lvl']=$mag['lvl']-1;
-$magmp=explode("|",$mag['mp']);
-$mag['mp']=$magmp[$mag['lvl']];//мп
+/* Та же проверка оружия, что и в списке умений: ссылку можно набрать
+   руками, поэтому решает сервер, а не разметка. */
+$reqi = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
+$itm = mysql_fetch_array($reqi);
+$vruke = isset($itm['ruka']) ? $itm['ruka'] : '';
+if (!($mag['tip']=='hp' or $mag['tip']=='hpot' or ruka_podhodit($mag['ruka'], $vruke))) {
+mysql_query("INSERT INTO log SET usr='$log',text='Оружие не подходит умению!',kto='system',place='combat',timer='$timer'");
+header ("Location: combat.php?");exit;
+}
 
-$maghp=explode("|",$mag['hp']);
-$mag['hp']=$maghp[$mag['lvl']];//хп
-
-$maghp=explode("|",$mag['plushp']);
-$mag['plushp']=$maghp[$mag['lvl']];//+хп
-
-$maghp=explode("|",$mag['uron']);
-$mag['uron']=$maghp[$mag['lvl']];//+урон
+/* Значения на текущем уровне умения берёт skil_shag(): прямое
+   обращение по номеру печатало предупреждение PHP 8 прямо в страницу,
+   если цепочка оказывалась короче уровня. */
+$uroven_skila=intval($mag['lvl']);
+$mag['lvl']=$uroven_skila-1;
+$mag['mp']=skil_shag($mag['mp'], $uroven_skila);
+$mag['hp']=skil_shag($mag['hp'], $uroven_skila);
+$mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
+$mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
 if ($mag['hp']>=$udata['hp']){
 mysql_query("INSERT INTO log SET usr='$log',text='Нехватает здоровья!',kto='system',place='combat',timer='$timer'");

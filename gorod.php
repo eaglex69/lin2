@@ -92,6 +92,14 @@ $czad = zad_gotovo($log, $udata);
 /* Сколько ступеней профессии можно взять прямо сейчас - число на плитку. */
 $cprof = profa_dostupno($udata);
 
+/* Своё место в зале славы по уровню - поставим числом на плитку
+   рейтинга, чтобы было видно, куда идти смотреть. */
+$cmesto = 0;
+$rm = mysql_query("SELECT COUNT(*) FROM `users`
+ WHERE `dostup` < 4 AND (`lvl` > '".intval($udata['lvl'])."'
+   OR (`lvl` = '".intval($udata['lvl'])."' AND `exp` > '".intval($udata['exp'])."'))");
+if ($rm) { $cmesto = intval(mysql_result($rm, 0)) + 1; }
+
 /* ------ панель игрока --------------------------------------------- *
 
    Рисует общая функция hud_polosy() из inc/func.php - та же самая, что
@@ -160,8 +168,10 @@ echo '</div>';
 
 echo '<div class="razdel">Прочее</div>';
 echo '<div class="plitki">';
+/* Зал славы стоит первым: в него ходят чаще, чем в новости, а своё
+   место по уровню показываем прямо на плитке. */
+plitka('rating.php?', 'Зал славы', 'reyting', '', $cmesto > 0 ? '#'.$cmesto : '');
 plitka('index.php?mod=news', 'События', 'novosti', 'b');
-plitka('rating.php?', 'Рейтинг', 'reyting', 'b');
 plitka('pitomec.php?', 'Питомник', 'pitomnik');
 plitka('inventar.php?', 'Коллекция', 'kollekciya');
 plitka('opt.php?', 'Настройки', 'nastroiki', 'b');

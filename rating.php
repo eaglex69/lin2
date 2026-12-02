@@ -11,262 +11,176 @@ include($path.'inc/func.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
-switch($_GET['mod']){
 
-default:
+/* ------------------------------------------------------------------
+   Зал славы.
 
-echo "<font color=#f4d06e> Рейтинги игроков: </font><br/><br/>";
-if ($udata['dostup']>=0){
-}
+   Раньше это был столбик ссылок с картинками из pic/ (половины файлов
+   в игре нет) и шесть почти одинаковых кусков кода под каждую доску.
+   Три из них вдобавок были видны только администратору.
 
+   Теперь доски описаны одной таблицей и рисуются общим кодом, а сверху
+   стоят вкладки. Главные три - по уровню, по сумме характеристик и по
+   времени в игре.
+   ------------------------------------------------------------------ */
 
-echo"<div align=left>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=lvl\"><img src=\"pic/соп.png\" > Рейтинг самых опытных</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=matt\"><img src=\"pic/fata.png\" > Рейтинг самых сильных по M.Atk</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=patt\"><img src=\"pic/fata.png\" > Рейтинг самых сильных по P.Atk</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=mdef\"><img src=\"pic/pdeeef.png\" > Рейтинг самых сильных по M.Def</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=pdef\"><img src=\"pic/pdeeef.png\" > Рейтинг самых сильных по P.Def</a>";
-echo"<div align=left><hr/><a href=\"rating.php?mod=glad\"><img src=\"pic/sspvp.png\" > Рейтинг самых сильных в PvP</a><hr/>";
-echo "</div>";
-echo"<br/><div class=silka><a href=\"index.php?\">Назад</a></div>";
-break;
+/* Сумма характеристик: именно её игроки называют "общие статы".
+   Складываем атаку, защиту и запасы - по этим числам и идёт бой. */
+$STATY = '(`patt`+`matt`+`pdef`+`mdef`+`hpall`+`mpall`)';
 
-case 'adena':
-if ($udata['dostup']>=4){
-$b = mysql_query("SELECT usr,money FROM users WHERE money >'0' and dostup < '4' ORDER BY money DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
+$DOSKI = array(
+	'lvl' => array(
+		'imya'  => 'Уровень',
+		'zag'   => 'Самые опытные',
+		'opis'  => 'Кто дальше всех прошёл по уровням. При равном уровне выше тот, у кого больше опыта.',
+		'pole'  => '`lvl`',
+		'sort'  => '`lvl` DESC, `exp` DESC',
+		'vid'   => 'uroven',
+		'pusto' => 'Пока никто не поднялся выше первого уровня.',
+	),
+	'staty' => array(
+		'imya'  => 'Статы',
+		'zag'   => 'Сильнейшие по характеристикам',
+		'opis'  => 'Сумма всех характеристик: физическая и магическая атака, обе защиты, запас здоровья и маны. Считается вместе с надетыми вещами.',
+		'pole'  => $STATY,
+		'sort'  => $STATY . ' DESC',
+		'vid'   => 'chislo',
+		'pusto' => 'Ни у кого ещё нет характеристик.',
+	),
+	'onlain' => array(
+		'imya'  => 'Онлайн',
+		'zag'   => 'Больше всех времени в игре',
+		'opis'  => 'Сколько всего времени персонаж провёл в игре. Отсчёт идёт, пока вы открываете страницы; простой дольше получаса не считается.',
+		'pole'  => '`time`',
+		'sort'  => '`time` DESC',
+		'vid'   => 'vremya',
+		'pusto' => 'Счётчик времени пока пуст.',
+	),
+	'pvp' => array(
+		'imya'  => 'Арена',
+		'zag'   => 'Победители арены',
+		'opis'  => 'Побед в боях между игроками.',
+		'pole'  => '`arenawins`',
+		'sort'  => '`arenawins` DESC',
+		'vid'   => 'chislo',
+		'pusto' => 'Арена ещё никого не вынесла наверх.',
+	),
+	'mobs' => array(
+		'imya'  => 'Охота',
+		'zag'   => 'Лучшие охотники',
+		'opis'  => 'Сколько монстров и стражей побеждено.',
+		'pole'  => '`wins`',
+		'sort'  => '`wins` DESC',
+		'vid'   => 'chislo',
+		'pusto' => 'Никто ещё не выходил на охоту.',
+	),
+	'bogatstvo' => array(
+		'imya'  => 'Богатство',
+		'zag'   => 'Самые богатые',
+		'opis'  => 'Адена на руках. Деньги на счету в банке сюда не входят.',
+		'pole'  => '`money`',
+		'sort'  => '`money` DESC',
+		'vid'   => 'chislo',
+		'pusto' => 'В карманах у всех пусто.',
+	),
+);
+
+$dos = isset($_GET['mod']) ? (string)$_GET['mod'] : 'lvl';
+/* Старые ссылки вели на mod=glad, matt, patt, adena и прочее -
+   переводим их на новые доски, чтобы закладки не ломались. */
+$stariye = array('glad'=>'pvp', 'adena'=>'bogatstvo', 'money'=>'bogatstvo',
+                 'col'=>'bogatstvo', 'matt'=>'staty', 'patt'=>'staty',
+                 'mdef'=>'staty', 'pdef'=>'staty', 'hp'=>'staty', 'mp'=>'staty');
+if (isset($stariye[$dos])) { $dos = $stariye[$dos]; }
+if (!isset($DOSKI[$dos]))  { $dos = 'lvl'; }
+$d = $DOSKI[$dos];
+
+/* Время в игре человеческими словами. */
+function top_vremya($sek)
 {
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [Адена <b>".number_format($best['money'], 0, ',', "`")."</b>]<br/>";
-$i++;
+	$sek = max(0, intval($sek));
+	$d = (int)($sek / 86400);
+	$c = (int)(($sek % 86400) / 3600);
+	$m = (int)(($sek % 3600) / 60);
+	if ($d > 0) { return $d . ' д ' . $c . ' ч'; }
+	if ($c > 0) { return $c . ' ч ' . $m . ' мин'; }
+	return $m . ' мин';
 }
-}else{
-echo"<b>Нет  игроков</b><br/>";
+
+echo '<div class="top__vkladki">';
+foreach ($DOSKI as $k => $v) {
+	echo '<a' . ($k == $dos ? ' class="on"' : '') . ' href="rating.php?mod='
+	   . $k . '">' . htmlspecialchars($v['imya']) . '</a>';
 }
-echo"<a href=\"rating.php?\">Назад</a>";
+echo '</div>';
+
+echo '<div class="razdel">' . htmlspecialchars($d['zag']) . '</div>';
+echo '<div class="top__opis">' . htmlspecialchars($d['opis']) . '</div>';
+
+/* Один запрос на любую доску. Администраторов в списках нет - они и
+   раньше отсеивались по dostup. */
+$req = mysql_query("SELECT `usr`,`lvl`,`prof`," . $d['pole'] . " AS `znach`
+ FROM `users`
+ WHERE " . $d['pole'] . " > 0 AND `dostup` < 4
+ ORDER BY " . $d['sort'] . "
+ LIMIT 20");
+
+$est = 0;
+$mesto = 0;
+if ($req) {
+	while ($u = mysql_fetch_array($req)) {
+		$mesto++;
+		$est++;
+		$ja = ($u['usr'] == $log);
+		$klass = 'top__str top__str--' . $mesto . ($ja ? ' top__str--ja' : '');
+
+		if ($d['vid'] == 'vremya')      { $znach = top_vremya($u['znach']); }
+		elseif ($d['vid'] == 'uroven')  { $znach = intval($u['znach']) . ' ур.'; }
+		else                            { $znach = hud_chislo($u['znach']); }
+
+		$prof = ($u['prof'] != '' && $u['prof'] != 'no') ? $u['prof'] : 'без профессии';
+
+		echo '<div class="' . $klass . '">';
+		echo '<span class="top__mesto">' . $mesto . '</span>';
+		echo '<a class="top__nik" href="search.php?nick=' . urlencode($u['usr']) . '&amp;go=go">'
+		   . htmlspecialchars($u['usr'])
+		   . '<em>' . intval($u['lvl']) . ' ур. &middot; ' . htmlspecialchars($prof) . '</em></a>';
+		echo '<span class="top__znach">' . htmlspecialchars($znach) . '</span>';
+		echo '</div>';
+	}
 }
-break;
-///////////
-case 'col':
-if ($udata['dostup']>=4){
-$b = mysql_query("SELECT usr,almaz FROM users WHERE almaz >'0' and dostup < '4' ORDER BY almaz DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- - <font color=grey>CoL <b>".number_format($best['almaz'], 0, ',', "`")."</b></font><br/>";
-$i++;
+
+if (!$est) {
+	echo '<div class="top__pusto">' . htmlspecialchars($d['pusto']) . '</div>';
 }
-}else{
-echo"<b>Нет  игроков</b><br/>";
+
+/* Своё место в этой же доске - чтобы не искать себя глазами по списку.
+   Считаем, сколько игроков стоит строго выше. */
+if (!empty($udata['usr'])) {
+	$moyo = mysql_query("SELECT " . $d['pole'] . " AS `znach` FROM `users`
+	 WHERE `usr` = '" . mysql_real_escape_string($log) . "' LIMIT 1");
+	$m = $moyo ? mysql_fetch_array($moyo) : false;
+	if ($m && $m['znach'] > 0) {
+		$vyshe = mysql_query("SELECT COUNT(*) FROM `users`
+		 WHERE `dostup` < 4 AND " . $d['pole'] . " > '" . intval($m['znach']) . "'");
+		$nomer = $vyshe ? intval(mysql_result($vyshe, 0)) + 1 : 0;
+
+		if ($d['vid'] == 'vremya')      { $znach = top_vremya($m['znach']); }
+		elseif ($d['vid'] == 'uroven')  { $znach = intval($m['znach']) . ' ур.'; }
+		else                            { $znach = hud_chislo($m['znach']); }
+
+		if ($nomer > 20) {
+			echo '<div class="razdel">Вы</div>';
+			echo '<div class="top__str top__str--ja">';
+			echo '<span class="top__mesto">' . $nomer . '</span>';
+			echo '<span class="top__nik">' . htmlspecialchars($log)
+			   . '<em>в двадцатку пока не вошли</em></span>';
+			echo '<span class="top__znach">' . htmlspecialchars($znach) . '</span>';
+			echo '</div>';
+		}
+	}
 }
-echo"<a href=\"rating.php?\">Назад</a>";
-}
-break;
-///////////
 
-
-
-
-case 'glad':
-
-echo "<p><font color=grey>PvP мастер</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,arenawins FROM users WHERE arenawins >'0' and dostup < '4' ORDER BY arenawins DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [PvP: <b>$best[arenawins]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет гладиаторов</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-
-case 'lvl':
-
-echo "<p><font color=grey>Рейтинг EXP</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,lvl FROM users WHERE lvl >'0' and dostup < '4' ORDER BY lvl DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a> [<b>$best[lvl]</b> уровень]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет опытных игроков</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-/////////////
-case 'matt':
-
-echo "<p><font color=grey>Рейтинг M.Att</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,matt FROM users WHERE matt >'0' and dostup < '4' ORDER BY matt DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [M.Att <b>$best[matt]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет сильных игроков</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-
-////////////////////////////
-
-case 'patt':
-
-echo "<p><font color=grey>Рейтинг P.Att</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,patt FROM users WHERE patt >'0' and dostup < '4' ORDER BY patt DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [P.Att <b>$best[patt]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет ловких игроков</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-
-case 'mdef':
-
-echo "<p><font color=grey>Рейтинг М.Def</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,mdef FROM users WHERE mdef >'0' and dostup < '4' ORDER BY mdef DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [M.Def <b>$best[mdef]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет умных игроков</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-
-///////////
-case 'pdef':
-
-echo "<p><font color=grey>Рейтинг P.Def</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,pdef FROM users WHERE pdef >'0' and dostup < '4' ORDER BY pdef DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [p.Def <b>$best[pdef]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет физ. защищёных игроков</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-///////////
-case 'hp':
-
-echo "<p><font color=grey>Рейтинг жизней</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,hpall FROM users WHERE hpall >'0' and dostup < '4' ORDER BY hpall DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [Жизни <b>$best[hpall]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет живчиков</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-///////////
-case 'mp':
-
-echo "<p><font color=grey>Рейтинг маны</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,mpall FROM users WHERE mpall >'0' and dostup < '4' ORDER BY mpall DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [Мана <b>$best[mpall]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет игроков с маной</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-///////////
-case 'money':
-
-echo "<p><font color=grey>Адена</font></p><hr/>";
-
-$b = mysql_query("SELECT usr,money FROM users WHERE money >0 and dostup < '4' ORDER BY money DESC LIMIT 0, 10");
-////////////////////////////
-$avto=mysql_num_rows($b);
-if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"search.php?nick=$best[usr]&amp;go=go\">$best[usr]</a>
- [Монеты <b>$best[money]</b>]<br/>";
-$i++;
-}
-}else{
-echo"<b>Нет богачей</b><br/>";
-}
-echo"<a href=\"rating.php?\">Назад</a>";
-break;
-///////////
-}
+echo '<div class="prof__nazad"><a href="gorod.php?">В город</a></div>';
 
 include($path.'inc/down.php');
-?>
