@@ -12,6 +12,12 @@ include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
 if ($user_id==0){
+/* Вести гостю показывает отдельная страница: внутриигровая news.php
+   рисует шапку игрока, которой у гостя нет. */
+if (isset($_GET['mod']) && $_GET['mod'] === 'news') {
+	header('Location: news_index.php');
+	exit;
+}
 /* Гость на главной получает страницу входа "Врата Теней" с её
    собственной вёрсткой; остальные разделы — обычную шапку движка. */
 $gate = !isset($_GET['mod']) || $_GET['mod'] === '';
@@ -352,6 +358,13 @@ $header=TRUE;
    раздела, сразу попадает в городской хаб (gorod.php). */
 if(!isset($_GET['mod']) || $_GET['mod']===''){
 header('Location: gorod.php');
+exit;
+}
+/* Старая ссылка на новости вела в никуда: раздел news в этом файле
+   закомментирован, и игрок попадал на страницу-заглушку. Отправляем
+   на страницу вестей. */
+if($_GET['mod']==='news'){
+header('Location: news.php');
 exit;
 }
 include($path.'inc/head.php');

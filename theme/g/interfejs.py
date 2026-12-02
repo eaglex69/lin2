@@ -343,6 +343,34 @@ def _pismo(img, d, N):
     d.ellipse([N * 0.40, N * 0.42, N * 0.60, N * 0.62], fill=KRAS + (255,), outline=(0x5e, 0x12, 0x06, 255))
 
 
+def _vesti(img, d, N):
+    """Свиток-указ с сургучной печатью - значок новостей рядом с почтой."""
+    list_ = [N * 0.22, N * 0.12, N * 0.78, N * 0.88]
+    m = Image.new('L', (N, N), 0)
+    ImageDraw.Draw(m).rounded_rectangle(list_, N * 0.05, fill=255)
+    img.alpha_composite(zalit(m, [(0, (0xf2, 0xe6, 0xc6)), (1, (0xc2, 0xa9, 0x78))]))
+    d.rounded_rectangle(list_, N * 0.05, outline=(0x4a, 0x38, 0x18, 255), width=max(1, int(1.5 * K)))
+
+    # строки текста на листе
+    for i in range(3):
+        d.rectangle([N * 0.32, N * (0.30 + i * 0.13), N * 0.62, N * (0.335 + i * 0.13)],
+                    fill=(0x6b, 0x51, 0x25, 255))
+
+    # свёрнутые края сверху и снизу
+    for verh in (True, False):
+        k = [N * 0.10, N * 0.06, N * 0.90, N * 0.24] if verh \
+            else [N * 0.10, N * 0.76, N * 0.90, N * 0.94]
+        mm = Image.new('L', (N, N), 0)
+        ImageDraw.Draw(mm).rounded_rectangle(k, N * 0.09, fill=255)
+        img.alpha_composite(zalit(mm, [(0, (0xe8, 0xd7, 0xac)), (1, (0xa8, 0x8e, 0x5e))]))
+        d.rounded_rectangle(k, N * 0.09, outline=(0x4a, 0x38, 0x18, 255), width=max(1, int(1.5 * K)))
+
+    # сургучная печать
+    d.ellipse([N * 0.54, N * 0.52, N * 0.80, N * 0.78], fill=KRAS + (255,),
+              outline=(0x5e, 0x12, 0x06, 255), width=max(1, int(1.2 * K)))
+    d.ellipse([N * 0.62, N * 0.59, N * 0.72, N * 0.69], fill=KRAS_SV + (255,))
+
+
 def _strelka_nazad(img, d, N):
     c = N / 2
     d.polygon([(c - N * 0.26, c), (c + N * 0.08, c - N * 0.26), (c + N * 0.08, c + N * 0.26)],
@@ -631,6 +659,7 @@ if __name__ == '__main__':
     znachok('top_moneta.png', _moneta)
     znachok('top_kristall.png', _kristall)
     znachok('top_pismo.png', _pismo)
+    znachok('top_vesti.png', _vesti)
     znachok('top_nazad.png', _strelka_nazad, 28)
     znachok('vosklic.png', _voskl, 24)
     znachok('ik_molniya.png', _molniya, 28)

@@ -13160,7 +13160,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `dostup` int(11) DEFAULT '0',
   `res` int(11) DEFAULT '0',
   `account` int(11) NOT NULL,
-  `post` int(11) DEFAULT '0'
+  `post` int(11) DEFAULT '0',
+  `newsid` int(11) NOT NULL DEFAULT '0'
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------

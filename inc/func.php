@@ -933,6 +933,30 @@ function opyt_procent($udata)
 	return round($p, 2);
 }
 
+/* ================== очки умений за бой ============================ *
+
+   Раньше за победу давали ровно десятую часть опыта. Опыт за монстра
+   растёт с уровнем почти в геометрической прогрессии, а цены в
+   академии - нет: к восьмидесятому уровню за один бой падало больше
+   SP, чем стоила полная прокачка всех умений профессии, и очки
+   перестали что-либо значить.
+
+   Теперь выдача растёт медленнее опыта (степень 3/4) и при этом ни
+   при каких условиях не превышает прежнюю десятую часть - то есть
+   новичкам ничего не срезали, а на верхних уровнях поток SP ужался
+   в несколько раз. Цифры - в otchet_balans.md. */
+
+function nagrada_sp($exp)
+{
+	$exp = (float)$exp;
+	if ($exp <= 0) { return 0; }
+
+	$sp = pow($exp, 0.75) / 2;
+	if ($sp > $exp / 10) { $sp = $exp / 10; }   /* больше, чем было, не даём */
+
+	return max(1, (int)round($sp));
+}
+
 /* Значение цепочки "20|22|24|..." на нужном уровне умения. Уровни
    умения считаются с единицы, в цепочке они идут с нуля. */
 function skil_shag($cepochka, $uroven)
@@ -1250,6 +1274,53 @@ function ruka_uslovie($ruka)
 	return "`ruka` IS NULL OR `ruka` IN (" . implode(',', $spisok) . ")";
 }
 
+/* ================== вести (новости) =============================== *
+
+   Сколько новостей вышло с тех пор, как игрок последний раз открывал
+   раздел. Отметка хранится в users.newsid - это id последней
+   прочитанной новости. Колонку заводит optimize.php, поэтому на старой
+   базе, где её ещё нет, функция молча отвечает "ничего нового" и
+   страница не ломается. */
+
+/* В красный кружок больше двух цифр не влезает: 1..99, дальше "99+". */
+function hud_znachok_chislo($n)
+{
+	$n = intval($n);
+	return ($n > 99) ? '99+' : (string)$n;
+}
+
+function vesti_novyh($udata)
+{
+	static $net = false;            /* колонки нет - второй раз не спрашиваем */
+	if ($net || empty($udata['usr'])) { return 0; }
+
+	if (!array_key_exists('newsid', $udata)) { $net = true; return 0; }
+
+	$bylo = intval($udata['newsid']);
+	$otv  = mysql_query("SELECT COUNT(*) FROM `news` WHERE `id` > '" . $bylo . "'");
+	if (!$otv) { $net = true; return 0; }
+
+	return intval(mysql_result($otv, 0));
+}
+
+/* Отметить все новости прочитанными - зовётся при заходе в раздел.
+   Возвращает id последней новости, чтобы страница тут же обновила
+   $udata и шапка не показывала счётчик, который уже сбросили. */
+function vesti_prochel($udata)
+{
+	if (empty($udata['usr']) || !array_key_exists('newsid', $udata)) { return 0; }
+
+	$otv = mysql_query("SELECT MAX(`id`) FROM `news`");
+	if (!$otv) { return 0; }
+	$posled = intval(mysql_result($otv, 0));
+
+	if ($posled > intval($udata['newsid'])) {
+		mysql_query("UPDATE `users` SET `newsid` = '" . $posled . "'
+		 WHERE `usr` = '" . mysql_real_escape_string($udata['usr']) . "' LIMIT 1");
+	}
+	return $posled;
+}
+
 /* $xp - процент опыта до следующего уровня, $rost - пометка "+", если
    опыта накоплено больше, чем нужно на уровень, $newmail - число
    непрочитанных писем (если страница уже его посчитала). */
@@ -1291,7 +1362,14 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '<span class="hud__lvl" title="Уровень ' . $lvl . '">' . $lvl . htmlspecialchars($rost)
 	   . '<em>уровень</em></span>';
 	echo '<a class="hud__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
-	   . ($newmail > 0 ? '<em>' . $newmail . '</em>' : '') . '</a>';
+	   . ($newmail > 0 ? '<em>' . hud_znachok_chislo($newmail) . '</em>' : '') . '</a>';
+
+	/* свиток вестей: красный счётчик, пока новости не открыты */
+	$vesti = vesti_novyh($udata);
+	echo '<a class="hud__vesti" href="news.php?" title="'
+	   . ($vesti > 0 ? 'Новых вестей: ' . $vesti : 'Вести') . '">'
+	   . '<img src="/theme/g/top_vesti.png" alt="Вести"/>'
+	   . ($vesti > 0 ? '<em>' . hud_znachok_chislo($vesti) . '</em>' : '') . '</a>';
 
 	/* ник и три полосы: здоровье, мана, опыт */
 	$hp    = isset($udata['hp'])    ? max(0, (int)$udata['hp'])    : 0;

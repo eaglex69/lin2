@@ -92,6 +92,10 @@ $czad = zad_gotovo($log, $udata);
 /* Сколько ступеней профессии можно взять прямо сейчас - число на плитку. */
 $cprof = profa_dostupno($udata);
 
+/* Сколько вестей вышло с прошлого захода - число на плитку "События".
+   То же самое показывает свиток в шапке. */
+$cvest = vesti_novyh($udata);
+
 /* Своё место в зале славы по уровню - поставим числом на плитку
    рейтинга, чтобы было видно, куда идти смотреть. */
 $cmesto = 0;
@@ -171,7 +175,7 @@ echo '<div class="plitki">';
 /* Зал славы стоит первым: в него ходят чаще, чем в новости, а своё
    место по уровню показываем прямо на плитке. */
 plitka('rating.php?', 'Зал славы', 'reyting', '', $cmesto > 0 ? '#'.$cmesto : '');
-plitka('index.php?mod=news', 'События', 'novosti', 'b');
+plitka('news.php?', 'Вести', 'novosti', 'b', $cvest > 0 ? intval($cvest) : '', $cvest > 0);
 plitka('pitomec.php?', 'Питомник', 'pitomnik');
 plitka('inventar.php?', 'Коллекция', 'kollekciya');
 plitka('opt.php?', 'Настройки', 'nastroiki', 'b');

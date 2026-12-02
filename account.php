@@ -24,7 +24,10 @@ include($path.'inc/endmain.php');
 if($user_id==0){
 echo'<div class="gameBorder">';
 
-echo'<center><img src="pic/глфон.png" >&nbsp;<br/><br/></center>'; 
+/* Картинка-заставка страницы регистрации. Раньше файла в игре не
+   было вовсе - на её месте стоял значок битой картинки; и ширина не
+   ограничивалась, так что на телефоне страница ехала вбок. */
+echo '<div class="reg__art"><img src="/pic/глфон.png" alt="Тёмные миры"/></div>';
 
 
 function first()

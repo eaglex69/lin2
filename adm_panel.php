@@ -1312,13 +1312,16 @@ echo'Текст:<br/>
 
 echo '<input class="button" type="submit" value="Добавить" /></form>';
 }else{
+/* Текст новости раньше уходил в запрос как есть: один апостроф в
+   слове - и новость просто не записывалась, без всякого сообщения.
+   Экранируем. Теги вырезает страница вестей при показе. */
+$title = trim(stripslashes($_POST['name']));
+$text  = trim(stripslashes($_POST['text']));
 mysql_query("INSERT INTO `news` SET
-        `title` = '$_POST[name]',
-        `text` = '$_POST[text]',
-        `nick` = '$log',`time`='".date("d.m.y")."'");
+        `title` = '".mysql_real_escape_string($title)."',
+        `text` = '".mysql_real_escape_string($text)."',
+        `nick` = '".mysql_real_escape_string($log)."',`time`='".date("d.m.y")."'");
 
-$text = $_POST['text'];
-$title = $_POST['name'];
 $gameId = 1192;
 $secKey = "b31a7a15d8ccdcdb78f478e109dee0cfb29cc1f9";
 $sign = $gameId.$text.$title.$secKey;
@@ -1327,10 +1330,16 @@ $url = "http://vigre.su/xml/index.php?game_id=1192&command=news";
 $url .= "&data=".urlencode($text);
 $url .= "&title=".urlencode($title);
 $url .= "&sign=".urlencode($sign);
-$response = file_get_contents($url);
-echo'Статья '.$_POST['name'].' написана!<br/>';
-echo'Заголовок: <b>'.$_POST['name'].'!</b><br/>';
-echo'Текст: <b>'.$_POST['text'].'!</b><br/>';
+/* Зеркало новости на стороннем сервисе. Если он не отвечает, админка
+   раньше висела минуту на каждом сохранении - ставим короткий срок
+   ожидания и не падаем, когда ответа нет. */
+$response = @file_get_contents($url, false, stream_context_create(
+        array('http' => array('timeout' => 3))));
+
+echo'Статья '.htmlspecialchars($title).' написана!<br/>';
+echo'Заголовок: <b>'.htmlspecialchars($title).'</b><br/>';
+echo'Текст: <b>'.nl2br(htmlspecialchars($text)).'</b><br/>';
+if($response === false){ echo'<br/>Зеркало новостей не ответило — в игре новость уже есть.<br/>'; }
 echo"<a href=\"adm_panel.php?\">Назад</a>";
 }
 break;

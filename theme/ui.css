@@ -12,15 +12,21 @@
    Одна полоса наверху страницы: портрет в оправе со значком уровня и
    конвертом, рядом ник и полоса опыта, справа три строчки денег с
    кнопками "+", а в правом нижнем углу - круглая кнопка "назад".
-   Правое поле панели (40 точек) как раз под эту кнопку, поэтому
-   строчки денег на неё не налезают.                                  */
+   Над ней - свиток вестей со счётчиком непрочитанных новостей.
+   Правое поле панели (46 точек) как раз под эти кнопки, поэтому
+   строчки денег на них не налезают.
+
+   Конверт и "назад" раньше были 22 и 30 точек - на телефоне в них
+   было не попасть пальцем. Теперь 32 и 38: это уже нормальная цель
+   для касания, а картинки нарисованы с запасом (32, 52 точки),
+   поэтому не мылятся.                                                */
 
 .hud{
 	position:relative;
 	display:flex;
 	align-items:flex-start;
-	min-height:80px;
-	padding:4px 40px 4px 6px;
+	min-height:86px;
+	padding:4px 46px 4px 6px;
 	background:url(g/lenta_tema.png) repeat;
 	border-bottom:2px solid #7a6243;
 	box-shadow:inset 0 -12px 18px rgba(0,0,0,.5);
@@ -82,25 +88,42 @@
 /* --- конверт почты в левом нижнем углу портрета --- */
 .hud__pochta{
 	position:absolute;
-	left:2px; top:48px;
+	left:0; top:50px;
 	z-index:4;
-	width:22px; height:22px;
+	width:32px; height:32px;
 }
-.hud__pochta img{width:22px;height:22px;display:block}
+.hud__pochta img{width:32px;height:32px;display:block}
 .hud__pochta:active{transform:scale(.92)}
-.hud__pochta em{
+
+/* --- свиток вестей над кнопкой "назад" --- */
+.hud__vesti{
 	position:absolute;
-	right:-7px; top:-5px;
-	min-width:13px;
-	padding:0 2px;
-	font:bold 9px/13px Tahoma,Arial,sans-serif;
+	right:8px; top:5px;
+	z-index:4;
+	width:30px; height:30px;
+}
+.hud__vesti img{width:30px;height:30px;display:block}
+.hud__vesti:active{transform:scale(.92)}
+
+/* красный счётчик: у почты справа, у вестей слева - чтобы не уезжал
+   за край панели */
+.hud__pochta em,
+.hud__vesti em{
+	position:absolute;
+	top:-5px;
+	min-width:15px;
+	padding:0 3px;
+	font:bold 10px/15px Tahoma,Arial,sans-serif;
 	font-style:normal;
 	text-align:center;
 	color:#fff;
 	background:#c0301a;
 	border:1px solid #4a0f05;
-	border-radius:7px;
+	border-radius:9px;
+	box-shadow:0 1px 3px rgba(0,0,0,.6);
 }
+.hud__pochta em{right:-7px}
+.hud__vesti em{left:-8px}
 
 /* --- ник и три полосы: здоровье, мана, опыт --- */
 .hud__sered{
@@ -209,15 +232,15 @@
 /* --- круглая кнопка "назад" в правом нижнем углу --- */
 .hud__nazad{
 	position:absolute;
-	right:5px; bottom:5px;
-	width:30px; height:30px;
+	right:4px; bottom:4px;
+	width:38px; height:38px;
 	background:url(g/nav_knopka.png) no-repeat center;
 	background-size:100% 100%;
 }
 .hud__nazad i{
 	position:absolute;
-	left:8px; top:8px;
-	width:15px; height:15px;
+	left:10px; top:10px;
+	width:18px; height:18px;
 	background:url(g/top_nazad.png) no-repeat center;
 	background-size:100% 100%;
 }
@@ -372,9 +395,9 @@ body{padding-bottom:66px}
 }
 
 @media (max-width:360px){
-	.hud__dengi{width:100px}
+	.hud__dengi{width:96px}
 	.hud__dengi b{font-size:9px}
-	.hud__sered{padding-left:10px;padding-right:4px}
+	.hud__sered{padding-left:8px;padding-right:2px}
 	.hud__nik{font-size:12px}
 	.hud__pol{height:10px;margin-top:2px}
 	.hud__pol b{font-size:7px;line-height:9px}
@@ -796,6 +819,141 @@ body{padding-bottom:66px}
 	background:#1d1b17;
 	border:1px solid #3a362c;
 	border-radius:4px;
+}
+
+/* заставка страницы регистрации */
+.reg__art{margin:0 0 10px;text-align:center}
+.reg__art img{
+	display:block;
+	width:100%;
+	max-width:520px;
+	height:auto;
+	margin:0 auto;
+	border:1px solid #4a3c24;
+	border-radius:4px;
+	box-shadow:0 2px 10px rgba(0,0,0,.55);
+}
+
+/* ================== вести (новости) =============================== *
+
+   Карточка на каждую весть: заголовок, дата с автором, текст и ссылка
+   на обсуждение. Непрочитанное помечено красным словом "новое" и
+   светлой рамкой - то же самое, что показывает счётчик в шапке. */
+
+.vest{
+	margin:0 0 8px;
+	padding:10px 11px;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.vest--novo{
+	border-color:#6b5327;
+	background:#231f16;
+	box-shadow:inset 0 0 0 1px rgba(210,180,124,.12);
+}
+.vest__verh{display:flex;align-items:center;gap:7px}
+.vest__imya{
+	flex:1 1 auto;
+	min-width:0;
+	font:bold 13px/1.35 Georgia,'Times New Roman',serif;
+	color:#f3e4bb;
+}
+.vest__novo{
+	flex:0 0 auto;
+	padding:1px 6px;
+	font:bold 9px/14px Tahoma,Arial,sans-serif;
+	text-transform:uppercase;
+	letter-spacing:.5px;
+	color:#fff;
+	background:#c0301a;
+	border:1px solid #4a0f05;
+	border-radius:8px;
+}
+.vest__data{
+	margin:3px 0 6px;
+	font:10px/1.4 Tahoma,Arial,sans-serif;
+	color:#9a8f7a;
+}
+.vest__text{
+	font:11px/1.65 Tahoma,Arial,sans-serif;
+	color:#c0b298;
+	word-wrap:break-word;
+}
+.vest__niz{margin-top:8px}
+.vest__kom{
+	display:inline-block;
+	padding:5px 11px;
+	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+	text-decoration:none;
+	background:#262219;
+	border:1px solid #4a3c24;
+	border-radius:3px;
+}
+.vest__kom em{
+	margin-left:6px;
+	font-style:normal;
+	color:#9a8f7a;
+}
+.vest__forma{margin:0 0 10px}
+.vest__stran{
+	display:flex;
+	align-items:center;
+	gap:6px;
+	margin:10px 0 4px;
+}
+.vest__stran a,
+.vest__stran span{
+	flex:1 1 0;
+	padding:7px 4px;
+	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
+	text-align:center;
+	text-decoration:none;
+	color:#d2b47c;
+	background:#262219;
+	border:1px solid #4a3c24;
+	border-radius:3px;
+}
+.vest__stran span{color:#6d6757;background:#1d1b17}
+.vest__stran b{
+	flex:0 0 auto;
+	font:bold 10px/1.2 Tahoma,Arial,sans-serif;
+	color:#9a8f7a;
+}
+
+/* сообщение в обсуждении вести */
+.kom{
+	margin:0 0 6px;
+	padding:8px 10px;
+	background:#1d1b17;
+	border:1px solid #3a362c;
+	border-radius:4px;
+}
+.kom__verh{display:flex;align-items:center;gap:7px}
+.kom__nik{
+	font:bold 11px/1.3 Tahoma,Arial,sans-serif;
+	color:#d2b47c;
+	text-decoration:none;
+}
+.kom__data{
+	flex:1 1 auto;
+	font:9px/1.3 Tahoma,Arial,sans-serif;
+	color:#8c8272;
+}
+.kom__x{
+	flex:0 0 auto;
+	width:18px;
+	font:bold 13px/18px Tahoma,Arial,sans-serif;
+	text-align:center;
+	text-decoration:none;
+	color:#c08070;
+}
+.kom__text{
+	margin-top:4px;
+	font:11px/1.55 Tahoma,Arial,sans-serif;
+	color:#c0b298;
+	word-wrap:break-word;
 }
 
 /* ================== инвентарь ===================================== *

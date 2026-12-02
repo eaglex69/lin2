@@ -445,13 +445,13 @@ $ngold = $udata['gold']+$gold;
 
 if(!empty($nmoney)){
 $nmoney=$udata['money']+$nmoney/$pat;
-$spwin=$mob['exp']/10;
-$sp=$spwin/$pat+$udata['sp'];
+$spwin=nagrada_sp($mob['exp']/$pat);
+$sp=$spwin+$udata['sp'];
 mysql_query("UPDATE users SET karma = '$nkar',wins = '$nwins',exp='$nexp',sp='$sp',money='$nmoney',gold='$ngold' WHERE usr = '$log'");//пишем данные в плэера
 }else{
 $mon=$nmoney; // вписал для пати
-$spwin=$mob['exp']/10;
-$sp=$spwin/$pat+$udata['sp'];
+$spwin=nagrada_sp($mob['exp']/$pat);
+$sp=$spwin+$udata['sp'];
 
 mysql_query("UPDATE users SET karma = '$nkar',wins = '$nwins',sp='$sp',exp='$nexp' WHERE usr = '$log'");
 }
@@ -484,8 +484,8 @@ if ($paty=="yes"){
 
 $nik=$usr['usr'];
 $ptexp=$usr['exp']+$mob['exp']/$pat;
-$pspwin=$mob['exp']/10;
-$psp=$pspwin/$pat+$usr['sp'];
+$pspwin=nagrada_sp($mob['exp']/$pat);
+$psp=$pspwin+$usr['sp'];
 $pmon=$usr['money']+(empty($nmoney)?0:$mob['money']/$pat);
 	mysql_query("UPDATE users SET exp='$ptexp',sp='$psp',money='$pmon' WHERE usr = '$nik'");} // в пати
 
@@ -621,7 +621,7 @@ mysql_query("UPDATE `user_kill` SET `killing` = '$u_k[killing]'  WHERE `quest` =
 
 /* Итоги боя собираем в один набор и показываем карточкой победы
    (inc/boi_vid.php), а не россыпью строк под трупом монстра. */
-$sp = $mob['exp'] / 10 / $pat;
+$sp = nagrada_sp($mob['exp'] / $pat);
 $mob['exp']   = $mob['exp'] / $pat;
 $mob['money'] = $mob['money'] / $pat;
 

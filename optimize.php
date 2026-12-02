@@ -187,6 +187,37 @@ if (isset($tables['options'])) {
 }
 
 /* ------------------------------------------------------------------
+   Отметка о прочитанных вестях. В users появилась колонка newsid - id
+   последней новости, которую игрок открывал. По ней шапка показывает
+   красный счётчик новых вестей, а страница вестей - пометку "новое".
+
+   Всем, кто уже играет, сразу проставляем последнюю новость: иначе в
+   день обновления каждый получит счётчик на весь архив новостей.
+   ------------------------------------------------------------------ */
+if (isset($tables['users'])) {
+    $est = false;
+    $rc = mysql_query("SHOW COLUMNS FROM `users` LIKE 'newsid'");
+    if ($rc && mysql_num_rows($rc) > 0) { $est = true; }
+
+    if ($est) {
+        echo '<tr><td class="skip">users</td><td class="skip">отметка о вестях (newsid) — уже есть</td></tr>';
+    } elseif (mysql_query("ALTER TABLE `users` ADD `newsid` int(11) NOT NULL DEFAULT '0'")) {
+        $posled = 0;
+        if (isset($tables['news'])) {
+            $rn = mysql_query("SELECT MAX(`id`) FROM `news`");
+            if ($rn) { $posled = intval(mysql_result($rn, 0)); }
+        }
+        if ($posled > 0) {
+            mysql_query("UPDATE `users` SET `newsid` = '".$posled."'");
+        }
+        echo '<tr><td class="ok">users</td><td class="ok">+ отметка о вестях (newsid), всем проставлена новость №'
+            . $posled . '</td></tr>';
+    } else {
+        echo '<tr><td class="err">users</td><td class="err">newsid — '.htmlspecialchars(mysql_error()).'</td></tr>';
+    }
+}
+
+/* ------------------------------------------------------------------
    Таблица схем. Код схем в игре был с самого начала (в инвентаре и в
    карточке победы), а таблицы для них в базе не было - поэтому второй
    вид ремесла не работал. Заводим её здесь, чтобы не трогать установку.

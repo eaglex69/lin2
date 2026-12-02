@@ -3,243 +3,232 @@ define('PROTECTOR', 1);
 
 $headmod = 'news';//фикс. места
 
-$textl='Новости';
+$textl='Вести';
+include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+
+/* ------------------------------------------------------------------
+   Вести королевства - то, что администрация пишет игрокам.
+
+   Страница была собрана из кусков старого движка: $path подключался
+   раньше, чем объявлялся, id новости подставлялся в запрос как есть,
+   страницы листались через is_double(), а сама вёрстка шла шрифтовыми
+   тегами из 2008 года. Всё это переписано.
+
+   Главное новое: игрок видит, что вышли свежие вести. Шапка показывает
+   свиток с красным счётчиком, а здесь непрочитанное помечено словом
+   "новое". Отметка о прочтении - users.newsid, id последней новости,
+   которую игрок уже открывал.
+   ------------------------------------------------------------------ */
+
+/* Гостю эта страница не подходит: она рисует шапку игрока и считает
+   прочитанное. Для него есть простой список вестей. */
+if (empty($user_id)) {
+	header('Location: news_index.php');
+	exit;
+}
+
+/* Что было непрочитано - запоминаем ДО того, как пометим прочитанным,
+   иначе пометка "новое" не успеет ни разу показаться. */
+$bylo = isset($udata['newsid']) ? intval($udata['newsid']) : 0;
+$posled = vesti_prochel($udata);
+if ($posled > 0 && isset($udata['newsid'])) { $udata['newsid'] = $posled; }
+
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
+$admin = (!empty($udata['dostup']) && $udata['dostup'] >= 2);
+$kom   = isset($_GET['kom']) ? abs(intval($_GET['kom'])) : 0;
 
-echo "<p><font color=#f4d06e>Новости игры!</font></p>";
-
-
-
-//-------------------------------------- Удаление коментариев ---------------------------------------------------------
-if (isset($_GET['del'])){
-
-
-if($udata['dostup'] >= 2)
+/* Дата новости лежит строкой ("28.11.25") - как записали, так и
+   показываем, лишь бы без тегов. */
+function vest_data($s)
 {
-if(empty($_GET['del'])){
-echo"<hr/><font color=red><p>Не выбран пост!</p></font>";
-}else{
-$asd = mysql_query("SELECT * FROM news_kom WHERE id='$_GET[del]' LIMIT 1");
-$avto=mysql_num_rows($asd);
-if($avto==0){
-echo'<hr/><font color=#ff4040><p>Нет такого поста!</p></font>';
-}else{
-mysql_query("DELETE FROM `news_kom` WHERE id='$_GET[del]' LIMIT 1");
-echo'<hr/><font color=##ff4040><p>Пост успешно удалён!</p></font>';
-}
-}
-}else{
-echo "Ошибка!Доступ закрыт!";
+	$s = trim(strip_tags((string)$s));
+	return ($s === '') ? 'без даты' : $s;
 }
 
-}
-
-
-
-
-
-
-//////////////////////////////		Коментарии	/////////////////////////////////////////////////////////////////////////////////////////////////////////
-if (isset($_GET['kom'])){
-
-
-//-------------------------------------------
-if (!empty($_POST['text'])) // если естьтекст записуем сообщение
+/* Карточка одной вести. $novo - подсветить как непрочитанную,
+   $polnyj - показать текст целиком (в списке он обрезается). */
+function vest_karta($v, $novo, $polnyj = false, $komov = null)
 {
+	/* теги вырезаем, остальное экранируем - и только потом режем по
+	   длине, иначе можно разрубить готовую html-последовательность */
+	$text = trim(strip_tags(stripslashes($v['text'])));
+	if (!$polnyj && mb_strlen($text, 'UTF-8') > 420) {
+		$text = mb_substr($text, 0, 420, 'UTF-8') . '…';
+	}
+	$text = htmlspecialchars($text);
 
-$msg = $_POST['text'];
-$msg = htmlspecialchars(stripslashes(trim($msg)));
-$log = htmlspecialchars(stripslashes(trim($log)));
-$currHour=date("H",time());
-$currDate=date("d.m.Y", time());
-$currTime=date("$currHour:i", time());
+	echo '<div class="vest' . ($novo ? ' vest--novo' : '') . '">';
+	echo '<div class="vest__verh">';
+	echo '<b class="vest__imya">' . htmlspecialchars(strip_tags(stripslashes($v['title']))) . '</b>';
+	if ($novo) { echo '<span class="vest__novo">новое</span>'; }
+	echo '</div>';
+	echo '<div class="vest__data">' . htmlspecialchars(vest_data($v['time']))
+	   . (!empty($v['nick']) ? ' &middot; ' . htmlspecialchars(strip_tags($v['nick'])) : '')
+	   . '</div>';
+	echo '<div class="vest__text">' . nl2br($text) . '</div>';
 
-// пишем антифлуд
-$req6546 = mysql_query("SELECT * FROM `news_kom` WHERE `usr` = '$log' && `id_tm` = '$_GET[kom]' ORDER BY id DESC LIMIT 1");
-$pr = mysql_fetch_array($req6546);
-if($pr['text'] == $msg){
-echo'<font color=#ff4040>Антифлуд!</font><br/>';}else{
-
-$ressave = mysql_query("INSERT INTO `news_kom` SET
-        `id_tm` = '$_GET[kom]',
-        `text` = '$msg',
-        `data` = '$currDate в $currTime',
-        `usr` = '$log'"); // создаем строку с ответом
-		
-		
-
-		 
-				if 		($ressave == 'true')	{echo "<hr><font color=#f4d06e>Сообщение добавленно!</font>";}
-				else	{echo "<font color=#ff4040><p> Неудача ! </p></font>";}  // неудачно =)
+	if ($komov !== null) {
+		echo '<div class="vest__niz"><a class="vest__kom" href="news.php?kom=' . intval($v['id'])
+		   . '">Обсуждение<em>' . intval($komov) . '</em></a></div>';
+	}
+	echo '</div>';
 }
+
+/* Листалка: "назад - стр. 2 из 7 - вперёд". Одну страницу не рисуем. */
+function vest_stranicy($str, $stran, $ssylka)
+{
+	if ($stran < 2) { return; }
+
+	echo '<div class="vest__stran">';
+	if ($str > 1) { echo '<a href="' . $ssylka . 'page=' . ($str - 1) . '">Назад</a>'; }
+	else          { echo '<span>Назад</span>'; }
+
+	echo '<b>' . $str . ' из ' . $stran . '</b>';
+
+	if ($str < $stran) { echo '<a href="' . $ssylka . 'page=' . ($str + 1) . '">Вперёд</a>'; }
+	else               { echo '<span>Вперёд</span>'; }
+	echo '</div>';
 }
-//----------------------------------------------
 
+/* ================= одна весть и её обсуждение ===================== */
 
+if ($kom > 0) {
 
+	$req = mysql_query("SELECT * FROM `news` WHERE `id` = '" . $kom . "' LIMIT 1");
+	$v   = $req ? mysql_fetch_assoc($req) : false;
 
+	if (!$v) {
+		echo '<div class="top__pusto">Такой вести нет - её убрали или ссылка устарела.</div>';
+		echo '<div class="prof__nazad"><a href="news.php?">К вестям</a></div>';
+		include($path.'inc/down.php');
+		exit;
+	}
 
-$asd = mysql_query("SELECT * FROM `news` WHERE `id` = '$_GET[kom]' LIMIT 1");
-$dsa = mysql_fetch_array($asd);
-
-$title = strip_tags($dsa['title']);
-$time = strip_tags($dsa['time']);
-echo "<hr/><b><font color=#f4d06e>$title </b><small>
-<font color=#af9878> | $time</small><br/></font>
-<font color=#ffffcc>$text ".$dsa['text']."</font><br/>";
-echo'<font color=#f4d06e>Автор новости: <font color=#ffffcc>'.$dsa['nick'].'<hr/>';
-
-//----cчётчик комов
-$count2 = mysql_result(mysql_query("SELECT COUNT(*) FROM `news_kom` WHERE `id_tm` = '$_GET[kom]'"), 0);
-
-
-echo "<p><font color=#f4d06e>Коментарии ($count2):</font></p>";
-
-
-echo "<form method=\"post\" action=\"news.php?kom=$_GET[kom]\">";
-echo "Текст сообщения:<br/>";
-echo "<textarea name=\"text\" rows=3></textarea><br/>";
-echo "<input type=\"submit\" value=\"\" class=\"button_medium3\"></form><hr/>";
-
-
-
-//---выщитует страницы----------
-
-	$count = mysql_result(mysql_query("SELECT COUNT(*) FROM `news_kom` WHERE `id_tm` = '$_GET[kom]'"), 0);
-	if($count > 0){
-		$pages = ceil($count/10);
-		if(isset($_GET['page'])){
-			$page = abs(intval($_GET['page']));
-		}else{
-			$page = 1;
+	/* --- удаление чужого сообщения: только администрация --- */
+	if ($admin && isset($_GET['del'])) {
+		$del = abs(intval($_GET['del']));
+		if ($del > 0) {
+			mysql_query("DELETE FROM `news_kom` WHERE `id` = '" . $del . "' LIMIT 1");
+			echo '<div class="top__opis">' . (mysql_affected_rows() > 0
+				? 'Сообщение удалено.' : 'Такого сообщения уже нет.') . '</div>';
 		}
-		$from = ($page-1)*10;
+	}
+
+	/* --- новое сообщение --- */
+	if (!empty($_POST['text']) && !empty($udata['usr'])) {
+		$msg = trim(strip_tags(stripslashes($_POST['text'])));
+		if (mb_strlen($msg, 'UTF-8') > 500) { $msg = mb_substr($msg, 0, 500, 'UTF-8'); }
+
+		if ($msg === '') {
+			echo '<div class="top__opis">Пустое сообщение отправлять некуда.</div>';
+		} else {
+			/* антифлуд: то же самое подряд второй раз не пишем */
+			$pr = mysql_fetch_assoc(mysql_query("SELECT `text` FROM `news_kom`
+			 WHERE `usr` = '" . mysql_real_escape_string($log) . "' AND `id_tm` = '" . $kom . "'
+			 ORDER BY `id` DESC LIMIT 1"));
+
+			if ($pr && $pr['text'] == $msg) {
+				echo '<div class="top__opis">Это вы уже написали.</div>';
+			} else {
+				mysql_query("INSERT INTO `news_kom` SET
+				 `id_tm` = '" . $kom . "',
+				 `text`  = '" . mysql_real_escape_string($msg) . "',
+				 `data`  = '" . date('d.m.Y в H:i') . "',
+				 `usr`   = '" . mysql_real_escape_string($log) . "'");
+			}
+		}
+	}
+
+	vest_karta($v, false, true);
+
+	$vsego = mysql_result(mysql_query("SELECT COUNT(*) FROM `news_kom` WHERE `id_tm` = '" . $kom . "'"), 0);
+	$vsego = intval($vsego);
+
+	echo '<div class="razdel">Обсуждение (' . $vsego . ')</div>';
+
+	if (!empty($udata['usr'])) {
+		echo '<form class="vest__forma" method="post" action="news.php?kom=' . $kom . '">';
+		echo '<textarea name="text" rows="3" maxlength="500" placeholder="Что скажете?"></textarea>';
+		echo '<input type="submit" value="Отправить"/>';
+		echo '</form>';
+	}
+
+	/* листаем по 10 сообщений, новые сверху */
+	$stran = max(1, (int)ceil($vsego / 10));
+	$str   = isset($_GET['page']) ? abs(intval($_GET['page'])) : 1;
+	if ($str < 1)      { $str = 1; }
+	if ($str > $stran) { $str = $stran; }
+	$ot = ($str - 1) * 10;
+
+	$req = mysql_query("SELECT * FROM `news_kom` WHERE `id_tm` = '" . $kom . "'
+	 ORDER BY `id` DESC LIMIT " . $ot . ", 10");
+
+	if (!$vsego) {
+		echo '<div class="top__pusto">Пока тихо. Напишите первым.</div>';
+	} else {
+		while ($k = mysql_fetch_assoc($req)) {
+			echo '<div class="kom">';
+			echo '<div class="kom__verh">';
+			echo '<a class="kom__nik" href="search.php?nick=' . urlencode($k['usr']) . '&amp;go=go">'
+			   . htmlspecialchars($k['usr']) . '</a>';
+			echo '<span class="kom__data">' . htmlspecialchars(strip_tags($k['data'])) . '</span>';
+			if ($admin) {
+				echo '<a class="kom__x" href="news.php?kom=' . $kom . '&amp;del=' . intval($k['id'])
+				   . '&amp;page=' . $str . '" title="Удалить">&times;</a>';
+			}
+			echo '</div>';
+			echo '<div class="kom__text">' . nl2br(htmlspecialchars(strip_tags(stripslashes($k['text'])))) . '</div>';
+			echo '</div>';
+		}
+	}
+
+	vest_stranicy($str, $stran, 'news.php?kom=' . $kom . '&amp;');
+
+	echo '<div class="prof__nazad"><a href="news.php?">Ко всем вестям</a></div>';
+
+	include($path.'inc/down.php');
+	exit;
 }
-//-------------------------------
 
-$req = mysql_query("SELECT * FROM `news_kom` WHERE id_tm = '$_GET[kom]' ORDER BY id DESC LIMIT $from, 10");
-$avt = mysql_num_rows($req);
+/* ================= список вестей ================================= */
 
-if($avt>=1)
-{
+$vsego = intval(mysql_result(mysql_query("SELECT COUNT(*) FROM `news`"), 0));
+$stran = max(1, (int)ceil($vsego / 5));
+$str   = isset($_GET['page']) ? abs(intval($_GET['page'])) : 1;
+if ($str < 1)      { $str = 1; }
+if ($str > $stran) { $str = $stran; }
+$ot = ($str - 1) * 5;
 
-
-function smilesmsg($string54545){
-$dir = opendir ("pic/smiles"); 
-while ($file = readdir ($dir)) {
-if (preg_match("~.gif$~", "$file")){
-$file2=str_replace(".gif","",$file);
-$string54545=str_replace(":$file2",'<img src="pic/smiles/'.$file.'" alt="" height="30" width="30">',$string54545);
-}}
-closedir ($dir);
-return $string54545;  }
-
-
-
-While($tk = mysql_fetch_array($req))
-{
-$us = mysql_query("SELECT * FROM `users` WHERE usr = '$tk[usr]' LIMIT 1");
-$usr = mysql_fetch_array($us);
-if ($usr['dostup']>=4)						{$color = '<font color=#f4d06e>'; $color2 = '<font color=#ffffcc>';}
-if ($usr['dostup']==2 or $usr['dostup']==3)	{$color = '<font color=#f4d06e>'; $color2 = '<font color=#ffffcc>';}
-if ($usr['dostup']==1) 					{$color = '<font color=#f4d06e>'; $color2 = '<font color=#ffffcc>';}
-if ($usr['dostup']==0) 					{$color = ''; $color2 = '';}
-
-
-if($udata['dostup']>=2){
-$silka = " <a href=\"news.php?kom=$_GET[kom]&amp;del=$tk[id]\"><font color=#ff4040><small> [x] </small></font></a>";
+$novyh = 0;
+if ($bylo >= 0 && $vsego > 0) {
+	$novyh = intval(mysql_result(mysql_query("SELECT COUNT(*) FROM `news` WHERE `id` > '" . $bylo . "'"), 0));
 }
 
+echo '<div class="razdel">Вести королевства</div>';
+echo '<div class="top__opis">'
+   . ($novyh > 0
+		? 'Свежих вестей: <b>' . $novyh . '</b>. Отмечены словом &laquo;новое&raquo; - при следующем заходе пометка пропадёт.'
+		: 'Новых вестей нет. Здесь администрация пишет об обновлениях, событиях и правилах.')
+   . '</div>';
 
-$text = $tk['text'];
-
-$text = smilesmsg($text);
-$text = nl2br($text);
-
-echo "<div class=msg><a href=\"search.php?nick=$tk[usr]&amp;go=go\">$color $tk[usr] </font></a> <font color=grey><small>$tk[data]</small></font> $silka </div>
-<div class=msg>
-$color2 $text</font></div><hr/>";
+if (!$vsego) {
+	echo '<div class="top__pusto">Вестей пока нет. Загляните позже.</div>';
+} else {
+	$req = mysql_query("SELECT * FROM `news` ORDER BY `id` DESC LIMIT " . $ot . ", 5");
+	while ($v = mysql_fetch_assoc($req)) {
+		$kolkom = intval(mysql_result(mysql_query("SELECT COUNT(*) FROM `news_kom`
+		 WHERE `id_tm` = '" . intval($v['id']) . "'"), 0));
+		vest_karta($v, intval($v['id']) > $bylo, false, $kolkom);
+	}
+	vest_stranicy($str, $stran, 'news.php?');
 }
 
-echo "<div class=dot><p>";
-	navig2($page, 'news.php?kom='.$_GET['kom'].'&amp;', $pages);
-echo "</p></div>";
-	
-}else{
-echo "Сообщений нет<hr/>";}
-
-//////////////////////////////////
-
-
-
-
-
-echo"<br/><div class=silka><a href=\"/news.php?\">Назад</a></div>";
+echo '<div class="prof__nazad"><a href="gorod.php?">В город</a></div>';
 
 include($path.'inc/down.php');
-
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
-$next = $_GET['page'] + 1;
-$back = $_GET['page'] - 1;
-$num = $_GET['page'] * 10;
-if($_GET['page'] == "0")
-{$i = 1;}
-else{$i = ($_GET['page']*10)+1;}
-$viso = mysql_num_rows(mysql_query("SELECT title FROM news"));
-$puslap = floor($viso/10);
-if (is_double($num) || !is_integer($num))
-{
-echo "Ошибка!<br/>";
-}
-else {
-$asd = mysql_query("SELECT id,title, text,nick,time FROM news ORDER BY id DESC LIMIT $num,10");
-while($dsa = mysql_fetch_array($asd))
-{
-$i2 = $i++;
-$title = strip_tags($dsa['title']);
-$time = strip_tags($dsa['time']);
-echo "<hr/><b><font color=#f4d06e>$title </b><small>
-<font color=#af9878> | $time</small><br/></font>
-<font color=#ffffcc>$text ".$dsa['text']."</font><br/>";
-echo'<font color=#f4d06e>Автор новости:<font color=#ffffcc> ' .$dsa['nick'].' </a>';
-
-$count2 = mysql_result(mysql_query("SELECT COUNT(*) FROM `news_kom` WHERE `id_tm` = '$dsa[id]'"), 0);
-
-echo "<div class=silka><a href=\"news.php?kom=$dsa[id]\"><font color=#f4d06e>Коментарии <font color=#ffffcc>($count2)</font></a></div>";
-
-
-}
-//echo '<br/>';
-echo '<hr/>';
-if ($_GET['page'] > 0)
-{
-echo "<a href=\"news.php?page=$back\"> Назад</a>";
-}
-elseif ($_GET['page'] == 0)
-{
-echo "<font color=#ffffcc>Назад ";
-}
-echo"|";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
-{echo "<a href=\"news.php?page=$next&\"> Далее</a><br/>";}
-else
-{echo " Далее<br/>";}
-}
-echo"<a href=\"index.php?\">Назад</a><br/>";
-
-include($path.'inc/down.php');
-?>
