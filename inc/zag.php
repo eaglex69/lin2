@@ -242,11 +242,19 @@ echo "<hr/><p><font color=#f4d06e>Если вы считаете, что заб�
 
 
 
-// если игрок заблочен
+/* Запрет по адресу.
+
+   Адрес берём аккуратно: если его нет (вход через прокси, обрезанный
+   заголовок), проверять нечего. Раньше пустой адрес сравнивался с
+   пустым полем ip в таблице - а такие строки туда попадали от
+   админпанели, - и под запрет попадал случайный человек, который
+   ничего не нарушал. */
 $ip=htmlspecialchars(stripslashes($_SERVER['REMOTE_ADDR']));
-$req = mysql_query("SELECT * FROM `block_ip` WHERE `ip` = '$ip' LIMIT 1");
+$req = ($ip !== '')
+     ? mysql_query("SELECT * FROM `block_ip` WHERE `ip` = '$ip' AND `ip` != '' LIMIT 1")
+     : false;
 // //////////////////////////
-$avto = mysql_num_rows($req);
+$avto = $req ? mysql_num_rows($req) : 0;
 if ($avto == 1) {
     $ban = mysql_fetch_array($req);    
     if($ban['ban_time']<$t){

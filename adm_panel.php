@@ -317,7 +317,17 @@ mysql_query("DELETE FROM `ya_zamujem` WHERE `muj` = '$_POST[nick]'");
 mysql_query("DELETE FROM `ya_zamujem` WHERE `usr` = '$_POST[nick]'");
 mysql_query("DELETE FROM `zamuj` WHERE `clan` = '$_POST[nick]'");
 mysql_query("DELETE FROM `zamuj` WHERE `usr` ='$_POST[nick]'");
-mysql_query("INSERT INTO `block_ip` (`id`, `usr`, `log`, `ban_time`, `text`, `ip`) VALUES (NULL, '$_POST[nick]', '$log', '99999999', 'удаление юзера', '$user[ip]')");
+/* Раньше здесь заводился запрет по адресу со временем 99999999 -
+   это 1973 год, то есть запрет уже просрочен и ничего не делал, зато
+   строка оставалась в базе и ловила случайных людей с тем же адресом
+   (у операторов мобильной связи один адрес на тысячи телефонов).
+   Вместо этого убираем за удалённым персонажем его собственные
+   запреты: имя освобождается, и новый игрок, занявший его, получал
+   чужой бан на чат и форум. Запретить адрес по-прежнему можно
+   вручную - в разделе банов. */
+mysql_query("DELETE FROM `block` WHERE `usr` = '$_POST[nick]'");
+mysql_query("DELETE FROM `ban` WHERE `usr` = '$_POST[nick]'");
+mysql_query("DELETE FROM `mesto` WHERE `usr` = '$_POST[nick]'");
 echo'Пользователь '.$_POST['nick'].' удален';
 }
 break;
@@ -957,7 +967,10 @@ if($udata['dostup'] < $usdata_bl['dostup']){echo"У Вас права меньш
 
 if($avto==0){echo"Нет такого игрока!";include($path.'inc/down.php');exit;}
 
-$req = mysql_query("SELECT * FROM `$_POST[tip]` where `usr`='$_POST[nick]'");
+/* Имя таблицы приходит из формы - подставлять его в запрос как
+   есть нельзя. Разрешаем ровно два варианта. */
+$tip = (isset($_POST['tip']) && $_POST['tip'] == 'block') ? 'block' : 'ban';
+$req = mysql_query("SELECT * FROM `$tip` where `usr`='$_POST[nick]'");
 $avto=mysql_num_rows($req);
 if($avto==1){echo"Игрок уже в бане(блоке)!";include($path.'inc/down.php');exit;}
 
@@ -968,7 +981,7 @@ if($_POST['times']=='cha'){$_POST['time']=$_POST['time']*3600;}
 $time_ban=time()+$_POST['time'];
 
 mysql_query("INSERT INTO
-        `$_POST[tip]` SET
+        `$tip` SET
         `usr` = '$_POST[nick]',
         `log` = '$log',
         `text` = '$_POST[text]',

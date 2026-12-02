@@ -820,6 +820,90 @@ if (isset($tables['users'])) {
     }
 }
 
+/* ------------------------------------------------------------------
+   Чужие блокировки на новых игроках.
+
+   Три разные находки, из-за которых человек, только что создавший
+   аккаунт, сразу упирался в "ВАШ АККАУНТ ЗАБЛОКИРОВАН":
+
+   1. В дампе игры с самого начала лежала забытая строка блокировки -
+      аккаунт номер 3, причина "Введите причину". Она попадала в каждую
+      новую установку, и третий зарегистрировавшийся получал запрет.
+   2. Таблицы MyISAM выдают новому ряду номер "наибольший + 1". Если
+      удалить самый свежий аккаунт, следующий зарегистрированный
+      получит тот же номер - и вместе с ним чужую блокировку.
+   3. Блокировка по адресу писалась с пустым полем ip. Такая строка
+      совпадает с любым посетителем, у которого адрес не определился
+      (вход через прокси, кривой заголовок) - и блокировала его.
+
+   Чистим всё три случая: сироты без аккаунта, забытая строка из дампа
+   и пустые адреса.
+   ------------------------------------------------------------------ */
+if (isset($tables['block_account'])) {
+    $ubrano = 0;
+
+    /* строка из дампа: ровно та, с причиной "Введите причину" */
+    if (mysql_query("DELETE FROM `block_account`
+                     WHERE `acc_id` = '3' AND `log` = 'Unknown'
+                       AND `text` = 'Введите причину'")) {
+        $ubrano += intval(mysql_affected_rows());
+    }
+
+    /* блокировки аккаунтов, которых больше нет */
+    if (isset($tables['account'])) {
+        $sirot = array();
+        $rb = mysql_query("SELECT `b`.`id` FROM `block_account` AS `b`
+                           LEFT JOIN `account` AS `a` ON `a`.`id` = `b`.`acc_id`
+                           WHERE `a`.`id` IS NULL");
+        if ($rb) {
+            while ($r = mysql_fetch_assoc($rb)) { $sirot[] = intval($r['id']); }
+        }
+        if ($sirot) {
+            mysql_query("DELETE FROM `block_account` WHERE `id` IN (".implode(',', $sirot).")");
+            $ubrano += intval(mysql_affected_rows());
+        }
+    }
+
+    if ($ubrano > 0) {
+        echo '<tr><td class="ok">block_account</td><td class="ok">снято чужих блокировок: '
+           . $ubrano . '</td></tr>';
+    } else {
+        echo '<tr><td class="skip">block_account</td><td class="skip">чужих блокировок нет</td></tr>';
+    }
+}
+
+if (isset($tables['block_ip'])) {
+    if (mysql_query("DELETE FROM `block_ip` WHERE `ip` = '' OR `ip` IS NULL")) {
+        $n = intval(mysql_affected_rows());
+        if ($n > 0) {
+            echo '<tr><td class="ok">block_ip</td><td class="ok">убрано запретов с пустым адресом: '
+               . $n . '</td></tr>';
+        } else {
+            echo '<tr><td class="skip">block_ip</td><td class="skip">запретов с пустым адресом нет</td></tr>';
+        }
+    }
+}
+
+/* Блокировки персонажей, которых уже удалили. Имя освобождается, его
+   берёт новичок - и получает чужой запрет на чат и форум. */
+foreach (array('block', 'ban') as $tabl) {
+    if (!isset($tables[$tabl]) || !isset($tables['users'])) { continue; }
+    $sirot = array();
+    $rb = mysql_query("SELECT `b`.`id` FROM `".$tabl."` AS `b`
+                       LEFT JOIN `users` AS `u` ON `u`.`usr` = `b`.`usr`
+                       WHERE `u`.`usr` IS NULL");
+    if ($rb) {
+        while ($r = mysql_fetch_assoc($rb)) { $sirot[] = intval($r['id']); }
+    }
+    if ($sirot) {
+        mysql_query("DELETE FROM `".$tabl."` WHERE `id` IN (".implode(',', $sirot).")");
+        echo '<tr><td class="ok">'.$tabl.'</td><td class="ok">снято с удалённых персонажей: '
+           . intval(mysql_affected_rows()) . '</td></tr>';
+    } else {
+        echo '<tr><td class="skip">'.$tabl.'</td><td class="skip">запретов на чужих именах нет</td></tr>';
+    }
+}
+
 echo '</table><hr/>';
 echo '<p>Добавлено: <b class="ok">'.$added.'</b> &middot; уже было: <b>'.$exists.'</b>';
 echo ' &middot; таблиц нет: <b>'.$absent.'</b> &middot; ошибок: <b class="err">'.$failed.'</b></p>';

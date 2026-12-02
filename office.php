@@ -20,10 +20,25 @@ include($path.'inc/end.php');
 exit;
 }
 
-$block1 = mysql_result(mysql_query("SELECT COUNT(*) FROM `block_account` WHERE `acc_id` = '".$uid."'"),0);
-if($block1){
-$block_data =mysql_fetch_assoc(mysql_query("SELECT * FROM `block_account` WHERE `acc_id` = '".$uid."' LIMIT 1"));
-echo '<div class="error">ВАШ АККАУНТ ЗАБЛОКИРОВАН!<br />Админ: '.$block_data['log'].'<br />Причина: '.$block_data['text'].'<br /></div>';
+/* Запрет на аккаунт. Запись ищем строго по своему номеру и только
+   осмысленную: пустой acc_id раньше совпадал с любым аккаунтом.
+   Человеку показываем, кто и когда закрыл доступ, и куда писать -
+   раньше в сообщении не было даже даты. */
+$block_data = false;
+if ($uid > 0) {
+	$rb = mysql_query("SELECT * FROM `block_account`
+	                   WHERE `acc_id` = '".intval($uid)."' AND `acc_id` > 0 LIMIT 1");
+	if ($rb && mysql_num_rows($rb) == 1) { $block_data = mysql_fetch_assoc($rb); }
+}
+if ($block_data) {
+	$kogda = intval($block_data['time']);
+	echo '<div class="error">ВАШ АККАУНТ ЗАБЛОКИРОВАН!<br />'
+	   . 'Админ: ' . htmlspecialchars($block_data['log']) . '<br />'
+	   . 'Причина: ' . htmlspecialchars($block_data['text']) . '<br />'
+	   . ($kogda > 0 ? 'Когда: ' . date('d.m.Y H:i', $kogda) . '<br />' : '')
+	   . '</div>';
+echo '<p>Если доступ закрыт по ошибке, напишите в <a href="tiket.php">Поддержку</a>'
+   . ' и укажите имя аккаунта.</p>';
 include($path.'inc/end.php');
 exit;
 }
@@ -306,6 +321,13 @@ if (mysql_affected_rows() <= 0) {
     echo '<div class="error">Такое имя уже занято. Выберите другое.</div>';
     break;
 }
+
+/* Имя освобождается, когда персонажа удаляют, а запреты на чат и форум
+   оставались висеть на имени. Новый игрок брал свободное имя и сразу
+   получал чужой бан. Поэтому за только что созданным персонажем
+   подчищаем всё, чего он заслужить не мог. */
+mysql_query("DELETE FROM `block` WHERE `usr` = '".$name."'");
+mysql_query("DELETE FROM `ban`   WHERE `usr` = '".$name."'");
 
 $time = date("H:i d.m.y");
 $text = 'Добро пожаловать в Тёмные миры!<br />
