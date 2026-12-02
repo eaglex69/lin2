@@ -82,10 +82,8 @@ $err[] = 6;
 $err[] = 7;
 }
 
-if ($_POST['capcha'] != $_SESSION['code']) {
-$err[] = 8;
-}
-unset($_SESSION['code']);
+/* Проверочная картинка убрана из игры целиком - письмо проверяется
+   по длине и адресату, а не по коду с картинки. */
 
 if (!array_key_exists($_POST['to_mail'], $mail_arr)) {
 $err[] = 9;    
@@ -206,7 +204,6 @@ for ($ui=0;$ui<$ux;$ui++) {
 echo '<input name="importinc[]" type="text" value="http://" /><br/>' . PHP_EOL;
 }
 
-echo '<br/>&nbsp;<img src="../captcha.php?r=' . rand(1000, 9999) . '" border="1" alt="captcha.jpg" /><br/><input type="text" size="5" name="capcha"/><br/>';
 echo 'Количество полей вложений<br/><a href="' . $_SERVER['PHP_SELF'] . '?countinc=1&amp;importinc=' . $ux . '">1</a> | <a href="' . $_SERVER['PHP_SELF'] . '?countinc=5&amp;importinc=' . $ux . '">5</a> | <a href="' . $_SERVER['PHP_SELF'] . '?countinc=10&amp;importinc=' . $ux . '">10</a><br/>';
 echo 'Количество полей импорта<br/><a href="' . $_SERVER['PHP_SELF'] . '?countinc=' . $x . '&amp;importinc=1">1</a> | <a href="' . $_SERVER['PHP_SELF'] . '?countinc=' . $x . '&amp;importinc=5">5</a> | <a href="' . $_SERVER['PHP_SELF'] . '?countinc=' . $x . '&amp;importinc=10">10</a><br/>';
 echo '<input type="submit" name="submit" value="Отправить"/></form></div>';
@@ -222,7 +219,7 @@ $err_arr = array(
 'Неверный формат e-mail', // 5
 'Сообщение не написано !!!',
 'Сообщение должно быть не короче 30 и не более 2000 символов', // 7
-'Введите текст с картинки', // capcha
+'', // раньше здесь была ошибка проверочного кода
 'Не указан адресат'
 );
 
