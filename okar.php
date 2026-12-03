@@ -18,6 +18,25 @@ include($path.'inc/down.php');exit;
 }
 ///////////////
 $id=intval($_GET['id']);
+$kind = isset($_GET['k']) ? $_GET['k'] : '';
+if ($kind == 'ar' || $kind == 'bot') {
+    if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+        header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit;
+    }
+    $turn = isset($_SESSION['arena_turn']) ? $_SESSION['arena_turn'] : array();
+    if (!isset($turn['usr'], $turn['id'], $turn['kind'], $turn['token'], $_POST['token'], $_POST['skill']) ||
+        $turn['usr'] !== $log || intval($turn['id']) != $id || $turn['kind'] !== $kind ||
+        !is_string($_POST['token']) || $turn['token'] !== $_POST['token']) {
+        header('Location: arena.php?'); exit;
+    }
+    unset($_SESSION['arena_turn']);
+    if ($udata['lvl'] < 10 || $udata['hp'] <= 0 || !empty($in_battle) || !empty($inpk) || !empty($inar)) { header('Location: arena.php?'); exit; }
+    foreach (array('tmp', 'pk', 'tmp_zamok') as $busy_table) {
+        $busy = mysql_query("SELECT `usr` FROM `$busy_table` WHERE `usr`='$log' LIMIT 1");
+        if (mysql_num_rows($busy) > 0) { header('Location: arena.php?'); exit; }
+    }
+    include_once($path.'inc/arena_skills.php');
+}
 if(empty($_GET['k'])){
 /////////////////////////////////////////////////////
 
@@ -70,7 +89,7 @@ $mpk = mysql_fetch_assoc($req);
 $req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log'");
 $mypk = mysql_fetch_assoc($req);
 
-if($pk['lvl']<20){
+if($pk['lvl']<10){
 $textl='Битва';
 mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='На слабых нападать нельзя!',kto='user',place='battle',timer='$timer',new='1'");
 header ('Location: arena.php?');exit;
@@ -83,9 +102,9 @@ header ('Location: arena.php?');exit;
 }
 
 
-if($udata['lvl']<20){
+if($udata['lvl']<10){
 $textl='Битва';
-mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Арена будет доступна с 20 уровня!',kto='user',place='battle',timer='$timer',new='1'");
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Арена будет доступна с 10 уровня!',kto='user',place='battle',timer='$timer',new='1'");
 header ('Location: arena.php?');exit;
 }
 
@@ -108,7 +127,7 @@ $mpk = mysql_fetch_array($req);
 $req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log'");
 $mypk = mysql_fetch_array($req);
 
-if($mpk['place'] != $mypk['place']){
+if($mpk['place'] != 'arena' || $mypk['place'] != 'arena'){
 $textl='Битва';
 
 mysql_query("INSERT INTO logpk SET usr='$udata[usr]',text='Игрок не рядом!',kto='user',place='battle',timer='$timer',new='1'");
@@ -139,7 +158,9 @@ if ($pk['klas']=="wizard") {$uron2 = round(($pk['matt']-$udata['mdef'])/3);}   /
 if ($pk['klas']=="fighert") {$uron2 = round(($pk['patt']-$udata['pdef'])/3);}  // если воин, то работает физ атака и защита
 
 
-If ($uron<0){$uron=0;} // если урон в минуса то он равен 0 иначе плюсует без этого кода
+// Часть атаки проходит даже сквозь сильную защиту.
+$base_attack = $udata['klas'] == 'wizard' ? $udata['matt'] : $udata['patt'];
+$uron = max(1, round($base_attack * 0.25), $uron); // если урон в минуса то он равен 0 иначе плюсует без этого кода
 If ($uron2<0){$uron2=0;} // если урон в минуса то он равен 0 иначе плюсует без этого кода
 
 // разброс урона +-15% и анти-ваншот: один удар не может снять больше 34% HP противника
@@ -152,13 +173,20 @@ if($uron2>$maxuron2){$uron2=$maxuron2;}
 
 
 
+$arena_error = '';
+if (!arena_skill(intval($_POST['skill']), $udata, $pk, $uron, $arena_error)) {
+    $_SESSION['arena_error'] = $arena_error;
+    header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit;
+}
+
 // тот, кто атакует 
 if ($pk['hp']>$uron){
 
 
 $nhp=$pk['hp']-$uron;
 
-mysql_query("UPDATE users SET hp = '$nhp' WHERE `id` = '$id'");
+mysql_query("UPDATE users SET hp = '$nhp' WHERE `id` = '$id' AND `hp` = '$pk[hp]' AND `hp` > 0");
+if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
 mysql_query("INSERT INTO logar SET usr='$pk[usr]',text='Вас атаковал  $udata[usr]! Урон -$uron!',kto='enemy',place='battle',timer='$timer',new='1'");
 mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы атаковали  $pk[usr]! Урон -$uron!',kto='user',place='battle',timer='$timer',new='1'");
 
@@ -186,19 +214,24 @@ mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вас убил в о
 }
 ///////////////////////////////////////////////////////////////////////
 
-header ('Location: arena.php?');exit;
+header ('Location: '.($nhp2 > 0 ? 'arena_fight.php?k=ar&id='.$id : 'arena.php?'));exit;
 
 }else{ // убил
 
 
 
+// проигравший
+$nhp=$pk['hp']-$uron;
+$nloses=$pk['loses']+1;
+mysql_query("UPDATE users SET hp = '$nhp',loses = `loses`+1 WHERE `id` = '$id' AND `hp` = '$pk[hp]' AND `hp` > 0");
+if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
 //	---	//	---	//	---	//	//	 	ЗАДАНИЯ		//	//	---	//	---	//	---	//
 /* Победа идёт в зачёт работы, только если противник - живой соперник:
    другой аккаунт и разница уровней не больше десяти. Иначе сотню побед
    набивали об своего же второго персонажа. */
 $svoj = (intval($pk['account'])>0 and intval($pk['account'])==intval($udata['account']));
 $razryv = abs(intval($pk['lvl'])-intval($udata['lvl']));
-if (!$svoj and $razryv<=10){ zad_plus($log, 'pvp', 1); } /* ежедневные и еженедельные задания */
+if (!$svoj and $razryv<=10){ zad_plus_mnogo($log, array('pvp' => 1, 'arena' => 1)); } /* ежедневные и еженедельные задания */
 
 if ($udata['lvl']>49 and !$svoj and $razryv<=10){
 $reqev = mysql_query("SELECT * FROM job_pvp WHERE `usr` = '$log' Limit 1");
@@ -216,16 +249,14 @@ mysql_query("INSERT INTO job_pvp SET `usr` = '$log', `kill`='1', `data`='no'"); 
 
 
 
-// проигравший
-$nhp=$pk['hp']-$uron;
-$nloses=$pk['loses']+1;
-mysql_query("UPDATE users SET hp = '$nhp',loses = '$nloses' WHERE `id` = '$id'");
+
 
 // выгравший
 $aren=$udata['arenawins']+1;
 $nwin=$udata['wins']+1;
 
-mysql_query("UPDATE users SET wins = '$nwin',arenawins = '$aren'  WHERE `usr` = '$log'");
+mysql_query("UPDATE users SET wins = wins+1,arenawins = arenawins+1 WHERE `usr` = '$log'");
+$_SESSION['arena_victory'] = array('usr' => $log, 'exp' => 0, 'wins' => $nwin, 'mob' => $pk['usr'], 'eshe' => 'arena.php?', 'podpis' => 'на арену');
 mysql_query("INSERT INTO logar SET usr='$pk[usr]',text='Вас убил  $udata[usr]! Урон -$uron!',kto='enemy',place='battle',timer='$timer',new='1'");
 mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы убили  $pk[usr]! Урон -$uron!',kto='user',place='battle',timer='$timer',new='1'");
 
@@ -248,9 +279,9 @@ header ('Location: arena.php?');exit;
 }
 $bot = mysql_fetch_assoc($req);
 
-if($udata['lvl']<20){
+if($udata['lvl']<10){
 $textl='Битва';
-mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Арена будет доступна с 20 уровня!',kto='user',place='battle',timer='$timer',new='1'");
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Арена будет доступна с 10 уровня!',kto='user',place='battle',timer='$timer',new='1'");
 header ('Location: arena.php?');exit;
 }
 
@@ -293,7 +324,9 @@ if ($udata['klas']=="fighert") {$uron = $udata['patt']-$bot['pdef'];}
 if ($bot['klas']=="wizard") {$uron2 = round(($bot['matt']-$udata['mdef'])/3);}
 if ($bot['klas']=="fighert") {$uron2 = round(($bot['patt']-$udata['pdef'])/3);}
 
-If ($uron<0){$uron=0;}
+// Часть атаки проходит даже сквозь сильную защиту.
+$base_attack = $udata['klas'] == 'wizard' ? $udata['matt'] : $udata['patt'];
+$uron = max(1, round($base_attack * 0.25), $uron);
 If ($uron2<0){$uron2=0;}
 // разброс урона +-15% и анти-ваншот: один удар не может снять больше 34% HP противника
 $uron=round($uron*rand(85,115)/100);
@@ -303,10 +336,17 @@ if($uron>$maxuron){$uron=$maxuron;}
 $maxuron2=max(1,round($udata['hpall']*0.34));
 if($uron2>$maxuron2){$uron2=$maxuron2;}
 
+$arena_error = '';
+if (!arena_skill(intval($_POST['skill']), $udata, $bot, $uron, $arena_error)) {
+    $_SESSION['arena_error'] = $arena_error;
+    header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit;
+}
+
 if ($bot['hp']>$uron){
 // бот жив
 $nhp=$bot['hp']-$uron;
-mysql_query("UPDATE arena_bots SET hp = '$nhp' WHERE `id` = '$id'");
+mysql_query("UPDATE arena_bots SET hp = '$nhp' WHERE `id` = '$id' AND `hp` = '$bot[hp]' AND `hp` > 0");
+if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
 mysql_query("INSERT INTO logar SET usr='$log',text='Вы атаковали бота $bot[name]! Урон -$uron!',kto='user',place='battle',timer='$timer',new='1'");
 // автоответ атаки на атаку
 if ($udata['hp']>$uron2){
@@ -320,17 +360,16 @@ $nloses2=$udata['loses']+1;
 mysql_query("UPDATE users SET hp = '$nhp2',loses = '$nloses2' WHERE `id` = '$udata[id]'");
 mysql_query("INSERT INTO logar SET usr='$log',text='Бот $bot[name] убил вас в ответной атаке! Урон -$uron2!',kto='enemy',place='battle',timer='$timer',new='1'");
 }
-header ('Location: arena.php?');exit;
+header ('Location: '.($nhp2 > 0 ? 'arena_fight.php?k=bot&id='.$id : 'arena.php?'));exit;
 
 }else{
 // игрок убил бота: бот возродится через 10 минут
 $nhp=$bot['hp']-$uron;
 $respawn=time()+600;
-mysql_query("UPDATE arena_bots SET hp = '$nhp', respawn = '$respawn' WHERE `id` = '$id'");
+mysql_query("UPDATE arena_bots SET hp = '$nhp', respawn = '$respawn' WHERE `id` = '$id' AND `hp` = '$bot[hp]' AND `hp` > 0");
+if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
 
-/* Награда как за PvP (combat.php), но вдвое меньше, и без прогресса
-   заданий и рейтинга job_pvp: бот — тренировка, а не замена живому
-   сопернику. Счётчик побед на арене при этом растёт. */
+/* Награда за тренировочный бой. */
 $exp=round($bot['hpall']*$bot['lvl']/8);
 $potolok=round(40*pow(max(1,$udata['lvl']),1.5)*$udata['lvl']);
 if($exp>$potolok){$exp=$potolok;}
@@ -339,7 +378,9 @@ $nexp=round($udata['exp']+$exp);
 $nmoney=round($udata['money']+$money);
 $aren=$udata['arenawins']+1;
 $nwin=$udata['wins']+1;
-mysql_query("UPDATE users SET wins = '$nwin',arenawins = '$aren',exp='$nexp',money='$nmoney' WHERE `usr` = '$log'");
+mysql_query("UPDATE users SET wins = wins+1,arenawins = arenawins+1,exp=exp+'$exp',money=money+'$money' WHERE `usr` = '$log'");
+zad_plus_mnogo($log, array('arena' => 1, 'opyt' => $exp, 'dengi' => $money));
+$_SESSION['arena_victory'] = array('usr' => $log, 'exp' => $exp, 'money' => $money, 'wins' => $nwin, 'mob' => $bot['name'], 'eshe' => 'arena.php?', 'podpis' => 'на арену');
 mysql_query("INSERT INTO logar SET usr='$log',text='Вы убили бота $bot[name]! Урон -$uron! Награда: +$exp опыта, +$money монет.',kto='user',place='battle',timer='$timer',new='1'");
 header ('Location: arena.php?');exit;
 }

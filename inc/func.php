@@ -953,8 +953,19 @@ function plitka($href, $imya, $art = '', $dop = '', $chislo = '', $znak = false)
 			}
 		}
 	}
-	$st = ($art !== '' && isset($est[$art]))
-	    ? ' style="background-image:url(/theme/g/plitki/' . $art . '.jpg)"' : '';
+	// Тематические запасные изображения для разделов без собственного арта.
+	$zapasy = array('hram'=>'zamok', 'teleport'=>'akademiya', 'vipbaf'=>'akademiya',
+	    'kazino'=>'bank', 'galereya'=>'reyting', 'novosti'=>'zadaniya',
+	    'kollekciya'=>'sklad', 'nastroiki'=>'masterskaya', 'shop'=>'rynok',
+	    'lux'=>'rynok', 'vipshop'=>'rynok', 'goldbar'=>'bank',
+	    'soulshot'=>'masterskaya', 'bazar'=>'rynok', 'collector'=>'sklad');
+	if ($art === 'pitomnik' && is_file('theme/g/pitomnik.jpg')) {
+		$st = ' style="background-image:url(/theme/g/pitomnik.jpg)"';
+	} else {
+		if (!isset($est[$art]) && isset($zapasy[$art])) { $art = $zapasy[$art]; }
+		$st = ($art !== '' && isset($est[$art]))
+		    ? ' style="background-image:url(/theme/g/plitki/' . $art . '.jpg)"' : '';
+	}
 
 	/* Каждая плитка лежит в своей ячейке. Раньше ряды держались на
 	   CSS-сетке (grid), а её не знают ни старые телефоны, ни режимы

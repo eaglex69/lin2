@@ -13,14 +13,16 @@ place_okr();
 place_zamok();
 place_tower();
 include($path.'inc/core.php');
+include_once($path.'inc/pitomnik_catalog.php');
+pitomnik_catalog_init();
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
+echo '<style>.pit-hero{height:170px;background:#231e16 url(/theme/g/pitomnik.jpg) center 48%/cover;border:1px solid #98774a;border-radius:9px;display:flex;align-items:end;overflow:hidden}.pit-hero strong{display:block;width:100%;padding:24px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.9));color:#f6db9c;font-size:20px}.pit-catalog{display:flex;flex-wrap:wrap;gap:8px}.pit-card{flex:1 1 140px;background:#242019;border:1px solid #725c3e;border-radius:8px;overflow:hidden;text-align:center;padding-bottom:10px;color:#e8d9b8}.pit-card img{width:100%;height:115px;object-fit:cover}.pit-card a{display:inline-block;padding:6px;color:#f4d06e}.pit-card small{display:block;color:#bbb}</style>';
 switch($_GET['mod']){
 
 default:
-echo"<center><img src=\"pic/roz/pitkaaa.jpg\" alt=\"\"></center>";
-echo "<font color=#f4d06e> Питомник: </font><br/><br/>";
+echo '<div class="pit-hero"><strong>Питомник · ваши спутники</strong></div><p>Здесь можно приручить, вылечить и тренировать питомцев.</p>';
 $req = mysql_query("SELECT `id` FROM `pit` WHERE `usr` != '$log' and `lord`='$log' LIMIT 1");
 $avto=mysql_num_rows($req);
 if($avto==1){
@@ -123,13 +125,14 @@ $b = mysql_query("SELECT * FROM pitomec WHERE id != ''");
 ////////////////////////////
 $avto=mysql_num_rows($b);
 if($avto>=1){
-$i=1;
-While($best = mysql_fetch_array($b))
-{
-echo"$i. <a href=\"pitomec.php?mod=info&amp;id=$best[id]\">$best[name]</a> - ".number_format($best['cena'], 0, ',', " ")." Аден
- [<a href=\"pitomec.php?mod=new&amp;id=$best[id]\">купить</a>]<br/>";
-$i++;
+echo '<div class="pit-catalog">';
+while($best = mysql_fetch_array($b)) {
+    $name = htmlspecialchars($best['name'], ENT_QUOTES, 'UTF-8');
+    $id = intval($best['id']);
+    $rasa = preg_replace('/[^a-z0-9_-]/', '', $best['rasa']);
+    echo '<div class="pit-card"><img src="pic/pit/'.$rasa.'.jpg" alt=""/><b>'.$name.'</b><small>Уровень '.intval($best['lvl']).' · '.number_format($best['cena'], 0, ',', ' ').' аден</small><a href="pitomec.php?mod=info&amp;id='.$id.'">Подробнее</a><a href="pitomec.php?mod=new&amp;id='.$id.'">Приручить</a></div>';
 }
+echo '</div>';
 }else{
 echo"Нет питомцев на продаже<br/>";
 }
@@ -152,7 +155,7 @@ include($path.'inc/down.php');exit;
 }
 $req = mysql_query("SELECT * FROM `pit` WHERE `usr` = '$log'");
 $avto=mysql_num_rows($req);
-if($avto==3){
+if($avto>=3){
 echo"У вас уже есть 3 питомца!";
 include($path.'inc/down.php');exit;
 }
@@ -472,10 +475,11 @@ include($path.'inc/down.php');exit;
 }
 $pit = mysql_fetch_array($b);
 echo"<b>$pit[name]</b><br/>";
-echo"<img src='pic/pit/$pit[rasa].gif'/><br/>";
+$pit_rasa = preg_replace('/[^a-z0-9_-]/', '', $pit['rasa']);
+$pit_pic = is_file('pic/pit/'.$pit_rasa.'.jpg') ? 'pic/pit/'.$pit_rasa.'.jpg' : 'pic/pit/'.$pit_rasa.'.gif';
+echo '<img src="'.htmlspecialchars($pit_pic, ENT_QUOTES, 'UTF-8').'" alt="" style="max-width:100%;max-height:250px"/><br/>';
 echo"Раса: ";
-if($pit['rasa']=="wolf"){echo"Волк<br/>";}
-if($pit['rasa']=="dog"){echo"Собака<br/>";}
+echo htmlspecialchars($pit['name'], ENT_QUOTES, 'UTF-8').'<br/>';
 echo"Жизни: $pit[hp]/$pit[hpall]<br/>";
 
 echo"<br/><b>Физические параметры</b><br/>";
@@ -513,7 +517,7 @@ include($path.'inc/down.php');exit;
 }
 $req = mysql_query("SELECT `id` FROM `pit` WHERE `usr` = '".mysql_real_escape_string($_POST['usr'])."' LIMIT 3");
 $avto=mysql_num_rows($req);
-if($avto==3){
+if($avto>=3){
 echo'У игрока максимум питомцев!<br/>';
 include($path.'inc/down.php');exit;
 }

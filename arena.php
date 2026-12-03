@@ -18,13 +18,20 @@ switch($_GET['mod']){
 
 default:
 echo"<center><img src=\"pic/roz/пвпарена.png\" alt=\"\"></center>";
-if($udata['lvl']<20){
+if($udata['lvl']<10){
 $textl='Битва';
-echo "<b>Арена будет доступна с 20 уровня!</b>";
+echo "<b>Арена будет доступна с 10 уровня!</b>";
 echo"<div class=inoy><a href=\"gorod.php?\">Назад</a>";
 include($path.'inc/down.php');exit;
 }
 
+
+if (isset($_SESSION['arena_victory']) && $_SESSION['arena_victory']['usr'] === $log) {
+    include_once($path.'inc/boi_vid.php');
+    boi_stili();
+    boi_itog($_SESSION['arena_victory']);
+    unset($_SESSION['arena_victory']);
+}
 
 log_msg_ar($tlog='battle');  // лог действий Арены
 

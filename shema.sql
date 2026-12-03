@@ -11310,7 +11310,10 @@ CREATE TABLE IF NOT EXISTS `pitomec` (
 
 INSERT INTO `pitomec` (`id`, `city`, `name`, `rasa`, `hp`, `hpall`, `sila`, `prot`, `cena`, `lvl`, `klas`) VALUES
 (1, 'fornost', 'Волк', 'wolf', 50, 50, 11, 19, 400000, 1, 'not'),
-(2, 'fornost', 'Собака', 'dog', 45, 45, 9, 45, 350000, 1, 'not');
+(2, 'fornost', 'Собака', 'dog', 45, 45, 9, 45, 350000, 1, 'not'),
+(5, 'fornost', 'Лиса', 'fox', 48, 48, 13, 18, 450000, 5, 'not'),
+(6, 'fornost', 'Медвежонок', 'bear', 65, 65, 10, 30, 550000, 10, 'not'),
+(7, 'fornost', 'Дракончик', 'dragon', 55, 55, 16, 20, 800000, 20, 'not');
 
 -- --------------------------------------------------------
 

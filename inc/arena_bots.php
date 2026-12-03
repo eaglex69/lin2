@@ -18,7 +18,7 @@ defined('PROTECTOR') or die('Error: restricted access');
    игрок фармит каждый день, значит бот будет по силам, но не игрушкой):
    lvl 50 — HP ~1958, атака ~213, защита ~200. */
 function arena_bot_stats($lvl, $klas) {
-	$lvl = max(20, intval($lvl));
+	$lvl = max(10, intval($lvl));
 	$hpall = round((38 * $lvl + 60) * 1.1);
 	$att = round(4.2 * $lvl + 10);
 	$def = round(3.8 * $lvl + 5);
@@ -77,6 +77,13 @@ function arena_bots_init() {
 				`patt` = '".$st['patt']."', `matt` = '".$st['matt']."',
 				`pdef` = '".$st['pdef']."', `mdef` = '".$st['mdef']."'");
 		}
+	}
+
+	// Новички на уже существующих аренах тоже получают соперников.
+	foreach (array(array('Новобранец', 10, 'fighert'), array('Ученик', 15, 'wizard')) as $b) {
+		$name = mysql_real_escape_string($b[0]);
+		$st = arena_bot_stats($b[1], $b[2]);
+		mysql_query("INSERT INTO `arena_bots` (`name`,`lvl`,`klas`,`hp`,`hpall`,`patt`,`matt`,`pdef`,`mdef`) SELECT '$name', '$b[1]', '$b[2]', '{$st['hpall']}', '{$st['hpall']}', '{$st['patt']}', '{$st['matt']}', '{$st['pdef']}', '{$st['mdef']}' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `arena_bots` WHERE `name`='$name')");
 	}
 
 	// Возрождаем ботов, у которых вышел срок (10 минут после смерти).

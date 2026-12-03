@@ -17,6 +17,13 @@ $be['last']=$date;
 
 $k_point=intval((time()-$be['last'])/1);
 
+// Во время ходов арены не восстанавливаем ресурсы между запросами.
+$arena_page = isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
+if ($arena_page == 'arena_fight.php' || $arena_page == 'okar.php') {
+    $mysql->query("UPDATE regenerator SET last = '".$date."' WHERE usr = '".$log."' LIMIT 1");
+    $k_point = 0;
+}
+
 // мёртвый не регенерируется - сначала воскрешение
 $dead=mysql_num_rows(mysql_query("SELECT * FROM `smert` WHERE `usr`='".$log."' and `life`='no' LIMIT 1"));
 
