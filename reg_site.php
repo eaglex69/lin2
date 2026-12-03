@@ -34,9 +34,6 @@ echo'<hr/><b>Регистрация</b><br/>(если нет акаунта)<br/
 
 function first()
 {
-$ref=rand(0,10000);
-$_SESSION['kod']=$ref;
-
 if(!empty($_GET['site'])){
 echo "<form action=\"reg_site.php?mod=goreg&amp;site=$_GET[site]\" method=\"post\">";
 }else{
@@ -79,10 +76,6 @@ echo "Выберите класс:<br/>
 <select  name=\"klas\">
 <option value=\"wizard\">Маг</option>
 <option value=\"fighert\">Воин</option></select><br/>";
-
-echo"Введите код: <b><font color=green>$ref</font></b>
-<br/><input class='input' type=\"text\" name=\"kod\" maxlength=\"6\"/>";
-
 
 echo "<p>Регистрируясь, Вы автоматически соглашаетесь с <a href=\"rules.php\">правилами игры</a>.</p>";
 
@@ -154,13 +147,7 @@ $tkr=mysql_num_rows($tkr);
 $bip = mysql_query("SELECT * FROM `users` WHERE `ip` = '$ip'");
 $bip=mysql_num_rows($bip);
 
-if($_SESSION['kod']!=$_POST['kod'])
-{
-unset($_SESSION['kod']);
-echo "Не правильно введён защитный код!<br/>";
-echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";
-}
-elseif (preg_match('/[^A-Za-zА-Яа-яЁё0-9_-]/u', (string)$_POST['nick']) || preg_match('/[^A-Za-z0-9]/', (string)$_POST['pass']) || preg_match('/[^A-Za-z0-9]/', (string)$_POST['repass']))
+if (preg_match('/[^A-Za-zА-Яа-яЁё0-9_-]/u', (string)$_POST['nick']) || preg_match('/[^A-Za-z0-9]/', (string)$_POST['pass']) || preg_match('/[^A-Za-z0-9]/', (string)$_POST['repass']))
 {
 echo "Используете запрещённые символы!<br/>";
 echo "<a href=\"reg_site.php?site=$_GET[site]\">Назад</a></div>";

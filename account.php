@@ -44,14 +44,6 @@ echo '<font color=#6fcd72>Пароль: <br /></font><small>от 3 до 10 ла�
 echo"<small>Повторите пароль</small><br/>
 <input class='input' name=\"repass\" size=\"10\" type=\"password\" maxlength=\"15\"/><br/>";
 
-
-
-
-echo'<p>Введите текст на картинке:</p>
-<p><img src="kcaptcha/index.php?'.session_name().'='.session_id().'"></p>
-<p><input type="text" name="keystring"></p>';
-
-
 echo "<p>Регистрируясь, Вы автоматически соглашаетесь с <a href=\"rules.php\">правилами игры</a>.</p>";
 
 echo '<input class="button_medium" type="submit" value="Начать Игру" /></form>';
@@ -63,6 +55,7 @@ echo'<a href="index.php">Назад</a><hr/>';
 
 function goreg()
 {
+global $path, $mysql;
 
 if(preg_match('/[^a-z0-9-]/i',(string)$_POST['nick']))
 {
@@ -92,15 +85,6 @@ $reg_repass = htmlspecialchars($_POST['repass']);
 $tkrs = mysql_query("SELECT * FROM `account` WHERE `nick` = '".mysql_real_escape_string($reg_nick)."'");
 $tkr = mysql_num_rows($tkrs);
 
-
-
-if(isset($_SESSION['captcha_keystring']) && $_SESSION['captcha_keystring'] === $_POST['keystring']){
-}else{
-	echo'Неверно введен проверочный код<br>';
-echo "<a href=\"account.php?\">Назад</a></div>";
-include($path.'inc/end.php');
-exit;
-}
 if (preg_match('/[^A-Za-zА-Яа-яЁё0-9_-]/u', (string)$reg_nick)){
     
 echo "Используете запрещённые символы в логине!<br/>";
@@ -209,7 +193,7 @@ echo 'Здравствуй! И так немного о игре:<br />
 2.Для начала игры тебе надо создать персонажа и войти ним в игру<br />
 3.Если у тебя есть вопросы обращайся в ЦП или в онлайн чат [Доступно после создания персонажа]';
 
-echo '<hr/><div class="inoy"><a href="office.php?act=new">Создать персонажа</a>';
+echo '<hr/><div class="inoy"><a href="office.php?a=new">Создать персонажа</a>';
 }
 }
 if($_GET['mod'] == "")
@@ -226,7 +210,7 @@ echo 'Здравствуй! И так немного о игре:<br />
 2.Для начала игры тебе надо создать персонажа и войти ним в игру<br />
 3.Если у тебя есть вопросы обращайся в ЦП или в онлайн чат [Доступно после создания персонажа]';
 
-echo '<hr/><div class="inoy"><a href="office.php?act=new">Создать персонажа</a>';
+echo '<hr/><div class="inoy"><a href="office.php?a=new">Создать персонажа</a>';
 
 }
 
