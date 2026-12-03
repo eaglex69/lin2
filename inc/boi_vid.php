@@ -358,7 +358,14 @@ function boi_skil($mag, $ost, $vsego = 0, $nelzya = '')
 /* Карточка итогов боя. Показывается поверх страницы после победы -
    вместо прежней россыпи строк под трупом монстра.
 
-   $d: exp, sp, money, gold, wins, mob, drop[], spoil, pit, luck */
+   $d: exp, sp, money, gold, wins, mob, drop[], spoil, pit, luck
+
+   Автобой показывает итоги в этой же карточке и добавляет свои поля:
+   pobed и porazhenij (сколько боёв выиграно и проиграно за заход),
+   potracheno (сколько Coin of Luck ушло на вход), zaglavie - надпись
+   на ленте вместо "ПОБЕДА", eshe с podpis - куда ведёт левая кнопка
+   внизу и как она подписана. Без этих полей карточка выглядит ровно
+   как раньше. */
 function boi_itog($d)
 {
 	/* Собираем список того, что упало - словами, без значков-символов.
@@ -382,16 +389,29 @@ function boi_itog($d)
 		$ryad[] = array('pob_zvezda.png', htmlspecialchars($d['pit']['name']),
 		                '+' . boi_chislo($d['pit']['exp']));
 	}
+	/* Плата за автобой - отдельной строкой, чтобы было видно, во что
+	   обошёлся заход, а не только что с него получено. */
+	if (!empty($d['potracheno'])) {
+		$ryad[] = array('pob_klever.png', 'Потрачено на вход',
+		                '&minus;' . boi_chislo($d['potracheno']));
+	}
 
 	echo '<div class="pobeda" id="pobeda">';
 	echo '<div class="pobeda__k">';
 
 	/* верх картинки: лента с надписью, кого одолели, и опыт у звезды */
 	echo '<div class="pobeda__verh">';
-	echo '<div class="pobeda__lenta"><span>ПОБЕДА</span><b>'
+	$zaglavie = !empty($d['zaglavie']) ? $d['zaglavie'] : 'ПОБЕДА';
+	echo '<div class="pobeda__lenta"><span>' . htmlspecialchars($zaglavie) . '</span><b>'
 	   . htmlspecialchars(isset($d['mob']) ? $d['mob'] : '') . '</b></div>';
 	echo '<div class="pobeda__opyt"><b>' . boi_chislo($d['exp']) . '</b><i>ОПЫТА</i></div>';
-	if (!empty($d['wins'])) {
+	/* Нижняя строка на картинке. После обычного боя там общий счёт
+	   побед, после автобоя - счёт этого захода. */
+	if (isset($d['pobed']) or isset($d['porazhenij'])) {
+		echo '<div class="pobeda__best">ПОБЕД: ' . boi_chislo(isset($d['pobed']) ? $d['pobed'] : 0)
+		   . ' &nbsp;/&nbsp; ПОРАЖЕНИЙ: ' . boi_chislo(isset($d['porazhenij']) ? $d['porazhenij'] : 0)
+		   . '</div>';
+	} elseif (!empty($d['wins'])) {
 		echo '<div class="pobeda__best">ВСЕГО ПОБЕД: ' . boi_chislo($d['wins']) . '</div>';
 	}
 	echo '</div>';
@@ -412,9 +432,12 @@ function boi_itog($d)
 
 	/* низ картинки: две нарисованные кнопки, подписи словами под ними */
 	echo '<div class="pobeda__niz">';
-	echo '<a class="pobeda__knopka eshe" href="okrestnosti.php?" title="Ещё бой"></a>';
+	$eshe   = !empty($d['eshe'])   ? $d['eshe']   : 'okrestnosti.php?';
+	$podpis = !empty($d['podpis']) ? $d['podpis'] : 'ещё бой';
+	echo '<a class="pobeda__knopka eshe" href="' . htmlspecialchars($eshe) . '" title="'
+	   . htmlspecialchars($podpis) . '"></a>';
 	echo '<a class="pobeda__knopka gorod" href="to_gorod.php?" title="В город"></a>';
-	echo '<span class="pobeda__podpis eshe">ещё бой</span>';
+	echo '<span class="pobeda__podpis eshe">' . htmlspecialchars($podpis) . '</span>';
 	echo '<span class="pobeda__podpis gorod">в город</span>';
 	echo '</div>';
 

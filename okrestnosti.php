@@ -274,6 +274,11 @@ echo"<a href=\"okrestnosti.php?mod=go\"> Далее </a>";}
 if ($mestouser['page']>0) {echo"<a href=\"okrestnosti.php?mod=back\"> Вернуться </a>";}
 echo "</div>";
 
+/* Автобой обходит всю окрестность разом, а не одну страницу списка.
+   Вход платный, и платят только монетой удачи - сколько именно,
+   сказано на самой странице автобоя. */
+echo "<div class=inoy><a href=\"avtoboi.php?\">Автобой по окрестности</a></div>";
+
 break;
 
 
