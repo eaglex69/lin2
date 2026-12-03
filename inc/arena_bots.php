@@ -36,6 +36,56 @@ function arena_bot_stats($lvl, $klas) {
 	);
 }
 
+/* Ранний SQL-дамп создавал эту таблицу без ключа и AUTO_INCREMENT.
+   Сначала сохраняем существующих ботов, исправляя нулевые и повторные ID,
+   затем включаем автоматическое назначение ID для будущих записей. */
+function arena_bots_fix_ids() {
+    $col = mysql_fetch_assoc(mysql_query("SHOW COLUMNS FROM `arena_bots` LIKE 'id'"));
+    $keys = mysql_query("SHOW INDEX FROM `arena_bots` WHERE `Column_name`='id' AND `Non_unique`=0");
+    if (!$col || !$keys) { return false; }
+    $unique = mysql_num_rows($keys) > 0;
+    if ($unique && stripos($col['Extra'], 'auto_increment') !== false) { return true; }
+    $lock = mysql_fetch_assoc(mysql_query("SELECT GET_LOCK('lin2_arena_bot_ids', 5) AS `locked`"));
+    if (!$lock || intval($lock['locked']) != 1) { return false; }
+    // Another request may have repaired it while we were waiting for the lock.
+    $col = mysql_fetch_assoc(mysql_query("SHOW COLUMNS FROM `arena_bots` LIKE 'id'"));
+    $keys = mysql_query("SHOW INDEX FROM `arena_bots` WHERE `Column_name`='id' AND `Non_unique`=0");
+    if (!$col || !$keys) { mysql_query("SELECT RELEASE_LOCK('lin2_arena_bot_ids')"); return false; }
+    $unique = mysql_num_rows($keys) > 0;
+    if ($unique && stripos($col['Extra'], 'auto_increment') !== false) {
+        mysql_query("SELECT RELEASE_LOCK('lin2_arena_bot_ids')"); return true;
+    }
+
+    $ok = true;
+    // Пока ID не уникальны, меняем по одной строке, не трогая остальные поля.
+    $r = mysql_query("SELECT MAX(`id`) AS `max_id` FROM `arena_bots`");
+    $row = $r ? mysql_fetch_assoc($r) : false;
+    if (!$row) { $ok = false; }
+    $next = $row ? max(0, intval($row['max_id'])) : 0;
+    if ($ok) {
+        $r = mysql_query("SELECT `id`, COUNT(*) AS `cnt` FROM `arena_bots` GROUP BY `id` HAVING `id` <= 0 OR COUNT(*) > 1");
+        if (!$r) { $ok = false; }
+        else {
+            while ($group = mysql_fetch_assoc($r)) {
+                $old = intval($group['id']);
+                $count = intval($group['cnt']) - ($old > 0 ? 1 : 0);
+                for ($i = 0; $i < $count; $i++) {
+                    $next++;
+                    if (!mysql_query("UPDATE `arena_bots` SET `id`='$next' WHERE `id`='$old' LIMIT 1") || mysql_affected_rows() != 1) { $ok = false; break 2; }
+                }
+            }
+        }
+    }
+    if ($ok) {
+        $sql = $unique
+            ? "ALTER TABLE `arena_bots` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT"
+            : "ALTER TABLE `arena_bots` ADD UNIQUE KEY `arena_bots_id` (`id`), MODIFY `id` int(11) NOT NULL AUTO_INCREMENT";
+        $ok = (bool)mysql_query($sql);
+    }
+    mysql_query("SELECT RELEASE_LOCK('lin2_arena_bot_ids')");
+    return $ok;
+}
+
 /* Создаёт таблицу при первом запуске, сеет состав ботов и
    возрождает тех, у кого вышел срок. */
 function arena_bots_init() {
@@ -53,6 +103,8 @@ function arena_bots_init() {
 		`respawn` int(11) NOT NULL DEFAULT 0,
 		PRIMARY KEY (`id`)
 	) ENGINE=MyISAM DEFAULT CHARSET=utf8");
+
+	if (!arena_bots_fix_ids()) { return false; }
 
 	if (mysql_num_rows(mysql_query("SELECT `id` FROM `arena_bots` LIMIT 1")) == 0) {
 		$bots = array(
@@ -86,9 +138,12 @@ function arena_bots_init() {
 		mysql_query("INSERT INTO `arena_bots` (`name`,`lvl`,`klas`,`hp`,`hpall`,`patt`,`matt`,`pdef`,`mdef`) SELECT '$name', '$b[1]', '$b[2]', '{$st['hpall']}', '{$st['hpall']}', '{$st['patt']}', '{$st['matt']}', '{$st['pdef']}', '{$st['mdef']}' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `arena_bots` WHERE `name`='$name')");
 	}
 
+	// Старые записи могли остаться без таймера возрождения.
+	mysql_query("UPDATE `arena_bots` SET `hp`=`hpall` WHERE `hp` <= 0 AND `respawn` <= 0 AND `hpall` > 0");
 	// Возрождаем ботов, у которых вышел срок (10 минут после смерти).
 	$now = time();
 	mysql_query("UPDATE `arena_bots` SET `hp` = `hpall`, `respawn` = 0
 		WHERE `respawn` > 0 AND `respawn` <= '$now'");
+	return true;
 }
 ?>

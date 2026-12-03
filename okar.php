@@ -27,13 +27,17 @@ if ($kind == 'ar' || $kind == 'bot') {
     if (!isset($turn['usr'], $turn['id'], $turn['kind'], $turn['token'], $_POST['token'], $_POST['skill']) ||
         $turn['usr'] !== $log || intval($turn['id']) != $id || $turn['kind'] !== $kind ||
         !is_string($_POST['token']) || $turn['token'] !== $_POST['token']) {
-        header('Location: arena.php?'); exit;
+        $_SESSION['arena_error'] = 'Ход устарел. Попробуйте ещё раз.';
+        header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit;
     }
     unset($_SESSION['arena_turn']);
-    if ($udata['lvl'] < 10 || $udata['hp'] <= 0 || !empty($in_battle) || !empty($inpk) || !empty($inar)) { header('Location: arena.php?'); exit; }
+    if ($udata['lvl'] < 10 || $udata['hp'] <= 0 || !empty($in_battle) || !empty($inpk) || !empty($inar)) {
+        $_SESSION['arena_notice'] = $udata['hp'] <= 0 ? 'Вы проиграли бой. Сначала восстановите здоровье.' : 'Вы не можете начать бой на арене, пока участвуете в другом бою.';
+        header('Location: arena.php?'); exit;
+    }
     foreach (array('tmp', 'pk', 'tmp_zamok') as $busy_table) {
         $busy = mysql_query("SELECT `usr` FROM `$busy_table` WHERE `usr`='$log' LIMIT 1");
-        if (mysql_num_rows($busy) > 0) { header('Location: arena.php?'); exit; }
+        if (mysql_num_rows($busy) > 0) { $_SESSION['arena_notice'] = 'Вы уже участвуете в другом бою.'; header('Location: arena.php?'); exit; }
     }
     include_once($path.'inc/arena_skills.php');
 }
@@ -186,7 +190,7 @@ if ($pk['hp']>$uron){
 $nhp=$pk['hp']-$uron;
 
 mysql_query("UPDATE users SET hp = '$nhp' WHERE `id` = '$id' AND `hp` = '$pk[hp]' AND `hp` > 0");
-if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
+if (mysql_affected_rows() != 1) { $_SESSION['arena_error'] = 'Противник изменился во время хода. Попробуйте ещё раз.'; header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit; }
 mysql_query("INSERT INTO logar SET usr='$pk[usr]',text='Вас атаковал  $udata[usr]! Урон -$uron!',kto='enemy',place='battle',timer='$timer',new='1'");
 mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы атаковали  $pk[usr]! Урон -$uron!',kto='user',place='battle',timer='$timer',new='1'");
 
@@ -214,7 +218,7 @@ mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вас убил в о
 }
 ///////////////////////////////////////////////////////////////////////
 
-header ('Location: '.($nhp2 > 0 ? 'arena_fight.php?k=ar&id='.$id : 'arena.php?'));exit;
+header ('Location: arena_fight.php?k=ar&id='.$id);exit;
 
 }else{ // убил
 
@@ -224,7 +228,7 @@ header ('Location: '.($nhp2 > 0 ? 'arena_fight.php?k=ar&id='.$id : 'arena.php?')
 $nhp=$pk['hp']-$uron;
 $nloses=$pk['loses']+1;
 mysql_query("UPDATE users SET hp = '$nhp',loses = `loses`+1 WHERE `id` = '$id' AND `hp` = '$pk[hp]' AND `hp` > 0");
-if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
+if (mysql_affected_rows() != 1) { $_SESSION['arena_error'] = 'Противник изменился во время хода. Попробуйте ещё раз.'; header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit; }
 //	---	//	---	//	---	//	//	 	ЗАДАНИЯ		//	//	---	//	---	//	---	//
 /* Победа идёт в зачёт работы, только если противник - живой соперник:
    другой аккаунт и разница уровней не больше десяти. Иначе сотню побед
@@ -268,7 +272,7 @@ header ('Location: arena.php?');exit;
 
 }elseif($_GET['k']=='bot'){
 include($path.'inc/arena_bots.php');
-arena_bots_init();
+if (!arena_bots_init()) { $_SESSION['arena_notice'] = 'Не удалось подготовить ботов: проверьте права базы данных на изменение таблицы arena_bots.'; header('Location: arena.php?'); exit; }
 $timer=time()+300;
 
 $req = mysql_query("SELECT * FROM `arena_bots` WHERE `id` = '$id' LIMIT 1");
@@ -346,7 +350,7 @@ if ($bot['hp']>$uron){
 // бот жив
 $nhp=$bot['hp']-$uron;
 mysql_query("UPDATE arena_bots SET hp = '$nhp' WHERE `id` = '$id' AND `hp` = '$bot[hp]' AND `hp` > 0");
-if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
+if (mysql_affected_rows() != 1) { $_SESSION['arena_error'] = 'Противник изменился во время хода. Попробуйте ещё раз.'; header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit; }
 mysql_query("INSERT INTO logar SET usr='$log',text='Вы атаковали бота $bot[name]! Урон -$uron!',kto='user',place='battle',timer='$timer',new='1'");
 // автоответ атаки на атаку
 if ($udata['hp']>$uron2){
@@ -360,14 +364,14 @@ $nloses2=$udata['loses']+1;
 mysql_query("UPDATE users SET hp = '$nhp2',loses = '$nloses2' WHERE `id` = '$udata[id]'");
 mysql_query("INSERT INTO logar SET usr='$log',text='Бот $bot[name] убил вас в ответной атаке! Урон -$uron2!',kto='enemy',place='battle',timer='$timer',new='1'");
 }
-header ('Location: '.($nhp2 > 0 ? 'arena_fight.php?k=bot&id='.$id : 'arena.php?'));exit;
+header ('Location: arena_fight.php?k=bot&id='.$id);exit;
 
 }else{
 // игрок убил бота: бот возродится через 10 минут
 $nhp=$bot['hp']-$uron;
 $respawn=time()+600;
 mysql_query("UPDATE arena_bots SET hp = '$nhp', respawn = '$respawn' WHERE `id` = '$id' AND `hp` = '$bot[hp]' AND `hp` > 0");
-if (mysql_affected_rows() != 1) { header('Location: arena.php?'); exit; }
+if (mysql_affected_rows() != 1) { $_SESSION['arena_error'] = 'Противник изменился во время хода. Попробуйте ещё раз.'; header('Location: arena_fight.php?k='.$kind.'&id='.$id); exit; }
 
 /* Награда за тренировочный бой. */
 $exp=round($bot['hpall']*$bot['lvl']/8);

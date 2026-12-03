@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS `arena_wait` (
 --
 
 CREATE TABLE IF NOT EXISTS `arena_bots` (
-`id` int(11) NOT NULL,
+`id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(30) NOT NULL,
   `lvl` int(11) NOT NULL,
   `klas` varchar(10) NOT NULL,

@@ -33,6 +33,8 @@ if (isset($_SESSION['arena_victory']) && $_SESSION['arena_victory']['usr'] === $
     unset($_SESSION['arena_victory']);
 }
 
+if (!empty($_SESSION['arena_notice'])) { echo '<div class="info">'.htmlspecialchars($_SESSION['arena_notice'], ENT_QUOTES, 'UTF-8').'</div>'; unset($_SESSION['arena_notice']); }
+
 log_msg_ar($tlog='battle');  // лог действий Арены
 
 echo "<br/><center><font color=#f4d06e><b> Арена боя</b></font><hr/></div><div class=fon>";
@@ -58,7 +60,7 @@ echo"<div class=inoy><a href=\"okar.php?k=ar&amp;id=$usr[id]\"> $arena[usr] <fon
 /* Боты-тренировочные: когда живых соперников нет (или хочется
    размяться), можно биться с ними. Убитый бот возрождается
    через 10 минут. */
-arena_bots_init();
+if (!arena_bots_init()) { echo '<div class="info">Не удалось подготовить ботов: проверьте права базы данных на изменение таблицы arena_bots.</div>'; include($path.'inc/down.php'); exit; }
 $reqbot = mysql_query("SELECT * FROM `arena_bots` ORDER BY `lvl`");
 if(mysql_num_rows($reqbot)>=1)
 {
