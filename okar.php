@@ -235,6 +235,115 @@ header ('Location: arena.php?');exit;
 
 
 
+}elseif($_GET['k']=='bot'){
+include($path.'inc/arena_bots.php');
+arena_bots_init();
+$timer=time()+300;
+
+$req = mysql_query("SELECT * FROM `arena_bots` WHERE `id` = '$id' LIMIT 1");
+if(mysql_num_rows($req)==0){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Нет такого бота!',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+$bot = mysql_fetch_assoc($req);
+
+if($udata['lvl']<20){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Арена будет доступна с 20 уровня!',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+
+if($udata['hp']<=0){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы убиты! Сначала восстановите здоровье.',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+
+if($bot['hp']<=0){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Бот $bot[name] ещё не возродился!',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+
+// игрок не должен быть в другом бою
+$req = mysql_query("SELECT * FROM `pk` WHERE `usr` = '$log' LIMIT 1");
+if(mysql_num_rows($req)>="1"){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы уже в бою!',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+$reqtmp = mysql_query("SELECT * FROM `tmp` WHERE `usr` = '$log' LIMIT 1");
+if (mysql_num_rows($reqtmp)>=1){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы уже в бою!',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+$reqtmp = mysql_query("SELECT * FROM `tmp_zamok` WHERE `usr` = '$log' LIMIT 1");
+if (mysql_num_rows($reqtmp)>=1){
+$textl='Битва';
+mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы уже в бою!',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+
+// урон игрока по боту (как в k=ar)
+if ($udata['klas']=="wizard") {$uron = $udata['matt']-$bot['mdef'];}
+if ($udata['klas']=="fighert") {$uron = $udata['patt']-$bot['pdef'];}
+// ответный урон бота
+if ($bot['klas']=="wizard") {$uron2 = round(($bot['matt']-$udata['mdef'])/3);}
+if ($bot['klas']=="fighert") {$uron2 = round(($bot['patt']-$udata['pdef'])/3);}
+
+If ($uron<0){$uron=0;}
+If ($uron2<0){$uron2=0;}
+// разброс урона +-15% и анти-ваншот: один удар не может снять больше 34% HP противника
+$uron=round($uron*rand(85,115)/100);
+$uron2=round($uron2*rand(85,115)/100);
+$maxuron=max(1,round($bot['hpall']*0.34));
+if($uron>$maxuron){$uron=$maxuron;}
+$maxuron2=max(1,round($udata['hpall']*0.34));
+if($uron2>$maxuron2){$uron2=$maxuron2;}
+
+if ($bot['hp']>$uron){
+// бот жив
+$nhp=$bot['hp']-$uron;
+mysql_query("UPDATE arena_bots SET hp = '$nhp' WHERE `id` = '$id'");
+mysql_query("INSERT INTO logar SET usr='$log',text='Вы атаковали бота $bot[name]! Урон -$uron!',kto='user',place='battle',timer='$timer',new='1'");
+// автоответ атаки на атаку
+if ($udata['hp']>$uron2){
+$nhp2=$udata['hp']-$uron2;
+mysql_query("UPDATE users SET hp = '$nhp2' WHERE `id` = '$udata[id]'");
+mysql_query("INSERT INTO logar SET usr='$log',text='Бот $bot[name] атаковал в ответ! Урон -$uron2!',kto='enemy',place='battle',timer='$timer',new='1'");
+}else{
+// бот убил игрока
+$nhp2=$udata['hp']-$uron2;
+$nloses2=$udata['loses']+1;
+mysql_query("UPDATE users SET hp = '$nhp2',loses = '$nloses2' WHERE `id` = '$udata[id]'");
+mysql_query("INSERT INTO logar SET usr='$log',text='Бот $bot[name] убил вас в ответной атаке! Урон -$uron2!',kto='enemy',place='battle',timer='$timer',new='1'");
+}
+header ('Location: arena.php?');exit;
+
+}else{
+// игрок убил бота: бот возродится через 10 минут
+$nhp=$bot['hp']-$uron;
+$respawn=time()+600;
+mysql_query("UPDATE arena_bots SET hp = '$nhp', respawn = '$respawn' WHERE `id` = '$id'");
+
+/* Награда как за PvP (combat.php), но вдвое меньше, и без прогресса
+   заданий и рейтинга job_pvp: бот — тренировка, а не замена живому
+   сопернику. Счётчик побед на арене при этом растёт. */
+$exp=round($bot['hpall']*$bot['lvl']/8);
+$potolok=round(40*pow(max(1,$udata['lvl']),1.5)*$udata['lvl']);
+if($exp>$potolok){$exp=$potolok;}
+$money=round($bot['lvl']*$udata['lvl']*2.5);
+$nexp=round($udata['exp']+$exp);
+$nmoney=round($udata['money']+$money);
+$aren=$udata['arenawins']+1;
+$nwin=$udata['wins']+1;
+mysql_query("UPDATE users SET wins = '$nwin',arenawins = '$aren',exp='$nexp',money='$nmoney' WHERE `usr` = '$log'");
+mysql_query("INSERT INTO logar SET usr='$log',text='Вы убили бота $bot[name]! Урон -$uron! Награда: +$exp опыта, +$money монет.',kto='user',place='battle',timer='$timer',new='1'");
+header ('Location: arena.php?');exit;
+}
+
 }else{
 echo'Ошибка!';include($path.'inc/down.php');exit;}
 }else

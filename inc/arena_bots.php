@@ -1,0 +1,87 @@
+<?php
+defined('PROTECTOR') or die('Error: restricted access');
+
+/*
+ * Боты для Арены Крови.
+ *
+ * Когда на арене нет живых соперников, игрок может биться с ботами.
+ * Боты — постоянные персонажи в таблице arena_bots: у каждого своё
+ * имя, уровень, класс и здоровье. Убитого бота не нужно создавать
+ * заново — он возрождается через 10 минут с полным HP.
+ *
+ * Таблица создаётся и наполняется автоматически при первом заходе
+ * на арену, поэтому ручная миграция на сервере не нужна. Для чистых
+ * установок та же таблица продублирована в shema.sql.
+ */
+
+/* Статы бота по уровню. Ориентир — таблица mobs (мобы того же уровня
+   игрок фармит каждый день, значит бот будет по силам, но не игрушкой):
+   lvl 50 — HP ~1958, атака ~213, защита ~200. */
+function arena_bot_stats($lvl, $klas) {
+	$lvl = max(20, intval($lvl));
+	$hpall = round((38 * $lvl + 60) * 1.1);
+	$att = round(4.2 * $lvl + 10);
+	$def = round(3.8 * $lvl + 5);
+	if ($klas == 'wizard') {
+		return array(
+			'hpall' => $hpall,
+			'matt' => $att, 'patt' => round($att * 0.85),
+			'mdef' => $def, 'pdef' => round($def * 0.85),
+		);
+	}
+	return array(
+		'hpall' => $hpall,
+		'patt' => $att, 'matt' => round($att * 0.85),
+		'pdef' => $def, 'mdef' => round($def * 0.85),
+	);
+}
+
+/* Создаёт таблицу при первом запуске, сеет состав ботов и
+   возрождает тех, у кого вышел срок. */
+function arena_bots_init() {
+	mysql_query("CREATE TABLE IF NOT EXISTS `arena_bots` (
+		`id` int(11) NOT NULL AUTO_INCREMENT,
+		`name` varchar(30) NOT NULL,
+		`lvl` int(11) NOT NULL,
+		`klas` varchar(10) NOT NULL,
+		`hp` int(11) NOT NULL,
+		`hpall` int(11) NOT NULL,
+		`patt` int(11) NOT NULL,
+		`matt` int(11) NOT NULL,
+		`pdef` int(11) NOT NULL,
+		`mdef` int(11) NOT NULL,
+		`respawn` int(11) NOT NULL DEFAULT 0,
+		PRIMARY KEY (`id`)
+	) ENGINE=MyISAM DEFAULT CHARSET=utf8");
+
+	if (mysql_num_rows(mysql_query("SELECT `id` FROM `arena_bots` LIMIT 1")) == 0) {
+		$bots = array(
+			array('Тень',     20, 'fighert'),
+			array('Волк',     25, 'wizard'),
+			array('Клык',     30, 'fighert'),
+			array('Сова',     35, 'wizard'),
+			array('Рысь',     40, 'fighert'),
+			array('Ворон',    45, 'wizard'),
+			array('Гром',     50, 'fighert'),
+			array('Пепел',    55, 'wizard'),
+			array('Клинок',   60, 'fighert'),
+			array('Мгла',     70, 'wizard'),
+			array('Зверь',    80, 'fighert'),
+			array('Призрак',  85, 'wizard'),
+		);
+		foreach ($bots as $b) {
+			$st = arena_bot_stats($b[1], $b[2]);
+			mysql_query("INSERT INTO `arena_bots`
+				SET `name` = '".$b[0]."', `lvl` = '".$b[1]."', `klas` = '".$b[2]."',
+				`hp` = '".$st['hpall']."', `hpall` = '".$st['hpall']."',
+				`patt` = '".$st['patt']."', `matt` = '".$st['matt']."',
+				`pdef` = '".$st['pdef']."', `mdef` = '".$st['mdef']."'");
+		}
+	}
+
+	// Возрождаем ботов, у которых вышел срок (10 минут после смерти).
+	$now = time();
+	mysql_query("UPDATE `arena_bots` SET `hp` = `hpall`, `respawn` = 0
+		WHERE `respawn` > 0 AND `respawn` <= '$now'");
+}
+?>

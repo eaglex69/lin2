@@ -1,7 +1,8 @@
 <?php
 define('PROTECTOR', 1);
 
-session_start();
+// session_start() ������ inc/db.php � ������ ������ ������ (30 ����);
+// ������ ����� � ���������� ����������� ����� �� ��� ���������.
 
 
 $_POST['log']=$_GET['logi'];

@@ -8,6 +8,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include($path.'inc/arena_bots.php');
 going();
 include($path.'inc/core.php');
 include($path.'inc/head.php');
@@ -46,6 +47,26 @@ While($visi = mysql_fetch_array($asd))
 if ($usr['hp']<0){echo "<div class=menu> $arena[usr] <font color=grey> убит </font><br/></div>";}else{
 echo"<div class=inoy><a href=\"okar.php?k=ar&amp;id=$usr[id]\"> $arena[usr] <font color=#FFFFFF>[$usr[hp]/$usr[hpall]]</font></a></div> ";
 }}}}else{echo "<div class=menu>Кроме Вас на Арене никого нет.";}
+
+/* Боты-тренировочные: когда живых соперников нет (или хочется
+   размяться), можно биться с ними. Убитый бот возрождается
+   через 10 минут. */
+arena_bots_init();
+$reqbot = mysql_query("SELECT * FROM `arena_bots` ORDER BY `lvl`");
+if(mysql_num_rows($reqbot)>=1)
+{
+echo "<div class=menu><b>Боты-тренировочные</b></div>";
+While($bot = mysql_fetch_array($reqbot))
+{
+if($bot['hp']<=0){
+$wait = intval($bot['respawn']) - time();
+if($wait<0){$wait=0;}
+echo "<div class=menu> $bot[name] [$bot[lvl]] <font color=grey>возродится через $wait сек.</font></div>";
+}else{
+echo "<div class=inoy><a href=\"okar.php?k=bot&amp;id=$bot[id]\"> $bot[name] [$bot[lvl]] <font color=#FFFFFF>[$bot[hp]/$bot[hpall]]</font> <font color=grey>(бот)</font></a></div>";
+}
+}
+}
 
 echo "</div>";
 break;

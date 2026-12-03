@@ -176,6 +176,45 @@ CREATE TABLE IF NOT EXISTS `arena_wait` (
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `arena_bots`
+--
+
+CREATE TABLE IF NOT EXISTS `arena_bots` (
+`id` int(11) NOT NULL,
+  `name` varchar(30) NOT NULL,
+  `lvl` int(11) NOT NULL,
+  `klas` varchar(10) NOT NULL,
+  `hp` int(11) NOT NULL,
+  `hpall` int(11) NOT NULL,
+  `patt` int(11) NOT NULL,
+  `matt` int(11) NOT NULL,
+  `pdef` int(11) NOT NULL,
+  `mdef` int(11) NOT NULL,
+  `respawn` int(11) NOT NULL DEFAULT 0
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+
+--
+-- Дамп данных таблицы `arena_bots`
+--
+
+INSERT INTO `arena_bots` (`id`, `name`, `lvl`, `klas`, `hp`, `hpall`, `patt`, `matt`, `pdef`, `mdef`, `respawn`) VALUES
+(1, 'Тень', 20, 'fighert', 902, 902, 94, 80, 81, 69, 0),
+(2, 'Волк', 25, 'wizard', 1111, 1111, 98, 115, 85, 100, 0),
+(3, 'Клык', 30, 'fighert', 1320, 1320, 136, 116, 119, 101, 0),
+(4, 'Сова', 35, 'wizard', 1529, 1529, 133, 157, 117, 138, 0),
+(5, 'Рысь', 40, 'fighert', 1738, 1738, 178, 151, 157, 133, 0),
+(6, 'Ворон', 45, 'wizard', 1947, 1947, 169, 199, 150, 176, 0),
+(7, 'Гром', 50, 'fighert', 2156, 2156, 220, 187, 195, 166, 0),
+(8, 'Пепел', 55, 'wizard', 2365, 2365, 205, 241, 182, 214, 0),
+(9, 'Клинок', 60, 'fighert', 2574, 2574, 262, 223, 233, 198, 0),
+(10, 'Мгла', 70, 'wizard', 2992, 2992, 258, 304, 230, 271, 0),
+(11, 'Зверь', 80, 'fighert', 3410, 3410, 346, 294, 309, 263, 0),
+(12, 'Призрак', 85, 'wizard', 3619, 3619, 312, 367, 279, 328, 0);
+
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `baf`
 --
 

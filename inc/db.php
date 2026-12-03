@@ -58,7 +58,16 @@ function fields_save($field) {
 	}
 }
 
-session_start();
+// Долгая сессия. По умолчанию PHP сносит её через 24 минуты простоя
+// (session.gc_maxlifetime=1440 в php.ini), а куку PHPSESSID умирает при
+// закрытии браузера (session.cookie_lifetime=0) — из-за этого
+// авторизация «слетала» почти сразу после входа. Ставим 30 дней и для
+// серверного файла сессии, и для куки браузера.
+if (session_status() === PHP_SESSION_NONE) {
+	ini_set('session.gc_maxlifetime', '2592000'); // 30 дней
+	session_set_cookie_params(2592000, '/', '', false, true);
+	session_start();
+}
 
 // Значения по умолчанию - на случай, если установщик не запускался.
 // install.php создаёт inc/config.php и кладёт реальные доступы туда,

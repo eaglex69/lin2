@@ -668,8 +668,13 @@ echo "</div>";
 echo"<br/><div class=inoy><a href=\"index.php?\">Назад</a></div>";
 break;
 case 'exit':
-setcookie('log', '');
-setcookie('pas', '');
+// Чистим обе пары кук (nick/password от enter.php и log/pas от avt.php)
+// и ставим срок в прошлом — иначе с долгой жизнью кук выход не
+// разлогинивал бы, а просто прятал форму входа.
+setcookie('nick', '', time() - 3600, '/');
+setcookie('password', '', time() - 3600, '/');
+setcookie('log', '', time() - 3600, '/');
+setcookie('pas', '', time() - 3600, '/');
 session_destroy();
 header ('Location: index.php?');exit;
 
