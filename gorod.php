@@ -161,7 +161,7 @@ if ($pl != 'shop_zone') {
         echo '<span class="city-shortcut__icon"><img src="/theme/g/'.$shortcut[2].'" alt=""/></span>';
         echo '<span class="city-shortcut__label">'.$shortcut[1].'</span></a>';
     }
-    echo '<span class="city-shortcut city-shortcut--disabled" aria-label="Сундук: скоро появится" title="Сундук: скоро появится"><span class="city-shortcut__icon"><img src="/pic/mobs/g_chest.jpg" alt=""/></span><span class="city-shortcut__label">Сундук</span></span>';
+    echo '<a class="city-shortcut city-shortcut--chest" href="chests.php?"><span class="city-shortcut__icon"><img src="/theme/g/chest-common.jpg" alt=""/></span><span class="city-shortcut__label">Сундуки</span></a>';
     echo '</nav>';
 }
 echo '<div class="city-home">';

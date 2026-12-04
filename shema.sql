@@ -13210,7 +13210,10 @@ CREATE TABLE IF NOT EXISTS `users` (
   `res` int(11) DEFAULT '0',
   `account` int(11) NOT NULL,
   `post` int(11) DEFAULT '0',
-  `newsid` int(11) NOT NULL DEFAULT '0'
+  `newsid` int(11) NOT NULL DEFAULT '0',
+  `chest_common` bigint NOT NULL DEFAULT 0,
+  `chest_rare` bigint NOT NULL DEFAULT 0,
+  `chest_legendary` bigint NOT NULL DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
