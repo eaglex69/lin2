@@ -15,16 +15,16 @@ echo '</div></div>';
 $adres = $_SERVER['SCRIPT_NAME'];
 
 $tabs = array();
-$tabs[] = array('pers.php',     '/pers.php?',     'plitki/profa.jpg',        'Герой',  '');
+$tabs[] = array('pers.php',     '/pers.php?',     'icons/hero.png',        'Герой',  '');
 if(!empty($udata['clan']) and $in_battle=='0'){
-$tabs[] = array('clanroom.php', '/clanroom.php?', 'plitki/klan.jpg',       'Клан',   '');
+$tabs[] = array('clanroom.php', '/clanroom.php?', 'icons/clan.png',       'Клан',   '');
 }else{
-$tabs[] = array('to_world.php', '/to_world.php?', 'plitki/okrestnosti.jpg',         'Окра',   '');
+$tabs[] = array('to_world.php', '/to_world.php?', 'icons/forest.png',         'Окра',   '');
 }
-$tabs[] = array('gorod.php',    '/to_gorod.php?', 'plitki/zamok.jpg',       'Город',  '');
-$tabs[] = array('inventar.php', '/inventar.php?', 'plitki/sklad.jpg',        'Сумка',  '');
-$tabs[] = array('chat.php',     '/chat.php?',     'plitki/klan.jpg',      'Чат',    ($avto_chat ? '1' : ''));
-$tabs[] = array('office.php',   '/office.php?',   'plitki/masterskaya.jpg', 'Меню',   '');
+$tabs[] = array('gorod.php',    '/to_gorod.php?', 'icons/city.png',       'Город',  '');
+$tabs[] = array('inventar.php', '/inventar.php?', 'icons/bag.png',        'Сумка',  '');
+$tabs[] = array('chat.php',     '/chat.php?',     'icons/chat.png',      'Чат',    ($avto_chat ? '1' : ''));
+$tabs[] = array('office.php',   '/office.php?',   'icons/menu.png', 'Меню',   '');
 
 echo '<div class="niz">';
 foreach($tabs as $t){

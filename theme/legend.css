@@ -352,3 +352,6 @@ body.city-page .city-home .city-row__icon,body.city-page .city-shortcut__icon{bo
 body.city-page .city-home .city-row__icon img,body.city-page .city-home .city-row--feature .city-row__icon img,body.city-page .city-shortcut__icon img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;filter:none}
 body:not(.gate-body) .niz a span,body:not(.gate-body) .niz a.on span{border:0;border-radius:0;background:none;box-shadow:none;overflow:hidden}
 body:not(.gate-body) .niz a span img,body.city-page .niz a span img{left:0;top:0;width:100%;height:100%;object-fit:cover}
+/* Free Game-icons.net illustrations converted to transparent PNG. */
+body.city-page .city-home .city-row__icon img,body.city-page .city-home .city-row--feature .city-row__icon img,body.city-page .city-shortcut__icon img,body:not(.gate-body) .niz a span img{object-fit:contain;filter:drop-shadow(0 1px 2px #000);padding:3px}
+body.city-page .city-shortcut--chest .city-shortcut__icon img{object-fit:contain}
