@@ -145,10 +145,6 @@ if ($rm) { $cmesto = intval(mysql_result($rm, 0)) + 1; }
 
 hud_polosy($udata, $xpp);
 echo '<div id="ajax-city-content">';
-if ($pl != 'shop_zone') {
-    echo '<a class="city-reference-banner" href="job.php"><span>ПРИКЛЮЧЕНИЯ</span><strong>Задания и награды</strong></a>';
-    echo '<a class="city-season-banner" href="season.php"><strong>Зимний сезонный пропуск</strong><span>Выполняйте задания и получайте награду</span></a>';
-}
 // Быстрый доступ к разделам города; сундук пока только обозначен.
 if ($pl != 'shop_zone') {
     echo '<nav class="city-shortcuts" aria-label="Быстрые разделы">';
@@ -166,6 +162,10 @@ if ($pl != 'shop_zone') {
     echo '<a class="city-shortcut city-shortcut--chest" href="chests.php?"><span class="city-shortcut__icon"><img src="/theme/g/icons/chest.png" alt=""/></span><span class="city-shortcut__label">Сундуки</span></a>';
     echo '<a class="city-shortcut" href="season.php"><span class="city-shortcut__icon"><img src="/theme/g/icons/season.png" alt=""/></span><span class="city-shortcut__label">Пропуск</span></a>';
     echo '</nav>';
+}
+if ($pl != 'shop_zone') {
+    echo '<a class="city-reference-banner" href="job.php"><span>ПРИКЛЮЧЕНИЯ</span><strong>Задания и награды</strong></a>';
+    echo '<a class="city-season-banner" href="season.php"><strong>Зимний сезонный пропуск</strong><span>Выполняйте задания и получайте награду</span></a>';
 }
 echo '<div class="city-home">';
 
@@ -236,6 +236,7 @@ echo '<div class="plitki">';
    место по уровню показываем прямо на плитке. */
 gorod_stroka('rating.php?', 'Зал славы', 'reyting', '', $cmesto > 0 ? '#'.$cmesto : '');
 gorod_stroka('news.php?', 'Вести', 'novosti', 'b', $cvest > 0 ? intval($cvest) : '', $cvest > 0);
+gorod_stroka('msg.php?', 'Почта', 'novosti');
 gorod_stroka('pitomec.php?', 'Питомник', 'pitomnik');
 gorod_stroka('inventar.php?', 'Коллекция', 'kollekciya');
 gorod_stroka('opt.php?', 'Настройки', 'nastroiki', 'b');

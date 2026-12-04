@@ -1460,6 +1460,14 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 		$klik  = ' onclick="if(history.length>1){history.back();return false}return true"';
 	}
 
+	/* Уведомления — отдельные текстовые ссылки над панелью, без иконок. */
+	$vesti = vesti_novyh($udata);
+	if ($newmail > 0 || $vesti > 0) {
+		echo '<div class="hud-alerts" aria-label="Новые уведомления">';
+		if ($newmail > 0) echo '<a class="hud-alert" href="/msg.php?">Пришло новое сообщение <span>('.$newmail.')</span></a>';
+		if ($vesti > 0) echo '<a class="hud-alert" href="/news.php?">Пришла новая новость <span>('.$vesti.')</span></a>';
+		echo '</div>';
+	}
 	echo '<div class="hud">';
 
 	/* портрет в оправе, на нём значок уровня и конверт */
@@ -1469,15 +1477,6 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '<img src="/' . htmlspecialchars($portrait, ENT_QUOTES, 'UTF-8') . '" alt=""/><b></b></a>';
 	echo '<span class="hud__lvl" title="Уровень ' . $lvl . '">' . $lvl . htmlspecialchars($rost)
 	   . '</span>';
-	echo '<a class="hud__pochta" href="/msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
-	   . ($newmail > 0 ? '<em>' . hud_znachok_chislo($newmail) . '</em>' : '') . '</a>';
-
-	/* свиток вестей: красный счётчик, пока новости не открыты */
-	$vesti = vesti_novyh($udata);
-	echo '<a class="hud__vesti" href="/news.php?" title="'
-	   . ($vesti > 0 ? 'Новых вестей: ' . $vesti : 'Вести') . '">'
-	   . '<img src="/theme/g/top_vesti.png" alt="Вести"/>'
-	   . ($vesti > 0 ? '<em>' . hud_znachok_chislo($vesti) . '</em>' : '') . '</a>';
 
 	/* ник и три полосы: здоровье, мана, опыт */
 	$hp    = isset($udata['hp'])    ? max(0, (int)$udata['hp'])    : 0;
