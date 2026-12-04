@@ -14,7 +14,7 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-echo "</div>";
+echo '<div id="ajax-online-content">';
 echo "<b><p>Игроки онлайн:</p></b><hr/> ";
 
 
@@ -23,7 +23,7 @@ $taim = 150;
 $date = time();
 $timeout = $date - $taim;
 ////////////////
-   if($_GET['page']<=0){
+   if(!isset($_GET['page']) || intval($_GET['page'])<=0){
 		$page = 1;
 		}else{
 		$page = intval($_GET['page']);
@@ -47,8 +47,9 @@ echo ' ';echo idlog_online($idlog=$visi['usr']).'';
 
 }
 
-echo "</div><hr><p>Страниц: "; navig2($page, 'online.php?', $pages);
-echo "</p>";
+echo "<hr><p>Страниц: "; navig2($page, 'online.php?', $pages);
+echo "</p></div>";
+echo '<script src="/theme/ajax-navigation.js" defer></script>';
 
 
 

@@ -180,7 +180,7 @@ echo '</div>';
 break;
 
 
-case 'in';
+case 'in':
 
 $req = mysql_query("SELECT * FROM `item` WHERE `id`='$_GET[id]'");
 $mag = mysql_fetch_array($req);
@@ -531,6 +531,7 @@ break;
 
 
 case 'res':
+echo '<div id="ajax-inventory-content">';
 if(empty($_GET['tip'])){
 ///
 $res = mysql_result(mysql_query("SELECT COUNT(*) FROM res WHERE usr='$log' and tip='res'"),0);
@@ -545,12 +546,12 @@ echo"<a href=\"inventar.php?mod=res&amp;tip=elexirs\">Элексиры <font col
 echo"<a href=\"inventar.php?mod=res&amp;tip=scroll\">Свитки <font color=#ffffcc>($scroll)</font></a> </div>";
 }elseif($_GET['tip']=='res'){
 
-echo "<p> 	 Ресурсы	</p></div><hr/>";
+echo "<p> 	 Ресурсы	</p><hr/>";
 
 
 
 //---выщитует страницы----------
-   if($_GET['page']<=0){
+   if(!isset($_GET['page']) || intval($_GET['page'])<=0){
 		$page = 1;
 		}else{
 		$page = intval($_GET['page']);
@@ -579,7 +580,7 @@ echo"<img src=\"pic/skr/$mag[name].gif\"  align='left' width='32' height='32' al
 
 echo "<p><center>";
 
-echo "</div><hr><p>Стр: "; navig2($page, '?mod=res&tip=res&', $pages);
+echo "<hr><p>Стр: "; navig2($page, '?mod=res&tip=res&', $pages);
 
 
 
@@ -608,7 +609,7 @@ echo "<br/> &#160   ($mag[kol] штук) <hr/>";
 echo "<div class=menu><b><font color=grey>Введите количество:</font></b><br/>
 <input type=\"text\" name=\"col\" size=\"5\" maxlength=\"9\"/> ";
 
-echo "<input type='submit' name='ok' value='Использовать' /><hr/></div>\n";
+echo "<input type='submit' name='ok' value='Использовать' /><hr/></div></form>\n";
 
 }else{
 echo"<b>Нет элексиров</b><br/>";
@@ -630,6 +631,7 @@ echo"<b>Нет свитков</b><br/>";
 echo"<b>Ошибка, доступ закрыт!</b><br/>";
 }
 echo"<br/><a href=\"inventar.php?\">Назад</a>";
+echo '</div>';
 break;
 case 'info':
 if($_GET['act']=='res' or $_GET['act']=='elexir' or $_GET['act']=='scroll'){

@@ -9,9 +9,10 @@
   var faq = document.getElementById('ajax-faq-content');
   var forum = document.getElementById('ajax-forum-content');
   var inventory = document.getElementById('ajax-inventory-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : '')))));
+  var online = document.getElementById('ajax-online-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : ''))))));
   if (!id) return;
-  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : '/inventar.php'))));
+  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : '/online.php')))));
   var serial = 0;
 
   function allowed(url) {
@@ -29,9 +30,16 @@
     var keys = Array.from(url.searchParams.keys());
     if (inventory) {
       if (!keys.length) return true;
+      if (url.searchParams.get('mod') === 'res') {
+        if (keys.some(function (k) { return ['mod', 'tip', 'page'].indexOf(k) === -1 || url.searchParams.getAll(k).length !== 1; })) return false;
+        var tip = url.searchParams.get('tip');
+        if (tip !== null && ['res','elexirs','scroll'].indexOf(tip) === -1) return false;
+        return !url.searchParams.has('page') || (tip === 'res' && /^[0-9]+$/.test(url.searchParams.get('page')));
+      }
       var categories = ['weapon','shit','golova','body','rpoyas','poyas','plash','pants','ruki','nogi','amulet','kolco','rkolco'];
       return keys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.getAll('o').length === 1 && url.searchParams.get('mod') === 'item' && categories.indexOf(url.searchParams.get('o')) !== -1;
     }
+    if (online) return keys.length === 0 || (keys.length === 1 && keys[0] === 'page' && /^[0-9]+$/.test(url.searchParams.get('page')));
     if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
     if (rating) {
       var valid = ['lvl', 'staty', 'onlain', 'pvp', 'mobs', 'bogatstvo'];
