@@ -46,30 +46,21 @@ default:
 $in_chat = mysql_query("SELECT igra FROM option_game WHERE id = 1");
 $iiii = mysql_fetch_array($in_chat);
 $igra_on = ($iiii['igra'] != 'off');
-echo '<main class="portal"><div class="portal__scene" aria-label="Врата в Тёмные Миры">';
-echo '<div class="portal__flag portal__flag--left" aria-hidden="true"></div><div class="portal__flag portal__flag--right" aria-hidden="true"></div>';
-echo '<div class="portal__torch portal__torch--left" aria-hidden="true"></div><div class="portal__torch portal__torch--right" aria-hidden="true"></div>';
-echo '<h1 class="portal__title">ТЁМНЫЕ<br>МИРЫ</h1>';
-echo '<nav aria-label="Начало игры"><a class="portal__hotspot portal__register" href="account.php" aria-label="Начать игру — регистрация"></a>';
-if ($igra_on) echo '<button class="portal__hotspot portal__login" type="button" id="portal-login" aria-label="Войти в аккаунт"></button>';
-echo '<a class="portal__hotspot portal__recovery" href="password.php" aria-label="Восстановить доступ"></a></nav>';
+echo '<main class="portal">';
 if (isset($error) || isset($_GET['error'])) echo '<p class="portal__notice" role="alert">Имя аккаунта или пароль введены неверно.</p>';
 if (isset($exit)) echo '<p class="portal__notice">Вы покинули игру.</p>';
 if (!$igra_on) echo '<p class="portal__notice">На сервере идут работы. Загляните позже.</p>';
-echo '</div></main>';
+echo '<div class="portal__scene">';
+echo '<h1 class="portal__title">Тёмные<br>Миры</h1>';
 if ($igra_on) {
-    echo '<dialog class="portal-dialog" id="login-dialog" aria-labelledby="login-title">';
-    echo '<form method="dialog" class="portal-dialog__close"><button aria-label="Закрыть окно входа">×</button></form>';
-    echo '<h2 id="login-title">Вход в игру</h2>';
-    echo '<form method="post" action="enter.php">';
-    echo '<label for="g-log">Имя аккаунта</label><input type="text" name="log" id="g-log" maxlength="20" autocomplete="username" required>';
-    echo '<label for="g-pas">Пароль</label><input type="password" name="pas" id="g-pas" maxlength="20" autocomplete="current-password" required>';
-    echo '<label class="portal-dialog__remember"><input type="checkbox" name="mem" value="1"> Запомнить меня</label>';
-    echo '<button class="portal__button portal__button--primary" type="submit">Войти</button></form>';
-    echo '<a href="password.php">Восстановить пароль</a></dialog>';
-    echo '<noscript><div class="portal-noscript"><form action="enter.php" method="post"><label>Имя аккаунта <input name="log" maxlength="20" autocomplete="username" required></label><label>Пароль <input type="password" name="pas" maxlength="20" autocomplete="current-password" required></label><label><input type="checkbox" name="mem" value="1"> Запомнить меня</label><button type="submit">Войти</button></form></div></noscript>';
-    echo '<script src="/theme/login-gate.js" defer></script>';
+    echo '<form class="portal__form" method="post" action="enter.php">';
+    echo '<label class="portal__sr" for="gate-log">Логин</label><input class="portal__input portal__input--login" type="text" name="log" id="gate-log" maxlength="20" autocomplete="username" required>';
+    echo '<label class="portal__sr" for="gate-pass">Пароль</label><input class="portal__input portal__input--pass" type="password" name="pas" id="gate-pass" maxlength="20" autocomplete="current-password" required>';
+    echo '<button class="portal__start" type="submit" aria-label="Войти в игру"></button>';
+    echo '<label class="portal__remember"><input type="checkbox" name="mem" value="1"> Запомнить меня</label></form>';
 }
+echo '<a class="portal__recover" href="password.php" aria-label="Восстановить пароль"></a>';
+echo '</div><div class="portal__links"><a href="account.php">Регистрация нового аккаунта</a></div></main>';
 
 include($path.'inc/foot_gate.php');
 
