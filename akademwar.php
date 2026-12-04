@@ -42,10 +42,13 @@ if ($udata['prof'] == 'Ghost Sentinel'){$udata['prof'] = 'Moonlight Sentinel';} 
 /////////////////////////////////////////////////////////////////
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = in_array($mod, array('', 'new', 'up'), true);
+if ($ajax_view) { echo '<div id="ajax-academy-content">'; }
+switch($mod){
 
 default:
-echo" <center><img src='/pic/roz/академвар.png'    alt=''  ></div><hr/>";
+echo" <img src='/pic/roz/академвар.png' alt='' /><hr/>";
 echo "<b><font color=#f4d06e>Верховный Паладин:</font></b><br/>";
 echo "Здравствуй, $log! Мы обучем тебя новыми приёмами, с которыми ты станеш не победим в бою, 
 но сначало ты должен доказать что ты достоин их! 
@@ -478,5 +481,6 @@ echo"<br/><a href=\"akademwar.php?\">Назад</a>";
 echo "<hr/><font color=grey> * Если в умениях нет значения какого либо параметра, просьба сообщить об этом Администрацыю.</font><hr/>";
 break;
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

@@ -45,11 +45,14 @@ if ($udata['prof'] == 'Shillen Saint'){$udata['prof'] = 'Eva Saint';} // 4,3
 
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = in_array($mod, array('', 'new', 'up'), true);
+if ($ajax_view) { echo '<div id="ajax-academy-content">'; }
+switch($mod){
 
 default:
 
-echo" <center><img src='/pic/roz/верхмаг.png'   alt=''  ></div><hr/>";
+echo" <img src='/pic/roz/верхмаг.png' alt='' /><hr/>";
 
 echo "<b><font color=#f4d06e>Верховный тёмный маг:</font></b><br/><br>";
 echo "Здравствуй, $log!<br> Мы тебя обучим магии лечебной и боевой, 
@@ -387,7 +390,7 @@ echo "<img src=\"pic/skils/$mag[name].jpg\" alt=\"pic\"/> ";
 if ($mag['lv']>=$udata['lvl']){
 echo"<b>$mag[name]</b><br/>Доступен с $mag[lv] уровня<hr/>";
 }else{
-echo"<a href=\"akademmag.php?mod=upgo&amp;id=$mag[id]\">$mag[name]</a></div> <hr/>";
+echo"<a href=\"akademmag.php?mod=upgo&amp;id=$mag[id]\">$mag[name]</a> <hr/>";
 }}}}}}else {echo "<p>Умений нет или у Вас еще мал уровень.</p> ";}
 
 echo"<br/><a href=\"akademmag.php?\">Назад </a>";
@@ -487,5 +490,6 @@ echo"<br/><a href=\"akademmag.php?\">Назад</a>";
 echo "<hr/><font color=grey> * Если в умениях нет значения какого либо параметра, просьба сообщить об этом Администрацию.</font><hr/>";
 break;
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

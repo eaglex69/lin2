@@ -14,7 +14,8 @@
   var world = document.getElementById('ajax-world-content');
   var users = document.getElementById('ajax-users-content');
   var profession = document.getElementById('ajax-prof-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : (world ? 'ajax-world-content' : (users ? 'ajax-users-content' : (profession ? 'ajax-prof-content' : ''))))))))));
+  var academy = document.getElementById('ajax-academy-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : (world ? 'ajax-world-content' : (users ? 'ajax-users-content' : (profession ? 'ajax-prof-content' : (academy ? 'ajax-academy-content' : '')))))))))));
   if (!id) return;
   var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : (online ? '/online.php' : (shop ? '/shop.php' : '/okrestnosti.php')))))));
   var serial = 0;
@@ -29,6 +30,11 @@
       if (url.searchParams.has('page') && !/^[0-9]+$/.test(url.searchParams.get('page'))) return false;
       if (url.pathname === '/forum/topic.php') return url.searchParams.has('id') && !url.searchParams.has('act');
       return !url.searchParams.has('act') ? forumKeys.length === 0 : url.searchParams.get('act') === 'cat_view' && url.searchParams.has('id');
+    }
+    if (academy) {
+      if (url.pathname !== location.pathname || (url.pathname !== '/akademwar.php' && url.pathname !== '/akademmag.php')) return false;
+      var academyKeys = Array.from(url.searchParams.keys());
+      return academyKeys.length === 0 || (academyKeys.length === 1 && academyKeys[0] === 'mod' && ['new', 'up'].indexOf(url.searchParams.get('mod')) !== -1);
     }
     if (profession) {
       if (url.pathname !== '/profa.php') return false;
