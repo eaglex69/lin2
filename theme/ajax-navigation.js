@@ -12,7 +12,8 @@
   var online = document.getElementById('ajax-online-content');
   var shop = document.getElementById('ajax-shop-content');
   var world = document.getElementById('ajax-world-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : (world ? 'ajax-world-content' : ''))))))));
+  var users = document.getElementById('ajax-users-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : (world ? 'ajax-world-content' : (users ? 'ajax-users-content' : '')))))))));
   if (!id) return;
   var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : (online ? '/online.php' : (shop ? '/shop.php' : '/okrestnosti.php')))))));
   var serial = 0;
@@ -27,6 +28,14 @@
       if (url.searchParams.has('page') && !/^[0-9]+$/.test(url.searchParams.get('page'))) return false;
       if (url.pathname === '/forum/topic.php') return url.searchParams.has('id') && !url.searchParams.has('act');
       return !url.searchParams.has('act') ? forumKeys.length === 0 : url.searchParams.get('act') === 'cat_view' && url.searchParams.has('id');
+    }
+    if (users) {
+      if (url.pathname !== '/users.php' && url.pathname !== '/users_new.php') return false;
+      var userKeys = Array.from(url.searchParams.keys());
+      if (userKeys.some(function (k) { return ['page', 'sort'].indexOf(k) === -1 || url.searchParams.getAll(k).length !== 1; })) return false;
+      if (url.searchParams.has('page') && !/^[0-9]+$/.test(url.searchParams.get('page'))) return false;
+      if (url.searchParams.has('sort') && (url.pathname !== '/users.php' || ['usr','exp','lvl','id'].indexOf(url.searchParams.get('sort')) === -1)) return false;
+      return true;
     }
     if (shop) {
       if (url.pathname !== '/shop.php' && url.pathname !== '/shopjuvilir.php') return false;

@@ -17,9 +17,8 @@ $date = time();
 $timeout = $date - $taim;
 ////////////////
 
-$sort=$_GET['sort'];
-
-echo "</div><div class=fon>";
+$sort = isset($_GET['sort']) && is_string($_GET['sort']) && in_array($_GET['sort'], array('usr', 'exp', 'lvl', 'id'), true) ? $_GET['sort'] : 'lvl';
+echo '<div id="ajax-users-content">';
 
 echo "<b>Весь мир</b> | <a href=\"users_new.php\">Новички</a><br/><br/>";
 
@@ -31,19 +30,13 @@ if ($sort=='lvl'){$ss="lvl"; $what="ур"; $so="DESC"; echo "LvL | ";}else{ echo
 if ($sort=='id') {$ss="lvl"; $what="ур"; $so="ASC"; echo "ID";}else{ echo"<a href=\"users.php?sort=id\">ID</a>";}
 
 //---выщитует страницы----------
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
-$next = $_GET['page'] + 1;
-$back = $_GET['page'] - 1;
-$num = $_GET['page'] * 10;
-if($_GET['page'] == "0")
-{$i = 1;}
-else{$i = ($_GET['page']*10)+1;}
-
 $viso = mysql_num_rows(mysql_query("SELECT id FROM users"));
-$puslap = floor($viso/10);
+$puslap = max(0, (int)ceil($viso / 10) - 1);
+$page = isset($_GET['page']) && is_scalar($_GET['page']) ? min($puslap, max(0, (int)$_GET['page'])) : 0;
+$next = $page + 1;
+$back = $page - 1;
+$num = $page * 10;
+$i = $num + 1;
 
 //-------------------------------
 
@@ -77,21 +70,22 @@ echo "</br>";
 //-*-----
 echo "<br/>";
 echo ' <div style="text-align			:center;">';
-if ($_GET['page'] > 0)
+if ($page > 0)
 {
 echo "<a href=\"users.php?page=$back&sort=$sort\">Назад</a>";
 }
-elseif ($_GET['page'] == 0)
+elseif ($page == 0)
 {
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($page < $puslap)
 {echo "<a href=\"users.php?page=$next&sort=$sort\">Далее</a>";}
 else
 {echo "Далее";}
 echo "</div>";
 
 
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>
