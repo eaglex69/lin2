@@ -52,7 +52,7 @@ function first()
 {
 
 echo '<main class="register-gate"><div class="register-gate__scene">';
-echo '<header class="register-gate__hero"><h1>Тёмные Миры</h1><p>Браузерная онлайн-RPG</p></header>';
+echo '<header class="register-gate__hero"><h1>Пустошь Теней</h1><p>Браузерная онлайн-RPG</p></header>';
 echo '<div class="account_reg"><h2>Начать игру</h2>';
 echo '<p class="register-gate__intro">Создайте аккаунт и выберите свой путь</p>';
 echo '<form action="account.php?mod=goreg" method="post">';
@@ -221,7 +221,7 @@ mysql_query("DELETE FROM `ban`   WHERE `usr` = '" . mysql_real_escape_string($re
 $_SESSION['nick'] = $reg_nick;
 $_SESSION['password'] = $reg_pass;
 Setcookie("reg", "1", 3600*24);
-echo "Добро пожаловать в Тёмные миры!<br/>";
+echo "Добро пожаловать в Пустошь Теней!<br/>";
 echo "Логин: $reg_nick<br/>
 Пароль: $pass</div>";
 echo "<div class=\"inoy\"><a href=\"account.php?mod=intro\">Далее</a></div>";

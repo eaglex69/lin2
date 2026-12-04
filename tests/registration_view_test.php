@@ -8,7 +8,7 @@ function reg_podpis($t) { return 'test-signature'; }
 eval(substr($source, $start, $end - $start));
 ob_start(); first(); $html = ob_get_clean();
 function reg_check($ok, $message) { if (!$ok) { echo 'FAIL: '.$message."\n"; exit(1); } }
-reg_check(strpos($html, 'Тёмные Миры') !== false, 'game title');
+reg_check(strpos($html, 'Пустошь Теней') !== false, 'game title');
 reg_check(strpos($html, 'action="account.php?mod=goreg" method="post"') !== false, 'original handler');
 foreach (array('nick', 'pass', 'repass', 't', 'tp', 'email2') as $field) reg_check(strpos($html, 'name="'.$field.'"') !== false, 'field '.$field);
 reg_check(strpos($html, 'test-signature') !== false && strpos($html, 'rules.php') !== false, 'signature and rules retained');
