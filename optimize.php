@@ -153,7 +153,7 @@ echo '<title>Разгон базы</title><style>';
 echo 'body{background:#1a1a17;color:#efe6cf;font:13px Tahoma,sans-serif;max-width:720px;margin:0 auto;padding:16px}';
 echo 'h1{color:#e9c877;font-size:18px}.ok{color:#79d45f}.skip{color:#b8ae95}.err{color:#f0705f}';
 echo 'table{width:100%;border-collapse:collapse}td{padding:3px 6px;border-bottom:1px solid #332f27}';
-echo '</style></head><body><h1>Разгон базы: индексы</h1><table>';
+echo '</style><link rel="stylesheet" href="/theme/legend.css"></head><body class="utility-page"><h1>Разгон базы: индексы</h1><table>';
 
 $added = 0; $exists = 0; $failed = 0; $absent = 0;
 

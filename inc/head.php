@@ -49,8 +49,9 @@ echo "\n" . '<link rel="stylesheet" href="/theme/osn.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/emerald.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/ui.css" type="text/css" />';
 if (!empty($headmod) && $headmod == 'gorod') {
-    echo '<link rel="stylesheet" href="/theme/city.css" type="text/css"/><script>document.documentElement.className += " city-background";</script>';
+    echo '<link rel="stylesheet" href="/theme/city.css" type="text/css"/>';
 }
+echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
 /*------------------------------------------------------------------------------------------------------*/
 
 

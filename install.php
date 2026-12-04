@@ -165,7 +165,7 @@ function render_head() {
        . '.bar{height:7px;background:#1b1b1f;border-radius:4px;overflow:hidden;margin:14px 0}'
        . '.bar i{display:block;height:100%;background:#f4d06e}'
        . 'ul{margin:8px 0 0 18px;padding:0}li{margin:4px 0}'
-       . '</style></head><body><div class="wrap">'
+       . '</style><link rel="stylesheet" href="/theme/legend.css"></head><body class="utility-page"><div class="wrap">'
        . '<h1>Установка «Тёмные миры»</h1><p class="sub">Браузерная L2-игра · установка в четыре шага</p>';
 }
 

@@ -1,0 +1,139 @@
+/* Unified fantasy UI: wood, parchment and bright action buttons.
+   Artwork in the game remains content; the interface itself is CSS. */
+:root{
+  --e-bg:#241913;--e-bg-dk:#1b120f;--e-panel:#51351f;--e-panel-dk:#332218;
+  --e-nutro:#25170f;--e-stone-lt:#a3794a;--e-gold:#e7c783;--e-gold-lt:#fff0bc;
+  --e-gold-dk:#9e7441;--e-ink:#f7e5bd;--e-ink-soft:#d3b688;
+  --e-green:#8db91a;--e-amber:#edae29;--e-red:#b23c2c;--e-blue:#43a5aa;
+}
+html,html.city-background{background:#1a120f radial-gradient(ellipse at 50% 0,#52372a 0,#241712 54%,#120d0b 100%) fixed!important}
+body:not(.gate-body){max-width:540px;background:#382319;color:#f6e7ca;font-family:Tahoma,Arial,sans-serif;box-shadow:0 0 0 2px #130c09,0 0 38px #000;padding-bottom:80px}
+body:not(.gate-body) .centertd{background:repeating-linear-gradient(90deg,#402a1c 0,#49301f 29px,#382319 31px,#382319 34px);border:5px solid #1f120d;border-image:none;padding:8px 9px 14px;box-shadow:inset 0 0 0 2px #79512e}
+body:not(.gate-body) .l,body:not(.gate-body) .r,body:not(.gate-body) .t1,body:not(.gate-body) .bb{background:#1a100d}
+body:not(.gate-body) a{color:#f3d48b}
+body:not(.gate-body) a:hover{color:#fff4c5}
+body:not(.gate-body) hr{height:2px;background:linear-gradient(90deg,transparent,#a57744,transparent);box-shadow:none;margin:10px 0}
+/* Wooden containers and parchment title strips */
+body:not(.gate-body) .menu,body:not(.gate-body) .dot,body:not(.gate-body) .block,body:not(.gate-body) .stat,body:not(.gate-body) .obj,body:not(.gate-body) .news,body:not(.gate-body) .msg,body:not(.gate-body) .head{
+  background:linear-gradient(115deg,#5b3c25,#48301f 55%,#392317);color:#f8e8c8;border:2px solid #23150f;border-radius:5px;box-shadow:inset 0 0 0 1px #a47a4a,0 3px 3px #1d100b;margin:7px 0;padding:9px 11px
+}
+body:not(.gate-body) .razdel,body:not(.gate-body) .zagolovok,body:not(.gate-body) .zag,body:not(.gate-body) .title,body:not(.gate-body) .e-head{
+  background:linear-gradient(#f4dda1,#d0aa68);color:#523820;text-shadow:0 1px #ffebbf;border:2px solid #78522f;border-image:none;border-radius:3px;box-shadow:inset 0 0 0 1px #f6e4b6,0 3px 0 #24130c;padding:7px 10px;margin:10px 0 7px;font-weight:bold;letter-spacing:.05em
+}
+body:not(.gate-body) .info{background:transparent;border:0;box-shadow:none;color:#f0d9a8}
+/* Vivid action buttons; forms keep their original method and links. */
+body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,body:not(.gate-body) a.e-btn,
+body:not(.gate-body) input[type=submit],body:not(.gate-body) input[type=button],body:not(.gate-body) input[type=reset],
+body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,body:not(.gate-body) .button_medium,
+body:not(.gate-body) .button_medium2,body:not(.gate-body) .button_medium3,body:not(.gate-body) .button_medium4{
+  border:2px solid #46620e;border-image:none;border-radius:4px;background:linear-gradient(#b7d63a 0,#8dae1e 50%,#6c9211 51%,#5c7f10 100%);color:#fffbd2;text-shadow:0 2px #475e14;box-shadow:inset 0 1px #dcf07b,0 3px 0 #243310;padding:7px 12px;font-weight:bold
+}
+body:not(.gate-body) .silka a:active,body:not(.gate-body) button:active{transform:translateY(1px)}
+body:not(.gate-body) .inoy a,body:not(.gate-body) .down a,body:not(.gate-body) .down2 a{
+  background:linear-gradient(#f0d79d,#d9b776);border:2px solid #77512e;border-image:none;border-radius:4px;color:#49321f;text-shadow:0 1px #f9e5b2;box-shadow:inset 0 1px #fff0c4,0 2px 0 #2c1a11;padding:8px 10px
+}
+body:not(.gate-body) .inoy a:hover,body:not(.gate-body) .down a:hover{color:#20140d;filter:brightness(1.06)}
+body:not(.gate-body) input:not([type=submit]):not([type=button]):not([type=reset]):not([type=checkbox]):not([type=radio]),body:not(.gate-body) textarea,body:not(.gate-body) select{
+  background:#f2dfb5;color:#3c2919;border:2px solid #886139;border-image:none;border-radius:4px;padding:8px;box-shadow:inset 0 2px 4px #9f805c;max-width:100%
+}
+body:not(.gate-body) input:focus,body:not(.gate-body) textarea:focus,body:not(.gate-body) select:focus{outline:2px solid #a5d03c;outline-offset:1px;filter:none}
+body:not(.gate-body) .chat,body:not(.gate-body) .chat2,body:not(.gate-body) .chattext,body:not(.gate-body) .logtext,body:not(.gate-body) .opis{background:#3c281c;color:#f6e4bb;border-left:3px solid #b99053;border-radius:3px}
+/* Main HUD and fixed navigation */
+body:not(.gate-body) .hud{background:linear-gradient(#664529,#3b2619);border:2px solid #20140d;border-radius:5px;box-shadow:inset 0 0 0 1px #bd9459;padding-top:5px;padding-bottom:5px}
+body:not(.gate-body) .hud__ava b{background:none;border:3px solid #d3ab64;border-radius:50%;box-sizing:border-box;box-shadow:0 2px 4px #21120c}
+body:not(.gate-body) .hud__lvl{background:#8b2f25;border:2px solid #d2ad65;border-radius:50%;box-sizing:border-box;color:#fff2c9;text-shadow:0 1px #37140c}
+body:not(.gate-body) .hud__sered,body:not(.gate-body) .hud__dengi{color:#f4e2b9}
+body:not(.gate-body) .niz,body.city-page .niz{background:linear-gradient(#5d412c,#39271c);border:2px solid #21140e;border-bottom:0;box-shadow:inset 0 1px #bc935f,0 -3px 10px #150c08;padding:4px 2px 3px}
+body:not(.gate-body) .niz a,body.city-page .niz a{margin:0 2px;color:#e8d4a8;background:linear-gradient(#e3c88e,#aa814e);border:1px solid #5b3920;border-radius:4px;font:bold 9px/1.2 Tahoma,Arial,sans-serif;text-transform:uppercase;text-shadow:0 1px #624020;min-width:0}
+body:not(.gate-body) .niz a.on,body.city-page .niz a.on{background:linear-gradient(#b84432,#70281f);color:#fff4d3;border-color:#f0c875;box-shadow:inset 0 1px #e18f6b,0 0 6px #e1b44a}
+body:not(.gate-body) .niz a span,body.city-page .niz a span,body:not(.gate-body) .niz a.on span{width:34px;height:34px;margin:0 auto;background:none;box-shadow:none}
+body:not(.gate-body) .niz a span img,body.city-page .niz a span img{left:6px;top:5px;width:22px;height:22px}
+body:not(.gate-body) .niz a em.chat-dot{background:#e82e24;border:1px solid #ffdfad}
+/* City map uses the same parchment cards as the rest of the game. */
+body.city-page .city-home{background:linear-gradient(#4f3022,#382216);padding:8px 5px 15px;border:2px solid #20130e;box-shadow:inset 0 0 0 1px #95673d}
+body.city-page .city-feature-title{color:#fff3c4;background:linear-gradient(#ba4935,#74291f);border:2px solid #d4aa6a;border-radius:4px;text-shadow:0 1px #522017;letter-spacing:.06em;margin:0 3px 8px}
+body.city-page .city-home .razdel{background:linear-gradient(#efd59a,#ccaa70);border:2px solid #76502b;color:#59391f;box-shadow:inset 0 1px #fff0c3;text-shadow:none;text-align:left;margin:10px 3px 5px;padding:4px 8px}
+body.city-page .city-home .city-row{background:linear-gradient(#f1dba7,#cda96e);border:2px solid #744c2c;color:#48311d;min-height:54px;box-shadow:inset 0 1px #fff0c3,0 3px 0 #27160e;margin-bottom:5px}
+body.city-page .city-home .city-row__art{opacity:.26}
+body.city-page .city-home .city-row__icon{border:2px solid #8d6136;border-radius:5px;background:linear-gradient(#c39a5f,#76512d);box-shadow:inset 0 1px #f6dfab;margin-right:9px}
+body.city-page .city-home .city-row__title,body.city-page .city-home .city-row--feature .city-row__title{color:#4b301b;text-shadow:0 1px #fae7b7;font-weight:bold}
+body.city-page .city-home .city-row--feature .city-row__title small{color:#745638}
+body.city-page .city-home .city-row__count{background:#665025;border:1px solid #b79751;color:#ffdf67;text-shadow:0 1px #3c2a17}
+body.city-page .city-home .city-row__arrow{color:#73502b}
+body.city-page .city-home .city-row--feature{min-height:70px}
+body.city-page .city-home .city-row--castle{background:linear-gradient(#cc8b6d,#ad5c45)}
+body.city-page .city-online{color:#dec59b}
+/* Character, battle and pets include inline styles, so use scoped selectors. */
+body:not(.gate-body) .pc,body:not(.gate-body) .boi__karta{background:linear-gradient(#69472b,#3d2719);border:2px solid #ba8c4f;box-shadow:inset 0 0 0 1px #e8c580,0 3px 8px #21130c}
+body:not(.gate-body) .pc__head b,body:not(.gate-body) .boi__imya{color:#f9df9c}
+body:not(.gate-body) .pc__fig{background:radial-gradient(ellipse at bottom,#765333,#34241a);border-color:#be9157}
+body:not(.gate-body) .pc-slot{background:linear-gradient(#b48b58,#604127);border:2px solid #dfba78}
+body:not(.gate-body) .pc__stats,body:not(.gate-body) .pc__status{background:#3d291b;border-color:#a47a49}
+body:not(.gate-body) .pc__stats-t,body:not(.gate-body) .pc__grid em{color:#f9e1ac}
+body:not(.gate-body) .boi__bok,body:not(.gate-body) .af__head,body:not(.gate-body) .af__player{background:linear-gradient(#eed49b,#cba56e);border:2px solid #8a5c32;color:#412d1d;box-shadow:inset 0 1px #fff0c6}
+body:not(.gate-body) .boi__cifry span{background:#735130;border-color:#9d744a;color:#fff1c9}
+body:not(.gate-body) .boi__ava{border-color:#dcb66f}
+body:not(.gate-body) .boi__log{background:#34251b;border-color:#9c7547;color:#f4e0b7}
+body:not(.gate-body) .af__actions button{padding:0;background:linear-gradient(#ba913f,#70512d);border:2px solid #f4d486;box-shadow:0 2px 4px #28170d}
+body:not(.gate-body) .af__actions button:disabled{opacity:.5}
+body:not(.gate-body) .pit-hero{border:3px solid #a77c47;border-radius:5px;box-shadow:inset 0 0 0 1px #e0c08a}
+body:not(.gate-body) .pit-card{background:linear-gradient(#eed59c,#c6a06c);border:2px solid #75502e;color:#48311e;border-radius:5px;box-shadow:0 3px 0 #26160f}
+body:not(.gate-body) .pit-card small{color:#745432}
+body:not(.gate-body) .pit-card a{color:#496911}
+/* Victory window: parchment, ribbon and clickable buttons. */
+body:not(.gate-body) .pobeda__k{max-width:340px;padding:12px;background:linear-gradient(#6e4b2e,#382318);border:4px solid #a87b46;border-radius:8px;box-shadow:inset 0 0 0 2px #e6c38b,0 12px 30px #120b08}
+body:not(.gate-body) .pobeda__verh{padding:0;background:none}
+body:not(.gate-body) .pobeda__lenta{position:static;height:auto;margin:0 0 8px;padding:10px;background:linear-gradient(#b84a35,#7f2c22);border:2px solid #d5a967;border-radius:4px;box-sizing:border-box}
+body:not(.gate-body) .pobeda__lenta span{color:#fff1ca;text-shadow:0 2px #552117}
+body:not(.gate-body) .pobeda__lenta b{color:#ffe7b5;text-shadow:none}
+body:not(.gate-body) .pobeda__opyt,body:not(.gate-body) .pobeda__best{position:static;height:auto;justify-content:center;margin:4px 0;color:#f3d598}
+body:not(.gate-body) .pobeda__opyt b{color:#ffdf6c;text-shadow:0 2px #6e421f}
+body:not(.gate-body) .pobeda__opyt i,body:not(.gate-body) .pobeda__best{color:#f4d8a0}
+body:not(.gate-body) .pobeda__sered{background:linear-gradient(#f1dbaa,#d5b17c);border:2px solid #9a6d40;border-radius:4px;padding:9px 12px;min-height:30px}
+body:not(.gate-body) .pobeda__niz{padding:8px 0 0;background:none;display:flex;justify-content:center;gap:8px}
+body:not(.gate-body) .pobeda__knopka{position:static;display:flex;align-items:center;justify-content:center;width:46%;height:40px;padding:0;border:2px solid #4d6813;border-radius:4px;background:linear-gradient(#b8d846,#739d18);color:#fff8d4;font-weight:bold;box-shadow:inset 0 1px #eaf5a4,0 2px #283515}
+body:not(.gate-body) .pobeda__knopka.eshe:before{content:attr(title)}
+body:not(.gate-body) .pobeda__knopka.gorod:before{content:attr(title)}
+body:not(.gate-body) .pobeda__podpis{display:none}
+/* Guest entry uses the same hand-painted wood and green action treatment. */
+body.gate-body{background:#1a100d;color:#ffedc4}
+body.gate-body .gate{background:linear-gradient(90deg,#28160f,#56331f 12%,#392216 50%,#56331f 88%,#28160f);border-left:4px solid #20120c;border-right:4px solid #20120c;box-sizing:border-box}
+body.gate-body .gate__art{background:radial-gradient(ellipse at 50% 30%,#80613a,#4e3020 48%,#21130e 100%);animation:none}
+body.gate-body .gate__fog,body.gate-body .gate__storm,body.gate-body .gate__eyes,body.gate-body .gate__fire,body.gate-body .gate__embers{display:none}
+body.gate-body .gate__veil{background:linear-gradient(transparent,#1d120d 95%)}
+body.gate-body .gate__title{color:#f5dfaa;background:none;-webkit-text-fill-color:initial;text-shadow:0 3px #563319;filter:none}
+body.gate-body .seal{background:linear-gradient(#b8d53c,#6d9415);border:3px solid #4a6211;box-shadow:inset 0 2px #e5f299,0 5px #2b3810;color:#fffde0;text-shadow:0 2px #567513;animation:none}
+body.gate-body .gate__links a,body.gate-body .gate__links label{color:#f9df9c}
+@media(max-width:380px){body:not(.gate-body) .centertd{padding:6px 5px 10px}body:not(.gate-body) .niz a{font-size:8px}body.city-page .city-home .city-row__title{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* Inventory, quests, professions, news and rankings. */
+body:not(.gate-body) .inv__shapka,body:not(.gate-body) .zad__shapka,body:not(.gate-body) .prof__shapka{
+ background:linear-gradient(#ecd299,#c8a268);color:#4e331f;border:2px solid #805832;border-radius:4px;box-shadow:inset 0 1px #fceabf;text-shadow:0 1px #f8e5b8
+}
+body:not(.gate-body) .inv__grad,body:not(.gate-body) .inv__grad b{color:#704d2c}
+body:not(.gate-body) .inv__verh a,body:not(.gate-body) .invv__knopki a,body:not(.gate-body) .prof__knopki a,body:not(.gate-body) .vest__kom{
+ background:linear-gradient(#e8cd94,#bf955d);border:2px solid #79522f;border-radius:4px;color:#48301c;box-shadow:inset 0 1px #f9e8b8;text-shadow:none
+}
+body:not(.gate-body) .invk,body:not(.gate-body) .invv,body:not(.gate-body) .zad,body:not(.gate-body) .prof,body:not(.gate-body) .skil,body:not(.gate-body) .vest,body:not(.gate-body) .kom,body:not(.gate-body) .top__str,body:not(.gate-body) .pro{
+ background:linear-gradient(115deg,#65462c,#4d3220);border:2px solid #a17949;border-radius:4px;box-shadow:inset 0 1px #cfa878,0 2px 3px #21140e;color:#f6e5c1
+}
+body:not(.gate-body) .invk b,body:not(.gate-body) .invv__imya,body:not(.gate-body) .zad__imya,body:not(.gate-body) .prof__imya,body:not(.gate-body) .vest__imya,body:not(.gate-body) .pro__imya{color:#ffdfa0}
+body:not(.gate-body) .zad__text,body:not(.gate-body) .skil__text,body:not(.gate-body) .prof__str,body:not(.gate-body) .vest__text,body:not(.gate-body) .vest__data,body:not(.gate-body) .pro__text{color:#e5d0aa}
+body:not(.gate-body) .invv__pic{background:#302018;border:2px solid #bf985f}
+body:not(.gate-body) .invv__odet,body:not(.gate-body) .prof__vzyat{background:linear-gradient(#b9d74a,#73991a)!important;color:#fffbd8!important;border-color:#506a19!important;text-shadow:0 1px #537111}
+body:not(.gate-body) .inoy a font,body:not(.gate-body) .down a font,body:not(.gate-body) .down2 a font{color:#52351d!important}
+body:not(.gate-body) .inoy a font[color=red],body:not(.gate-body) .down a font[color=red]{color:#9d271d!important}
+
+/* The login dialogue, installer and maintenance screens use separate markup. */
+body.gate-body .lay__box{background:linear-gradient(#795536,#40291b);border:3px solid #c9a16b;box-shadow:inset 0 0 0 2px #302016,0 12px 30px #100a07}
+body.gate-body .lay__t{background:linear-gradient(#bd5140,#832d24);border:2px solid #d2a967;border-radius:3px;padding:7px;color:#fff1c6;text-shadow:0 1px #542016}
+body.gate-body .lay .cap,body.gate-body .lay .mem,body.gate-body .lay__sm{color:#f2ddb2}
+body.gate-body .lay input[type=text],body.gate-body .lay input[type=password]{background:#f0dab0;border:2px solid #a97a48;color:#372315}
+body.gate-body .lay .go,body.gate-body .lay__new{background:linear-gradient(#b9d846,#739d18);border:2px solid #4e6814;border-radius:4px;color:#fffbd7;text-shadow:0 1px #48620d;box-shadow:inset 0 1px #ecf5a7,0 3px #283511}
+body.utility-page{max-width:720px;padding:20px;color:#f7e5bd}
+body.utility-page .box{background:linear-gradient(#67482f,#493020);border:2px solid #a47a49;box-shadow:inset 0 1px #d5b07a}
+body.utility-page h1,body.utility-page h2{color:#f6d898}
+body.utility-page .sub,body.utility-page label{color:#e1c799}
+body.utility-page .btn{background:linear-gradient(#b9d846,#739d18);border:2px solid #4e6814;color:#fffbd7;text-shadow:0 1px #48620d}
+body.utility-page .btn.d{background:linear-gradient(#bc5140,#8d3024);border-color:#60251d;color:#fff3d6}
