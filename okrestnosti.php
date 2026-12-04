@@ -7,6 +7,8 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/boi_vid.php');
+include_once($path.'inc/enemy_card.php');
 going();
 place_city();
 place_zamok();
@@ -130,7 +132,7 @@ $num = $mestouser['page'] * 10;
 $req = mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]' ORDER BY lvl,name Limit $num,10");
 $avto=mysql_num_rows($req);
 if($avto>=1){
-echo'<hr/><br/><div class=silka>';
+echo '<div class="enemy-list">';
 
 While($mob = mysql_fetch_array($req))
 {
@@ -143,12 +145,7 @@ $color2='#cc9966';
 }
 if($mob['status']=='on')
 {
-//ok$mob[id]
-//ok.php?id=$mob[id]<img src=\"pic/mob.png\" alt=\"pic\"/>
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/><font color='$color'>$mob[name] <font color=#ffffcc> [$mob[lvl]] (".number_format($mob['hp'], 0, ',', "`")."<b>/</b>".number_format($mob['hpall'], 0, ',', "`")." <font color=#ffffcc>hp)</font></font></a>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hp'], $mob['hpall'], mob_art($mob), 'ok.php?id='.intval($mob['id']), 'okrestnosti.php?mod=info&id='.intval($mob['id']), $mob['tip']=='boss' ? 'Босс' : '');
 }
 else if($mob['status']=='battle'){
 
@@ -163,8 +160,8 @@ $d = time();
 if(empty($m['ltime']) or $d>=($m['ltime']+600)){
 mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='0' WHERE `id` = '$mob[id]'");
 if(!empty($m['usr'])){ // бой был брошен - засчитываем поражение тому, кто его бросил
-$req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$m[usr]' LIMIT 1");
-$mu = mysql_fetch_array($req);
+$req_abandoned = mysql_query("SELECT * FROM `users` WHERE `usr` = '$m[usr]' LIMIT 1");
+$mu = mysql_fetch_array($req_abandoned);
 
 $nloses=$mu['loses']+1;
 mysql_query("UPDATE users SET loses = '$nloses',hp='0' WHERE usr = '$m[usr]'");//пишем данные в плэера
@@ -172,17 +169,11 @@ mysql_query("DELETE FROM `tmp` WHERE usr='$m[usr]'");
 mysql_query("DELETE FROM `log` WHERE usr='$m[usr]'");
 }
 
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/>$mob[name] (".number_format($mob['hp'], 0, ',', "`")." <font color=red>HP</font>/$mob[lvl] lvl)</font></a>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\">[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hpall'], $mob['hpall'], mob_art($mob), 'ok.php?id='.intval($mob['id']), 'okrestnosti.php?mod=info&id='.intval($mob['id']), $mob['tip']=='boss' ? 'Босс' : '');
 }else{
 // Монстра бьёт другой игрок. Раньше тут не выводилось ничего, и он
 // просто пропадал из списка окрестностей.
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <font color=#8a7f66><img src=\"pic/mob.png\" alt=\"pic\"/>$mob[name] <small>[$mob[lvl]] - в бою</small></font>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hp'], $mob['hpall'], mob_art($mob), '', 'okrestnosti.php?mod=info&id='.intval($mob['id']), 'В бою');
 }
 }
 elseif($mob['status']=='off'){
@@ -191,17 +182,11 @@ if($d>=($mob['oponent']+$mob['time'])){
 
 mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='0' WHERE `id` = '$mob[id]'");
 
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/><font color='$color'>$mob[name] <font color=#ffffcc> [$mob[lvl]] (".number_format($mob['hp'], 0, ',', "`")."<b>/</b>".number_format($mob['hpall'], 0, ',', "`")." <font color=#ffffcc>hp)</font></font></a>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hpall'], $mob['hpall'], mob_art($mob), 'ok.php?id='.intval($mob['id']), 'okrestnosti.php?mod=info&id='.intval($mob['id']), $mob['tip']=='boss' ? 'Босс' : '');
 
 
 }else{
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo"<font color='$color2'>$mob[name] (убит/$mob[lvl] lvl)</font>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\">[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], 0, $mob['hpall'], mob_art($mob), '', 'okrestnosti.php?mod=info&id='.intval($mob['id']), 'Убит');
 }
 }
 }

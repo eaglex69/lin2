@@ -275,3 +275,22 @@ body.utility-page{background:#090d09;color:#eee4d4;font-family:Georgia,'Times Ne
 body.utility-page h1,body.utility-page h2{color:#f4e6d0}
 body.utility-page .sub,body.utility-page label{color:#c7bbaa}
 @media(max-width:380px){body.city-page .city-home .city-row__title{font-size:14px}}
+
+/* Enemy lists: parchment cards, portraits and actions inspired by the supplied heroes screen. */
+body:not(.gate-body) .enemy-list{padding:8px 4px 12px;background:linear-gradient(90deg,#382418,#5a3b25 12%,#4c301e 88%,#301d12);border:3px solid #26170f;box-shadow:inset 0 0 0 1px #8e643a}
+body:not(.gate-body) .enemy-list__heading{text-align:center;margin:8px 0 5px;padding:8px;color:#fff0c3;font:bold 16px Tahoma,Arial,sans-serif;text-shadow:0 2px #542018;background:linear-gradient(#b34b36,#74291f);border:3px solid #bf9657;border-image:url('g/ref-ribbon-frame.png') 10 / 8px stretch}
+body:not(.gate-body) .enemy-card{display:flex;align-items:center;gap:8px;min-height:100px;box-sizing:border-box;margin:8px 0;padding:7px;background:linear-gradient(#f1daa4,#d3b178);border:6px solid #a37848;border-image:url('g/ref-card-frame.png') 5 / 6px stretch;box-shadow:0 3px 4px #21140c;color:#50351d;font:12px/1.25 Tahoma,Arial,sans-serif}
+body:not(.gate-body) .enemy-card__portrait{flex:0 0 76px;width:76px;height:76px;box-sizing:border-box;overflow:hidden;border:4px solid #b08a47;border-radius:24% 24% 38% 38%;background:#155b67;box-shadow:inset 0 0 0 2px #57391e,0 2px 3px #6b4826}
+body:not(.gate-body) .enemy-card__portrait img{width:100%;height:100%;display:block;object-fit:cover}
+body:not(.gate-body) .enemy-card__body{flex:1 1 auto;min-width:0}
+body:not(.gate-body) .enemy-card__name{font-weight:bold;color:#633b23;text-shadow:0 1px #ffe8bd;overflow-wrap:anywhere}
+body:not(.gate-body) .enemy-card__level{font-weight:bold;color:#81542e;margin:3px 0}
+body:not(.gate-body) .enemy-card__bar{height:9px;overflow:hidden;background:#604528;border:1px solid #8a6635;border-radius:2px;box-shadow:inset 0 1px 2px #3b2a17}
+body:not(.gate-body) .enemy-card__bar span{display:block;height:100%;background:linear-gradient(#c9ed38,#77a817);box-shadow:inset 0 1px #e5f89a}
+body:not(.gate-body) .enemy-card__health,body:not(.gate-body) .enemy-card__status{margin-top:4px;color:#624322;font-size:10px;overflow-wrap:anywhere}
+body:not(.gate-body) .enemy-card__status{color:#8c4d2b}
+body:not(.gate-body) .enemy-card__actions{flex:0 0 72px;display:flex;flex-direction:column;gap:5px;text-align:center}
+body:not(.gate-body) .enemy-card__actions a{display:block;box-sizing:border-box;padding:6px 3px;color:#fffbd7;text-decoration:none;font:bold 11px/1.1 Tahoma,Arial,sans-serif;text-shadow:0 1px 2px #354e0c;border:5px solid #6e8a27;border-image:url('g/ref-green-button.png') 7 / 5px stretch;background:linear-gradient(#b9d740,#779c14);box-shadow:0 2px 2px #8a6938}
+body:not(.gate-body) .enemy-card__actions a.enemy-card__info{background:linear-gradient(#b955ca,#752387);border-image:none;border:2px solid #dd9ee3;border-radius:3px;text-shadow:0 1px #54205c}
+body:not(.gate-body) .enemy-card--inactive .enemy-card__portrait{filter:grayscale(.7);opacity:.65}
+@media(max-width:360px){body:not(.gate-body) .enemy-card{gap:5px;padding:5px}body:not(.gate-body) .enemy-card__portrait{flex-basis:58px;width:58px;height:58px}body:not(.gate-body) .enemy-card__actions{flex-basis:58px}body:not(.gate-body) .enemy-card__name{font-size:11px}}
