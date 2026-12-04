@@ -74,7 +74,11 @@
       var categories = ['weapon','shit','golova','body','rpoyas','poyas','plash','pants','ruki','nogi','amulet','kolco','rkolco'];
       return keys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.getAll('o').length === 1 && url.searchParams.get('mod') === 'item' && categories.indexOf(url.searchParams.get('o')) !== -1;
     }
-    if (world) return keys.length === 0 || (keys.length === 1 && keys[0] === 'page' && /^[0-9]+$/.test(url.searchParams.get('page')));
+    if (world) {
+      if (keys.length === 0) return true;
+      if (keys.length === 1 && keys[0] === 'page') return /^[0-9]+$/.test(url.searchParams.get('page'));
+      return keys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.get('mod') === 'info' && url.searchParams.getAll('id').length === 1 && /^[0-9]+$/.test(url.searchParams.get('id'));
+    }
     if (online) return keys.length === 0 || (keys.length === 1 && keys[0] === 'page' && /^[0-9]+$/.test(url.searchParams.get('page')));
     if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
     if (rating) {

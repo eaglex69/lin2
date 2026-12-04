@@ -257,9 +257,6 @@ echo "</div>";
    сказано на самой странице автобоя. */
 echo "<div class=inoy><a href=\"avtoboi.php?\">Автобой по окрестности</a></div>";
 echo '</div>';
-enemy_card_countdown_script();
-echo '<script src="/theme/ajax-navigation.js" defer></script>';
-
 break;
 
 
@@ -275,11 +272,12 @@ break;
 case 'info':
 $reqm = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
 $mm = mysql_fetch_array($reqm);
-if(empty($mm['page'])){$mm['page']=7;}
-$id=$_GET['id'];
+$return_page = max(0, (int)$mm['page']);
+echo '<div id="ajax-world-content" data-page="'.$return_page.'">';
+$id = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `mobs` WHERE `id`='$id' LIMIT 1");
 ////////////////////////////
-if (mysql_num_rows($req)==0){echo"Такого монстра не существует.".mysql_num_rows($req);include($path.'inc/down.php');exit;}
+if (!$req || mysql_num_rows($req)==0){echo 'Такого монстра не существует.<br/><a href="okrestnosti.php?page='.$return_page.'">Назад</a></div>'; break;}
 $mob = mysql_fetch_array($req);
 
 if ($mob['name']=="0" or $mob['name']=='') {echo "";}else {echo"<br/><b>$mob[name]</b><br/><br/>";}
@@ -323,9 +321,7 @@ echo "- - - - -<br/>Шанс дропа: $mob[shans] %<br/><br/>";
 }
 
 echo"<a href=\"ok.php?id=$mob[id]\">Атаковать</a>";
-echo"<hr/><a href=\"okrestnosti.php?\">Назад</a>";
-break;
-
+echo '<hr/><a href="okrestnosti.php?page='.$return_page.'">Назад</a></div>';
 break;
 case 'portal':
 echo'<div class="event">';
@@ -379,6 +375,10 @@ echo"В этой локации нет портала!<br/>";
 }
 echo'</div></div>';
 break;
+}
+if (!isset($_GET['mod']) || $_GET['mod'] === '' || $_GET['mod'] === 'go' || $_GET['mod'] === 'back' || $_GET['mod'] === 'info') {
+    enemy_card_countdown_script();
+    echo '<script src="/theme/ajax-navigation.js" defer></script>';
 }
 include($path.'inc/down.php');
 ?>
