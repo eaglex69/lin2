@@ -26,5 +26,5 @@ function enemy_card($name, $level, $hp, $max_hp, $image, $fight_url, $info_url, 
 
 /* The server remains authoritative: once the timer ends, refresh to request respawn. */
 function enemy_card_countdown_script() {
-    echo '<script>(function(){var nodes=document.querySelectorAll(".enemy-card__respawn[data-seconds]");Array.prototype.forEach.call(nodes,function(el){var end=Date.now()+(parseInt(el.getAttribute("data-seconds"),10)||0)*1000;function tick(){var s=Math.max(0,Math.ceil((end-Date.now())/1000));if(!s){el.textContent="Можно обновить список";clearInterval(timer);return;}el.textContent="Возрождение через "+Math.floor(s/60)+" мин. "+(s%60)+" сек.";}var timer=setInterval(tick,1000);tick();});})();</script>';
+    echo '<script src="/theme/enemy-countdown.js" defer></script>';
 }

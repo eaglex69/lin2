@@ -66,31 +66,30 @@ include($path.'inc/zag.php');
 $random=rand(1000,9999);
 ////////////////
 
-switch($_GET['mod']){
+switch(isset($_GET['mod']) ? $_GET['mod'] : ''){
 
 default:
 
-if ($mestouser['page'] == "" || $mestouser['page'] < 0 || $mestouser['page'] == "0") {$mestouser['page'] = 0;}
-
-if ($_GET['mod']=='go'){ // вперёд
-$viso = mysql_num_rows(mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]'"));
-$puslap = floor($viso/10);
-
-if($mestouser['page'] < $puslap || $mestouser['page'] == "" || $mestouser['page'] == 0){ $mestouser['page'] = $mestouser['page'] + 1;}
-mysql_query ("UPDATE mesto SET  page = '$mestouser[page]' WHERE usr='$log' LIMIT 1"); // пишем данные
-
-//$req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1"); // открываем снова
-//$mestouser = mysql_fetch_array($req);
-
+// Номер страницы хранится для расположения игроков в окрестности.
+// Явный page позволяет корректно восстановить его при истории браузера.
+$mob_count_result = mysql_query("SELECT COUNT(*) FROM `mobs` WHERE `okra` = '$mestouser[mesto]'");
+$mob_count = $mob_count_result ? intval(mysql_result($mob_count_result, 0)) : 0;
+$last_page = max(0, (int)ceil($mob_count / 10) - 1);
+$old_page = max(0, (int)$mestouser['page']);
+$page = min($last_page, $old_page);
+$mod = isset($_GET['mod']) ? $_GET['mod'] : '';
+if (isset($_GET['page']) && ctype_digit((string)$_GET['page'])) {
+    $page = min($last_page, max(0, (int)$_GET['page']));
+} elseif ($mod === 'go') {
+    $page = min($last_page, $page + 1);
+} elseif ($mod === 'back') {
+    $page = max(0, $page - 1);
 }
-if ($_GET['mod']=='back'){ // назад
-if ($mestouser['page']>0){$mestouser['page'] = $mestouser['page'] - 1;}
-mysql_query ("UPDATE mesto SET  page = '$mestouser[page]' WHERE usr='$log' LIMIT 1"); // пишем данные
-
-
-//$req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1"); // открываем снова
-//$mestouser = mysql_fetch_array($req);
+if ($page !== $old_page) {
+    mysql_query("UPDATE `mesto` SET `page` = '$page' WHERE `usr`='$log' LIMIT 1");
 }
+$mestouser['page'] = $page;
+echo '<div id="ajax-world-content" data-page="'.$page.'">';
 
 //////////////////////////////
 log_msg_pk($tlog='battle'); // лог действий пк
@@ -191,7 +190,6 @@ enemy_card($mob['name'], $mob['lvl'], 0, $mob['hpall'], mob_art($mob), '', 'okre
 }
 }
 echo "</div>";
-enemy_card_countdown_script();
 }
 ///////////////игроки
 echo "<br/>";
@@ -249,21 +247,18 @@ echo "</small>";
 
 
 
-$viso = mysql_num_rows(mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]'"));
-$puslap = floor($viso/10);
-
-
-
 echo "<div class=inoy>";
-if($mestouser['page'] < $puslap || $mestouser['page'] == "" || $mestouser['page'] == 0){
-echo"<a href=\"okrestnosti.php?mod=go\"> Далее </a>";}
-if ($mestouser['page']>0) {echo"<a href=\"okrestnosti.php?mod=back\"> Вернуться </a>";}
+if ($page < $last_page) { echo '<a href="okrestnosti.php?page='.($page + 1).'">Далее</a>'; }
+if ($page > 0) { echo '<a href="okrestnosti.php?page='.($page - 1).'">Вернуться</a>'; }
 echo "</div>";
 
 /* Автобой обходит всю окрестность разом, а не одну страницу списка.
    Вход платный, и платят только монетой удачи - сколько именно,
    сказано на самой странице автобоя. */
 echo "<div class=inoy><a href=\"avtoboi.php?\">Автобой по окрестности</a></div>";
+echo '</div>';
+enemy_card_countdown_script();
+echo '<script src="/theme/ajax-navigation.js" defer></script>';
 
 break;
 

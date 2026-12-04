@@ -11,9 +11,10 @@
   var inventory = document.getElementById('ajax-inventory-content');
   var online = document.getElementById('ajax-online-content');
   var shop = document.getElementById('ajax-shop-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : '')))))));
+  var world = document.getElementById('ajax-world-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : (world ? 'ajax-world-content' : ''))))))));
   if (!id) return;
-  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : (online ? '/online.php' : '/shop.php'))))));
+  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : (online ? '/online.php' : (shop ? '/shop.php' : '/okrestnosti.php')))))));
   var serial = 0;
 
   function allowed(url) {
@@ -73,6 +74,7 @@
       var categories = ['weapon','shit','golova','body','rpoyas','poyas','plash','pants','ruki','nogi','amulet','kolco','rkolco'];
       return keys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.getAll('o').length === 1 && url.searchParams.get('mod') === 'item' && categories.indexOf(url.searchParams.get('o')) !== -1;
     }
+    if (world) return keys.length === 0 || (keys.length === 1 && keys[0] === 'page' && /^[0-9]+$/.test(url.searchParams.get('page')));
     if (online) return keys.length === 0 || (keys.length === 1 && keys[0] === 'page' && /^[0-9]+$/.test(url.searchParams.get('page')));
     if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
     if (rating) {
@@ -88,14 +90,27 @@
   // Never create history entries over a URL with action parameters: returning
   // to it could repeat a state-changing GET (for example deleting a comment).
   if (!allowed(new URL(location.href))) return;
+  if (world && !location.search) {
+    var initial = new URL(location.href);
+    initial.searchParams.set('page', world.getAttribute('data-page') || '0');
+    history.replaceState(history.state, '', initial.href);
+  }
+  var worldQueue = Promise.resolve();
   function navigate(url, push) {
     var request = ++serial;
     var current = document.getElementById(id);
     if (!current) { location.assign(url.href); return; }
     current.setAttribute('aria-busy', 'true');
-    fetch(url.href, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}})
-      .then(function (response) {
-        if (request !== serial) return null;
+    function fetchPage() {
+      if (request !== serial) return Promise.resolve(null);
+      return fetch(url.href, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}});
+    }
+    // World pagination writes the player's page on the server; serialize it so
+    // rapid clicks or Back cannot leave server and browser on different pages.
+    var responsePromise = world ? worldQueue.then(fetchPage, fetchPage) : fetchPage();
+    if (world) worldQueue = responsePromise.catch(function () {});
+    responsePromise.then(function (response) {
+        if (request !== serial || response === null) return null;
         if (response.redirected || !response.ok || !(response.headers.get('content-type') || '').includes('text/html')) throw new Error('navigation');
         return response.text();
       })
@@ -105,6 +120,7 @@
         var next = doc.getElementById(id), old = document.getElementById(id);
         if (!next || !old || next.querySelector('script')) throw new Error('missing content');
         old.replaceWith(document.importNode(next, true));
+        document.dispatchEvent(new Event('ajax:content-replaced'));
         var newHud = doc.querySelector('.hud'), oldHud = document.querySelector('.hud');
         if (newHud && oldHud) oldHud.replaceWith(document.importNode(newHud, true));
         if (doc.title) document.title = doc.title;
