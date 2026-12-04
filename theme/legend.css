@@ -180,3 +180,98 @@ body:not(.gate-body) .title,body:not(.gate-body) .e-head{
 body.gate-body .gate__art{
   background:#34251a url('g/ref-adventure.png') center top / cover no-repeat;
 }
+
+/* Dark arena redesign — image fragments are decorative, all text stays live. */
+:root{
+  --e-bg:#080b09;--e-bg-dk:#030504;--e-panel:#151713;--e-panel-dk:#090b09;
+  --e-nutro:#050705;--e-stone-lt:#967447;--e-gold:#d7a458;--e-gold-lt:#f9e9c8;
+  --e-gold-dk:#80502b;--e-ink:#f0e8d9;--e-ink-soft:#b8aa99;
+  --e-green:#749b38;--e-amber:#d69236;--e-red:#861d19;--e-blue:#779a8c;
+}
+html,html.city-background{background:#050706!important}
+body:not(.gate-body){background:#060806;color:#f2ebdf;font-family:Georgia,'Times New Roman',serif;box-shadow:0 0 40px #000;border-left:1px solid #2d261d;border-right:1px solid #2d261d}
+body:not(.gate-body) .centertd{background:#080c09 radial-gradient(ellipse at 50% 12%,#183127 0,transparent 45%);border:0;padding:8px 9px 14px;box-shadow:none}
+body:not(.gate-body) .l,body:not(.gate-body) .r,body:not(.gate-body) .t1,body:not(.gate-body) .bb{background:#050705}
+body:not(.gate-body) a{color:#f3ddba}
+body:not(.gate-body) a:hover{color:#fff5df}
+body:not(.gate-body) hr{height:7px;background: url('g/arena-divider.jpg') center / 100% 7px no-repeat;border:0;box-shadow:none}
+body:not(.gate-body) .menu,body:not(.gate-body) .dot,body:not(.gate-body) .block,
+body:not(.gate-body) .stat,body:not(.gate-body) .obj,body:not(.gate-body) .news,
+body:not(.gate-body) .msg,body:not(.gate-body) .head,
+body:not(.gate-body) .invk,body:not(.gate-body) .invv,body:not(.gate-body) .zad,
+body:not(.gate-body) .prof,body:not(.gate-body) .skil,body:not(.gate-body) .vest,
+body:not(.gate-body) .kom,body:not(.gate-body) .top__str,body:not(.gate-body) .pro{
+ background:linear-gradient(100deg,#080a08,#1b2b21 52%,#0b0c09);color:#f2e9dc;
+ border:0;border-image:none;border-bottom:1px solid #9c602f;border-radius:0;
+ box-shadow:inset 0 1px rgba(231,174,103,.15);padding:12px;margin:5px 0;
+}
+body:not(.gate-body) .razdel,body:not(.gate-body) .zagolovok,body:not(.gate-body) .zag,
+body:not(.gate-body) .title,body:not(.gate-body) .e-head,
+body:not(.gate-body) .inv__shapka,body:not(.gate-body) .zad__shapka,body:not(.gate-body) .prof__shapka{
+ background:#181714 url('g/arena-top-edge.jpg') center top / 100% 5px no-repeat;
+ color:#f7e9d6;text-shadow:0 2px 3px #000;border:0;border-image:none;border-bottom:1px solid #a66830;
+ border-radius:0;box-shadow:none;text-align:center;font-family:Georgia,'Times New Roman',serif;letter-spacing:0;
+}
+body:not(.gate-body) .inoy a,body:not(.gate-body) .down a,body:not(.gate-body) .down2 a,
+body:not(.gate-body) .inv__verh a,body:not(.gate-body) .invv__knopki a,
+body:not(.gate-body) .prof__knopki a,body:not(.gate-body) .vest__kom{
+ background:linear-gradient(90deg,#0b0d0b,#26382b 55%,#10110e);color:#f5ede0;
+ border:0;border-image:none;border-top:1px solid #60472e;border-bottom:1px solid #ab6d34;
+ border-radius:0;text-shadow:0 1px 3px #000;box-shadow:none;padding:12px;
+}
+body:not(.gate-body) .inoy a font,body:not(.gate-body) .down a font,body:not(.gate-body) .down2 a font{color:#f2e5d5!important}
+body:not(.gate-body) .inoy a font[color=red],body:not(.gate-body) .down a font[color=red]{color:#f17b67!important}
+body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,
+body:not(.gate-body) a.e-btn,body:not(.gate-body) input[type=submit],body:not(.gate-body) input[type=button],
+body:not(.gate-body) input[type=reset],body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,
+body:not(.gate-body) .button_medium,body:not(.gate-body) .button_medium2,body:not(.gate-body) .button_medium3,
+body:not(.gate-body) .button_medium4,body:not(.gate-body) .pobeda__knopka,
+body.gate-body .seal,body.gate-body .lay .go,body.gate-body .lay__new,body.utility-page .btn:not(.d){
+ background:radial-gradient(ellipse at 50% 25%,#aa3426,#570b09 65%,#210403);
+ color:#fff0dc;border:2px solid #c48a4a;border-image:none;border-radius:4px;
+ text-shadow:0 2px 3px #000;box-shadow:inset 0 1px 2px #e6b875,0 2px 6px #000;
+ font-family:Georgia,'Times New Roman',serif;
+}
+body:not(.gate-body) input:not([type=submit]):not([type=button]):not([type=reset]):not([type=checkbox]):not([type=radio]),body:not(.gate-body) textarea,body:not(.gate-body) select{
+ background:#10130f;color:#f9ecda;border:1px solid #8b693e;border-radius:2px;box-shadow:inset 0 2px 4px #000;
+}
+body:not(.gate-body) .hud{background:#090b09 url('g/arena-top-edge.jpg') center top / 100% 6px no-repeat;border:0;border-bottom:1px solid #a86b37;border-radius:0;box-shadow:none}
+body:not(.gate-body) .hud__ava b{border:3px solid #b6a88d;box-shadow:0 0 7px #d88b38}
+body:not(.gate-body) .hud__lvl{background:#100e0b;border:2px solid #c3aa7b;color:#fff0d5}
+body:not(.gate-body) .hud__sered,body:not(.gate-body) .hud__dengi{color:#efdfc7}
+body:not(.gate-body) .niz,body.city-page .niz{background:#0a0a08;border:0;border-top:2px solid #ad6c35;box-shadow:0 -3px 14px #000}
+body:not(.gate-body) .niz a,body.city-page .niz a{background:linear-gradient(#25221c,#0c0b09);border:1px solid #544433;color:#d6c7b0;text-shadow:0 1px #000;font-family:Georgia,'Times New Roman',serif}
+body:not(.gate-body) .niz a.on,body.city-page .niz a.on{background:linear-gradient(#9d6328,#3b2110);border-color:#d9a052;color:#fff1d5;box-shadow:inset 0 1px #f1ca80,0 0 8px #a9591f}
+body.city-page .city-home{background:transparent;border:0;box-shadow:none}
+body.city-page .city-feature-title,body.city-page .city-home .razdel{background:linear-gradient(90deg,#090a08,#3a3024,#090a08);color:#f6e8d5;border:0;border-image:none;border-bottom:1px solid #a86b37;border-radius:0;text-align:center;text-shadow:0 2px 3px #000;box-shadow:none}
+body.city-page .city-home .city-row,body.city-page .city-home .city-row--castle{
+ background:linear-gradient(90deg,#090c09,#22382a 50%,#0a0d09);border:0;border-top:1px solid #55412b;border-bottom:1px solid #a76632;border-radius:0;box-shadow:none;min-height:64px;
+}
+body.city-page .city-home .city-row__art{opacity:.16}
+body.city-page .city-home .city-row__icon{border:2px solid #a89578;border-radius:50%;background:#141810;box-shadow:0 0 6px #a46432}
+body.city-page .city-home .city-row__title,body.city-page .city-home .city-row--feature .city-row__title{color:#f7ecdd;text-shadow:0 2px 3px #000;font:normal 16px/1.2 Georgia,'Times New Roman',serif}
+body.city-page .city-home .city-row--feature .city-row__title small{color:#b9b6a7;font:normal 11px/1.2 Georgia,serif}
+body.city-page .city-home .city-row__count{background:#14150f;border-color:#71542f;color:#efc56e}
+body.city-page .city-home .city-row__arrow{color:#cf9a59}
+body.city-page .city-online{color:#b0aa9c}
+body:not(.gate-body) .pc,body:not(.gate-body) .boi__karta,body:not(.gate-body) .pit-card,
+body:not(.gate-body) .pobeda__k{background:linear-gradient(#1f3025,#080b08);border:1px solid #a57845;border-radius:0;color:#f3e8da;box-shadow:0 3px 12px #000}
+body:not(.gate-body) .pc__fig,body:not(.gate-body) .pc__stats,body:not(.gate-body) .pc__status,
+body:not(.gate-body) .pc-slot,body:not(.gate-body) .boi__log{background:#101710;border-color:#81613d;color:#eee1d0}
+body:not(.gate-body) .boi__bok,body:not(.gate-body) .af__head,body:not(.gate-body) .af__player,
+body:not(.gate-body) .pobeda__sered{background:linear-gradient(#29382a,#10150f);border:1px solid #a47745;color:#f2e6d6;box-shadow:none}
+body:not(.gate-body) .pobeda__lenta,body.gate-body .lay__t{background:linear-gradient(#352b20,#11100d);border:0;border-image:none;border-bottom:1px solid #bd7e3f;border-radius:0;color:#f8e8d1}
+body:not(.gate-body) .chat,body:not(.gate-body) .chat2,body:not(.gate-body) .chattext,body:not(.gate-body) .logtext,body:not(.gate-body) .opis{background:#111b15;color:#eee5d6;border:0;border-image:none;border-left:2px solid #a97842;border-radius:0}
+body:not(.gate-body) .pit-card small,body:not(.gate-body) .inv__grad,body:not(.gate-body) .inv__grad b{color:#d8c5a4}
+body:not(.gate-body) .pit-card a{color:#f0c583}
+body:not(.gate-body) .invv__odet,body:not(.gate-body) .prof__vzyat{background:linear-gradient(#744b20,#38200f)!important;color:#fff0d8!important;border-color:#bd8c4b!important}
+body.gate-body{background:#050705;color:#f4e9da;font-family:Georgia,'Times New Roman',serif}
+body.gate-body .gate{background:linear-gradient(#09150f,#050605);border-color:#3e3022}
+body.gate-body .gate__art{background:#0c1810 url('g/arena-dark-texture.jpg') center / cover no-repeat}
+body.gate-body .gate__title{color:#f7e9d0;text-shadow:0 3px 5px #000}
+body.gate-body .lay__box,body.utility-page .box{background:linear-gradient(#25352a,#0a0d0a);border:1px solid #a5753e;box-shadow:0 10px 25px #000}
+body.gate-body .lay input[type=text],body.gate-body .lay input[type=password]{background:#10130f;border:1px solid #8b693e;color:#f9ecda}
+body.utility-page{background:#090d09;color:#eee4d4;font-family:Georgia,'Times New Roman',serif}
+body.utility-page h1,body.utility-page h2{color:#f4e6d0}
+body.utility-page .sub,body.utility-page label{color:#c7bbaa}
+@media(max-width:380px){body.city-page .city-home .city-row__title{font-size:14px}}
