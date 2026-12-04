@@ -67,5 +67,6 @@ if ($err) { echo '<p class="af__error">'.htmlspecialchars($err, ENT_QUOTES, 'UTF
 echo '<div class="af__log">';
 $r = mysql_query("SELECT `text` FROM `logar` WHERE `usr`='$log' AND `place`='battle' ORDER BY `id` DESC LIMIT 5");
 while ($row = mysql_fetch_assoc($r)) { echo '<div>'.htmlspecialchars($row['text'], ENT_QUOTES, 'UTF-8').'</div>'; }
-echo '</div><a href="arena.php?">Покинуть бой</a></div><script>document.querySelectorAll("button[data-ready]").forEach(function(b){var left=parseInt(b.getAttribute("data-ready"),10)||0,total=Math.max(1,parseInt(b.getAttribute("data-total"),10)||left),end=Date.now()+left*1000,overlay=b.querySelector(".af__cool"),label=b.querySelector(".af__cool-time"),bar=b.querySelector(".af__cool-track i");function update(){var remain=Math.max(0,(end-Date.now())/1000);if(label)label.textContent=Math.ceil(remain);if(bar)bar.style.width=Math.max(0,Math.min(100,(total-remain)*100/total))+"%";if(remain<=0){clearInterval(timer);b.disabled=false;if(overlay)overlay.remove();}}var timer=setInterval(update,200);update();});</script>';
+echo '</div><a href="arena.php?">Покинуть бой</a></div>';
+echo '<script src="/theme/arena-ajax.js" defer></script>';
 include($path.'inc/down.php');
