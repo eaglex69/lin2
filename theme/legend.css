@@ -285,3 +285,30 @@ body.city-page .city-shortcut:focus-visible{outline:2px solid #e2bb6c;outline-of
 @media(max-width:360px){body.city-page .city-shortcut__icon{width:40px;height:40px}body.city-page .city-shortcut__icon img{width:23px;height:23px}body.city-page .city-shortcut__label{font-size:9px}}
 body.city-page .game-frame > tbody > tr > td.lb,
 body.city-page .game-frame > tbody > tr > td.rb{display:none}
+
+/* Compact portrait and green/blue bars, following the supplied HUD. */
+body:not(.gate-body) .hud{position:relative;display:flex;align-items:flex-start;min-height:104px;box-sizing:border-box;padding:10px 42px 7px 8px;background:#0a0a09;border:0;border-bottom:1px solid #544431;box-shadow:none}
+body:not(.gate-body) .hud__ava{position:relative;order:0;float:none;flex:0 0 82px;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle,#272329,#070707 72%);box-shadow:0 0 0 2px #4d3e2c,0 0 0 4px #a49367,0 0 0 6px #282319,0 3px 8px #000}
+body:not(.gate-body) .hud__ava img{position:absolute;left:5px;top:5px;width:72px;height:72px;object-fit:cover;border-radius:50%;background:#151515}
+body:not(.gate-body) .hud__ava b{position:absolute;inset:0;width:auto;height:auto;border:2px solid #cab988;border-radius:50%;background:none;box-shadow:inset 0 0 4px #000}
+body:not(.gate-body) .hud__lvl{position:absolute;z-index:4;left:5px;top:66px;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:3px ridge #a89870;background:radial-gradient(circle at 45% 35%,#33291c,#090807);color:#ffe289;text-align:center;font:normal 13px/26px Georgia,serif;text-shadow:0 1px 2px #000;box-shadow:0 2px 3px #000}
+body:not(.gate-body) .hud__sered{order:1;flex:0 1 208px;min-width:0;overflow:visible;padding:3px 0 0 5px;color:#eee}
+body:not(.gate-body) .hud__nik{height:25px;box-sizing:border-box;overflow:hidden;margin-right:36px;border:3px ridge #6d5a4d;border-radius:6px;background:linear-gradient(#464049,#241c27 55%,#151217);color:#f5d77d;text-align:center;text-shadow:0 1px 2px #000;font:normal 13px/19px Georgia,serif}
+body:not(.gate-body) .hud__meter{display:flex;align-items:center;gap:4px;height:14px}
+body:not(.gate-body) .hud__meter .hud__pol{flex:1;min-width:0;height:12px;box-sizing:border-box;margin:0;border:2px ridge #746d73;border-radius:4px;background:#121213;overflow:hidden}
+body:not(.gate-body) .hud__pol--hp i{background:linear-gradient(#23f51d,#008e0c 50%,#00570a)}
+body:not(.gate-body) .hud__pol--mp i{background:linear-gradient(#2779ff,#0043b9 50%,#002a78)}
+body:not(.gate-body) .hud__meter span{flex:0 0 32px;color:#e8e1ed;font:normal 12px/1 Georgia,serif;text-shadow:1px 1px #000}
+body:not(.gate-body) .hud__xp-text{margin:4px 36px 0 0;color:#ded3e3;text-align:center;text-shadow:1px 1px #000;font:11px/1.2 Georgia,serif}
+body:not(.gate-body) .hud__pochta{left:auto;right:5px;top:5px;width:30px;height:30px}
+body:not(.gate-body) .hud__pochta img{width:30px;height:30px}
+body:not(.gate-body) .hud__vesti{left:auto;right:5px;top:36px;width:30px;height:30px}
+body:not(.gate-body) .hud__vesti img{width:30px;height:30px}
+body:not(.gate-body) .hud__nazad{right:3px;bottom:3px;width:32px;height:32px}
+body:not(.gate-body) .hud__nazad i{left:8px;top:8px;width:16px;height:16px}
+@media(max-width:360px){body:not(.gate-body) .hud{padding-left:6px}body:not(.gate-body) .hud__ava{flex-basis:70px;width:70px;height:70px}body:not(.gate-body) .hud__ava img{width:60px;height:60px}body:not(.gate-body) .hud__lvl{top:57px}body:not(.gate-body) .hud__sered{flex:1 1 auto}}
+body:not(.gate-body) .pc__wallet{margin:8px 0;padding:4px 8px;background:#0d130e;border:1px solid #786043;color:#e9dcc3;font:12px/1.4 Tahoma,Arial,sans-serif}
+body:not(.gate-body) .pc__wallet div{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #3c3428}
+body:not(.gate-body) .pc__wallet div:last-child{border:0}
+body:not(.gate-body) .pc__wallet span{flex:1;min-width:0}body:not(.gate-body) .pc__wallet b{color:#f3cd76;overflow-wrap:anywhere}
+body:not(.gate-body) .pc__wallet a{color:#e1c589;font-size:11px}

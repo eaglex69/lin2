@@ -1467,26 +1467,28 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	$glavnaya = ($fail === 'gorod.php');
 	$razdel   = isset($_GET['pl']) ? $_GET['pl'] : '';
 	if ($glavnaya) {
-		$nazad = ($razdel !== '') ? 'gorod.php?' : 'office.php?';
+		$nazad = ($razdel !== '') ? '/gorod.php?' : '/office.php?';
 		$klik  = '';
 	} else {
-		$nazad = 'gorod.php?';
+		$nazad = '/gorod.php?';
 		$klik  = ' onclick="if(history.length>1){history.back();return false}return true"';
 	}
 
 	echo '<div class="hud">';
 
 	/* портрет в оправе, на нём значок уровня и конверт */
-	echo '<a class="hud__ava" href="pers.php?" title="' . htmlspecialchars($udata['usr']) . '">';
-	echo '<img src="/' . htmlspecialchars(lico_igroka($udata)) . '" alt=""/><b></b></a>';
+	echo '<a class="hud__ava" href="/pers.php?" title="' . htmlspecialchars($udata['usr']) . '">';
+	$portrait = lico_igroka($udata);
+	if (!is_file((isset($GLOBALS['path']) ? $GLOBALS['path'] : '') . $portrait)) { $portrait = 'pic/arena_fighter.jpg'; }
+	echo '<img src="/' . htmlspecialchars($portrait, ENT_QUOTES, 'UTF-8') . '" alt=""/><b></b></a>';
 	echo '<span class="hud__lvl" title="Уровень ' . $lvl . '">' . $lvl . htmlspecialchars($rost)
-	   . '<em>уровень</em></span>';
-	echo '<a class="hud__pochta" href="msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
+	   . '</span>';
+	echo '<a class="hud__pochta" href="/msg.php?" title="Почта"><img src="/theme/g/top_pismo.png" alt="Почта"/>'
 	   . ($newmail > 0 ? '<em>' . hud_znachok_chislo($newmail) . '</em>' : '') . '</a>';
 
 	/* свиток вестей: красный счётчик, пока новости не открыты */
 	$vesti = vesti_novyh($udata);
-	echo '<a class="hud__vesti" href="news.php?" title="'
+	echo '<a class="hud__vesti" href="/news.php?" title="'
 	   . ($vesti > 0 ? 'Новых вестей: ' . $vesti : 'Вести') . '">'
 	   . '<img src="/theme/g/top_vesti.png" alt="Вести"/>'
 	   . ($vesti > 0 ? '<em>' . hud_znachok_chislo($vesti) . '</em>' : '') . '</a>';
@@ -1501,24 +1503,12 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	$hpp = min(100, round($hp * 100 / $hpall));
 	$mpp = min(100, round($mp * 100 / $mpall));
 
-	/* Деньги идут в разметке раньше полос: столбик прижат вправо
-	   плавающим блоком, а он должен стоять до соседа - иначе на
-	   телефонах без flex он срывается под шапку. */
-	/* деньги: адена, Gold Bar и Coin of Luck */
-	echo '<div class="hud__dengi">';
-	hud_dengi_ryad('adena',  'Адена',        'top_moneta.png', isset($udata['money']) ? $udata['money'] : 0, 'bazar.php?');
-	hud_dengi_ryad('zoloto', 'Gold Bar',     'pob_slitok.png', isset($udata['gold'])  ? $udata['gold']  : 0, 'col_bonus.php?');
-	hud_dengi_ryad('udacha', 'Coin of Luck', 'hud_udacha.png', isset($udata['almaz']) ? $udata['almaz'] : 0, 'coin_sms.php?');
-	echo '</div>';
 
 	echo '<div class="hud__sered">';
-	echo '<div class="hud__nik">' . htmlspecialchars($udata['usr']) . '</div>';
-	echo '<div class="hud__pol hud__pol--hp" title="Здоровье"><i style="width:' . $hpp . '%"></i>'
-	   . '<b>' . hud_kratko($hp) . ' / ' . hud_kratko($hpall) . '</b></div>';
-	echo '<div class="hud__pol hud__pol--mp" title="Мана"><i style="width:' . $mpp . '%"></i>'
-	   . '<b>' . hud_kratko($mp) . ' / ' . hud_kratko($mpall) . '</b></div>';
-	echo '<div class="hud__opyt" title="Опыт до следующего уровня"><i style="width:' . $xp . '%"></i>'
-	   . '<b>' . $xp . '%</b></div>';
+	echo '<div class="hud__nik">' . htmlspecialchars($udata['usr'], ENT_QUOTES, 'UTF-8') . '</div>';
+	echo '<div class="hud__meter"><div class="hud__pol hud__pol--hp" role="progressbar" aria-label="Здоровье" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $hpp . '" title="Здоровье: ' . $hp . ' / ' . $hpall . '"><i style="width:' . $hpp . '%"></i></div><span>' . $hpp . '%</span></div>';
+	echo '<div class="hud__meter"><div class="hud__pol hud__pol--mp" role="progressbar" aria-label="Мана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $mpp . '" title="Мана: ' . $mp . ' / ' . $mpall . '"><i style="width:' . $mpp . '%"></i></div><span>' . $mpp . '%</span></div>';
+	echo '<div class="hud__xp-text" title="Опыт до следующего уровня">Опыт: ' . $xp . '%</div>';
 	echo '</div>';
 
 	/* кнопка возврата в правом нижнем углу */

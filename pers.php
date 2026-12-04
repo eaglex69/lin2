@@ -184,6 +184,13 @@ if ($udata['st'] < 3) { echo ' <a href="st.php">+</a>'; }
 echo '</span>';
 echo '</div>';
 
+// Балансы перенесены из общей шапки сюда; прежние переходы сохранены.
+echo '<div class="pc__wallet" aria-label="Валюты персонажа">';
+echo '<div><span>Адена</span><b>'.number_format((float)$udata['money'], 0, ',', ' ').'</b><a href="bazar.php?">Рынок</a></div>';
+echo '<div><span>Gold Bar</span><b>'.number_format((float)$udata['gold'], 0, ',', ' ').'</b><a href="col_bonus.php?">Обмен</a></div>';
+echo '<div><span>Coin of Luck</span><b>'.number_format((float)$udata['almaz'], 0, ',', ' ').'</b><a href="coin_sms.php?">Пополнить</a> <a href="zaksms.php?">[+]</a></div>';
+echo '</div>';
+
 // --- кукла: ячейки слева, фигура, ячейки справа ---
 /* Оба столбца ячеек идут в разметке раньше фигуры: тогда они
    встают по краям даже без flex (на старых телефонах), а порядок
@@ -305,9 +312,6 @@ echo" <img src=\"pic/rate.png\" > <font color=#f4d06e>Опыт :<font color=#fff
 echo" <img src=\"pic/battles.png\" > <font color=#f4d06e>Очки умений :<font color=#ffffcc> 		".number_format($udata['sp'], 0, ',', "`")."<br/>";
 
 echo"<br/><font color=#ffffcc>";
-echo" <img src=\"pic/col.png\" > <font color=#f4d06e>Аден :<font color=#ffffcc> ".number_format($udata['money'], 0, ',', " ")."<br/>";
-echo" <img src=\"pic/col.png\" > <font color=#f4d06e>Gold Bar :<font color=#ffffcc> ".number_format($udata['gold'], 0, ',', " ")."<br/>";
-echo" <img src=\"pic/col.png\" > <font color=#f4d06e>Coin of Luck :<font color=#ffffcc> ".number_format($udata['almaz'], 0, ',', " ")." <a href=\"zaksms.php?\"><font color=#f4d06e>[+]</a><br/><br/></font>";
 
 /*echo"<font color=#006400>Иголки: ".number_format($udata[ig], 0, ',', " ")."</font><br/>";*/
 echo"<br/>";
