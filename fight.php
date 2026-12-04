@@ -1,7 +1,7 @@
 <?php
 define('PROTECTOR', 1);
 
-if($_GET['mod']=='ataka'){
+if(isset($_GET['mod']) && $_GET['mod']=='ataka'){
 $header=TRUE;
 }else{
 $textl='Битва';
@@ -17,10 +17,27 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 $timer=time()+300;
+// Одна форма соответствует одному ходу, включая обычную отправку без JS.
+function castle_finish_page() {
+    extract($GLOBALS, EXTR_SKIP);
+    echo '</div><script src="/theme/castle-fight.js" defer></script>';
+    include($path.'inc/down.php');
+}
+function castle_turn_done() {
+    if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest') {
+        while (ob_get_level() > 0) { ob_end_clean(); }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(array('next' => 'fight.php'));
+    } else { header('Location: fight.php?'); }
+    exit;
+}
+echo '<div id="ajax-castle-fight">';
+
 ////////////////////////
 $req = mysql_query("SELECT * FROM `tmp_zamok` WHERE `usr` = '$log' LIMIT 1");
 ////////////////////////////
-if (mysql_num_rows($req)==0){echo"Вы ненаходитесь в бою!";include($path.'inc/down.php');exit;}
+if (mysql_num_rows($req)==0){echo"Вы ненаходитесь в бою!";castle_finish_page();exit;}
 $m = mysql_fetch_array($req);
 $req = mysql_query("SELECT * FROM `guards` WHERE `id` = '$m[mob]' LIMIT 1");
 $mob = mysql_fetch_array($req);
@@ -32,7 +49,7 @@ $pit = mysql_fetch_array($req);
 function timer(){
 global $log;
 $time=time();
-mysql_query("UPDATE `tmp` SET `ltime` = '$time' WHERE `usr` = '$log'");
+mysql_query("UPDATE `tmp_zamok` SET `ltime` = '$time' WHERE `usr` = '$log'");
 }
 ///////////////////////
 function lose(){
@@ -70,7 +87,7 @@ mysql_query("UPDATE pit SET status = 'die' WHERE `usr` = '$log'");
 }
 echo"Вы проиграли бой!<br/>";
 echo"<a href=\"pers.php?\">Продолжить</a>";
-include($path.'inc/down.php');
+castle_finish_page();
 exit;
 }
 }
@@ -133,7 +150,7 @@ if(!empty($pexp)){
 echo"+$pexp опыта получил $pit[name]<br/>";
 }
 echo"<a href=\"zamok.php?\">Продолжить</a>";
-include($path.'inc/down.php');
+castle_finish_page();
 exit;
 }
 }
@@ -156,7 +173,11 @@ if($pit['status']=='on'){
 echo"<b>$pit[name]:</b> ($pit[hp]/$pit[hpall])<br/>";
 }}
 echo"<b>$mob[name]:</b> ($mob[hp]/$mob[hpall])<br/>";
+$token = function_exists('random_bytes') ? bin2hex(random_bytes(20)) : sha1(uniqid(mt_rand(), true) . session_id());
+$_SESSION['castle_turn'] = array('usr' => $log, 'battle' => intval($m['id']), 'token' => $token);
 echo "<form action='fight.php?mod=ataka' method='post'>";
+echo '<input type="hidden" name="token" value="'.$token.'"/>';
+
 echo "<b>Атака:</b><br/>
 <select name=\"udar\">
 <option value=\"1\">Голова</option>
@@ -246,7 +267,7 @@ if($ud[0]=='mag'){
 $req = mysql_query("SELECT * FROM `mag` WHERE `id` = '$ud[1]' and `usr` = '$log' LIMIT 1");
 if (mysql_num_rows($req)==0){
 mysql_query("INSERT INTO log SET usr='$log',text='Нет такого умения',kto='system',place='battle',timer='$timer'");
-header ("Location: fight.php?");exit; 
+castle_turn_done();
 }
 $mag = mysql_fetch_array($req);
 
@@ -257,7 +278,7 @@ $itm = mysql_fetch_array($reqi);
 $vruke = isset($itm['ruka']) ? $itm['ruka'] : '';
 if (!($mag['tip']=='hp' or $mag['tip']=='hpot' or ruka_podhodit($mag['ruka'], $vruke))) {
 mysql_query("INSERT INTO log SET usr='$log',text='Оружие не подходит умению',kto='system',place='battle',timer='$timer'");
-header ("Location: fight.php?");exit;
+castle_turn_done();
 }
 
 /* Значения на текущем уровне умения берёт skil_shag(): прямое
@@ -272,12 +293,12 @@ $mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
 if ($mag['hp']>=$udata['hp']){
 mysql_query("INSERT INTO log SET usr='$log',text='Нехватает здоровья',kto='system',place='battle',timer='$timer'");
-header ("Location: fight.php?");exit; 
+castle_turn_done();
 }
 
 if ($mag['mp']>$udata['mp']){
 mysql_query("INSERT INTO log SET usr='$log',text='Нехватает маны',kto='system',place='battle',timer='$timer'");
-header ("Location: fight.php?");exit; 
+castle_turn_done();
 }
 
 $bonus=rand(1,25);
@@ -586,13 +607,21 @@ mysql_query("INSERT INTO log SET usr='$log',text='$sms',kto='enemy',place='battl
 }
 mysql_query("UPDATE `guards` SET `hp` = '$newmob' WHERE `id` = '$m[mob]'");
 /////////////////////////////////////////////////
-header ("Location: fight.php?");exit; //в бой
+castle_turn_done(); //в бой
 }
 /////страница!!начало
-if($_GET['mod']=='ataka'){
-ataka();
+if(isset($_GET['mod']) && $_GET['mod']=='ataka'){
+    $turn = isset($_SESSION['castle_turn']) ? $_SESSION['castle_turn'] : array();
+    $valid = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST'
+        && isset($turn['usr'], $turn['battle'], $turn['token'], $_POST['token'], $_POST['udar'])
+        && $turn['usr'] === $log && $turn['battle'] === intval($m['id'])
+        && is_string($_POST['token']) && hash_equals($turn['token'], $_POST['token'])
+        && is_string($_POST['udar']) && preg_match('/^(?:[123]|mag,[0-9]+)$/D', $_POST['udar']);
+    if (!$valid) { castle_turn_done(); }
+    unset($_SESSION['castle_turn']);
+    ataka();
 }else{
 mein();
 }
-include($path.'inc/down.php');
+castle_finish_page();
 ?>
