@@ -1,0 +1,60 @@
+/* Progressive enhancement for explicitly verified, read-only subnavigation.
+   Other links and every form continue to use the original page loads. */
+(function () {
+  'use strict';
+  if (!window.fetch || !window.DOMParser || !window.history || !history.pushState || !window.URL) return;
+  var city = document.getElementById('ajax-city-content');
+  var rating = document.getElementById('ajax-rating-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : '');
+  if (!id) return;
+  var path = city ? '/gorod.php' : '/rating.php';
+  var serial = 0;
+
+  function allowed(url) {
+    if (url.origin !== location.origin || url.pathname !== path || url.hash) return false;
+    var keys = Array.from(url.searchParams.keys());
+    if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
+    var valid = ['lvl', 'staty', 'onlain', 'pvp', 'mobs', 'bogatstvo'];
+    return keys.length === 1 && keys[0] === 'mod' && valid.indexOf(url.searchParams.get('mod')) !== -1;
+  }
+  function navigate(url, push) {
+    var request = ++serial;
+    var current = document.getElementById(id);
+    if (!current) { location.assign(url.href); return; }
+    current.setAttribute('aria-busy', 'true');
+    fetch(url.href, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}})
+      .then(function (response) {
+        if (request !== serial) return null;
+        if (response.redirected || !response.ok || !(response.headers.get('content-type') || '').includes('text/html')) throw new Error('navigation');
+        return response.text();
+      })
+      .then(function (html) {
+        if (html === null || request !== serial) return;
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var next = doc.getElementById(id), old = document.getElementById(id);
+        if (!next || !old || next.querySelector('script')) throw new Error('missing content');
+        old.replaceWith(document.importNode(next, true));
+        var newHud = doc.querySelector('.hud'), oldHud = document.querySelector('.hud');
+        if (newHud && oldHud) oldHud.replaceWith(document.importNode(newHud, true));
+        if (doc.title) document.title = doc.title;
+        if (push) history.pushState({ajaxSection:id}, '', url.href);
+        window.scrollTo(0, 0);
+      })
+      .catch(function () { if (request === serial) location.assign(url.href); });
+  }
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest && event.target.closest('a');
+    if (!link || !link.closest('#' + id) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (e) { return; }
+    if (!allowed(url)) return;
+    event.preventDefault();
+    navigate(url, true);
+  });
+  window.addEventListener('popstate', function () {
+    var url = new URL(location.href);
+    if (url.origin === location.origin && url.pathname === path && (allowed(url) || (rating && !url.search))) navigate(url, false);
+    else location.reload();
+  });
+})();

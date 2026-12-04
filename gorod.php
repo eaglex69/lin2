@@ -147,6 +147,7 @@ if ($rm) { $cmesto = intval(mysql_result($rm, 0)) + 1; }
    и на остальных страницах, чтобы шапка нигде не разъезжалась. */
 
 hud_polosy($udata, $xpp);
+echo '<div id="ajax-city-content">';
 // Быстрый доступ к разделам города; сундук пока только обозначен.
 if ($pl != 'shop_zone') {
     echo '<nav class="city-shortcuts" aria-label="Быстрые разделы">';
@@ -261,8 +262,9 @@ echo '</div>';
 
 }
 
-echo '</div>'; /* .city-home */
+echo '</div></div>'; /* .city-home and ajax-city-content */
 ////////////////////////
 }
+echo '<script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>

@@ -331,3 +331,4 @@ body:not(.gate-body) .chest button:disabled{opacity:.5;cursor:not-allowed}
 body:not(.gate-body) .chest__result,body:not(.gate-body) .chests__notice{min-height:1.4em;margin-top:5px;color:#fff1b5;font-weight:bold}
 body:not(.gate-body) .chests__error{color:#ffad9a}
 @media(prefers-reduced-motion:reduce){body:not(.gate-body) .chest--opening .chest__art img,body:not(.gate-body) .chest--opening .chest__spark{animation:none}}
+#ajax-city-content[aria-busy=true],#ajax-rating-content[aria-busy=true]{opacity:.6;cursor:progress}

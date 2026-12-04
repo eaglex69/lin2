@@ -107,6 +107,7 @@ function top_vremya($sek)
 	return $m . ' мин';
 }
 
+echo '<div id="ajax-rating-content">';
 echo '<div class="top__vkladki">';
 foreach ($DOSKI as $k => $v) {
 	echo '<a' . ($k == $dos ? ' class="on"' : '') . ' href="rating.php?mod='
@@ -182,5 +183,6 @@ if (!empty($udata['usr'])) {
 }
 
 echo '<div class="prof__nazad"><a href="gorod.php?">В город</a></div>';
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 
 include($path.'inc/down.php');
