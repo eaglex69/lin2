@@ -10,9 +10,10 @@
   var forum = document.getElementById('ajax-forum-content');
   var inventory = document.getElementById('ajax-inventory-content');
   var online = document.getElementById('ajax-online-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : ''))))));
+  var shop = document.getElementById('ajax-shop-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : '')))))));
   if (!id) return;
-  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : '/online.php')))));
+  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : (online ? '/online.php' : '/shop.php'))))));
   var serial = 0;
 
   function allowed(url) {
@@ -28,6 +29,25 @@
     }
     if (url.pathname !== path) return false;
     var keys = Array.from(url.searchParams.keys());
+    if (shop) {
+      if (!keys.length) return true;
+      if (keys.some(function (k) { return ['mod','o','tip2','lvlus','id'].indexOf(k) === -1 || url.searchParams.getAll(k).length !== 1; })) return false;
+      var m = url.searchParams.get('mod');
+      var grades = ['0','20','40','52','62','76','91'];
+      var grade = url.searchParams.get('lvlus');
+      if (grade !== null && grade !== '' && grades.indexOf(grade) === -1) return false;
+      if (m === 'w') return keys.length === 1;
+      if (m === 'info') return keys.length === 2 && /^[0-9]+$/.test(url.searchParams.get('id') || '');
+      if (m === 'b') {
+        var armor = url.searchParams.get('o');
+        return !url.searchParams.has('id') && !url.searchParams.has('tip2') && (armor === null || ['shit','golova','body','rpoyas','poyas','plash','pants','ruki','nogi'].indexOf(armor) !== -1);
+      }
+      if (m === 'weapon') {
+        var weapon = url.searchParams.get('tip2');
+        return !url.searchParams.has('id') && !url.searchParams.has('o') && (weapon === null || weapon === '' || ['ydar','luk','kin','sdv','kas','kniga','koppik','me4','rap'].indexOf(weapon) !== -1);
+      }
+      return false;
+    }
     if (inventory) {
       if (!keys.length) return true;
       var mod = url.searchParams.get('mod');
