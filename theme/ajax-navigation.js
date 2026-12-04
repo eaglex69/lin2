@@ -30,6 +30,13 @@
     var keys = Array.from(url.searchParams.keys());
     if (inventory) {
       if (!keys.length) return true;
+      var mod = url.searchParams.get('mod');
+      if ((mod === 'shemy' || mod === 'shems') && keys.length === 1) return true;
+      if (mod === 'info') {
+        if (keys.some(function (k) { return ['mod','id','act'].indexOf(k) === -1 || url.searchParams.getAll(k).length !== 1; })) return false;
+        var action = url.searchParams.get('act');
+        return url.searchParams.has('id') && /^[0-9]+$/.test(url.searchParams.get('id')) && (action === null || ['res','elexir','scroll','shems','aura'].indexOf(action) !== -1);
+      }
       if (url.searchParams.get('mod') === 'res') {
         if (keys.some(function (k) { return ['mod', 'tip', 'page'].indexOf(k) === -1 || url.searchParams.getAll(k).length !== 1; })) return false;
         var tip = url.searchParams.get('tip');

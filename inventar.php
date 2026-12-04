@@ -279,6 +279,7 @@ break;
 
 
 case 'shemy':
+echo '<div id="ajax-inventory-content">';
 /* Схемы: пока не опознаны - видно только "Скрыт". Опознают и создают
    вещь в мастерской, отсюда можно только посмотреть. */
 $req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' ORDER BY `nlvl`");
@@ -297,8 +298,10 @@ echo"<br/><div class=inoy><a href=\"workshop.php?mod=shems\">Открыть в �
 echo"<b>Нет схем</b><br/>";
 }
 echo"<br/><div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+echo '</div>';
 break;
 case 'shems':
+echo '<div id="ajax-inventory-content">';
 $req = mysql_query("SELECT * FROM res WHERE usr='$log' and tip='rec'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -317,6 +320,7 @@ echo"<div class=inoy> <a href=\"inventar.php?mod=info&amp;act=res&amp;id=$mag[id
 echo"<b>Нет рецептов</b><br/>";
 }
 echo"<br/><div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+echo '</div>';
 break;
 case 'item':
 
@@ -634,11 +638,14 @@ echo"<br/><a href=\"inventar.php?\">Назад</a>";
 echo '</div>';
 break;
 case 'info':
-if($_GET['act']=='res' or $_GET['act']=='elexir' or $_GET['act']=='scroll'){
-$req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$_GET[id]'");
+echo '<div id="ajax-inventory-content">';
+$info_act = isset($_GET['act']) ? $_GET['act'] : '';
+$info_id = isset($_GET['id']) ? max(0, intval($_GET['id'])) : 0;
+if($info_act=='res' or $info_act=='elexir' or $info_act=='scroll'){
+$req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$info_id'");
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -677,12 +684,12 @@ if ($mag['tip']=='rec'){
 echo "<div class=inoy><a href=\"workshop.php?mod=go&amp;go=$mag[id]\">Записать в книгу</a></div>";
 }
 
-}elseif($_GET['act']=='shems'){
-$req = mysql_query("SELECT * FROM `shems` WHERE `usr` = '$log' and `id`='$_GET[id]'");
+}elseif($info_act=='shems'){
+$req = mysql_query("SELECT * FROM `shems` WHERE `usr` = '$log' and `id`='$info_id'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -793,12 +800,12 @@ echo "
 }
 
 
-}elseif($_GET['act']=='aura'){
-$req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log' and `id`='$_GET[id]'");
+}elseif($info_act=='aura'){
+$req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log' and `id`='$info_id'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -835,13 +842,13 @@ echo"<b>$mag[name]</b><br/>
 }
 else{
 if ($udata['dostup']>=4){
-$req = mysql_query("SELECT * FROM `item` WHERE `id`='$_GET[id]'");
+$req = mysql_query("SELECT * FROM `item` WHERE `id`='$info_id'");
 }else{
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `id`='$_GET[id]'");}
+$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `id`='$info_id'");}
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -929,6 +936,7 @@ echo "
 }
 
 echo"<div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+echo '</div>';
 break;
 case 'aura':
 $req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log'");
