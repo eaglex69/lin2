@@ -186,11 +186,12 @@ enemy_card($mob['name'], $mob['lvl'], $mob['hpall'], $mob['hpall'], mob_art($mob
 
 
 }else{
-enemy_card($mob['name'], $mob['lvl'], 0, $mob['hpall'], mob_art($mob), '', 'okrestnosti.php?mod=info&id='.intval($mob['id']), 'Убит');
+enemy_card($mob['name'], $mob['lvl'], 0, $mob['hpall'], mob_art($mob), '', 'okrestnosti.php?mod=info&id='.intval($mob['id']), 'Убит', max(0, intval($mob['oponent']) + intval($mob['time']) - $d));
 }
 }
 }
 echo "</div>";
+enemy_card_countdown_script();
 }
 ///////////////игроки
 echo "<br/>";

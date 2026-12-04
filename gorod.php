@@ -147,6 +147,23 @@ if ($rm) { $cmesto = intval(mysql_result($rm, 0)) + 1; }
    и на остальных страницах, чтобы шапка нигде не разъезжалась. */
 
 hud_polosy($udata, $xpp);
+// Быстрый доступ к разделам города; сундук пока только обозначен.
+if ($pl != 'shop_zone') {
+    echo '<nav class="city-shortcuts" aria-label="Быстрые разделы">';
+    $shortcuts = array(
+        array('job.php?', 'Задания', 'em_svitok.png'),
+        array('rating.php?', 'Рейтинг', 'em_kubok.png'),
+        array('pitomec.php?', 'Питомец', 'em_lapa.png'),
+        array('forum/index.php?', 'Форум', 'em_replika.png'),
+    );
+    foreach ($shortcuts as $shortcut) {
+        echo '<a class="city-shortcut" href="'.htmlspecialchars($shortcut[0], ENT_QUOTES, 'UTF-8').'">';
+        echo '<span class="city-shortcut__icon"><img src="/theme/g/'.$shortcut[2].'" alt=""/></span>';
+        echo '<span class="city-shortcut__label">'.$shortcut[1].'</span></a>';
+    }
+    echo '<span class="city-shortcut city-shortcut--disabled" aria-label="Сундук: скоро появится" title="Сундук: скоро появится"><span class="city-shortcut__icon"><img src="/pic/mobs/g_chest.jpg" alt=""/></span><span class="city-shortcut__label">Сундук</span></span>';
+    echo '</nav>';
+}
 echo '<div class="city-home">';
 
 if($pl!='shop_zone'){

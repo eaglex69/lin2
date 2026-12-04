@@ -71,7 +71,7 @@ echo "\n" . '</head><body' . ((!empty($headmod) && $headmod == 'gorod') ? ' clas
    каждой странице и ничего не делала. Рамка страницы начинается
    сразу с игрового поля. */
 echo '
-<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<table class="game-frame" width="100%" border="0" cellpadding="0" cellspacing="0">
 <tr>
 <td width="19" class="l">&nbsp;</td>
 <td class="centertd">';

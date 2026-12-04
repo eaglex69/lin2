@@ -265,3 +265,23 @@ body:not(.gate-body) .enemy-card__actions a{display:block;box-sizing:border-box;
 body:not(.gate-body) .enemy-card__actions a.enemy-card__info{background:linear-gradient(#b955ca,#752387);border-image:none;border:2px solid #dd9ee3;border-radius:3px;text-shadow:0 1px #54205c}
 body:not(.gate-body) .enemy-card--inactive .enemy-card__portrait{filter:grayscale(.7);opacity:.65}
 @media(max-width:360px){body:not(.gate-body) .enemy-card{gap:5px;padding:5px}body:not(.gate-body) .enemy-card__portrait{flex-basis:58px;width:58px;height:58px}body:not(.gate-body) .enemy-card__actions{flex-basis:58px}body:not(.gate-body) .enemy-card__name{font-size:11px}}
+
+/* City content reaches the viewport edges; do not alter table cells inside pages. */
+body.city-page .game-frame > tbody > tr > td.l,
+body.city-page .game-frame > tbody > tr > td.r{display:none}
+body.city-page .centertd{padding:0;border:0;box-shadow:none}
+body.city-page .city-home{padding:0 0 15px}
+body.city-page .city-home .city-feature{padding:0 0 10px}
+body.city-page .city-home .plitki{margin:0 0 10px}
+body.city-page .city-home .razdel,body.city-page .city-feature-title{margin-left:0;margin-right:0}
+body.city-page .city-shortcuts{display:flex;align-items:flex-start;justify-content:space-around;gap:2px;padding:12px 2px 10px;margin:5px 0 9px;background:linear-gradient(#0b1115,#050708);border-top:1px solid #5f5545;border-bottom:1px solid #7a6546;box-shadow:0 3px 9px #000}
+body.city-page .city-shortcut{display:flex;flex:1 1 0;min-width:0;align-items:center;flex-direction:column;gap:6px;color:#e3cfaa;text-decoration:none;text-align:center}
+body.city-page .city-shortcut__icon{display:flex;align-items:center;justify-content:center;width:49px;height:49px;box-sizing:border-box;overflow:hidden;border:3px solid #655643;border-radius:50%;background:radial-gradient(circle at 50% 35%,#564b39,#151716 70%);box-shadow:inset 0 0 0 2px #24211b,0 2px 5px #000}
+body.city-page .city-shortcut__icon img{width:27px;height:27px;object-fit:contain;filter:sepia(.4)}
+body.city-page .city-shortcut__label{font:bold 10px/1.2 Georgia,serif;text-transform:uppercase;overflow-wrap:anywhere}
+body.city-page .city-shortcut--disabled{opacity:.38;cursor:default}
+body.city-page .city-shortcut--disabled .city-shortcut__icon img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+body.city-page .city-shortcut:focus-visible{outline:2px solid #e2bb6c;outline-offset:2px}
+@media(max-width:360px){body.city-page .city-shortcut__icon{width:40px;height:40px}body.city-page .city-shortcut__icon img{width:23px;height:23px}body.city-page .city-shortcut__label{font-size:9px}}
+body.city-page .game-frame > tbody > tr > td.lb,
+body.city-page .game-frame > tbody > tr > td.rb{display:none}

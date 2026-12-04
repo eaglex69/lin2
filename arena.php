@@ -75,7 +75,7 @@ While($bot = mysql_fetch_array($reqbot))
 if($bot['hp']<=0){
 $wait = intval($bot['respawn']) - time();
 if($wait<0){$wait=0;}
-enemy_card($bot['name'], $bot['lvl'], 0, $bot['hpall'], 'pic/arena_fighter.jpg', '', '', 'Возродится через '.$wait.' сек.');
+enemy_card($bot['name'], $bot['lvl'], 0, $bot['hpall'], 'pic/arena_fighter.jpg', '', '', 'Убит', $wait);
 }else{
 enemy_card($bot['name'], $bot['lvl'], $bot['hp'], $bot['hpall'], 'pic/arena_fighter.jpg', 'okar.php?k=bot&id='.intval($bot['id']), '', 'Бот');
 }
@@ -83,6 +83,7 @@ enemy_card($bot['name'], $bot['lvl'], $bot['hp'], $bot['hpall'], 'pic/arena_figh
 }
 
 echo "</div>";
+enemy_card_countdown_script();
 break;
 
 
