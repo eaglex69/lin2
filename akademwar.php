@@ -43,7 +43,7 @@ if ($udata['prof'] == 'Ghost Sentinel'){$udata['prof'] = 'Moonlight Sentinel';} 
 
 
 $mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
-$ajax_view = in_array($mod, array('', 'new', 'up'), true);
+$ajax_view = in_array($mod, array('', 'new', 'up'), true) || ($mod === 'info' && !isset($_GET['act']));
 if ($ajax_view) { echo '<div id="ajax-academy-content">'; }
 switch($mod){
 
@@ -139,13 +139,15 @@ break;
 
 
 case 'info':
-$req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`='$_GET[id]' and `klas`='fighert'");
+$skill_id = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
+$req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`='$skill_id' and `klas`='fighert'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
-include($path.'inc/down.php');
-exit;
+    echo 'Умение не найдено. <a href="akademwar.php?mod=new">Назад</a>';
+    if ($ajax_view) { break; }
+    include($path.'inc/down.php');
+    exit;
 }
 $mag = mysql_fetch_array($req);
 
@@ -170,7 +172,7 @@ $magcena=explode("|",$mag['cena']);
 $mag['cena']=$magcena[0];//+цена
 
 
-if($_GET['act']!='by'){
+if(!isset($_GET['act']) || $_GET['act']!='by'){
 
 /* Что умение делает, рисует общая карточка из inc/func.php - та же
    самая, что в списке своих умений и в подсказке в бою. */

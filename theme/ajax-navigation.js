@@ -34,7 +34,9 @@
     if (academy) {
       if (url.pathname !== location.pathname || (url.pathname !== '/akademwar.php' && url.pathname !== '/akademmag.php')) return false;
       var academyKeys = Array.from(url.searchParams.keys());
-      return academyKeys.length === 0 || (academyKeys.length === 1 && academyKeys[0] === 'mod' && ['new', 'up'].indexOf(url.searchParams.get('mod')) !== -1);
+      if (academyKeys.length === 0) return true;
+      if (academyKeys.length === 1 && academyKeys[0] === 'mod') return ['new', 'up'].indexOf(url.searchParams.get('mod')) !== -1;
+      return academyKeys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.get('mod') === 'info' && url.searchParams.getAll('id').length === 1 && /^[0-9]+$/.test(url.searchParams.get('id'));
     }
     if (profession) {
       if (url.pathname !== '/profa.php') return false;
