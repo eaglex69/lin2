@@ -48,6 +48,9 @@ echo "\n" . '
 echo "\n" . '<link rel="stylesheet" href="/theme/osn.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/emerald.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/ui.css" type="text/css" />';
+if (!empty($headmod) && $headmod == 'gorod') {
+    echo '<link rel="stylesheet" href="/theme/city.css" type="text/css"/><script>document.documentElement.className += " city-background";</script>';
+}
 /*------------------------------------------------------------------------------------------------------*/
 
 
@@ -56,7 +59,7 @@ echo "\n" . '<link rel="stylesheet" href="/theme/ui.css" type="text/css" />';
 /* Раньше здесь фоновая картинка подключалась тегом <script src="...gif">.
    Браузер останавливает разбор страницы, пока не скачает скрипт, а это
    вообще не скрипт - пустая задержка на каждой странице. Убрано. */
-echo "\n" . '</head><body>';
+echo "\n" . '</head><body' . ((!empty($headmod) && $headmod == 'gorod') ? ' class="city-page"' : '') . '>';
 /* Рамка страницы. Здесь было две поломки разметки, из-за которых
    таблицу перекашивало в любом браузере:
      1) перед таблицей стоял бесхозный <td> вне всякой таблицы;

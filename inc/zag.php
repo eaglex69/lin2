@@ -295,7 +295,7 @@ echo "<hr/><p><font color=#f4d06e>Если вы считаете, что заб�
 /* Раньше здесь тянулась ВСЯ таблица заявок WebMoney - и так на каждой
    странице у каждого игрока, хотя число нужно только администратору в
    ссылке на GM-панель. Считаем на стороне базы и только для него. */
-$wm1 = ''; $rezl = ''; $rez = 0; $gmsilka = '';
+$wm1 = ''; $rezl = ''; $rez = 0; $gmsilka = ''; $admin_panel_bottom = '';
 
 if($udata['dostup']>=4){
 
@@ -318,23 +318,27 @@ $rez = $tk['news'] + $rez;															//
 }}																					//
 if ($rez>0){$rezl = "(+$rez)";}														//
 
-/* Админ-ссылки: один ряд из четырёх значков. */
+/* Панель будет выведена внизу страницы, а не перед содержимым. */
+ob_start();
 echo '<div class="admrow">';
 echo $gmsilka;
 echo '<a href="/adm_chat.php?"><b><img src="/theme/g/em_replika.png" alt=""/></b>АЧ</a>';
 echo '<a href="/adm_panel.php?"><b><img src="/theme/g/em_shesteryonka.png" alt=""/></b>АП</a>';
 echo '<a href="/tiket_adm.php"><b><img src="/theme/g/em_svitok.png" alt=""/></b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
 echo '</div>';
+$admin_panel_bottom = ob_get_clean();
 echo "</div>";
 }
 
 if($udata['dostup']==2 or $udata['dostup']==3){
-/* Панель модератора: тот же ряд значков. */
+/* Панель модератора также переносим в самый низ. */
+ob_start();
 echo '<div class="admrow">';
 echo '<a href="/mod_panel.php?"><b><img src="/theme/g/em_mech.png" alt=""/></b>М-П</a>';
 echo '<a href="/adm_chat.php?"><b><img src="/theme/g/em_replika.png" alt=""/></b>Адм-Чат</a>';
 echo '<a href="/tiket_adm.php"><b><img src="/theme/g/em_svitok.png" alt=""/></b>ЦП'.($rezl!=='' ? '<i>'.$rezl.'</i>' : '').'</a>';
 echo '</div>';
+$admin_panel_bottom = ob_get_clean();
 echo "</div>";																//
 }
 if($udata['time']<3600*24*7){
