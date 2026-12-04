@@ -9,6 +9,11 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/chat_unread.php');
+if ($user_id == 1 && !empty($log)) {
+    chat_unread_mark_read($log);
+    mysql_query("DELETE FROM `chat_otv` WHERE `usr`='$log'");
+}
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
@@ -43,8 +48,6 @@ include($path.'inc/down.php');
 
 
 
-// при входе в чат чистим таблу с плюсиком
-mysql_query("DELETE FROM chat_otv WHERE `usr`='$log'");
 
 
 

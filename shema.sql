@@ -1242,6 +1242,13 @@ CREATE TABLE IF NOT EXISTS `kill_mob` (
 -- Структура таблицы `komentarai`
 --
 
+-- Last public-chat message viewed by each character.
+CREATE TABLE IF NOT EXISTS `chat_read` (
+  `usr` varchar(30) NOT NULL,
+  `last_id` bigint unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`usr`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
 CREATE TABLE IF NOT EXISTS `komentarai` (
 `id` int(15) NOT NULL,
   `nick` varchar(30) COLLATE utf8_unicode_ci NOT NULL,

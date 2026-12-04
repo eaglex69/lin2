@@ -35,7 +35,8 @@ if (isset($_SESSION['arena_victory']) && $_SESSION['arena_victory']['usr'] === $
 
 if (!empty($_SESSION['arena_notice'])) { echo '<div class="info">'.htmlspecialchars($_SESSION['arena_notice'], ENT_QUOTES, 'UTF-8').'</div>'; unset($_SESSION['arena_notice']); }
 
-log_msg_ar($tlog='battle');  // лог действий Арены
+// Завершённый бой не показываем в списке соперников; очищаем его журнал.
+mysql_query("DELETE FROM `logar` WHERE `usr` = '$log' AND `place` = 'battle' AND `new` >= '1'");
 
 echo "<br/><center><font color=#f4d06e><b> Арена боя</b></font><hr/></div><div class=fon>";
 $req = mysql_query("SELECT * FROM `mesto` WHERE `place` = 'arena' and `usr` != '$log'");

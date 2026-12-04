@@ -398,6 +398,7 @@
 	border:1px solid #4a0f05;
 	border-radius:7px;
 }
+.niz a em.chat-dot{width:10px;height:10px;min-width:0;padding:0;top:1px;margin-right:-21px;border-radius:50%;background:#e3291c;box-shadow:0 0 5px rgba(239,50,25,.7)}
 .niz a:active span{transform:scale(.93)}
 
 /* нижняя панель закрывает низ страницы - освобождаем место */
