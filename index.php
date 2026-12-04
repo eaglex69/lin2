@@ -56,11 +56,12 @@ if ($igra_on) {
     echo '<form class="portal__form" method="post" action="enter.php">';
     echo '<label class="portal__sr" for="gate-log">Логин</label><input class="portal__input portal__input--login" type="text" name="log" id="gate-log" maxlength="20" autocomplete="username" required>';
     echo '<label class="portal__sr" for="gate-pass">Пароль</label><input class="portal__input portal__input--pass" type="password" name="pas" id="gate-pass" maxlength="20" autocomplete="current-password" required>';
-    echo '<button class="portal__start" type="submit" aria-label="Войти в игру"></button>';
+    echo '<button class="portal__submit" type="submit">Вход</button>';
     echo '<label class="portal__remember"><input type="checkbox" name="mem" value="1"> Запомнить меня</label></form>';
 }
-echo '<a class="portal__recover" href="password.php" aria-label="Восстановить пароль"></a>';
-echo '</div><div class="portal__links"><a href="account.php">Регистрация нового аккаунта</a></div></main>';
+echo '<a class="portal__start" href="account.php" aria-label="Начать игру — регистрация"></a>';
+if (!$igra_on) echo '<a class="portal__recover-image" href="password.php" aria-label="Восстановить пароль"></a>';
+echo '</div><div class="portal__links"><a href="password.php">Забыли пароль?</a></div></main>';
 
 include($path.'inc/foot_gate.php');
 

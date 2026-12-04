@@ -13,7 +13,10 @@ $game_status='on'; ob_start(); eval($gate); $html=ob_get_clean();
 gate_check(strpos($html, 'Тёмные<br>Миры') !== false, 'title');
 gate_check(strpos($html, 'action="enter.php"') !== false && strpos($html, 'method="post"') !== false, 'login POST');
 foreach (array('log', 'pas', 'mem') as $name) gate_check(strpos($html, 'name="'.$name.'"') !== false, 'login field '.$name);
-gate_check(strpos($html, 'type="submit"') !== false && strpos($html, 'password.php') !== false && strpos($html, 'account.php') !== false, 'actions present');
+gate_check(strpos($html, '<a class="portal__start" href="account.php"') !== false, 'start goes to registration');
+gate_check(strpos($html, '<button class="portal__submit" type="submit">Вход</button>') !== false && strpos($html, 'password.php') !== false, 'visible login and recovery actions');
+gate_check(strpos($html, 'name="pas"') < strpos($html, 'class="portal__submit"'), 'login button after fields');
+
 $game_status='off'; ob_start(); eval($gate); $closed=ob_get_clean();
-gate_check(strpos($closed, 'action="enter.php"') === false && strpos($closed, 'На сервере идут работы') !== false, 'maintenance');
+gate_check(strpos($closed, 'action="enter.php"') === false && strpos($closed, 'На сервере идут работы') !== false && strpos($closed, '<a class="portal__start" href="account.php"') !== false, 'maintenance');
 echo "Login gate tests passed\n";
