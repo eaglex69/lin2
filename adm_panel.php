@@ -63,6 +63,7 @@ echo"<a href=\"/gm/redshmot.php\">Работа с готовыми вещами<
 //echo"<a href=\"adm_panel.php?mod=15\">Добавить статью</a>";
 echo"<a href=\"adm_panel.php?mod=new15\">Добавить новость</a>";
 echo"<a href=\"adm_panel.php?mod=teh_news\">Добавить техническую новость</a>";
+echo '<a href="adm_news.php">Управление и удаление новостей</a>';
 //echo"<a href=\"adm_panel.php?mod=16\">Библиотека</a>";
 
 echo'<hr/> <a href="gm/ava.php?">&#187; Аватарки</a>';

@@ -160,7 +160,6 @@ if ($pl != 'shop_zone') {
         echo '<span class="city-shortcut__label">'.$shortcut[1].'</span></a>';
     }
     echo '<a class="city-shortcut city-shortcut--chest" href="chests.php?"><span class="city-shortcut__icon"><img src="/theme/g/icons/chest.png" alt=""/></span><span class="city-shortcut__label">Сундуки</span></a>';
-    echo '<a class="city-shortcut" href="season.php"><span class="city-shortcut__icon"><img src="/theme/g/icons/season.png" alt=""/></span><span class="city-shortcut__label">Пропуск</span></a>';
     echo '</nav>';
 }
 if ($pl != 'shop_zone') {

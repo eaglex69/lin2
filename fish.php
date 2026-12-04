@@ -2,6 +2,7 @@
 define('PROTECTOR', 1);
 
 $textl='Рыбалка';
+$headmod='fish';
 ///////////////////////
 //	$path='../';			//
 //////////////////////
@@ -10,13 +11,39 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
-include($path.'inc/head.php');
-include($path.'inc/zag.php');
+include_once($path.'inc/fish_ui.php');
+$fish_ajax = (isset($_POST['ajax']) && $_POST['ajax'] === '1') || (isset($_GET['ajax']) && $_GET['ajax'] === '1');
+if ($user_id != 1 || empty($udata['id'])) { http_response_code(403); exit('Требуется вход в игру.'); }
+$fish_error = '';
+foreach (array('go','ns','vp','vl') as $key) unset($_GET[$key]);
+if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
+    $token = isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+    if ((float)$udata['hp'] <= 0 || mysql_num_rows(mysql_query("SELECT `id` FROM `smert` WHERE `usr`='".mysql_real_escape_string($log)."' AND `life`='no' LIMIT 1")) > 0) $fish_error = 'Нельзя рыбачить до воскрешения.';
+    elseif (!in_array($action, array('go','ns','vp','vl'), true) || !hash_equals(fish_ui_token($udata['id']), $token)) $fish_error = 'Действие уже обработано или страница устарела. Обновите состояние.';
+    else {
+        $lock = 'fish_'.(int)$udata['id'];
+        $lock_result = mysql_query("SELECT GET_LOCK('$lock', 3) AS `acquired`");
+        $locked = $lock_result ? mysql_fetch_assoc($lock_result) : false;
+        if (!$locked || (int)$locked['acquired'] !== 1) $fish_error = 'Рыбалка уже выполняется. Попробуйте снова.';
+        else {
+            $GLOBALS['fish_ui_lock'] = $lock;
+            register_shutdown_function('fish_ui_unlock');
+            if (fish_ui_consume($udata['id'], $token, $action)) $_GET[$action] = 1;
+            else $fish_error = 'Страница устарела. Обновите состояние.';
+        }
+    }
+}
+if (!$fish_ajax) { include($path.'inc/head.php'); include($path.'inc/zag.php'); }
+else { header('Content-Type: text/html; charset=UTF-8'); header('Cache-Control: no-store'); domin_eve_fish_w(); domin_eve_fish(); }
+echo '<div id="fish-ui" class="fish-ui"><h1 class="fish-ui__heading">Рыбалка</h1><div class="fish-ui__scene" aria-hidden="true"></div>';
+if ($fish_error !== '') echo '<p class="fish-ui__notice">'.htmlspecialchars($fish_error, ENT_QUOTES, 'UTF-8').'</p>';
+
 ///////////////
 
 
 
-switch($_GET['mod']){
+switch(isset($_GET['mod']) ? $_GET['mod'] : ''){
 default:
 //-
 $data = date("d F Yг. в H:i", strtotime("+20 seconds"));
@@ -70,10 +97,10 @@ if ($uroli == 'yesmp'){
   $udata45 = mysql_fetch_assoc($req1);
 //-------------------------------------
 // ------атака прошла-----------
-$newmp=$udata45['mp']-$fish['mp'];
-//$newhp=$udata45[hp]-$fish[mp];
-if ($newmp>=0){
-mysql_query("UPDATE `users` SET `mp` = '$newmp' WHERE `usr` = '$log'");
+$fish_mp_cost = max(0, (int)$fish['mp']);
+$fish_uid = (int)$udata['id'];
+$mana_ok = mysql_query("UPDATE `users` SET `mp`=`mp`-$fish_mp_cost WHERE `id`=$fish_uid AND `mp` >= $fish_mp_cost LIMIT 1");
+if ($mana_ok && mysql_affected_rows() > 0){
 }else{//нет маны, нет рыбалки
 
 echo "<p><font color=#f4d06e>Не хватает <b>MP</b></font></p><hr/>";
@@ -81,7 +108,7 @@ echo "<p><font color=#f4d06e>Не хватает <b>MP</b></font></p><hr/>";
 echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
 echo "<div class=inoy><a href=\"/inventar.php?mod=res&tip=elexirs\">Искать эликсир</a></div>";
 
-include($path.'inc/down.php');
+fish_finish();
 exit;
 }
 }
@@ -228,15 +255,16 @@ mysql_query("INSERT INTO job_fish SET `usr` = '$log', `kill`='$co', `data`='no'"
 
 
 echo "<p><font color=#f4d06e>Словленно $co рыбок!</font></p>";
-echo "<p>Всего $nk рыбок у вас в сумке!</p></div>";
+echo "<p>Всего $nk рыбок у вас в сумке!</p>";
 
 mysql_query("DELETE FROM `fish` WHERE `id` = '$fish[id]' and `usr` = '$log'");
 
-echo "<div class=inoy><a href=\"?go\">Забросить снова</a>";
+echo fish_ui_form('go', 'Забросить снова');
+echo '<div class=inoy>';
 echo "<a href=\"/gorod.php\">В город</a></div>";
 
 
-include($path.'inc/down.php');
+fish_finish();
 exit; // иначе ниже дорисовывался ещё и экран берега со вторым подвалом
 
 }
@@ -272,7 +300,6 @@ $t = $fish['time']-$tim; if($t<0){$t=0;} // показывал отрицате�
 
 echo "Осталось рыбачить: $t сек <br/>";
 echo "<b>Рыбка <font color=ff4040>HP</font></b> ".number_format($fish['hp'], 0, ',', "`")." / ".number_format($fish['hpall'], 0, ',', "`")."";
-echo "</div>";
 
 $t44 = rand(1,4);
 if ($t44==1){$tt = "Сопротивляется...";}
@@ -280,17 +307,17 @@ if ($t44==2){$tt = "Не понятно что делает...";}
 if ($t44==3){$tt = "Ничего не делает ...";}
 if ($t44==4){$tt = "Уплывает...";}
 
-echo "<font color=#f4d06e> $tt </font></div>
+echo "<font color=#f4d06e> $tt </font>
 <hr/><p>` ` ` <b><u>Тянуть <font color=#ffffcc>-$fish[mp]MP</font>:</u></b> ` ` `</p>";
 
 
-echo "<div class=inoy><a href=\"?ns\">На себя </a>";
-echo "<a href=\"?vp\">Вправо </a>";
-echo "<a href=\"?vl\">Влево </a></div>";
+echo fish_ui_form('ns', 'На себя');
+echo fish_ui_form('vp', 'Вправо');
+echo fish_ui_form('vl', 'Влево');
 
 
 
-include($path.'inc/down.php');
+fish_finish();
 exit; // идёт вываживание - экран "Забросить" ниже рисовать нельзя
 
 }
@@ -320,25 +347,24 @@ $fs = 1; if (rand(1,100) <= 45+$st_ud*5){ $fs = 2; }
 $req22 = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `lat_name` = 'lure'");
 $res=mysql_num_rows($req22);
 $rs = mysql_fetch_array($req22);
-if($res==0){
+if($res==0 || (int)$rs['kol'] <= 0){
 echo "<p><font color=red>У Вас нет наживки...</font></p><hr/>";
 
 echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
 echo "<div class=inoy><a href=\"/fishing.php\">Рыбак</a></div>";
 
-include($path.'inc/down.php');
+fish_finish();
 exit; // без exit заброс шёл дальше и рыбка ловилась вообще без наживки
 
 }else{
-$nk=$rs['kol']-1;
-mysql_query("UPDATE `res` SET `kol` = '$nk' WHERE `usr` = '$log' and `lat_name` = 'lure'");
-
-if($nk <= 0){ //удаляем
-mysql_query("DELETE FROM `res` WHERE `id` = '$rs[id]' LIMIT 1");
-
+$bait_id = (int)$rs['id'];
+$bait_ok = mysql_query("UPDATE `res` SET `kol`=`kol`-1 WHERE `id`=$bait_id AND `usr`='$log' AND `kol`>0 LIMIT 1");
+if (!$bait_ok || mysql_affected_rows() !== 1) {
+    echo '<p>Наживка закончилась или временно недоступна.</p>';
+    fish_finish(); exit;
 }
+mysql_query("DELETE FROM `res` WHERE `id`=$bait_id AND `usr`='$log' AND `kol`<=0 LIMIT 1");
 }
-
 
 
 
@@ -385,9 +411,11 @@ mysql_query("INSERT INTO fish SET usr='$log',time='$time',hp='$hp',mp='$mp',hpal
 
 echo "<font color=#f4d06e> Рыбка клюнула... </font><hr/>";
 
-echo "<div class=inoy><a href=\"?\">Ловить</a></div>";
+echo fish_ui_form('ns', 'На себя');
+echo fish_ui_form('vp', 'Вправо');
+echo fish_ui_form('vl', 'Влево');
 
-include($path.'inc/down.php');
+fish_finish();
 exit; // рыбка уже на крючке, предлагать "Забросить" нельзя
 
 
@@ -401,9 +429,9 @@ if ($t45==4){$tt = "Ботинок попался !";}
 
 echo "<font color=#f4d06e> $tt </font><hr/>";
 
-echo "<div class=inoy><a href=\"?go\">Забросить</a></div>";
+echo fish_ui_form('go', 'Забросить');
 echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
-include($path.'inc/down.php');
+fish_finish();
 exit; // наживка уже потрачена, второй экран с кнопкой не нужен
 
 }}
@@ -413,7 +441,7 @@ echo '<p><font color=#f4d06e>Рыбалка:</b></font></p><hr/>';
 echo "<font color=#f4d06e> Вы стоите на берегу большого озера. Здесь можно порыбачить.
 В руках уже приготовлена удочка: </font><hr/>";
 
-echo "<div class=inoy><a href=\"?go\">Забросить</a></div>";
+echo fish_ui_form('go', 'Забросить');
 echo "<div class=inoy><a href=\"/gorod.php\">В город</a></div>";
 echo "<div class=inoy><a href=\"/fishing.php\">Рыбак</a></div>";
 
@@ -439,5 +467,5 @@ break;
 
 //echo "<br/><div class=inoy><a href=\"/gm/\">Назад</a></div></div>";
 
-include($path.'inc/down.php');
+fish_finish();
 ?>

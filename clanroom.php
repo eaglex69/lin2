@@ -95,30 +95,25 @@ echo "<div class=inoy><a href=\"clanroom.php?go=skil\">Умения клана <
 <a href=\"clanroom.php?go=sklad\">Cклад клана</a>
 <a href=\"clanroom.php?go=who\">Список клана</a></div></div>";
 
-if (empty($_GET['start'])) $start = 0;
-else $start = $_GET['start'];
-
-$req = mysql_query("SELECT * FROM `clanchat` where `clan`='$udata[clan]' ORDER BY id DESC LIMIT $start,5");
-$avto=mysql_num_rows($req);
-
-if($avto==0){echo"Чат пуст";}else{echo "<hr/>";
-while($chat = mysql_fetch_array($req))
-{
-echo"<a href=\"search.php?go=go&amp;nick=$chat[usr]\">$chat[usr] <font color=#af9878>| </a> <font color=#af9878> $chat[time] <br/><font color=#ffffcc> $chat[msg]</font><hr/>";
+$start = isset($_GET['start']) ? max(0, (int)$_GET['start']) : 0;
+$clan_chat_id = mysql_real_escape_string($udata['clan']);
+$req = mysql_query("SELECT * FROM `clanchat` WHERE `clan`='$clan_chat_id' ORDER BY `id` DESC LIMIT $start, 6");
+$rows = array();
+if ($req) { while ($row = mysql_fetch_assoc($req)) { $rows[] = $row; } }
+$has_next = count($rows) > 5;
+echo '<section class="clan-chat"><h2>Чат клана</h2>';
+if (!$rows) echo '<p class="clan-chat__empty">Сообщений пока нет.</p>';
+foreach (array_slice($rows, 0, 5) as $chat) {
+    $name = htmlspecialchars($chat['usr'], ENT_QUOTES, 'UTF-8');
+    // Existing chat messages are stored HTML-escaped; decode once, then escape on output.
+    $message = htmlspecialchars(html_entity_decode($chat['msg'], ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8');
+    echo '<article class="clan-chat__message"><div class="clan-chat__meta"><a href="search.php?go=go&amp;nick='.rawurlencode($chat['usr']).'">'.$name.'</a><time>'.htmlspecialchars($chat['time'], ENT_QUOTES, 'UTF-8').'</time></div><p>'.nl2br($message).'</p></article>';
 }
-}
-
-echo "<form action=\"clanroom.php?go=add\" method=\"post\"><br/>
-<input name=\"msg\" maxlength=\"200\"/><br/>";
-echo '<div align="left"><input class="button_medium3" type="submit" value="Написать"/></form></div>';
-
-echo '<br/><div style="border-bottom		:#666 solid  1px; padding		: 1% 1% 1% 1%; width:55%;">';
-if ($start > 0) {echo '<a href="clanroom.php?start='.($start - 5).'">Назад</a> |';}else {echo "Назад |";}
-if ($avto >= $start) {echo ' <a href="clanroom.php?start='.($start + 5).'">Далее</a>';}else{echo "Далее";}
-echo "</div>";
-
-echo"<br/><div class=silka><a href=\"clanroom.php?ref=$ref\">Обновить</a></div>"; 
-
+echo '<form class="clan-chat__form" action="clanroom.php?go=add" method="post"><label for="clan-chat-msg">Новое сообщение</label><textarea id="clan-chat-msg" name="msg" maxlength="200" rows="3" required></textarea><button type="submit">Написать</button></form>';
+echo '<nav class="clan-chat__pages" aria-label="Страницы чата">';
+if ($start > 0) echo '<a href="clanroom.php?start='.max(0, $start - 5).'">← Новее</a>';
+if ($has_next) echo '<a href="clanroom.php?start='.($start + 5).'">Ранее →</a>';
+echo '<a href="clanroom.php?start='.$start.'">Обновить</a></nav></section>';
 
 break;
 /////////////////////////////////////////////////////////////////////////////////////////////
