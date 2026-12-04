@@ -18,6 +18,13 @@ function season_kit($gender) {
 
 /* Tables are created on demand for existing installations. Never alter existing
    quest data or rewrite the shop catalogue. */
+function season_failure($stage) {
+    $GLOBALS['season_error_stage'] = $stage;
+    $code = function_exists('mysql_errno') ? (int)mysql_errno() : 0;
+    $detail = function_exists('mysql_error') ? mysql_error() : '';
+    error_log('Season pass ['.$stage.'] MySQL '.$code.': '.$detail);
+    return false;
+}
 function season_init() {
     static $ready = null;
     if ($ready !== null) return $ready;
@@ -27,9 +34,13 @@ function season_init() {
         "CREATE TABLE IF NOT EXISTS `season_tasks` (`season` varchar(32) NOT NULL, `user_id` int NOT NULL, `task_id` int NOT NULL, `period` varchar(16) NOT NULL, `points` int NOT NULL, PRIMARY KEY (`season`,`user_id`,`task_id`,`period`)) ENGINE=MyISAM DEFAULT CHARSET=utf8",
         "CREATE TABLE IF NOT EXISTS `season_claims` (`season` varchar(32) NOT NULL, `user_id` int NOT NULL, `gender` varchar(2) NOT NULL, `delivered` int NOT NULL DEFAULT 0, PRIMARY KEY (`season`,`user_id`)) ENGINE=MyISAM DEFAULT CHARSET=utf8"
     );
-    foreach ($tables as $sql) { if (!mysql_query($sql)) return false; }
+    $names = array('season_config', 'season_tasks', 'season_claims');
+    foreach ($tables as $i => $sql) {
+        // A provisioned installation need not grant CREATE to the web user.
+        if (!mysql_query("SELECT 1 FROM `".$names[$i]."` LIMIT 0") && !mysql_query($sql)) return season_failure('schema');
+    }
     $season = mysql_real_escape_string(season_id());
-    if (!mysql_query("INSERT IGNORE INTO `season_config` (`season`,`started`) VALUES ('$season',".time().")")) return false;
+    if (!mysql_query("INSERT IGNORE INTO `season_config` (`season`,`started`) VALUES ('$season',".time().")")) return season_failure('config');
     $ready = true;
     return true;
 }
@@ -40,13 +51,14 @@ function season_sync($user_id = 0) {
     if (!season_init()) return false;
     $season = mysql_real_escape_string(season_id());
     $filter = (int)$user_id > 0 ? ' AND u.`id`='.(int)$user_id : '';
-    return (bool)mysql_query("INSERT IGNORE INTO `season_tasks` (`season`,`user_id`,`task_id`,`period`,`points`) SELECT '$season',u.`id`,v.`zad`,v.`period`,CASE WHEN LEFT(v.`period`,1)='w' THEN 30 ELSE 10 END FROM `zad_vzyato` v JOIN `users` u ON u.`usr`=v.`usr` JOIN `season_config` c ON c.`season`='$season' WHERE v.`time` >= c.`started` AND LEFT(v.`period`,1) IN ('d','w')$filter");
+    $ok = mysql_query("INSERT IGNORE INTO `season_tasks` (`season`,`user_id`,`task_id`,`period`,`points`) SELECT '$season',u.`id`,v.`zad`,v.`period`,CASE WHEN LEFT(v.`period`,1)='w' THEN 30 ELSE 10 END FROM `zad_vzyato` v JOIN `users` u ON u.`usr`=v.`usr` COLLATE utf8_unicode_ci JOIN `season_config` c ON c.`season`='$season' WHERE v.`time` >= c.`started` AND LEFT(v.`period`,1) IN ('d','w')$filter");
+    return $ok ? true : season_failure('sync');
 }
 function season_points($user_id) {
     $id = (int)$user_id; $season = mysql_real_escape_string(season_id());
     $r = mysql_query("SELECT COALESCE(SUM(`points`),0) AS `points` FROM `season_tasks` WHERE `season`='$season' AND `user_id`=$id");
     $row = $r ? mysql_fetch_assoc($r) : false;
-    return $row ? (int)$row['points'] : false;
+    return $row ? (int)$row['points'] : season_failure('points');
 }
 function season_item_schema() {
     $r = mysql_query("SHOW COLUMNS FROM `item` LIKE 'season_award'");

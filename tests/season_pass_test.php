@@ -2,13 +2,14 @@
 define('PROTECTOR', 1);
 require __DIR__.'/../inc/season_pass.php';
 function season_check($ok, $message) { if (!$ok) { echo 'FAIL: '.$message."\n"; exit(1); } }
-$score = 2900; $gender = 'm'; $claim = false; $items = array(); $fail_at = -1; $queries = array();
+$sync_fail = false; $score = 2900; $gender = 'm'; $claim = false; $items = array(); $fail_at = -1; $queries = array();
 function mysql_real_escape_string($s) { return addslashes($s); }
 function mysql_num_rows($r) { return isset($r['rows']) ? count($r['rows']) : 0; }
 function mysql_fetch_assoc($r) { return empty($r['rows']) ? false : $r['rows'][0]; }
 function mysql_query($sql) {
-    global $score, $gender, $claim, $items, $fail_at, $queries;
+    global $score, $gender, $claim, $items, $fail_at, $queries, $sync_fail;
     $queries[] = $sql;
+    if (strpos($sql, 'INSERT IGNORE INTO `season_tasks`') === 0 && $sync_fail) return false;
     if (strpos($sql, 'SELECT GET_LOCK') === 0) return array('rows'=>array(array('acquired'=>1)));
     if (strpos($sql, 'SHOW COLUMNS') === 0 || strpos($sql, 'SHOW INDEX') === 0) return array('rows'=>array(array('ok'=>1)));
     if (strpos($sql, 'SELECT COALESCE') === 0) return array('rows'=>array(array('points'=>$score)));
@@ -33,6 +34,10 @@ season_check(strpos(season_kit('m')[0][1], 'Деда Мороза') !== false &&
 $kit = season_kit('m'); $pdef = 0; $mdef = 0;
 foreach ($kit as $part) { $pdef += $part[2]; $mdef += $part[3]; }
 season_check($pdef === 310 && $mdef === 20, 'kit stats');
+season_check(season_init() && season_sync(4), 'initialization and synchronization');
+season_check(!preg_grep('/^CREATE TABLE/', $queries), 'existing tables do not require CREATE');
+season_check((bool)preg_grep('/v\.`usr` COLLATE utf8_unicode_ci/', $queries), 'compatible user collation');
+$sync_fail = true; season_check(!season_sync(4) && $GLOBALS['season_error_stage'] === 'sync', 'sync failure reported'); $sync_fail = false;
 $score=2899; season_check(!season_claim(4)['ok'] && count($items)===0, 'cannot claim before level 30');
 $score=2900; $gender='w'; $fail_at=2;
 season_check(!season_claim(4)['ok'] && count($items)===2 && $claim['delivered']===3, 'partial delivery remains recoverable');

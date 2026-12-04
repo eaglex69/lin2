@@ -74,7 +74,7 @@ function zad_tablicy()
 	global $path;
 
 	$metka = $path . 'inc/.zadaniya';
-	if (is_file($metka) && (time() - (int)@filemtime($metka)) < 600) { return; }
+	if (is_file($metka) && (time() - (int)@filemtime($metka)) < 600 && mysql_query('SELECT 1 FROM `zad_vzyato` LIMIT 0')) { return; }
 	@touch($metka);
 
 	mysql_query("CREATE TABLE IF NOT EXISTS `zad_spisok` (

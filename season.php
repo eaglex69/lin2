@@ -31,28 +31,30 @@ $gender = $claim ? $claim['gender'] : (isset($udata['pol']) ? $udata['pol'] : ''
 $kit = season_kit($gender);
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
-echo '<main class="season"><h1>Зимний сезонный пропуск</h1>';
-echo '<p>Сезон открыт без установленной даты окончания. Получайте награды за ежедневные и еженедельные задания, чтобы повышать уровень пропуска.</p>';
-if (!$ready) echo '<p class="season__notice">Пропуск недоступен: проверьте права базы данных на создание таблиц.</p>';
-if (!empty($_SESSION['season_result'])) { echo '<p class="season__notice">'.htmlspecialchars($_SESSION['season_result']['message'], ENT_QUOTES, 'UTF-8').'</p>'; unset($_SESSION['season_result']); }
+echo '<link rel="stylesheet" href="/theme/season.css">';
+echo '<main class="winter-pass"><header class="winter-pass__header"><span>СЕЗОННЫЙ ПРОПУСК</span><h1>ЗИМНЯЯ<br>ЛЕГЕНДА</h1><p>Выполняйте задания и открывайте уровни</p><a class="winter-pass__close" href="gorod.php" aria-label="Вернуться в город">×</a></header>';
+if (!$ready) {
+    $stage = isset($GLOBALS['season_error_stage']) ? $GLOBALS['season_error_stage'] : 'unknown';
+    $messages = array('schema'=>'Не удалось подготовить таблицы пропуска.', 'config'=>'Не удалось сохранить настройки сезона.', 'sync'=>'Не удалось синхронизировать задания.', 'points'=>'Не удалось прочитать очки пропуска.');
+    echo '<p class="winter-pass__notice">'.(isset($messages[$stage]) ? $messages[$stage] : 'Пропуск временно недоступен.').' Администратору: проверьте журнал PHP и инструкцию SEASON_SETUP.md.</p>';
+}
+if (!empty($_SESSION['season_result'])) { echo '<p class="winter-pass__notice">'.htmlspecialchars($_SESSION['season_result']['message'], ENT_QUOTES, 'UTF-8').'</p>'; unset($_SESSION['season_result']); }
 if ($ready) {
     $next = $level >= 30 ? 100 : (int)$points % 100;
-    echo '<div class="season__panel"><b>Уровень '.$level.' / 30</b><span>Очки: '.number_format($points,0,',',' ').'</span>';
-    echo '<div class="season__bar" role="progressbar" aria-label="До следующего уровня пропуска" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'.$next.'"><i style="width:'.$next.'%"></i></div>';
-    echo '<small>'.($level >= 30 ? 'Максимальный уровень' : $next.' / 100 до следующего уровня').'</small></div>';
+    echo '<section class="winter-pass__progress"><strong>Уровень '.$level.' / 30</strong><span>'.number_format($points,0,',',' ').' очков</span><div class="winter-pass__bar" role="progressbar" aria-label="До следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'.$next.'"><i style="width:'.$next.'%"></i></div><small>'.($level >= 30 ? 'Максимальный уровень' : $next.' / 100 до следующего уровня').'</small></section>';
 }
-echo '<p>Ежедневное задание: <b>10 очков</b> · еженедельное: <b>30 очков</b> · 100 очков за уровень. Очки начисляются при получении награды задания после начала сезона.</p>';
-echo '<div class="season__reward"><h2>Награда 30-го уровня</h2>';
-if (!$kit) {
-    echo '<p>Комплект Деда Мороза или Снегурочки. Пол персонажа не определён — обратитесь к администрации.</p>';
-} else {
-    echo '<p>Комплект '.($gender === 'w' ? 'Снегурочки' : 'Деда Мороза').': шапка, шуба, штаны, перчатки и сапоги.</p>';
-    echo '<ul>';
-    foreach ($kit as $part) echo '<li>'.htmlspecialchars($part[1], ENT_QUOTES, 'UTF-8').' — физ. защита '.$part[2].', маг. защита '.$part[3].'</li>';
-    echo '</ul><p>Всего: <b>310 физ. защиты и 20 маг. защиты</b>. Надевать можно с 20-го уровня персонажа.</p>';
+echo '<section class="winter-pass__prize"><span class="winter-pass__badge">ГЛАВНАЯ НАГРАДА · 30 УРОВЕНЬ</span><h2>'.($gender === 'w' ? 'Комплект Снегурочки' : ($gender === 'm' ? 'Комплект Деда Мороза' : 'Зимний боевой комплект')).'</h2><p>Шлем · броня · штаны · перчатки · сапоги</p><p>310 физ. защиты + 20 маг. защиты · от 20 уровня персонажа</p>';
+if ($claimed) echo '<strong>Комплект получен</strong>';
+elseif ($ready && $level >= 30 && $kit) echo '<form action="season.php" method="post"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['season_token'], ENT_QUOTES, 'UTF-8').'"><button class="winter-pass__claim" type="submit">Получить комплект</button></form>';
+else echo '<strong>Откроется на 30-м уровне</strong>';
+if ($kit) { echo '<details><summary>Характеристики предметов</summary><ul>'; foreach ($kit as $part) echo '<li>'.htmlspecialchars($part[1], ENT_QUOTES, 'UTF-8').' — физ. защита '.$part[2].', маг. защита '.$part[3].'</li>'; echo '</ul></details>'; }
+echo '</section>';
+echo '<div class="winter-pass__rules">Ежедневное задание <b>+10</b> · Еженедельное <b>+30</b><br>100 очков за уровень · Сезон без ограничения по времени</div>';
+echo '<section class="winter-pass__track" aria-label="Уровни пропуска">';
+for ($step = 30; $step >= 1; $step--) {
+    $reached = $ready && $level >= $step;
+    $state = !$ready ? 'Недоступно' : ($step === $level ? 'Текущий уровень' : ($reached ? 'Пройдено' : 'Закрыто'));
+    echo '<div class="winter-pass__step'.($reached ? ' is-reached' : '').'"><span class="winter-pass__marker">'.$step.'</span><div class="winter-pass__card"><b>'.($step === 30 ? 'Зимний комплект' : 'Уровень '.$step).'</b><small>'.$state.'</small></div></div>';
 }
-if ($claimed) echo '<p>Комплект получен.</p>';
-elseif ($ready && $level >= 30 && $kit) echo '<form action="season.php" method="post"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['season_token'], ENT_QUOTES, 'UTF-8').'"><button type="submit">Получить комплект</button></form>';
-else echo '<p>Доступно на 30-м уровне пропуска.</p>';
-echo '</div><div class="season__links"><a href="job.php">К заданиям</a><a href="inventar.php">Инвентарь</a><a href="gorod.php">В город</a></div></main>';
+echo '</section><nav class="winter-pass__links"><a href="job.php">К заданиям</a><a href="inventar.php">Инвентарь</a><a href="gorod.php">В город</a></nav></main>';
 include($path.'inc/down.php');
