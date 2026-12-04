@@ -18,7 +18,12 @@
   var premium = document.getElementById('ajax-premium-shop-content');
   var special = document.getElementById('ajax-special-shop-content');
   var workshop = document.getElementById('ajax-workshop-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : (online ? 'ajax-online-content' : (shop ? 'ajax-shop-content' : (world ? 'ajax-world-content' : (users ? 'ajax-users-content' : (profession ? 'ajax-prof-content' : (academy ? 'ajax-academy-content' : (premium ? 'ajax-premium-shop-content' : (special ? 'ajax-special-shop-content' : (workshop ? 'ajax-workshop-content' : ''))))))))))))));
+  var publications = document.getElementById('ajax-publications-content');
+  var gallery = document.getElementById('ajax-gallery-content');
+  var market = document.getElementById('ajax-market-content');
+  var sections = [city, rating, news, faq, forum, inventory, online, shop, world, users, profession, academy, premium, special, workshop, publications, gallery, market];
+  var section = sections.filter(function (item) { return !!item; })[0];
+  var id = section ? section.id : '';
   if (!id) return;
   var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : (inventory ? '/inventar.php' : (online ? '/online.php' : (shop ? '/shop.php' : '/okrestnosti.php')))))));
   var serial = 0;
@@ -33,6 +38,19 @@
       if (url.searchParams.has('page') && !/^[0-9]+$/.test(url.searchParams.get('page'))) return false;
       if (url.pathname === '/forum/topic.php') return url.searchParams.has('id') && !url.searchParams.has('act');
       return !url.searchParams.has('act') ? forumKeys.length === 0 : url.searchParams.get('act') === 'cat_view' && url.searchParams.has('id');
+    }
+    if (publications || gallery || market) {
+      if (url.pathname !== location.pathname) return false;
+      var viewKeys = Array.from(url.searchParams.keys());
+      if (!viewKeys.length) return true;
+      if (publications) return ['/blog.php','/blog_user.php','/news_tex.php'].indexOf(url.pathname) !== -1 && viewKeys.length === 1 && viewKeys[0] === 'page' && /^[0-9]+$/.test(url.searchParams.get('page'));
+      if (market) {
+        if (url.pathname !== '/bazar_res.php' || viewKeys.length !== 1) return false;
+        return (viewKeys[0] === 'p' && /^[0-9]+$/.test(url.searchParams.get('p'))) || (viewKeys[0] === 'mod' && url.searchParams.get('mod') === 'my');
+      }
+      if (url.pathname !== '/gallery.php') return false;
+      if (viewKeys.length === 1 && viewKeys[0] === 'page') return /^[0-9]+$/.test(url.searchParams.get('page'));
+      return viewKeys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.get('mod') === 'big' && url.searchParams.getAll('id').length === 1 && /^[0-9]+$/.test(url.searchParams.get('id'));
     }
     if (workshop) {
       if (url.pathname !== '/workshop.php') return false;

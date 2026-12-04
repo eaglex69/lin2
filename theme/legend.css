@@ -343,3 +343,4 @@ body:not(.gate-body) .chests__error{color:#ffad9a}
 #ajax-academy-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-premium-shop-content[aria-busy=true],#ajax-special-shop-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-workshop-content[aria-busy=true]{opacity:.6;cursor:progress}
+#ajax-publications-content[aria-busy=true],#ajax-gallery-content[aria-busy=true],#ajax-market-content[aria-busy=true]{opacity:.6;cursor:progress}

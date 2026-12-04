@@ -17,7 +17,7 @@ include($path.'inc/zag.php');
 
 
 $display = 10;
-$my_page = abs(intval($_GET['p']));
+$my_page = isset($_GET['p']) && is_scalar($_GET['p']) ? min(1000000, max(1, (int)$_GET['p'])) : 1;
 
             if(!$my_page || $my_page < 1){ 
         $my_page = 1; 
@@ -25,7 +25,9 @@ $my_page = abs(intval($_GET['p']));
 
 $start = ($my_page-1)*$display;
 
-$case=htmlspecialchars(trim($_GET['mod']));
+$case = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_list = ($case === '' || $case === 'my') && empty($_POST);
+if ($ajax_list) { echo '<div id="ajax-market-content">'; }
 switch($case){
     
 default:
@@ -36,7 +38,7 @@ echo"<div class=inoy><a href=\"bazar_res.php?mod=sell\">Выставить ре�
 $b = mysql_query("SELECT * FROM `sell_res` WHERE `city` = '$udata[city]' AND `pers_id` != '$active'");
 $error = 0;
 if(!mysql_num_rows($b)){
-    $error = 'В этом городе не продают ресурсов!'; break;
+    echo '<div class="error">В этом городе не продают ресурсов!</div>'; break;
 }
 
 $array = mysql_query("SELECT * FROM `sell_res` WHERE `city` = '$udata[city]' AND `pers_id` != '$active' ORDER BY `time` DESC LIMIT $start,$display");
@@ -48,7 +50,7 @@ while($res = mysql_fetch_assoc($array)){
 }
 $all_posts = mysql_result(mysql_query("SELECT COUNT(*) FROM `sell_res` WHERE `city` = '$udata[city]' AND `pers_id` != '$active'"),0);
 
-checkin::display_pagin($my_page, $all_posts, 'bazar_res.php?mod=sell&amp;p=');
+checkin::display_pagin($my_page, $all_posts, 'bazar_res.php?p=');
 
 if($error) echo '<div class="error">'.$error.'</div>';
 
@@ -325,11 +327,13 @@ $mag = mysql_fetch_assoc(mysql_query("SELECT * FROM `res` WHERE `id` = '$res[res
 }else{
     echo '<div class="error">Вы не продаете никаких ресурсов!</div>';
 }
+echo '<div class="inoy"><a href="bazar_res.php">Назад к базару</a></div>';
 
 break;
 
 
 
 }
+if ($ajax_list) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

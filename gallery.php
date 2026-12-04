@@ -10,6 +10,9 @@ include($path.'inc/func.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
+$gallery_mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = !isset($_GET['kom']) && !isset($_GET['del']) && empty($_POST) && in_array($gallery_mod, array('', 'big'), true);
+if ($ajax_view) { echo '<div id="ajax-gallery-content">'; }
 
 if (isset($_GET['del'])){
 
@@ -180,18 +183,18 @@ include($path.'inc/down.php');
 
 
 
-switch($_GET['mod']){
+switch($gallery_mod){
 default:
 
 // Переменная хранит число сообщений выводимых на станице
 $num = 5;
 // Извлекаем из URL текущую страницу
-$page = $_GET['page'];
+$page = isset($_GET['page']) && is_scalar($_GET['page']) ? (int)$_GET['page'] : 1;
 // Определяем общее число сообщений в базе данных
 $result = mysql_query("SELECT COUNT(*) FROM `gallery`");
 $posts = mysql_result($result, 0);
 // Находим общее число страниц
-$total = intval(($posts - 1) / $num) + 1;
+$total = max(1, (int)ceil($posts / $num));
 // Определяем начало сообщений для текущей страницы
 $page = intval($page);
 // Если значение $page меньше единицы или отрицательно
@@ -238,7 +241,8 @@ if($page + 1 <= $total) $page1right = '  <a href=?page='. ($page + 1) .'>'. ($pa
 // Вывод меню
 
 echo "<div class='pages'>";
-echo $pervpage.$page2left.$page1left.'<b><span>'.$page.'</span></b>'.$page1right.$page2right.$nextpage;
+echo (isset($pervpage) ? $pervpage : '').(isset($page2left) ? $page2left : '').(isset($page1left) ? $page1left : '').'<b><span>'.$page.'</span></b>'.(isset($page1right) ? $page1right : '').(isset($page2right) ? $page2right : '').(isset($nextpage) ? $nextpage : '');
+echo '</div>';
 
 }else{
 echo 'Добавленых фотографий еще нет!<br />';
@@ -283,6 +287,7 @@ echo "<br/><a href=\"gallery.php?kom=$row[id]\"><font color=#47ba82>Комент
 echo"(<a href='gallery.php?mod=gallery_stat&type=plus&id_n=$row[id]'><img src='/pic/u.gif' alt='pic'> $row[plus] | <a href='gallery.php?mod=gallery_stat&type=minus&id_n=$row[id]'><img src='/pic/d.gif' alt='pic'> $row[minus]</a>)<div class=\"line\" style=\"clear: left\"></div><hr>";
 
 
+echo '<div class="inoy"><a href="gallery.php">К галерее</a></div>';
 break;
 
 case 'load':
@@ -378,5 +383,6 @@ break;
 
 
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>
