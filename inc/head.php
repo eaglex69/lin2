@@ -53,6 +53,7 @@ if (!empty($headmod) && $headmod == 'gorod') {
 }
 echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
 echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
+if (!empty($headmod) && $headmod === 'account_register') { echo '<link rel="stylesheet" href="/theme/register-gate.css" type="text/css"/>'; }
 /*------------------------------------------------------------------------------------------------------*/
 
 
@@ -61,7 +62,7 @@ echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
 /* Раньше здесь фоновая картинка подключалась тегом <script src="...gif">.
    Браузер останавливает разбор страницы, пока не скачает скрипт, а это
    вообще не скрипт - пустая задержка на каждой странице. Убрано. */
-echo "\n" . '</head><body' . ((!empty($headmod) && $headmod == 'gorod') ? ' class="city-page"' : '') . '>';
+echo "\n" . '</head><body' . ((!empty($headmod) && $headmod == 'gorod') ? ' class="city-page"' : ((!empty($headmod) && $headmod === 'account_register') ? ' class="account-register-page"' : '')) . '>';
 /* Рамка страницы. Здесь было две поломки разметки, из-за которых
    таблицу перекашивало в любом браузере:
      1) перед таблицей стоял бесхозный <td> вне всякой таблицы;

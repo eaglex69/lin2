@@ -44,7 +44,7 @@ echo '.wb__pol{position:relative;height:16px;margin-top:5px;background:#120f0b;b
 echo '.wb__pol i{display:block;height:100%;background:linear-gradient(to bottom,#ff6a44,#c0301a 55%,#6b1304);transition:width .4s}';
 echo '.wb__pol b{position:absolute;inset:0;font-size:10px;line-height:16px;text-align:center;color:#fff;text-shadow:0 1px 2px #000;font-weight:normal}';
 echo '.wb__art{position:relative;margin:10px 0 0;padding:6px;background:#2d2922 url(theme/g/panel.png) repeat;border:12px solid transparent;border-image:url(theme/g/frame.png) 16 stretch}';
-echo '.wb__art img{display:block;width:100%;height:auto;border-radius:4px}';
+echo '.wb__art img{display:block;width:100%;height:clamp(100px,24vh,180px);object-fit:contain;object-position:center;border-radius:4px}';
 echo '.wb__art.bit{animation:wb_tryaska .32s}';
 echo '@keyframes wb_tryaska{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}';
 echo '.wb__udar img{width:30px;height:30px}';

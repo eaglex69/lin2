@@ -2,6 +2,7 @@
 define('PROTECTOR', 1);
 
 $textl='Регистрация аккаунта';
+$headmod = 'account_register';
 include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
@@ -22,12 +23,6 @@ include($path.'inc/endmain.php');
 
 if($user_id==0){
 echo'<div class="gameBorder">';
-
-/* Картинка-заставка страницы регистрации. Раньше файла в игре не
-   было вовсе - на её месте стоял значок битой картинки; и ширина не
-   ограничивалась, так что на телефоне страница ехала вбок. */
-echo '<div class="reg__art"><img src="/pic/глфон.png" alt="Тёмные миры"/></div>';
-
 
 /* Подпись метки времени. Нужна одна: чтобы робот не подставил в форму
    своё время и не обошёл проверку "не быстрее трёх секунд". Секрет
@@ -56,22 +51,14 @@ function reg_mnogo_s_adresa($ip)
 function first()
 {
 
-echo '<div class="account_reg">';
+echo '<main class="register-gate"><div class="register-gate__scene">';
+echo '<header class="register-gate__hero"><h1>Тёмные Миры</h1><p>Браузерная онлайн-RPG</p></header>';
+echo '<div class="account_reg"><h2>Начать игру</h2>';
+echo '<p class="register-gate__intro">Создайте аккаунт и выберите свой путь</p>';
 echo '<form action="account.php?mod=goreg" method="post">';
-
-echo '<br />';
-echo '<font color=#6fcd72>Ник: <br /></font><small>от 3 до 10 латинских букв и цифр</small></font> <br />
-<input class="input" type="text" size="10" name="nick" maxlength="15" />';
-echo '<br />';
-
-echo '<font color=#6fcd72>Пароль: <br /></font><small>от 3 до 10 латинских букв и цифр</small><br />
-<input class="input" name="pass" size="10" type="password" maxlength="15"/><br/>';
-
-echo"<small>Повторите пароль</small><br/>
-<input class='input' name=\"repass\" size=\"10\" type=\"password\" maxlength=\"15\"/><br/>";
-
-
-
+echo '<label for="reg-nick">Имя аккаунта</label><small>Латинские буквы, цифры и дефис</small><input class="input" id="reg-nick" type="text" name="nick" maxlength="15" autocomplete="username" required />';
+echo '<label for="reg-pass">Пароль</label><input class="input" id="reg-pass" name="pass" type="password" maxlength="15" autocomplete="new-password" required />';
+echo '<label for="reg-repass">Повторите пароль</label><input class="input" id="reg-repass" name="repass" type="password" maxlength="15" autocomplete="new-password" required />';
 
 /* Проверочной картинки больше нет. Она требовала библиотеку GD на
    сервере и грузилась отдельным запросом: на телефоне картинка часто
@@ -89,8 +76,9 @@ echo '<span style="position:absolute;left:-9999px;top:-9999px">'
 
 echo "<p>Регистрируясь, Вы автоматически соглашаетесь с <a href=\"rules.php\">правилами игры</a>.</p>";
 
-echo '<input class="button_medium" type="submit" value="Начать Игру" /></form>';
-echo'<a href="index.php">Назад</a><hr/>';
+echo '<input class="button_medium" type="submit" value="Начать игру" /></form>';
+echo '<a class="register-gate__back" href="index.php">Уже есть аккаунт? Войти</a>';
+echo '</div></div></main>';
 }
 
 
