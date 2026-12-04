@@ -339,3 +339,4 @@ body:not(.gate-body) .chests__error{color:#ffad9a}
 #ajax-shop-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-world-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-users-content[aria-busy=true]{opacity:.6;cursor:progress}
+#ajax-prof-content[aria-busy=true]{opacity:.6;cursor:progress}

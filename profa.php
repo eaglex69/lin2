@@ -19,9 +19,12 @@ include($path.'inc/zag.php');
 /* Раньше тут было $n=$_GET['n'] и switch($_GET['mod']) без проверок:
    на PHP 8 каждое открытие страницы начиналось с двух предупреждений
    прямо в вёрстке. */
-$n   = isset($_GET['n'])   ? $_GET['n']   : '';
+$n   = isset($_GET['n']) && is_string($_GET['n']) ? $_GET['n'] : '';
 $mod = isset($_GET['mod']) ? $_GET['mod'] : '';
 $act = isset($_GET['act']) ? $_GET['act'] : '';
+
+$ajax_view = ($mod === '' || $mod === 'info');
+if ($ajax_view) { echo '<div id="ajax-prof-content">'; }
 
 switch($mod){
 
@@ -279,8 +282,7 @@ $mag = mysql_fetch_array($req);
 if (!$mag) {
 	echo '<div class="prof__pusto">Нет описания такой профессии.</div>';
 	echo '<a href="profa.php?">Назад</a>';
-	include($path.'inc/down.php');
-	exit;
+	break;
 }
 
 echo profa_opisanie($mag['info']);
@@ -301,5 +303,6 @@ break;
 //		-------			--------			----------	---
 //---------------------------------------------------------
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>
