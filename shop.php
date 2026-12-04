@@ -237,7 +237,7 @@ case 'ruki':
 $tip='Рукавицы';
 break;
 }
-switch($mag['klas']){
+switch(isset($mag['klas']) ? $mag['klas'] : 'not'){
 case 'not':
 $klas='Все';
 break;

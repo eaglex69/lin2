@@ -27,7 +27,9 @@
       if (url.pathname === '/forum/topic.php') return url.searchParams.has('id') && !url.searchParams.has('act');
       return !url.searchParams.has('act') ? forumKeys.length === 0 : url.searchParams.get('act') === 'cat_view' && url.searchParams.has('id');
     }
-    if (url.pathname !== path) return false;
+    if (shop) {
+      if (url.pathname !== '/shop.php' && url.pathname !== '/shopjuvilir.php') return false;
+    } else if (url.pathname !== path) return false;
     var keys = Array.from(url.searchParams.keys());
     if (shop) {
       if (!keys.length) return true;
@@ -36,6 +38,11 @@
       var grades = ['0','20','40','52','62','76','91'];
       var grade = url.searchParams.get('lvlus');
       if (grade !== null && grade !== '' && grades.indexOf(grade) === -1) return false;
+      if (url.pathname === '/shopjuvilir.php') {
+        if (m === 'info') return keys.length === 2 && /^[0-9]+$/.test(url.searchParams.get('id') || '');
+        var jewelry = url.searchParams.get('o');
+        return m === 'mag' && !url.searchParams.has('id') && !url.searchParams.has('tip2') && ['amulet','kolco','rkolco'].indexOf(jewelry) !== -1;
+      }
       if (m === 'w') return keys.length === 1;
       if (m === 'info') return keys.length === 2 && /^[0-9]+$/.test(url.searchParams.get('id') || '');
       if (m === 'b') {
