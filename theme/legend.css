@@ -81,20 +81,6 @@ body:not(.gate-body) .pit-card{background:linear-gradient(#eed59c,#c6a06c);borde
 body:not(.gate-body) .pit-card small{color:#745432}
 body:not(.gate-body) .pit-card a{color:#496911}
 /* Victory window: parchment, ribbon and clickable buttons. */
-body:not(.gate-body) .pobeda__k{max-width:340px;padding:12px;background:linear-gradient(#6e4b2e,#382318);border:4px solid #a87b46;border-radius:8px;box-shadow:inset 0 0 0 2px #e6c38b,0 12px 30px #120b08}
-body:not(.gate-body) .pobeda__verh{padding:0;background:none}
-body:not(.gate-body) .pobeda__lenta{position:static;height:auto;margin:0 0 8px;padding:10px;background:linear-gradient(#b84a35,#7f2c22);border:2px solid #d5a967;border-radius:4px;box-sizing:border-box}
-body:not(.gate-body) .pobeda__lenta span{color:#fff1ca;text-shadow:0 2px #552117}
-body:not(.gate-body) .pobeda__lenta b{color:#ffe7b5;text-shadow:none}
-body:not(.gate-body) .pobeda__opyt,body:not(.gate-body) .pobeda__best{position:static;height:auto;justify-content:center;margin:4px 0;color:#f3d598}
-body:not(.gate-body) .pobeda__opyt b{color:#ffdf6c;text-shadow:0 2px #6e421f}
-body:not(.gate-body) .pobeda__opyt i,body:not(.gate-body) .pobeda__best{color:#f4d8a0}
-body:not(.gate-body) .pobeda__sered{background:linear-gradient(#f1dbaa,#d5b17c);border:2px solid #9a6d40;border-radius:4px;padding:9px 12px;min-height:30px}
-body:not(.gate-body) .pobeda__niz{padding:8px 0 0;background:none;display:flex;justify-content:center;gap:8px}
-body:not(.gate-body) .pobeda__knopka{position:static;display:flex;align-items:center;justify-content:center;width:46%;height:40px;padding:0;border:2px solid #4d6813;border-radius:4px;background:linear-gradient(#b8d846,#739d18);color:#fff8d4;font-weight:bold;box-shadow:inset 0 1px #eaf5a4,0 2px #283515}
-body:not(.gate-body) .pobeda__knopka.eshe:before{content:attr(title)}
-body:not(.gate-body) .pobeda__knopka.gorod:before{content:attr(title)}
-body:not(.gate-body) .pobeda__podpis{display:none}
 /* Guest entry uses the same hand-painted wood and green action treatment. */
 body.gate-body{background:#1a100d;color:#ffedc4}
 body.gate-body .gate{background:linear-gradient(90deg,#28160f,#56331f 12%,#392216 50%,#56331f 88%,#28160f);border-left:4px solid #20120c;border-right:4px solid #20120c;box-sizing:border-box}
@@ -152,19 +138,11 @@ body:not(.gate-body) .kom,body:not(.gate-body) .top__str,body:not(.gate-body) .p
   border:6px solid #a4794e;
   border-image:url('g/ref-card-frame.png') 5 / 6px stretch;
 }
-body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,
-body:not(.gate-body) a.e-btn,body:not(.gate-body) input[type=submit],
-body:not(.gate-body) input[type=button],body:not(.gate-body) input[type=reset],
-body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,
-body:not(.gate-body) .button_medium,body:not(.gate-body) .button_medium2,
-body:not(.gate-body) .button_medium3,body:not(.gate-body) .button_medium4,
-body:not(.gate-body) .pobeda__knopka,body.gate-body .seal,body.gate-body .lay .go,
-body.gate-body .lay__new,body.utility-page .btn:not(.d){
+body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,body:not(.gate-body) a.e-btn,body:not(.gate-body) input[type=submit],body:not(.gate-body) input[type=button],body:not(.gate-body) input[type=reset],body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,body:not(.gate-body) .button_medium,body:not(.gate-body) .button_medium2,body:not(.gate-body) .button_medium3,body:not(.gate-body) .button_medium4,body.gate-body .seal,body.gate-body .lay .go,body.gate-body .lay__new,body.utility-page .btn:not(.d){
   border:7px solid #597d1c;
   border-image:url('g/ref-green-button.png') 7 / 7px stretch;
 }
-body:not(.gate-body) .pobeda__lenta,body.city-page .city-feature-title,
-body.gate-body .lay__t{
+body.city-page .city-feature-title,body.gate-body .lay__t{
   border:10px solid #c69a59;
   border-image:url('g/ref-ribbon-frame.png') 10 / 10px stretch;
 }
@@ -221,12 +199,7 @@ body:not(.gate-body) .prof__knopki a,body:not(.gate-body) .vest__kom{
 }
 body:not(.gate-body) .inoy a font,body:not(.gate-body) .down a font,body:not(.gate-body) .down2 a font{color:#f2e5d5!important}
 body:not(.gate-body) .inoy a font[color=red],body:not(.gate-body) .down a font[color=red]{color:#f17b67!important}
-body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,
-body:not(.gate-body) a.e-btn,body:not(.gate-body) input[type=submit],body:not(.gate-body) input[type=button],
-body:not(.gate-body) input[type=reset],body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,
-body:not(.gate-body) .button_medium,body:not(.gate-body) .button_medium2,body:not(.gate-body) .button_medium3,
-body:not(.gate-body) .button_medium4,body:not(.gate-body) .pobeda__knopka,
-body.gate-body .seal,body.gate-body .lay .go,body.gate-body .lay__new,body.utility-page .btn:not(.d){
+body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,body:not(.gate-body) a.e-btn,body:not(.gate-body) input[type=submit],body:not(.gate-body) input[type=button],body:not(.gate-body) input[type=reset],body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,body:not(.gate-body) .button_medium,body:not(.gate-body) .button_medium2,body:not(.gate-body) .button_medium3,body:not(.gate-body) .button_medium4,body.gate-body .seal,body.gate-body .lay .go,body.gate-body .lay__new,body.utility-page .btn:not(.d){
  background:radial-gradient(ellipse at 50% 25%,#aa3426,#570b09 65%,#210403);
  color:#fff0dc;border:2px solid #c48a4a;border-image:none;border-radius:4px;
  text-shadow:0 2px 3px #000;box-shadow:inset 0 1px 2px #e6b875,0 2px 6px #000;
@@ -254,13 +227,11 @@ body.city-page .city-home .city-row--feature .city-row__title small{color:#b9b6a
 body.city-page .city-home .city-row__count{background:#14150f;border-color:#71542f;color:#efc56e}
 body.city-page .city-home .city-row__arrow{color:#cf9a59}
 body.city-page .city-online{color:#b0aa9c}
-body:not(.gate-body) .pc,body:not(.gate-body) .boi__karta,body:not(.gate-body) .pit-card,
-body:not(.gate-body) .pobeda__k{background:linear-gradient(#1f3025,#080b08);border:1px solid #a57845;border-radius:0;color:#f3e8da;box-shadow:0 3px 12px #000}
+body:not(.gate-body) .pc,body:not(.gate-body) .boi__karta,body:not(.gate-body) .pit-card{background:linear-gradient(#1f3025,#080b08);border:1px solid #a57845;border-radius:0;color:#f3e8da;box-shadow:0 3px 12px #000}
 body:not(.gate-body) .pc__fig,body:not(.gate-body) .pc__stats,body:not(.gate-body) .pc__status,
 body:not(.gate-body) .pc-slot,body:not(.gate-body) .boi__log{background:#101710;border-color:#81613d;color:#eee1d0}
-body:not(.gate-body) .boi__bok,body:not(.gate-body) .af__head,body:not(.gate-body) .af__player,
-body:not(.gate-body) .pobeda__sered{background:linear-gradient(#29382a,#10150f);border:1px solid #a47745;color:#f2e6d6;box-shadow:none}
-body:not(.gate-body) .pobeda__lenta,body.gate-body .lay__t{background:linear-gradient(#352b20,#11100d);border:0;border-image:none;border-bottom:1px solid #bd7e3f;border-radius:0;color:#f8e8d1}
+body:not(.gate-body) .boi__bok,body:not(.gate-body) .af__head,body:not(.gate-body) .af__player{background:linear-gradient(#29382a,#10150f);border:1px solid #a47745;color:#f2e6d6;box-shadow:none}
+body.gate-body .lay__t{background:linear-gradient(#352b20,#11100d);border:0;border-image:none;border-bottom:1px solid #bd7e3f;border-radius:0;color:#f8e8d1}
 body:not(.gate-body) .chat,body:not(.gate-body) .chat2,body:not(.gate-body) .chattext,body:not(.gate-body) .logtext,body:not(.gate-body) .opis{background:#111b15;color:#eee5d6;border:0;border-image:none;border-left:2px solid #a97842;border-radius:0}
 body:not(.gate-body) .pit-card small,body:not(.gate-body) .inv__grad,body:not(.gate-body) .inv__grad b{color:#d8c5a4}
 body:not(.gate-body) .pit-card a{color:#f0c583}

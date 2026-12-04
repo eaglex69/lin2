@@ -110,7 +110,9 @@ function pers_slot($tip, $podpis, $worn, $pers_ico)
 	} else {
 		$out  = '<a class="pc-slot" href="inventar.php?mod=item&amp;o=' . $tip . '"'
 		      . ' title="' . $podpis . ': пусто">';
-		$out .= '<span class="l">' . $podpis . '</span>';
+		$empty_icons = array('golova'=>'shlem', 'plash'=>'plash', 'body'=>'dospeh', 'pants'=>'shtany', 'nogi'=>'sapogi', 'amulet'=>'amulet', 'shit'=>'shit', 'weapon'=>'oruzhie', 'ruki'=>'rukavicy', 'kolco'=>'kolco', 'rkolco'=>'kolco', 'poyas'=>'serga', 'rpoyas'=>'serga');
+		$icon = isset($empty_icons[$tip]) ? $empty_icons[$tip] : 'dospeh';
+		$out .= '<img class="pc-slot__empty" src="theme/g/inv/' . $icon . '.png" alt=""/>';
 	}
 	return $out . '</a>';
 }
@@ -153,6 +155,7 @@ echo '.pc__fig img{max-width:100%;max-height:300px;filter:drop-shadow(0 3px 7px 
 echo '.pc-slot{position:relative;display:block;width:54px;height:54px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:4px;text-align:center;overflow:hidden;text-decoration:none}';
 echo '.pc-slot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:76%;max-height:76%}';
 echo '.pc-slot .l{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 3px;font-size:9px;line-height:1.15;color:#7d766a}';
+echo '.pc-slot .pc-slot__empty{filter:grayscale(1);opacity:.45}';
 echo '.pc-slot.full{border-color:#d2b47c;box-shadow:inset 0 0 10px rgba(233,200,119,.4)}';
 echo '.pc-slot.full .l{color:#d2b47c}';
 echo '.pc-slot:hover{filter:brightness(1.25)}';
