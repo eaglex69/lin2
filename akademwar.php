@@ -43,7 +43,7 @@ if ($udata['prof'] == 'Ghost Sentinel'){$udata['prof'] = 'Moonlight Sentinel';} 
 
 
 $mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
-$ajax_view = in_array($mod, array('', 'new', 'up'), true) || ($mod === 'info' && !isset($_GET['act']));
+$ajax_view = in_array($mod, array('', 'new', 'up'), true) || (in_array($mod, array('info', 'upgo'), true) && !isset($_GET['act']));
 if ($ajax_view) { echo '<div id="ajax-academy-content">'; }
 switch($mod){
 
@@ -397,18 +397,21 @@ break;
 
 
 case 'upgo':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Умение не найдено. <a href="akademwar.php?mod=up">Назад</a>';
+if ($ajax_view) { break; }
 include($path.'inc/down.php');
 exit;
 }
 $mag = mysql_fetch_array($req);
 
 if($mag['lvl']>=$mag['lvlmax']){
-echo'У умения макс. уровень!';
+echo 'У умения максимальный уровень. <a href="akademwar.php?mod=up">Назад</a>';
+if ($ajax_view) { break; }
 include($path.'inc/down.php');
 exit;
 }
@@ -435,7 +438,7 @@ $mag['lv']=$maglv[$mag['lvl']];//след уровень
 
 $mag['lvl']++;
 //--------------------------------
-if($_GET['act']=='by'){
+if(isset($_GET['act']) && $_GET['act']=='by'){
 
 if ($udata['lvl']<$mag['lv']){
 echo "У Вас мал уровень!";

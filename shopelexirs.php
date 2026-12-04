@@ -17,7 +17,8 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+switch($mod){
 
 default:
 
@@ -41,11 +42,13 @@ echo "<br/> &#160   Цена:  $mag[cena] Coin of Luck <hr/>";
 echo "<div class=menu><b><font color=grey>Введите <br/> кол-во банок:</b><br/>
 <input type=\"text\" name=\"col\" size=\"5\" maxlength=\"9\"/> ";
 
-echo " х 1`000 </font><br/><input type='submit' name='ok' value='Купить' /><hr/></div>\n";
+echo " х 1`000 </font><br/><input type='submit' name='ok' value='Купить' /><hr/></div></form>\n";
 
+echo '<div id="ajax-shop-detail" hidden></div><script src="/theme/shop-detail.js" defer></script>';
 echo"<br/><a href=\"shopelexirs.php?\">Назад</a>";
 break;
 case 'info':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `shopelexirs` WHERE `city` != '' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
@@ -55,6 +58,7 @@ include($path.'inc/down.php');
 exit;
 }
 $mag = mysql_fetch_array($req);
+echo '<div id="ajax-shop-item-info">';
 switch($mag['what']){
 case 'hp':
 $tip='жизнь';
@@ -68,7 +72,7 @@ echo"<b>$mag[name]</b><br/>
 Едениц: $mag[give]<br/>
 Цена: $mag[cena]<br/><br/>
 ";
-echo"<a href=\"shopelexirs.php?\">Назад</a>";
+echo"<a href=\"shopelexirs.php?\">Назад</a></div>";
 break;
 
 case 'sell':

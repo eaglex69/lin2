@@ -90,7 +90,7 @@
       var academyKeys = Array.from(url.searchParams.keys());
       if (academyKeys.length === 0) return true;
       if (academyKeys.length === 1 && academyKeys[0] === 'mod') return ['new', 'up'].indexOf(url.searchParams.get('mod')) !== -1;
-      return academyKeys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.get('mod') === 'info' && url.searchParams.getAll('id').length === 1 && /^[0-9]+$/.test(url.searchParams.get('id'));
+      return academyKeys.length === 2 && url.searchParams.getAll('mod').length === 1 && ['info', 'upgo'].indexOf(url.searchParams.get('mod')) !== -1 && url.searchParams.getAll('id').length === 1 && /^[0-9]+$/.test(url.searchParams.get('id'));
     }
     if (profession) {
       if (url.pathname !== '/profa.php') return false;

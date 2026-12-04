@@ -344,3 +344,5 @@ body:not(.gate-body) .chests__error{color:#ffad9a}
 #ajax-premium-shop-content[aria-busy=true],#ajax-special-shop-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-workshop-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-publications-content[aria-busy=true],#ajax-gallery-content[aria-busy=true],#ajax-market-content[aria-busy=true]{opacity:.6;cursor:progress}
+#ajax-shop-detail:not([hidden]){margin:10px 0;padding:10px;border:1px solid #8c7047;background:#191611;color:#eadbbb}
+#ajax-shop-detail button{margin-bottom:8px}

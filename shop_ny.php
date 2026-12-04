@@ -17,7 +17,8 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+switch($mod){
 
 default:
 
@@ -40,11 +41,13 @@ echo "<br/> &#160   Цена:  $mag[cena] Снежинок<hr/>";
 
 
 
-echo "<br/><input type='submit' name='ok' value='Купить' /><hr/></div>\n";
+echo "<br/><input type='submit' name='ok' value='Купить' /><hr/></form>\n";
 
+echo '<div id="ajax-shop-detail" hidden></div><script src="/theme/shop-detail.js" defer></script>';
 echo"<br/><a href=\"shopelexirs.php?\">Назад</a>";
 break;
 case 'info':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `shop_ny` WHERE `city` != '' and `id`='$_GET[id]'");
 $avto=mysql_num_rows($req);
 if($avto==0){
@@ -53,6 +56,7 @@ include($path.'inc/down.php');
 exit;
 }
 $mag = mysql_fetch_array($req);
+echo '<div id="ajax-shop-item-info">';
 
 echo"<b>$mag[name]</b><br/>
 Уровень $mag[nlvl]<br/>
@@ -61,7 +65,7 @@ echo"<b>$mag[name]</b><br/>
 Физ.защита: $mag[pdef]<br/>
 Маг.защита: $mag[mdef]<br/>
 <br/>";
-echo"<a href=\"shop_ny.php?\">Назад</a>";
+echo"<a href=\"shop_ny.php?\">Назад</a></div>";
 break;
 
 case 'sell':
