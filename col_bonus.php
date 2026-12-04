@@ -52,7 +52,7 @@ break;
 
 /*
 /////// VIP акаунты /////
-case "im_sh";
+case "im_sh":
 echo "<p><b><span style=color:#40AE7E;>Именная вещь:</span></b></p><hr/>";
 echo "<span style=color:#6FAACF;>
 У Вас есть возможность заказать именную вещь. 
@@ -83,7 +83,7 @@ break;
 
 */
 /////// COLOR акаунты /////
-case "color_akk";
+case "color_akk":
 
 
 if ($_GET['d']=='del' && $_GET['y']!=='yes'){// удаление после подтверждения
@@ -201,7 +201,7 @@ break;
 
 
 /////// VIP акаунты /////
-case "vip_akk";
+case "vip_akk":
 
 if ($_GET['d']=='del' && $_GET['y']!=='yes'){// удаление после подтверждения
 echo "<p><font color=#f4d06e>Вы уверены что хотите удалить VIP акаунт?</font><br/>
@@ -326,7 +326,7 @@ break;
 
 
 //  ////     ////// обменик Колов на опыт /////////
-case "2";
+case "2":
 if (empty($_GET['yes'])) // если не подтвердил
 {
 echo "Обмен Coin of Luck на Опыт.<br/> За 1 CoL я дам тебе 200`000 EXP.<br/>";
@@ -363,7 +363,7 @@ break;
 
 
 //  ////     ////// обменик Колов на адену /////////
-case "1";
+case "1":
 if (empty($_GET['yes'])) // если не подтвердил
 {
 echo "Обмен Coin of Luck на Адену.<br/> За 1 CoL я дам тебе 150`000 Аден.<br/>";
@@ -400,7 +400,7 @@ break;
 
 
 //  ////     ////// обменик Колов на Gold Bar /////////
-case "col_bar";
+case "col_bar":
 if (empty($_GET['yes'])) // если не подтвердил
 {
 echo "Обмен Coin of Luck на Адену.<br/> За 1 CoL я дам тебе 200`000 Gold Bar.<br/>";
@@ -547,7 +547,7 @@ break;
 
 
 ///////////////////////////////////////
-case'4';
+case'4':
 
 $req1 = mysql_query("SELECT * FROM `baf` WHERE `usr` = '$log' LIMIT 1");
 $avto1=mysql_num_rows($req1);
@@ -568,7 +568,7 @@ echo'<a href="col_bonus.php?mod=4col">Сбросить за <b>25 CoL</b></a><br
 echo'<a href="col_bonus.php?mod=4aden">Сбросить за <b>2 500 000 000 Аден</b></a><br/>';
 break;
 
-case'4col';
+case'4col':
 
 echo'<b>Сброс параметров</b><br/>';
 $req1 = mysql_query("SELECT * FROM `baf` WHERE `usr` = '$log' LIMIT 1");
@@ -617,7 +617,7 @@ mysql_query("UPDATE `users` SET `skill` = '$skill' WHERE `usr` = '$log' ");
 echo'Очки параметров успешно сброшены!';
 break;
 
-case'4aden';
+case'4aden':
 
 $req1 = mysql_query("SELECT * FROM `baf` WHERE `usr` = '$log' LIMIT 1");
 $avto1=mysql_num_rows($req1);
@@ -666,7 +666,7 @@ mysql_query("UPDATE `users` SET `skill` ='$skill' WHERE `usr` = '$log' ");
 echo'Очки параметров успешно сброшены!';
 break;
 
-case'4vote';
+case'4vote':
 
 echo'<b>Сброс параметров</b><br/>';
 $req1 = mysql_query("SELECT * FROM `baf` WHERE `usr` = '$log' LIMIT 1");
@@ -717,7 +717,7 @@ echo'Очки параметров успешно сброшены!';
 break;
 
 
-case'res';
+case'res':
 echo'<b>Ресет</b><br/>';
 if($udata['lvl']<201){
 echo'Вы не достигли 201 уровня!';
@@ -803,7 +803,7 @@ mysql_query("UPDATE `users` SET `hp`='$hp',`hpall`=$hp,`mp`='$mp',`mpall`='$mp',
 echo'Ресет успешно произведен!';
 break;
 
-case 'dop';
+case 'dop':
 echo"<b>Дополнительные услуги</b><br/><br/>";
 echo"1) Заказ личного аватара/Фотографии 700 Coin of Luck , <br/>";
 echo"2) У Вас есть возможность заказать именную вещь. 

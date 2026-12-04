@@ -61,7 +61,7 @@ echo "<div class=silka><a href=\"pers.php\">Персонаж</a></div>";
 break;
 
 
-case "yes";
+case "yes":
 // пишем защиты
 $_POST['col'] = round($_POST['col']);
 

@@ -125,7 +125,7 @@ echo'секретное слово '.$sekret.' успешно прикрепле
 echo'<a href="office.php">Назад</a>';
 break;
 
-case'savepass';
+case'savepass':
 $psstar = md5(htmlspecialchars(stripslashes(addslashes($_POST['psstar']))));
 $req = mysql_query("SELECT * FROM `account` WHERE `id` = '".$uid."' and `pass`='".$psstar."' LIMIT 1");
 $avto= mysql_num_rows($req);

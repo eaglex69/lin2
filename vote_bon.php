@@ -37,7 +37,7 @@ break;
 
 
 
-case "VoteCoinor_akk";
+case "VoteCoinor_akk":
 
 
 if ($_GET['d']=='del' && $_GET['y']!=='yes'){// удаление после подтверждения
@@ -151,7 +151,7 @@ echo "<hr/>";}
 echo"<div class=inoy><a href=\"vote_bon.php?\">Назад</a></div>";
 break;
 /////// VIP акаунты /////
-case "vip_akk";
+case "vip_akk":
 
 if ($_GET['d']=='del' && $_GET['y']!=='yes'){// удаление после подтверждения
 echo "<p><font color=green>Вы уверены что хотите удалить VIP аккаунт?</font><br/>
@@ -272,7 +272,7 @@ echo "<hr/>";}
 echo"<div class=inoy><a href=\"vote_bon.php?\">Назад</a></div>";
 break;
 
-case'4vote';
+case'4vote':
 echo'<b>Сброс параметров</b><br/>';
 if($udata['votecoin']<5){
 echo'У Вас недостаточно VoteCoin';

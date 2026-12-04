@@ -38,7 +38,7 @@ echo"<div class=dot>IP юзверя $zah = <a href=\"?&amp;p=poisk_ip&ip=$usr[ip
 
 break;
 
-case 'poisk_ip';
+case 'poisk_ip':
 
 $nick=$_GET['nick'];
 

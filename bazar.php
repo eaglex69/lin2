@@ -834,7 +834,7 @@ echo"Нет вещей на продаже<br/>";
 }
 echo"<hr/><div class=silka><a href=\"bazar.php?\">Назад</a></div>";
 break;
-case 'res';
+case 'res':
 $b = mysql_query("SELECT * FROM bazar WHERE baz_tip = 'res' and `city` = '$udata[city]' ORDER BY id DESC");
 ////////////////////////////
 $avto=mysql_num_rows($b);

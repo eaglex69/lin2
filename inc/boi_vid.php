@@ -630,7 +630,7 @@ function hod(adres){
 	if(knopka){ knopka.classList.add('zanyat'); }
 	var skl = adres.indexOf('?') >= 0 ? '&' : '?';
 	fetch(adres + skl + 'ajax=1&posle=' + posle, {credentials:'same-origin'})
-	.then(function(r){ return r.json(); })
+	.then(function(r){ if(!r.ok) throw new Error('turn'); return r.json(); })
 	.then(function(d){
 		if(d.otkat){ OTKAT = d.otkat; }
 		if(d.skily){ skily(d.skily); }
@@ -651,9 +651,16 @@ function hod(adres){
 		}
 	})
 	.catch(function(){
-		/* сеть отвалилась - уходим на обычную страницу, бой не теряется */
-		idet = false;
-		location.href = adres;
+		/* Сервер мог уже выполнить ход. Не повторяем удар и блокируем
+		   кнопки до явного обновления состояния обычным GET без действия. */
+		var notice = document.createElement('div');
+		notice.className = 'boi__itog';
+		notice.textContent = 'Результат хода не получен. Ход мог выполниться; обновите состояние боя. ';
+		var link = document.createElement('a');
+		link.href = 'battle.php';
+		link.textContent = 'Обновить бой';
+		notice.appendChild(link);
+		boi.appendChild(notice);
 	});
 }
 
