@@ -1045,7 +1045,9 @@ CREATE TABLE IF NOT EXISTS `item` (
   `spirit` int(11) DEFAULT NULL,
   `num` int(11) NOT NULL,
   `nlvl` int(11) NOT NULL,
-  `image` varchar(5) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL
+  `image` varchar(5) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `chest_award` varchar(64) DEFAULT NULL,
+  UNIQUE KEY `chest_award_unique` (`chest_award`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
@@ -13213,7 +13215,9 @@ CREATE TABLE IF NOT EXISTS `users` (
   `newsid` int(11) NOT NULL DEFAULT '0',
   `chest_common` bigint NOT NULL DEFAULT 0,
   `chest_rare` bigint NOT NULL DEFAULT 0,
-  `chest_legendary` bigint NOT NULL DEFAULT 0
+  `chest_legendary` bigint NOT NULL DEFAULT 0,
+  `chest_pending_id` int NOT NULL DEFAULT 0,
+  `chest_pending_token` varchar(64) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
