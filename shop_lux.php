@@ -16,8 +16,8 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
-$tip2=$_GET['tip2'];
-$lvlus=$_GET['lvlus'];
+$tip2 = isset($_GET['tip2']) && is_string($_GET['tip2']) && in_array($_GET['tip2'], array('ydar','luk','kin','sdv','kas','kniga','koppik','me4','rap'), true) ? $_GET['tip2'] : '';
+$lvlus = isset($_GET['lvlus']) && is_scalar($_GET['lvlus']) ? max(0, (int)$_GET['lvlus']) : 0;
 
 
 if ($udata['lvl']<85){
@@ -28,7 +28,9 @@ echo "<hr/><p><font color=#ff4040>Люкс магазин доступен с 85
 }
 
 
-switch($_GET['mod']){
+$case = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+echo '<div id="ajax-premium-shop-content">';
+switch($case){
 
 default:
 echo" <b><font color=#f4d06e> Люкс Магазин. <br/><br/></b>
@@ -167,6 +169,7 @@ echo "<div class=silka><a href=\"shop_lux.php?mod=info&amp;id=$mag[id]\">
 echo"<br/><div class=inoy><a href=\"shop_lux.php?\">Назад</a></div>";
 break;
 case 'info':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `shop_lux` WHERE `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
@@ -205,7 +208,7 @@ case 'pants':
 $tip='Штаны';
 break;
 }
-switch($mag['klas']){
+switch(isset($mag['klas']) ? $mag['klas'] : 'not'){
 case 'not':
 $klas='Все';
 break;
@@ -229,7 +232,7 @@ elseif($mag['nlvl']>=76 and $mag['nlvl']<91){$st="S";}
 elseif($mag['nlvl']>=91){$st="R";}
 
 
-echo"<b></div></div></div><div class=menu><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b> <br/>
+echo"<b><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b> <br/>
 Тип: $tip <font color=grey>($mag[nlvl] lvl)</font><br/>
 Цена: ".number_format($mag['cena'], 0, ',', " ")." CoL <br/><br/>";
 
@@ -247,7 +250,7 @@ echo "
 
 
 echo "
-Грейд: $st<br/><br/></div>
+Грейд: $st<br/><br/>
 ";
 
 
@@ -256,5 +259,6 @@ echo "<div class=inoy><a href=\"sell_lux.php?act=ask&amp;id=$mag[id]\">Купи�
 echo"<a href=\"shop_lux.php?\">Назад</a></div><br/>";
 break;
 }
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>
