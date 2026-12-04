@@ -5,18 +5,30 @@
   if (!window.fetch || !window.DOMParser || !window.history || !history.pushState || !window.URL) return;
   var city = document.getElementById('ajax-city-content');
   var rating = document.getElementById('ajax-rating-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : '');
+  var news = document.getElementById('ajax-news-content');
+  var faq = document.getElementById('ajax-faq-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : '')));
   if (!id) return;
-  var path = city ? '/gorod.php' : '/rating.php';
+  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : '/faq.php'));
   var serial = 0;
 
   function allowed(url) {
     if (url.origin !== location.origin || url.pathname !== path || url.hash) return false;
     var keys = Array.from(url.searchParams.keys());
     if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
-    var valid = ['lvl', 'staty', 'onlain', 'pvp', 'mobs', 'bogatstvo'];
-    return keys.length === 1 && keys[0] === 'mod' && valid.indexOf(url.searchParams.get('mod')) !== -1;
+    if (rating) {
+      var valid = ['lvl', 'staty', 'onlain', 'pvp', 'mobs', 'bogatstvo'];
+      return keys.length === 0 || (keys.length === 1 && keys[0] === 'mod' && valid.indexOf(url.searchParams.get('mod')) !== -1);
+    }
+    // Only numeric view and pagination parameters; never intercept admin delete links.
+    var permit = news ? ['kom', 'page'] : ['id', 'page'];
+    return keys.every(function (key) {
+      return permit.indexOf(key) !== -1 && url.searchParams.getAll(key).length === 1 && /^[0-9]+$/.test(url.searchParams.get(key));
+    });
   }
+  // Never create history entries over a URL with action parameters: returning
+  // to it could repeat a state-changing GET (for example deleting a comment).
+  if (!allowed(new URL(location.href))) return;
   function navigate(url, push) {
     var request = ++serial;
     var current = document.getElementById(id);
@@ -54,7 +66,7 @@
   });
   window.addEventListener('popstate', function () {
     var url = new URL(location.href);
-    if (url.origin === location.origin && url.pathname === path && (allowed(url) || (rating && !url.search))) navigate(url, false);
+    if (url.origin === location.origin && url.pathname === path && allowed(url)) navigate(url, false);
     else location.reload();
   });
 })();

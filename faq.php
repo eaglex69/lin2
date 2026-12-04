@@ -12,6 +12,7 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
+echo '<div id="ajax-faq-content">';
 switch($_GET['id']) {
 
 default:
@@ -443,7 +444,7 @@ echo '</div>';}
 else{echo "<br/><p><b><u>Нет уровней</b></u><br/><br/></p>";}
 // -------------------------
 
-echo "</div><hr><p>Страниц: "; navig2($page, '?id=34&', $pages);
+echo "<hr><p>Страниц: "; navig2($page, '?id=34&', $pages);
 
 
 echo "<hr/>";
@@ -592,5 +593,6 @@ echo"Каждый игрок, который сделает <font color=yellow>3
 break;
 }
 
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include_once"inc/down.php";
 ?>

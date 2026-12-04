@@ -96,6 +96,8 @@ function vest_stranicy($str, $stran, $ssylka)
 	echo '</div>';
 }
 
+echo '<div id="ajax-news-content">';
+
 /* ================= одна весть и её обсуждение ===================== */
 
 if ($kom > 0) {
@@ -106,6 +108,7 @@ if ($kom > 0) {
 	if (!$v) {
 		echo '<div class="top__pusto">Такой вести нет - её убрали или ссылка устарела.</div>';
 		echo '<div class="prof__nazad"><a href="news.php?">К вестям</a></div>';
+		echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 		include($path.'inc/down.php');
 		exit;
 	}
@@ -192,6 +195,7 @@ if ($kom > 0) {
 
 	echo '<div class="prof__nazad"><a href="news.php?">Ко всем вестям</a></div>';
 
+	echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 	include($path.'inc/down.php');
 	exit;
 }
@@ -231,4 +235,5 @@ if (!$vsego) {
 
 echo '<div class="prof__nazad"><a href="gorod.php?">В город</a></div>';
 
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');

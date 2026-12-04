@@ -332,3 +332,4 @@ body:not(.gate-body) .chest__result,body:not(.gate-body) .chests__notice{min-hei
 body:not(.gate-body) .chests__error{color:#ffad9a}
 @media(prefers-reduced-motion:reduce){body:not(.gate-body) .chest--opening .chest__art img,body:not(.gate-body) .chest--opening .chest__spark{animation:none}}
 #ajax-city-content[aria-busy=true],#ajax-rating-content[aria-busy=true]{opacity:.6;cursor:progress}
+#ajax-news-content[aria-busy=true],#ajax-faq-content[aria-busy=true]{opacity:.6;cursor:progress}
