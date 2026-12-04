@@ -28,6 +28,7 @@ if (isset($_GET['vzyat'])) {
 }
 
 echo '<div class="zad__shapka">Задания</div>';
+echo '<div class="inoy"><a href="season.php">Зимний сезонный пропуск</a></div>';
 if ($vest !== '') {
 	echo '<div class="zad__vest">' . htmlspecialchars($vest) . '</div>';
 }

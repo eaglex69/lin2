@@ -111,11 +111,15 @@ function zad_tablicy()
 		PRIMARY KEY (`usr`,`zad`,`period`)
 	) ENGINE=MyISAM DEFAULT CHARSET=utf8");
 
+	/* Сохраняем сезонный прогресс до очистки старых периодов. */
+	include_once __DIR__ . '/season_pass.php';
+	$season_saved = season_init() && season_sync();
+
 	/* прошлые дни и недели больше не нужны */
 	$d = mysql_real_escape_string(zad_period('den'));
 	$n = mysql_real_escape_string(zad_period('ned'));
 	mysql_query("DELETE FROM `zad_schet`  WHERE `period` != '$d' AND `period` != '$n'");
-	mysql_query("DELETE FROM `zad_vzyato` WHERE `period` != '$d' AND `period` != '$n'");
+	if ($season_saved) { mysql_query("DELETE FROM `zad_vzyato` WHERE `period` != '$d' AND `period` != '$n'"); }
 
 	/* первый запуск - кладём готовый набор заданий */
 	$est = mysql_query("SELECT COUNT(*) FROM `zad_spisok`");
@@ -319,6 +323,8 @@ function zad_vydat($usr, $id, &$udata)
 	if (zad_vzyato_li($usr, $id, $z['vid']))           { return ''; }
 	if (zad_schet($usr, $z['tip'], $z['vid']) < zad_cel($z, $udata)) { return ''; }
 
+	include_once __DIR__ . '/season_pass.php';
+	season_init();
 	$usr_e = mysql_real_escape_string($usr);
 	$p     = mysql_real_escape_string(zad_period($z['vid']));
 	/* сначала отметка, потом деньги: если две вкладки нажмут разом,
@@ -326,6 +332,7 @@ function zad_vydat($usr, $id, &$udata)
 	mysql_query("INSERT INTO `zad_vzyato` SET `usr` = '$usr_e', `zad` = '$id',
 		`period` = '$p', `time` = '" . time() . "'");
 	if (mysql_affected_rows() <= 0) { return ''; }
+	if (!empty($udata['id'])) { season_sync((int)$udata['id']); }
 
 	$exp   = zad_opyt($z, $udata);
 	$money = intval($z['money']);
