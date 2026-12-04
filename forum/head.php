@@ -4,6 +4,7 @@
 
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
+echo '<script src="/theme/ajax-navigation.js" defer></script>';
 
 
 

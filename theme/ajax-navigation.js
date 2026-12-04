@@ -7,13 +7,24 @@
   var rating = document.getElementById('ajax-rating-content');
   var news = document.getElementById('ajax-news-content');
   var faq = document.getElementById('ajax-faq-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : '')));
+  var forum = document.getElementById('ajax-forum-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : ''))));
   if (!id) return;
-  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : '/faq.php'));
+  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : '/forum/index.php')));
   var serial = 0;
 
   function allowed(url) {
-    if (url.origin !== location.origin || url.pathname !== path || url.hash) return false;
+    if (url.origin !== location.origin || url.hash) return false;
+    if (forum) {
+      if (url.pathname !== '/forum/' && url.pathname !== '/forum/index.php' && url.pathname !== '/forum/topic.php') return false;
+      var forumKeys = Array.from(url.searchParams.keys());
+      if (forumKeys.some(function (key) { return ['act', 'id', 'page'].indexOf(key) === -1 || url.searchParams.getAll(key).length !== 1; })) return false;
+      if (url.searchParams.has('id') && !/^[0-9]+$/.test(url.searchParams.get('id'))) return false;
+      if (url.searchParams.has('page') && !/^[0-9]+$/.test(url.searchParams.get('page'))) return false;
+      if (url.pathname === '/forum/topic.php') return url.searchParams.has('id') && !url.searchParams.has('act');
+      return !url.searchParams.has('act') ? forumKeys.length === 0 : url.searchParams.get('act') === 'cat_view' && url.searchParams.has('id');
+    }
+    if (url.pathname !== path) return false;
     var keys = Array.from(url.searchParams.keys());
     if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
     if (rating) {
@@ -61,12 +72,16 @@
     var url;
     try { url = new URL(link.href, location.href); } catch (e) { return; }
     if (!allowed(url)) return;
+    if (forum) {
+      var draft = document.querySelector('#ajax-forum-content textarea');
+      if (draft && draft.value.trim() && !window.confirm('В сообщении есть несохранённый текст. Перейти без него?')) { event.preventDefault(); return; }
+    }
     event.preventDefault();
     navigate(url, true);
   });
   window.addEventListener('popstate', function () {
     var url = new URL(location.href);
-    if (url.origin === location.origin && url.pathname === path && allowed(url)) navigate(url, false);
+    if (allowed(url)) navigate(url, false);
     else location.reload();
   });
 })();

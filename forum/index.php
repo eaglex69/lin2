@@ -10,7 +10,7 @@ include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path . 'inc/core.php');
 include('head.php');
-echo '<div class=forum>';
+echo '<div class=forum id="ajax-forum-content">';
 switch($_GET['act']){
 
 ###############################################################################
@@ -51,7 +51,6 @@ if(isset($row['id'])){
 			echo '<a href="?act=cat_view&amp;id='.$subcat['id'].'">'.$subcat['name'].'</a> ('.$topics.'/'.$msg.')<br/>';
 			
 		}
-		echo '</div>';
 	}else{
 		$count_topics = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_topics` WHERE `id_cat` = '$id'"), 0);
 		if($count_topics > 0){
@@ -76,6 +75,7 @@ if(isset($row['id'])){
 				echo '<a href="topic.php?id='.$topic['id'].'"><b>'.$topic['title'].'</b></a> ['.$msg.']  <a href="../search.php?nick='.$last_user['login'].'&amp;go=go">'.$last_user['login'].'</a>  <a href="topic.php?id='.$topic['id'].'&amp;page='.$last_page.'">»</a><hr/>';
 
 			}
+			navig($page, '?act=cat_view&amp;id='.$id.'&amp;', $pages);
 		}else{
 			echo 'В этом разделе пока нет сообщений<br/>Щёлкните <b>Новая тема</b>, и ваше сообщение станет первым!<br/>';
 		}
