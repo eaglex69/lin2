@@ -43,6 +43,8 @@ function gorod_stroka($href, $name, $art = '', $dop = '', $count = '', $alert = 
         if (!is_file('theme/g/plitki/'.$art.'.jpg') && isset($fallback[$art])) { $art = $fallback[$art]; }
         $image = is_file('theme/g/plitki/'.$art.'.jpg') ? '/theme/g/plitki/'.$art.'.jpg' : '/theme/g/plitki/rynok.jpg';
     }
+    $reference_art = array('okrestnosti'=>'okrestnosti', 'arena'=>'arena', 'wboss'=>'boss', 'zamok'=>'zamok');
+    if (isset($reference_art[$key])) { $image = '/theme/g/ref-screen-'.$reference_art[$key].'.jpg'; }
     $featured = strpos($dop, 'feature') !== false;
     echo '<a class="city-row'.($featured ? ' city-row--feature' : '').($key == 'zamok' ? ' city-row--castle' : '').'" href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'">';
     echo '<span class="city-row__art" style="background-image:url('.htmlspecialchars($image, ENT_QUOTES, 'UTF-8').')"></span>';
@@ -143,6 +145,10 @@ if ($rm) { $cmesto = intval(mysql_result($rm, 0)) + 1; }
 
 hud_polosy($udata, $xpp);
 echo '<div id="ajax-city-content">';
+if ($pl != 'shop_zone') {
+    echo '<a class="city-reference-banner" href="job.php"><span>ПРИКЛЮЧЕНИЯ</span><strong>Задания и награды</strong></a>';
+    echo '<a class="city-season-banner" href="season.php"><strong>Зимний сезонный пропуск</strong><span>Выполняйте задания и получайте награду</span></a>';
+}
 // Быстрый доступ к разделам города; сундук пока только обозначен.
 if ($pl != 'shop_zone') {
     echo '<nav class="city-shortcuts" aria-label="Быстрые разделы">';

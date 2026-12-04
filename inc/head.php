@@ -52,6 +52,7 @@ if (!empty($headmod) && $headmod == 'gorod') {
     echo '<link rel="stylesheet" href="/theme/city.css" type="text/css"/>';
 }
 echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
+echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
 /*------------------------------------------------------------------------------------------------------*/
 
 
