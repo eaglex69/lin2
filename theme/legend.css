@@ -299,7 +299,7 @@ body:not(.gate-body) .hud__meter .hud__pol{flex:1;min-width:0;height:12px;box-si
 body:not(.gate-body) .hud__pol--hp i{background:linear-gradient(#23f51d,#008e0c 50%,#00570a)}
 body:not(.gate-body) .hud__pol--mp i{background:linear-gradient(#2779ff,#0043b9 50%,#002a78)}
 body:not(.gate-body) .hud__meter span{flex:0 0 32px;color:#e8e1ed;font:normal 12px/1 Georgia,serif;text-shadow:1px 1px #000}
-body:not(.gate-body) .hud__xp-text{margin:4px 36px 0 0;color:#ded3e3;text-align:center;text-shadow:1px 1px #000;font:11px/1.2 Georgia,serif}
+body:not(.gate-body) .hud__pol--xp i{background:linear-gradient(#ffdf70,#c6891e 50%,#80500e)}
 body:not(.gate-body) .hud__pochta{left:auto;right:5px;top:5px;width:30px;height:30px}
 body:not(.gate-body) .hud__pochta img{width:30px;height:30px}
 body:not(.gate-body) .hud__vesti{left:auto;right:5px;top:36px;width:30px;height:30px}

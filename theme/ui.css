@@ -170,6 +170,8 @@
 .hud__pol--hp i{background:linear-gradient(to bottom,#ef6a52,#c0301a 55%,#8c1d0c);}
 .hud__pol--mp{border-color:#1f3a5a;}
 .hud__pol--mp i{background:linear-gradient(to bottom,#6fb6f0,#2f78c8 55%,#1a4d8c);}
+.hud__pol--xp{border-color:#70511a;}
+.hud__pol--xp i{background:linear-gradient(to bottom,#ffe07a,#c6891e 55%,#80500e);}
 
 .hud__opyt{
 	position:relative;

@@ -1494,7 +1494,7 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '<div class="hud__nik">' . htmlspecialchars($udata['usr'], ENT_QUOTES, 'UTF-8') . '</div>';
 	echo '<div class="hud__meter"><div class="hud__pol hud__pol--hp" role="progressbar" aria-label="Здоровье" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $hpp . '" title="Здоровье: ' . $hp . ' / ' . $hpall . '"><i style="width:' . $hpp . '%"></i></div><span>' . $hpp . '%</span></div>';
 	echo '<div class="hud__meter"><div class="hud__pol hud__pol--mp" role="progressbar" aria-label="Мана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $mpp . '" title="Мана: ' . $mp . ' / ' . $mpall . '"><i style="width:' . $mpp . '%"></i></div><span>' . $mpp . '%</span></div>';
-	echo '<div class="hud__xp-text" title="Опыт до следующего уровня">Опыт: ' . $xp . '%</div>';
+	echo '<div class="hud__meter"><div class="hud__pol hud__pol--xp" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $xp . '" title="Опыт до следующего уровня: ' . $xp . '%"><i style="width:' . $xp . '%"></i></div><span>' . $xp . '%</span></div>';
 	echo '</div>';
 
 	/* кнопка возврата в правом нижнем углу */
