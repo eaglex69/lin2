@@ -30,28 +30,16 @@ function gorod_stroka($href, $name, $art = '', $dop = '', $count = '', $alert = 
         'kazino'=>'bank','galereya'=>'reyting','novosti'=>'zadaniya','kollekciya'=>'sklad',
         'nastroiki'=>'masterskaya','shop'=>'rynok','lux'=>'rynok','vipshop'=>'rynok',
         'goldbar'=>'bank','soulshot'=>'masterskaya','bazar'=>'rynok','collector'=>'sklad');
-    $icons = array('okrestnosti'=>'em_mech.png','arena'=>'em_mech.png','wboss'=>'em_shlem.png',
-        'zamok'=>'em_znamya.png','zadaniya'=>'em_svitok.png','akademiya'=>'em_kniga.png',
-        'profa'=>'em_kniga.png','ozero'=>'ik_kaplya.png','rynok'=>'em_sumka.png',
-        'bank'=>'pob_moneta.png','sklad'=>'em_sumka.png','masterskaya'=>'em_shesteryonka.png',
-        'klan'=>'em_znamya.png','hram'=>'ik_serdce.png','teleport'=>'ik_molniya.png',
-        'vipbaf'=>'ik_zvezda.png','kazino'=>'pob_klever.png','galereya'=>'em_kubok.png',
-        'reyting'=>'em_kubok.png','novosti'=>'em_rupor.png','pitomnik'=>'em_lapa.png',
-        'kollekciya'=>'em_kniga.png','nastroiki'=>'em_shesteryonka.png','shop'=>'em_sumka.png',
-        'lux'=>'ik_zvezda.png','vipshop'=>'ik_zvezda.png','goldbar'=>'pob_slitok.png',
-        'soulshot'=>'ik_molniya.png','bazar'=>'em_sumka.png','bazar_res'=>'pob_meshok.png',
-        'collector'=>'em_kniga.png');
     $key = $art;
     if ($art == 'pitomnik' && is_file('theme/g/pitomnik.jpg')) { $image = '/theme/g/pitomnik.jpg'; }
     else {
         if (!is_file('theme/g/plitki/'.$art.'.jpg') && isset($fallback[$art])) { $art = $fallback[$art]; }
         $image = is_file('theme/g/plitki/'.$art.'.jpg') ? '/theme/g/plitki/'.$art.'.jpg' : '/theme/g/plitki/rynok.jpg';
     }
-    $icon = isset($icons[$key]) ? $icons[$key] : 'em_vorota.png';
     $featured = strpos($dop, 'feature') !== false;
     echo '<a class="city-row'.($featured ? ' city-row--feature' : '').($key == 'zamok' ? ' city-row--castle' : '').'" href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'">';
     echo '<span class="city-row__art" style="background-image:url('.htmlspecialchars($image, ENT_QUOTES, 'UTF-8').')"></span>';
-    echo '<span class="city-row__icon"><img src="/theme/g/'.$icon.'" alt=""/></span>';
+    echo '<span class="city-row__icon"><img src="'.htmlspecialchars($image, ENT_QUOTES, 'UTF-8').'" alt=""/></span>';
     echo '<span class="city-row__title">'.htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
     if ($featured) { echo '<small>'.($key == 'arena' ? 'Бои с соперниками' : 'Охота и приключения').'</small>'; }
     echo '</span>';
@@ -152,10 +140,10 @@ echo '<div id="ajax-city-content">';
 if ($pl != 'shop_zone') {
     echo '<nav class="city-shortcuts" aria-label="Быстрые разделы">';
     $shortcuts = array(
-        array('job.php?', 'Задания', 'em_svitok.png'),
-        array('rating.php?', 'Рейтинг', 'em_kubok.png'),
-        array('pitomec.php?', 'Питомец', 'em_lapa.png'),
-        array('forum/index.php?', 'Форум', 'em_replika.png'),
+        array('job.php?', 'Задания', 'plitki/zadaniya.jpg'),
+        array('rating.php?', 'Рейтинг', 'plitki/reyting.jpg'),
+        array('pitomec.php?', 'Питомец', 'pitomnik.jpg'),
+        array('forum/index.php?', 'Форум', 'plitki/klan.jpg'),
     );
     foreach ($shortcuts as $shortcut) {
         echo '<a class="city-shortcut" href="'.htmlspecialchars($shortcut[0], ENT_QUOTES, 'UTF-8').'">';
@@ -163,7 +151,7 @@ if ($pl != 'shop_zone') {
         echo '<span class="city-shortcut__label">'.$shortcut[1].'</span></a>';
     }
     echo '<a class="city-shortcut city-shortcut--chest" href="chests.php?"><span class="city-shortcut__icon"><img src="/theme/g/chest-common.jpg" alt=""/></span><span class="city-shortcut__label">Сундуки</span></a>';
-    echo '<a class="city-shortcut" href="season.php"><span class="city-shortcut__icon"><img src="/theme/g/em_svitok.png" alt=""/></span><span class="city-shortcut__label">Пропуск</span></a>';
+    echo '<a class="city-shortcut" href="season.php"><span class="city-shortcut__icon"><img src="/theme/g/season-snow.jpg" alt=""/></span><span class="city-shortcut__label">Пропуск</span></a>';
     echo '</nav>';
 }
 echo '<div class="city-home">';

@@ -46,16 +46,17 @@ default:
 $in_chat = mysql_query("SELECT igra FROM option_game WHERE id = 1");
 $iiii = mysql_fetch_array($in_chat);
 $igra_on = ($iiii['igra'] != 'off');
-echo '<main class="portal"><div class="portal__scene">';
-echo '<div class="portal__panel"><h1>Тёмные миры</h1><p class="portal__subtitle">Браузерная RPG</p>';
+echo '<main class="portal"><div class="portal__scene" aria-label="Врата в Тёмные Миры">';
+echo '<div class="portal__flag portal__flag--left" aria-hidden="true"></div><div class="portal__flag portal__flag--right" aria-hidden="true"></div>';
+echo '<div class="portal__torch portal__torch--left" aria-hidden="true"></div><div class="portal__torch portal__torch--right" aria-hidden="true"></div>';
+echo '<h1 class="portal__title">ТЁМНЫЕ<br>МИРЫ</h1>';
+echo '<nav aria-label="Начало игры"><a class="portal__hotspot portal__register" href="account.php" aria-label="Начать игру — регистрация"></a>';
+if ($igra_on) echo '<button class="portal__hotspot portal__login" type="button" id="portal-login" aria-label="Войти в аккаунт"></button>';
+echo '<a class="portal__hotspot portal__recovery" href="password.php" aria-label="Восстановить доступ"></a></nav>';
 if (isset($error) || isset($_GET['error'])) echo '<p class="portal__notice" role="alert">Имя аккаунта или пароль введены неверно.</p>';
 if (isset($exit)) echo '<p class="portal__notice">Вы покинули игру.</p>';
 if (!$igra_on) echo '<p class="portal__notice">На сервере идут работы. Загляните позже.</p>';
-echo '<nav class="portal__actions" aria-label="Начало игры">';
-echo '<a class="portal__button portal__button--primary" href="account.php">Начать играть</a>';
-if ($igra_on) echo '<button class="portal__button" type="button" id="portal-login">Вход</button>';
-echo '<a class="portal__recover" href="password.php">Восстановить пароль</a>';
-echo '</nav></div></div></main>';
+echo '</div></main>';
 if ($igra_on) {
     echo '<dialog class="portal-dialog" id="login-dialog" aria-labelledby="login-title">';
     echo '<form method="dialog" class="portal-dialog__close"><button aria-label="Закрыть окно входа">×</button></form>';
