@@ -1,5 +1,5 @@
 /* Unified fantasy UI: wood, parchment and bright action buttons.
-   Artwork in the game remains content; the interface itself is CSS. */
+   The interface combines CSS with fragments from the supplied references. */
 :root{
   --e-bg:#241913;--e-bg-dk:#1b120f;--e-panel:#51351f;--e-panel-dk:#332218;
   --e-nutro:#25170f;--e-stone-lt:#a3794a;--e-gold:#e7c783;--e-gold-lt:#fff0bc;
@@ -137,3 +137,46 @@ body.utility-page h1,body.utility-page h2{color:#f6d898}
 body.utility-page .sub,body.utility-page label{color:#e1c799}
 body.utility-page .btn{background:linear-gradient(#b9d846,#739d18);border:2px solid #4e6814;color:#fffbd7;text-shadow:0 1px #48620d}
 body.utility-page .btn.d{background:linear-gradient(#bc5140,#8d3024);border-color:#60251d;color:#fff3d6}
+
+/* Real interface fragments cut from the supplied reference images.
+   Nine-slice frames omit the original labels and leave game text live. */
+body:not(.gate-body) .centertd{
+  background:#382319 url('g/ref-wood.png') repeat;
+}
+body:not(.gate-body) .menu,body:not(.gate-body) .dot,body:not(.gate-body) .block,
+body:not(.gate-body) .stat,body:not(.gate-body) .obj,body:not(.gate-body) .news,
+body:not(.gate-body) .msg,body:not(.gate-body) .head,
+body:not(.gate-body) .invk,body:not(.gate-body) .invv,body:not(.gate-body) .zad,
+body:not(.gate-body) .prof,body:not(.gate-body) .skil,body:not(.gate-body) .vest,
+body:not(.gate-body) .kom,body:not(.gate-body) .top__str,body:not(.gate-body) .pro{
+  border:6px solid #a4794e;
+  border-image:url('g/ref-card-frame.png') 5 / 6px stretch;
+}
+body:not(.gate-body) .silka a,body:not(.gate-body) .adm a,body:not(.gate-body) .admin a,
+body:not(.gate-body) a.e-btn,body:not(.gate-body) input[type=submit],
+body:not(.gate-body) input[type=button],body:not(.gate-body) input[type=reset],
+body:not(.gate-body) button:not(.af__attack),body:not(.gate-body) .button,
+body:not(.gate-body) .button_medium,body:not(.gate-body) .button_medium2,
+body:not(.gate-body) .button_medium3,body:not(.gate-body) .button_medium4,
+body:not(.gate-body) .pobeda__knopka,body.gate-body .seal,body.gate-body .lay .go,
+body.gate-body .lay__new,body.utility-page .btn:not(.d){
+  border:7px solid #597d1c;
+  border-image:url('g/ref-green-button.png') 7 / 7px stretch;
+}
+body:not(.gate-body) .pobeda__lenta,body.city-page .city-feature-title,
+body.gate-body .lay__t{
+  border:10px solid #c69a59;
+  border-image:url('g/ref-ribbon-frame.png') 10 / 10px stretch;
+}
+body:not(.gate-body) .chat,body:not(.gate-body) .chat2,body:not(.gate-body) .chattext{
+  border:5px solid #375c70;
+  border-image:url('g/ref-blue-frame.png') 5 / 5px stretch;
+}
+body:not(.gate-body) .razdel,body:not(.gate-body) .zagolovok,body:not(.gate-body) .zag,
+body:not(.gate-body) .title,body:not(.gate-body) .e-head{
+  border:4px solid #b48b55;
+  border-image:url('g/ref-parchment-strip.png') 4 / 4px stretch;
+}
+body.gate-body .gate__art{
+  background:#34251a url('g/ref-adventure.png') center top / cover no-repeat;
+}
