@@ -46,7 +46,7 @@ foreach (chest_catalog() as $kind => $item) {
     $period = $item['delay'] / 3600;
     echo '<article class="chest chest--'.$kind.'" data-available="'.($ready ? '1' : '0').'"><h2>'.htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8').'</h2>';
     echo '<div class="chest__art"><img src="/theme/g/chest-'.$kind.'.jpg" alt=""/><span class="chest__spark" aria-hidden="true"></span></div>';
-    echo '<p>Раз в '.$period.' ч · '.$item['money'][0].'–'.$item['money'][1].' аден · '.$item['sp'][0].'–'.$item['sp'][1].' очков умений</p>';
+    echo '<p>Раз в '.$period.' ч · '.$item['money'][0].'–'.$item['money'][1].' аден</p>';
     echo '<p class="chest__timer" data-remaining="'.$remaining.'">'.($remaining ? 'Восстановление: '.gmdate('H:i:s', $remaining) : 'Готов к открытию').'</p>';
     echo '<form method="post" action="chests.php"><input type="hidden" name="token" value="'.htmlspecialchars($token, ENT_QUOTES, 'UTF-8').'"/><input type="hidden" name="kind" value="'.$kind.'"/><button type="submit"'.(!$ready || $remaining ? ' disabled' : '').'>Открыть</button></form>';
     echo '<div class="chest__result" role="status" aria-live="polite"></div></article>';
