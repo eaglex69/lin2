@@ -75,6 +75,7 @@ echo"<div class=msg><p><span style=color:#f4d06e;>Ресурс <b>$res[name]</b>
 switch($_GET['mod']){
 
 default:
+echo '<div id="ajax-inventory-content">';
 //////считаем вещи/////////
 $weapon = mysql_result(mysql_query("SELECT COUNT(*) FROM item WHERE usr='$log' and tip='weapon' and `image`='not'"),0);
 $golova = mysql_result(mysql_query("SELECT COUNT(*) FROM item WHERE usr='$log' and tip='golova' and `image`='not'"),0);
@@ -174,6 +175,7 @@ inv_karta('inventar.php?mod=pits',      'Для питомца', 'pitomec', $pit
 echo '</div>';
 
 echo '<div class="inoy"><a href="gorod.php?">В город</a></div>';
+echo '</div>';
 
 break;
 
@@ -318,10 +320,11 @@ echo"<br/><div class=silka><a href=\"inventar.php?\">Назад</a></div>";
 break;
 case 'item':
 
-echo "<p> <font color=#f4d06e><b> &#160 Инвентарь: &#160 </b></font> </p> </div><hr/>";
+echo '<div id="ajax-inventory-content">';
+echo "<p> <font color=#f4d06e><b> &#160 Инвентарь: &#160 </b></font> </p><hr/>";
 
 if($_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='rpoyas' && $_GET['o']!='poyas' && $_GET['o']!='plash' && $_GET['o']!='pants' && $_GET['o']!='ruki' && $_GET['o']!='nogi' && $_GET['o']!='amulet' && $_GET['o']!='kolco' && $_GET['o']!='rkolco' && $_GET['o']!='weapon'){
-echo'Ошибка!';
+echo'Ошибка!</div>';
 include($path.'inc/down.php');
 exit;
 }
@@ -355,6 +358,7 @@ echo"<div class='inv__pusto'>В этом разделе пусто.</div>";
 }
 
 echo"<div class='inoy'><a href=\"inventar.php?\">Назад в инвентарь</a></div>";
+echo '</div>';
 
 break;
 case 'pits':
@@ -939,5 +943,6 @@ echo"<b>Нет аур</b><br/>";
 }
 break;
 }
+echo '<script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>

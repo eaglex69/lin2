@@ -334,3 +334,4 @@ body:not(.gate-body) .chests__error{color:#ffad9a}
 #ajax-city-content[aria-busy=true],#ajax-rating-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-news-content[aria-busy=true],#ajax-faq-content[aria-busy=true]{opacity:.6;cursor:progress}
 #ajax-forum-content[aria-busy=true]{opacity:.6;cursor:progress}
+#ajax-inventory-content[aria-busy=true]{opacity:.6;cursor:progress}

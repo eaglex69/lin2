@@ -8,9 +8,10 @@
   var news = document.getElementById('ajax-news-content');
   var faq = document.getElementById('ajax-faq-content');
   var forum = document.getElementById('ajax-forum-content');
-  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : ''))));
+  var inventory = document.getElementById('ajax-inventory-content');
+  var id = city ? 'ajax-city-content' : (rating ? 'ajax-rating-content' : (news ? 'ajax-news-content' : (faq ? 'ajax-faq-content' : (forum ? 'ajax-forum-content' : (inventory ? 'ajax-inventory-content' : '')))));
   if (!id) return;
-  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : '/forum/index.php')));
+  var path = city ? '/gorod.php' : (rating ? '/rating.php' : (news ? '/news.php' : (faq ? '/faq.php' : (forum ? '/forum/index.php' : '/inventar.php'))));
   var serial = 0;
 
   function allowed(url) {
@@ -26,6 +27,11 @@
     }
     if (url.pathname !== path) return false;
     var keys = Array.from(url.searchParams.keys());
+    if (inventory) {
+      if (!keys.length) return true;
+      var categories = ['weapon','shit','golova','body','rpoyas','poyas','plash','pants','ruki','nogi','amulet','kolco','rkolco'];
+      return keys.length === 2 && url.searchParams.getAll('mod').length === 1 && url.searchParams.getAll('o').length === 1 && url.searchParams.get('mod') === 'item' && categories.indexOf(url.searchParams.get('o')) !== -1;
+    }
     if (city) return keys.length === 0 || (keys.length === 1 && keys[0] === 'pl' && url.searchParams.get('pl') === 'shop_zone');
     if (rating) {
       var valid = ['lvl', 'staty', 'onlain', 'pvp', 'mobs', 'bogatstvo'];
