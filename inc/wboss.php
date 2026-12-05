@@ -86,16 +86,34 @@ function wboss_takt(&$b)
 	wboss_prizvat($b);
 }
 
+/* A server-created marker is kept in stored HTML, never accepted from player
+   text (chat posts escape HTML). It also survives the normal chat view. */
+function wboss_chat_announcement($name, $timestamp)
+{
+    $name = html_entity_decode(strip_tags((string)$name), ENT_QUOTES, 'UTF-8');
+    $name = trim($name) !== '' ? $name : 'Мировой босс';
+    $text = '<span class="chat-boss-event">Мировой босс '
+        . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ' возродился! Отправляйтесь на битву.</span>';
+    $text = mysql_real_escape_string($text);
+    $nick = mysql_real_escape_string('Система');
+    $time = mysql_real_escape_string(date('H:i', $timestamp));
+    $ok = mysql_query("INSERT INTO `komentarai` (`nick`,`komentaras`,`kada`,`time`) VALUES ('$nick','$text','','$time')");
+    if (!$ok) error_log('World boss: could not post respawn announcement: ' . (function_exists('mysql_error') ? mysql_error() : 'database error'));
+    return (bool)$ok;
+}
+
 /* Призвать босса: полное здоровье, чистый список бьющих. */
 function wboss_prizvat(&$b)
 {
 	$t = time();
 	/* Поднимаем только если он и правда лежит - иначе два одновременных
 	   запроса вылечат его посреди боя. */
-	mysql_query("UPDATE `wboss` SET `hp` = `hpall`, `status` = 'on', `nachal` = '$t',
+	$ok = mysql_query("UPDATE `wboss` SET `hp` = `hpall`, `status` = 'on', `nachal` = '$t',
 		`ubil` = '' WHERE `id` = '$b[id]' and `status` != 'on' LIMIT 1");
-	if (!mysql_affected_rows()) { return false; }
+	if (!$ok || mysql_affected_rows() !== 1) { return false; }
 
+	// Only the request that changed off -> on announces this respawn.
+	wboss_chat_announcement(isset($b['name']) ? $b['name'] : '', $t);
 	mysql_query("DELETE FROM `wboss_bit` WHERE `zabeg` != '$t'");
 	$b = wboss_tek();
 	return true;

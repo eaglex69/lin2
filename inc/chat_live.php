@@ -9,6 +9,7 @@ function chat_live_render($rows, $access) {
         $time = htmlspecialchars(strip_tags((string)$row['time']), ENT_QUOTES, 'UTF-8');
         // Old posts contain escaped text, <br> tags and some system HTML.
         // Convert to plain text before escaping; no stored HTML can become script.
+        $boss_event = $nick === 'Система' && strpos((string)$row['komentaras'], '<span class="chat-boss-event">') === 0;
         $message = preg_replace('~<br\s*/?>~i', "\n", (string)$row['komentaras']);
         $message = strip_tags($message);
         $message = html_entity_decode($message, ENT_QUOTES, 'UTF-8');
@@ -23,7 +24,7 @@ function chat_live_render($rows, $access) {
         $reply = '/chat.php?otv='.rawurlencode($nick);
         $html .= '<article class="chat-live__message" data-message-id="'.$id.'"><div class="chat-live__meta"><time>'.$time.'</time> '.$icon.'<a href="/search.php?nick='.rawurlencode($nick).'&amp;go=go"'.$style.'><b>'.$name.'</b></a> <a href="'.$reply.'" data-chat-reply="'.$name.'">ответить</a>';
         if ($access >= 2) $html .= ' <a href="/chat.php?mod=del_post&amp;p='.$id.'" aria-label="Удалить сообщение">×</a>';
-        $html .= '</div><div class="chat-live__text">'.$message.'</div></article>';
+        $html .= '</div><div class="chat-live__text'.($boss_event ? ' chat-boss-event' : '').'">'.$message.'</div></article>';
     }
     return $html === '' ? '<p>Сообщений пока нет.</p>' : $html;
 }

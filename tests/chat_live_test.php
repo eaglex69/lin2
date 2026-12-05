@@ -12,4 +12,11 @@ live_check(strpos($html, '../x.png') === false && strpos($html, 'mod=del_post') 
 $html = chat_live_render($rows, 2);
 live_check(strpos($html, 'mod=del_post&amp;p=5') !== false, 'moderator link');
 live_check(strpos(chat_live_render(array(), 0), 'Сообщений пока нет') !== false, 'empty list');
+$boss = array('id'=>9, 'nick'=>'Система', 'time'=>'12:00', 'komentaras'=>'<span class="chat-boss-event">Мировой босс &lt;script&gt; возродился!</span>');
+$boss_html = chat_live_render(array($boss), 0);
+live_check(strpos($boss_html, 'chat-live__text chat-boss-event') !== false && strpos($boss_html, '&lt;script&gt;') !== false, 'system boss event red and safely escaped');
+$boss['nick'] = 'Игрок';
+live_check(strpos(chat_live_render(array($boss), 0), 'chat-live__text chat-boss-event') === false, 'players cannot impersonate boss messages');
+$boss['nick'] = 'Система'; $boss['komentaras'] = '&lt;span class=&quot;chat-boss-event&quot;&gt;test&lt;/span&gt;';
+live_check(strpos(chat_live_render(array($boss), 0), 'chat-live__text chat-boss-event') === false, 'escaped user markup is not a boss event');
 echo "Chat live render tests passed\n";

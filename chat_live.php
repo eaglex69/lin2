@@ -24,6 +24,10 @@ $settings = mysql_query("SELECT `chat` FROM `option_game` WHERE `id`=1 LIMIT 1")
 $settings = $settings ? mysql_fetch_assoc($settings) : false;
 if (!$settings) { http_response_code(503); echo json_encode(array('error'=>'Чат временно недоступен.')); exit; }
 if ($settings['chat'] === 'off') { echo json_encode(array('closed'=>true, 'message'=>'Чат закрыт администрацией.'), JSON_UNESCAPED_UNICODE); exit; }
+// A chat-only player can trigger the existing lazy respawn timer too.
+include_once($path.'inc/wboss.php');
+$boss = wboss_tek();
+if (is_array($boss)) wboss_takt($boss);
 $result = mysql_query("SELECT k.`id`,k.`nick`,k.`komentaras`,k.`time`,u.`dostup`,c.`color`,cl.`emblema` FROM `komentarai` k LEFT JOIN `users` u ON u.`usr`=k.`nick` LEFT JOIN `color_akk` c ON c.`id`=(SELECT MIN(c2.`id`) FROM `color_akk` c2 WHERE c2.`usr`=k.`nick`) LEFT JOIN `clan` cl ON cl.`lider`=u.`clan` ORDER BY k.`id` DESC LIMIT 11");
 if (!$result) { http_response_code(503); echo json_encode(array('error'=>'Не удалось загрузить сообщения.')); exit; }
 $rows = array(); while ($row = mysql_fetch_assoc($result)) $rows[] = $row;
