@@ -1,0 +1,13 @@
+const fs=require('fs'), vm=require('vm'), assert=require('assert');
+const code=fs.readFileSync('theme/chat-live.js','utf8');
+const callbacks={}, timers=[], calls=[];
+const input={value:'Привет',focus(){}}, button={disabled:false};
+const form={action:'/chat.php?mod=writes',querySelector(q){return q.includes('zin')?input:button},addEventListener(n,f){callbacks[n]=f}};
+const list={innerHTML:'',getAttribute(){return '0'},addEventListener(n,f){callbacks['list-'+n]=f},contains(){return false}};
+const status={textContent:'',getAttribute(){return ''},setAttribute(){},removeAttribute(){}};
+const document={hidden:false,getElementById(id){return {'chat-live-form':form,'chat-live-list':list,'chat-live-status':status}[id]},addEventListener(n,f){callbacks[n]=f}};
+const window={fetch:true,FormData:true,DOMParser:true,URL:true,getSelection(){return null}};
+const context={window,document,URL,FormData:class{},DOMParser:class{},setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){},fetch(url,opts){calls.push({url,opts});if(opts.method==='POST')return Promise.reject(new Error('connection lost'));return Promise.resolve({ok:true,headers:{get(){return 'application/json'}},json(){return Promise.resolve({html:'<article>Новое сообщение</article>'})}})}};
+vm.runInNewContext(code,context);
+timers.shift()();
+setImmediate(()=>{assert(list.innerHTML.includes('Новое сообщение'));callbacks.submit({preventDefault(){}});setImmediate(()=>{assert.strictEqual(calls.filter(c=>c.opts.method==='POST').length,1);assert(button.disabled);assert(status.textContent.includes('могло отправиться'));assert.strictEqual(input.value,'Привет');callbacks.submit({preventDefault(){}});assert.strictEqual(calls.filter(c=>c.opts.method==='POST').length,1);console.log('Chat live polling and lost-response tests passed')})});

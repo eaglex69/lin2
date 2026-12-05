@@ -23,6 +23,13 @@ function chat_unread_cursor($usr) {
     return $row ? max(0, (int)$row['last_id']) : false;
 }
 
+/* Mark only messages actually returned to the viewer, not newer arrivals. */
+function chat_unread_mark_through($usr, $id) {
+    if ($usr === '' || (int)$id <= 0 || chat_unread_cursor($usr) === false) return;
+    $u = mysql_real_escape_string($usr); $id = (int)$id;
+    mysql_query("UPDATE `chat_read` SET `last_id`=GREATEST(`last_id`,'$id') WHERE `usr`='$u'");
+}
+
 function chat_unread_mark_read($usr) {
     if ($usr === '') { return; }
     $cursor = chat_unread_cursor($usr);
