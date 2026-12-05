@@ -10,6 +10,10 @@ include($path.'inc/auth.php');
 include($path.'inc/func.php');
 going();
 include($path.'inc/core.php');
+include_once($path.'inc/scroll_chance.php');
+if ($user_id != 1 || empty($udata['id'])) { http_response_code(403); exit('Требуется вход в игру.'); }
+$_GET['id'] = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$msg = '';
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
@@ -42,23 +46,19 @@ $u = explode("|",$mag['give']);
 $npatt=$u[0]+$udata['patt'];
 $nmatt=$u[1]+$udata['matt'];
 $w=explode("*",$it['name']);
+if (!isset($w[1])) $w[1] = 0;
 if(empty($w[1])){
 $nam="$w[0]*1";
 }else{
 $kol=$w[1]+1;
 $nam="$w[0]*$kol";}
 
-if(empty($w[1])){$stavka=100;}
-if($w[1]==1){$stavka=99;}
-if($w[1]==2){$stavka=98;}
-if($w[1]==3){$stavka=97;}
-if($w[1]==4){$stavka=96;}
-if($w[1]==5){$stavka=95;}
-if($w[1]==6){$stavka=70;}
-if($w[1]==7){$stavka=65;}
-if($w[1]==8){$stavka=60;}
-if($w[1]==9){$stavka=55;}
-if($w[1]>=10){$stavka=50;}
+$stavka = scroll_success_chance('weapon', $it['name']);
+if (!scroll_confirmed($_GET['id'], $it, 'weapon', '')) {
+    scroll_show_confirmation($_GET['id'], $it, 'weapon', '', $stavka);
+    echo '<p><a href="inventar.php?mod=res&amp;tip=scroll">Назад к свиткам</a></p>';
+    include($path.'inc/down.php'); exit;
+}
 
 $priz=rand(1,100);
 
@@ -72,16 +72,13 @@ mysql_query("UPDATE `item` SET
       `patt` = '$num',
       `matt` = '$nux',
       `name` = '$nam'
-       WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
+       WHERE `usr` = '$log' and `id`='$it[id]' and `tip`='weapon' and `image`='yes' LIMIT 1");
        
 $msg="	Оружие заточено!<br/>
 		Новый урон:
 		P.Att: $num<br/>
 		M.Att: $nux<br/>";
 }else{
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
-$it = mysql_fetch_array($req);
-
 $npatt=$udata['patt']-$it['patt'];
 $nmatt=$udata['matt']-$it['matt'];
 
@@ -95,7 +92,7 @@ mysql_query("UPDATE `users` SET
          `mdef` = '$nmdef'
           WHERE usr = '$log'");
 
-mysql_query("DELETE FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
+mysql_query("DELETE FROM `item` WHERE `usr` = '$log' and `id`='$it[id]' and `tip`='weapon' and `image`='yes' LIMIT 1");
 $timelog = date("H:i d.m.y");
 $text = "[$timelog] <a href=\"/search.php?nick=$log&amp;go=go\">$log</a> Сломал $it[name]. ";
 mysql_query("INSERT INTO `logi` (`id` ,`tip` ,`text`)VALUES (NULL , 'slomal', '$text')");
@@ -122,6 +119,7 @@ echo"<a href=\"scroll.php?tip=nogi&amp;id=$_GET[id]\">Сапоги</a><br/>- - -
 //echo"<a href=\"scroll.php?tip=plash&amp;id=$_GET[id]\">Плащ</a><br/>";
 //echo"<a href=\"scroll.php?tip=poyas&amp;id=$_GET[id]\">Пояс</a><br/>";
 }elseif(isset($_GET['tip']) and empty($_GET['what'])){
+if (!in_array($_GET['tip'], array('golova','body','nogi','shit','plash','ruki','poyas'), true)) { echo 'Ошибка, доступ закрыт!'; include($path.'inc/down.php'); exit; }
 echo"<p>Выберите что повысить:</p><hr/>";
 echo"<div class=inoy><a href=\"scroll.php?tip=$_GET[tip]&amp;what=pdef&amp;id=$_GET[id]\">P.Def</a>";
 echo"<a href=\"scroll.php?tip=$_GET[tip]&amp;what=mdef&amp;id=$_GET[id]\">M.Def</a></div>";
@@ -148,23 +146,19 @@ $it = mysql_fetch_array($req);
 $nprotect=$mag['give']+$udata[$_GET['what']];
 
 $w=explode("*",$it['name']);
+if (!isset($w[1])) $w[1] = 0;
 if(empty($w[1])){
 $nam="$w[0]*1";
 }else{
 $kol=$w[1]+1;
 $nam="$w[0]*$kol";}
 
-if(empty($w[1])){$stavka=100;}
-if($w[1]==1){$stavka=95;}
-if($w[1]==2){$stavka=90;}
-if($w[1]==3){$stavka=85;}
-if($w[1]==4){$stavka=80;}
-if($w[1]==5){$stavka=75;}
-if($w[1]==6){$stavka=70;}
-if($w[1]==7){$stavka=65;}
-if($w[1]==8){$stavka=60;}
-if($w[1]==9){$stavka=55;}
-if($w[1]>=10){$stavka=50;}
+$stavka = scroll_success_chance('armor', $it['name']);
+if (!scroll_confirmed($_GET['id'], $it, 'armor', $_GET['what'])) {
+    scroll_show_confirmation($_GET['id'], $it, 'armor', $_GET['what'], $stavka);
+    echo '<p><a href="scroll.php?id='.(int)$_GET['id'].'">Назад к выбору вещи</a></p>';
+    include($path.'inc/down.php'); exit;
+}
 
 $priz=rand(1,100);
 
@@ -176,14 +170,11 @@ mysql_query("UPDATE `users` SET `$_GET[what]` = '$nprotect' WHERE usr = '$log'")
 mysql_query("UPDATE `item` SET
       `$_GET[what]` = '$num',
       `name` = '$nam'
-       WHERE `usr` = '$log' and `tip`='$_GET[tip]' and `image`='yes'");
+       WHERE `usr` = '$log' and `id`='$it[id]' and `tip`='$_GET[tip]' and `image`='yes' LIMIT 1");
        
 $msg="Защита увеличена!<br/>
 Новая защита: $num<br/>";
 }else{
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='$_GET[tip]' and `image`='yes'");
-$it = mysql_fetch_array($req);
-
 $npatt=$udata['patt']-$it['patt'];
 $nmatt=$udata['matt']-$it['matt'];
 
@@ -197,7 +188,7 @@ mysql_query("UPDATE `users` SET
          `mdef` = '$nmdef'
           WHERE usr = '$log'");
 
-mysql_query("DELETE FROM `item` WHERE `usr` = '$log' and `tip`='$_GET[tip]' and `image`='yes'");
+mysql_query("DELETE FROM `item` WHERE `usr` = '$log' and `id`='$it[id]' and `tip`='$_GET[tip]' and `image`='yes' LIMIT 1");
 
 $timelog = date("H:i d.m.y");
 $text = "[$timelog] <a href=\"/search.php?nick=$log&amp;go=go\">$log</a> Сломал $it[name]. ";
