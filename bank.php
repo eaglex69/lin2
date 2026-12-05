@@ -13,6 +13,34 @@ place_okr();
 place_zamok();
 place_tower();
 include($path.'inc/core.php');
+include_once($path.'inc/bank_deposit.php');
+if ($user_id != 1 || empty($udata['id'])) { http_response_code(403); exit('Требуется вход в игру.'); }
+// All bank operations, including transfers, must observe the same balance.
+$bank_lock_query = mysql_query("SELECT GET_LOCK('game_bank_operations', 5) AS acquired");
+$bank_lock = $bank_lock_query ? mysql_fetch_assoc($bank_lock_query) : false;
+if (!$bank_lock || (int)$bank_lock['acquired'] !== 1) { http_response_code(503); exit('Банк занят. Попробуйте позже.'); }
+register_shutdown_function(function () { mysql_query("SELECT RELEASE_LOCK('game_bank_operations')"); });
+$deposit_ready = bank_deposit_init();
+if (empty($_SESSION['bank_deposit_token'])) $_SESSION['bank_deposit_token'] = bin2hex(random_bytes(24));
+if (isset($_GET['mod']) && $_GET['mod'] === 'deposit') {
+    if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: bank.php'); exit; }
+    $token = isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+    $action = isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
+    if (!hash_equals($_SESSION['bank_deposit_token'], $token)) $_SESSION['bank_deposit_message'] = 'Сессия устарела. Обновите страницу.';
+    elseif (!$deposit_ready) $_SESSION['bank_deposit_message'] = 'Вклады временно недоступны. Обратитесь к администрации.';
+    else {
+        $_SESSION['bank_deposit_token'] = bin2hex(random_bytes(24));
+        $safe_user = mysql_real_escape_string($log);
+        $result = mysql_query("SELECT * FROM `bank` WHERE `usr`='$safe_user' LIMIT 1");
+        $deposit_bank = $result ? mysql_fetch_assoc($result) : false;
+        if (!$result) $_SESSION['bank_deposit_message'] = 'Не удалось прочитать счёт. Попробуйте позже.';
+        elseif (!$deposit_bank) $_SESSION['bank_deposit_message'] = 'Сначала откройте обычный банковский счёт.';
+        elseif ($action === 'open') $_SESSION['bank_deposit_message'] = bank_deposit_open($deposit_bank['id'], isset($_POST['amount']) ? $_POST['amount'] : '', time());
+        elseif ($action === 'close') $_SESSION['bank_deposit_message'] = bank_deposit_close($deposit_bank['id'], $deposit_bank, time());
+        else $_SESSION['bank_deposit_message'] = 'Неизвестная операция.';
+    }
+    header('Location: bank.php'); exit;
+}
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
@@ -24,7 +52,7 @@ $avto=mysql_num_rows($req);
 if($avto>=1){
 $bank = mysql_fetch_array($req);
 }
-switch($_GET['mod']){
+switch(isset($_GET['mod']) ? $_GET['mod'] : ''){
 
 default:
 echo" <center><img src='/pic/roz/bank.jpg'   alt=''  ></div><hr/>";
@@ -35,6 +63,26 @@ echo"<b><font color=#f4d06e>Вы неявляетесь клиентом бан�
 }else{
 echo"<b><font color=#007F46>У Вас на счету в банке <b><u>".number_format($bank['money'], 0, ',', "`")."</u></b> Аден!<br/></font></b><br>";
 }
+// Срочный вклад не смешивается с обычным счётом и не участвует в переводах.
+echo '<section class="bank-deposit"><h2>Срочный вклад</h2>';
+if (!empty($_SESSION['bank_deposit_message'])) { echo '<p class="bank-deposit__notice">'.htmlspecialchars($_SESSION['bank_deposit_message'], ENT_QUOTES, 'UTF-8').'</p>'; unset($_SESSION['bank_deposit_message']); }
+if (!$deposit_ready) echo '<p>Вклады временно недоступны. Обратитесь к администрации.</p>';
+elseif (empty($bank['usr'])) echo '<p>Сначала откройте обычный банковский счёт.</p>';
+else {
+    $token = htmlspecialchars($_SESSION['bank_deposit_token'], ENT_QUOTES, 'UTF-8');
+    if (!empty($bank['deposit_amount'])) {
+        $until = (int)$bank['deposit_until']; $mature = time() >= $until;
+        $payout = bank_deposit_return($bank['deposit_amount'], $bank['deposit_rate'], $until, $until);
+        echo '<p>Во вкладе: <b>'.number_format($bank['deposit_amount'], 0, ',', ' ').' Аден</b><br>Ставка: '.(int)$bank['deposit_rate'].'% за срок.<br>Окончание: '.date('d.m.Y H:i', $until).' (время сервера).<br>Выплата по окончании: '.number_format($payout, 0, ',', ' ').' Аден.</p>';
+        echo '<p>'.($mature ? 'Срок завершён: можно получить вклад с процентами.' : 'При досрочном закрытии возвращается только сумма вклада, без процентов.').'</p>';
+        echo '<form method="post" action="bank.php?mod=deposit" onsubmit="return confirm(\'Закрыть вклад?\')"><input type="hidden" name="token" value="'.$token.'"><input type="hidden" name="action" value="close"><button type="submit">'.($mature ? 'Получить вклад с процентами' : 'Закрыть досрочно').'</button></form>';
+    } else {
+        echo '<p>7 дней · 5% за весь срок. От 1 000 до 100 000 000 Аден. Один вклад на персонажа.</p><p>Деньги берутся с обычного счёта; на нём останется не менее 10 Аден. При досрочном закрытии проценты не начисляются.</p>';
+        echo '<form method="post" action="bank.php?mod=deposit"><label for="deposit-amount">Сумма вклада, Аден</label><input id="deposit-amount" type="number" name="amount" min="1000" max="100000000" step="1" required><input type="hidden" name="token" value="'.$token.'"><input type="hidden" name="action" value="open"><button type="submit">Открыть вклад</button></form>';
+    }
+}
+echo '</section>';
+
 echo "<form action=\"bank.php?mod=go\" method=\"post\">";
 echo '<b>Операция:</b><br/>';
 

@@ -263,7 +263,10 @@ CREATE TABLE IF NOT EXISTS `bank` (
 `id` int(11) NOT NULL,
   `usr` varchar(10) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `money` bigint(20) NOT NULL,
-  `ltime` varchar(25) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL
+  `ltime` varchar(25) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `deposit_amount` bigint(20) NOT NULL DEFAULT 0,
+  `deposit_until` int unsigned NOT NULL DEFAULT 0,
+  `deposit_rate` smallint unsigned NOT NULL DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=cp1251 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------

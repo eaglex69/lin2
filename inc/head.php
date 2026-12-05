@@ -53,6 +53,7 @@ if (!empty($headmod) && $headmod == 'gorod') {
 }
 echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
 echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
+if (!empty($headmod) && $headmod === 'bank') { echo '<link rel="stylesheet" href="/theme/bank-deposit.css" type="text/css"/>'; }
 if (!empty($headmod) && in_array($headmod, array('clanroom','fish'), true)) { echo '<link rel="stylesheet" href="/theme/clan-fish.css" type="text/css"/>'; }
 if (!empty($headmod) && $headmod === 'account_register') { echo '<link rel="stylesheet" href="/theme/register-gate.css" type="text/css"/>'; }
 /*------------------------------------------------------------------------------------------------------*/
