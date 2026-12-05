@@ -1,0 +1,35 @@
+/* Common, stable controls: above the bottom navigation, never over it. */
+body:not(.gate-body) .hud__nazad{
+ position:fixed!important;top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom, 0px))!important;
+ right:max(8px,calc((100vw - 540px)/2 + 8px))!important;left:auto!important;
+ z-index:45;box-sizing:border-box;width:86px!important;height:48px!important;
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ border:2px solid #d4ae72;border-radius:7px;background:linear-gradient(#65482c,#2d1e15)!important;
+ color:#fff1d1;text-decoration:none;box-shadow:0 3px 10px #000;font:bold 13px Tahoma,Arial,sans-serif;
+}
+body:not(.gate-body) .hud__nazad i{position:static!important;width:18px!important;height:18px!important;flex:none;background:url('/theme/g/top_nazad.png') center/contain no-repeat}
+body:not(.gate-body) .hud__nazad:focus-visible,.battle-attack:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.battle-health{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:6px;margin:8px 0}
+.battle-health > *{min-width:0;box-sizing:border-box}
+.battle-health .boi__bok{min-width:0;align-items:center}
+.battle-health .boi__ava{width:38px;height:38px;margin-right:4px}
+.battle-health .boi__cifry{border-spacing:1px 0}
+.battle-health .boi__cifry span{font-size:10px;padding:2px 0}
+.battle-health .boi__cifry img{width:10px;height:10px;margin-right:1px}
+.battle-health .boi__cifry em{font-size:10px}
+.battle-health .af__head,.battle-health .af__player,.wb__hero-health,.battle-health__side{margin:0;padding:8px;background:linear-gradient(#30283a,#17131d);border:1px solid #786342;border-radius:6px;min-width:0;font-size:12px}
+.battle-health .af__head>b,.battle-health .af__player>b,.battle-health__side>b,.wb__hero-health>b{display:block;height:18px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.battle-health .af__bar,.battle-health .wb__ja,.battle-health .wb__pol,.battle-health__bar{height:14px;margin:4px 0;background:#17120f;border:1px solid #594638;border-radius:8px;overflow:hidden}
+.battle-health__bar i{display:block;height:100%;background:linear-gradient(#ed6956,#8e2117)}
+.battle-health__side:last-child .battle-health__bar i{background:linear-gradient(#75c45d,#287c28)}
+.battle-health .wb__verh{padding:8px;align-items:stretch}
+.battle-health .wb__znak{display:none}
+.battle-health .wb__imya{height:18px;line-height:18px;font-size:12px;letter-spacing:0}
+.battle-health .wb__pol b,.battle-health .wb__ja b{line-height:14px}
+/* One fixed attack location across the mob, arena, boss, castle and PvP views. */
+body:not(.gate-body) .battle-attack{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom, 0px))!important;transform:translateX(-50%)!important;z-index:44!important;box-sizing:border-box!important;margin:0!important;width:70px!important;height:70px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px!important;border:2px solid #edc782!important;border-radius:50%!important;background:radial-gradient(circle at 50% 30%,#c95738,#6c2118 70%,#32110e)!important;color:#fff2d6!important;text-decoration:none;box-shadow:0 4px 14px #000;font:bold 11px Tahoma,Arial,sans-serif!important;cursor:pointer}
+body:not(.gate-body) .battle-attack img{width:30px!important;height:30px!important;object-fit:contain}
+body:not(.gate-body) input.battle-attack{font-size:12px!important}
+body:not(.gate-body) .battle-attack:active{transform:translateX(-50%) scale(.95)!important}
+body:not(.gate-body) .battle-attack:disabled,body:not(.gate-body) .battle-attack.net,body:not(.gate-body) .battle-attack.zanyat{opacity:.55;cursor:not-allowed}
+@media(max-width:360px){.battle-health .boi__ava{display:none}.battle-health .boi__bar b{font-size:9px}.battle-health .wb__verh,.battle-health .af__head,.battle-health .af__player,.wb__hero-health,.battle-health__side{padding:6px}}

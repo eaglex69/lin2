@@ -13,6 +13,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/battle_health.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
@@ -172,7 +173,7 @@ if(!empty($pit['id'])){
 if($pit['status']=='on'){
 echo"<b>$pit[name]:</b> ($pit[hp]/$pit[hpall])<br/>";
 }}
-echo"<b>$mob[name]:</b> ($mob[hp]/$mob[hpall])<br/>";
+battle_health_pair($udata, $mob, $mob['name']);
 $token = function_exists('random_bytes') ? bin2hex(random_bytes(20)) : sha1(uniqid(mt_rand(), true) . session_id());
 $_SESSION['castle_turn'] = array('usr' => $log, 'battle' => intval($m['id']), 'token' => $token);
 echo "<form action='fight.php?mod=ataka' method='post'>";
@@ -224,7 +225,7 @@ echo "<b>Защита:</b><br/>
 <option value=\"2\">Туловище</option>
 <option value=\"3\">Ноги</option>
 </select><br/>";
-echo "<input type='submit' value='Ок' /></form>";
+echo "<input class='battle-attack' type='submit' value='Атака' /></form>";
 log_msg($tlog='battle');
 }
 //////////

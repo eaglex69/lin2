@@ -78,29 +78,28 @@ echo '<div class="wb">';
 $dolyab = $b['hpall'] > 0 ? max(0, min(100, round($b['hp'] * 100 / $b['hpall']))) : 0;
 $kart   = (!empty($b['pic']) && is_file($path . $b['pic'])) ? $b['pic'] : 'pic/mobs/g_boss.jpg';
 
-echo '<div class="wb__verh">';
+echo '<div class="battle-health"><div class="wb__verh">';
 echo '<div class="wb__znak"><img src="' . htmlspecialchars($kart) . '" alt=""/></div>';
 echo '<div class="wb__zag">';
 echo '<div class="wb__imya">' . htmlspecialchars($b['name']) . '</div>';
 echo '<div class="wb__pol"><i style="width:' . $dolyab . '%"></i>';
 echo '<b>' . wboss_kratko($b['hp']) . ' / ' . wboss_kratko($b['hpall']) . '</b></div>';
 echo '</div></div>';
+$dolyaj = $udata['hpall'] > 0 ? max(0, min(100, round($udata['hp'] * 100 / $udata['hpall']))) : 0;
+echo '<div class="wb__hero-health"><b>Ваше здоровье</b><div class="wb__ja"><i style="width:' . $dolyaj . '%"></i><b>HP ' . wboss_kratko($udata['hp']) . ' / ' . wboss_kratko($udata['hpall']) . '</b></div></div></div>';
 
 if ($b['status'] == 'on' && $b['hp'] > 0) {
 
 	echo '<div class="wb__art" id="wb-art"><img src="' . htmlspecialchars($kart) . '" alt="' . htmlspecialchars($b['name']) . '"/></div>';
 
 	$mogu = ($moi['sila'] >= 1 && $udata['hp'] > 0);
-	echo '<a class="wb__udar' . ($mogu ? '' : ' net') . '" href="wboss.php?mod=udar" title="Атаковать"><img src="/theme/g/ik_mech.png" alt="Атаковать"/></a>';
+	echo '<a class="wb__udar battle-attack' . ($mogu ? '' : ' net') . '" href="wboss.php?mod=udar" title="Атаковать"><img src="/theme/g/ik_mech.png" alt=""/><span>Атака</span></a>';
 
 	if ($vesti) {
 		echo '<div class="wb__vest">' . implode('<br/>', $vesti) . '</div>';
 	}
 
-	$dolyaj = $udata['hpall'] > 0 ? max(0, min(100, round($udata['hp'] * 100 / $udata['hpall']))) : 0;
 	echo '<div class="wb__niz">';
-	echo '<div class="wb__ja"><i style="width:' . $dolyaj . '%"></i>';
-	echo '<b>HP ' . wboss_kratko($udata['hp']) . ' / ' . wboss_kratko($udata['hpall']) . '</b></div>';
 	echo '<div class="wb__pred"><img src="/theme/g/vosklic.png" alt=""/> Босс наносит примерно <b>' . intval($b['udar']) . '%</b> вашего здоровья за удар</div>';
 	echo '<div class="wb__sila"><span>Боевая энергия</span><span><img src="/theme/g/ik_molniya.png" alt=""/> <b>' . intval($moi['sila']) . '</b> / ' . WBOSS_SILA . '</span></div>';
 	if ($moi['sila'] < WBOSS_SILA) {

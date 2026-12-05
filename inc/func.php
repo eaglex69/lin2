@@ -1497,7 +1497,7 @@ function hud_polosy($udata, $xp, $rost = '', $newmail = null)
 	echo '</div>';
 
 	/* кнопка возврата в правом нижнем углу */
-	echo '<a class="hud__nazad" href="' . $nazad . '"' . $klik . ' title="Назад"><i></i></a>';
+	echo '<a class="hud__nazad" href="' . $nazad . '"' . $klik . ' title="Назад" aria-label="Назад"><i aria-hidden="true"></i><span>Назад</span></a>';
 
 	echo '</div>';
 }

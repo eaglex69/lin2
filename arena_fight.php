@@ -36,7 +36,8 @@ $hp = max(0, intval($enemy['hp']));
 $all = max(1, intval($enemy['hpall']));
 $href = 'okar.php?k='.$kind.'&amp;id='.$id;
 echo '<style>.af{max-width:480px;margin:auto;color:#e8dcbf}.af__head,.af__player{background:linear-gradient(#243044,#111620);border:1px solid #786342;border-radius:9px;padding:10px}.af__bar{height:12px;background:#171713;border-radius:8px;overflow:hidden}.af__bar i{display:block;height:100%;background:linear-gradient(#85f05d,#188820)}.af__art{height:380px;position:relative;background:#17140f url(/theme/g/plitki/arena.jpg) center/cover;border:1px solid #735d3b;overflow:hidden}.af__art>img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 10px #000)}.af__actions{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;align-items:end;gap:7px;flex-wrap:wrap}.af__actions form{margin:0}.af__actions button{position:relative;width:55px;height:55px;border:2px solid #bba06b;border-radius:7px;background:#263a43;color:#fff;cursor:pointer;overflow:hidden}.af__actions button:disabled{opacity:.75;cursor:not-allowed}.af__cool{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);color:#fff;font:bold 16px Tahoma,Arial,sans-serif;text-shadow:0 1px 3px #000}.af__cool-track{position:absolute;bottom:2px;left:2px;right:2px;height:5px;background:#151515;border:1px solid #987643}.af__cool-track i{display:block;height:100%;background:#70cbef;width:0}.af__actions .af__attack{width:70px;height:70px;border-color:#e6bf42;background:#74431a;font-size:28px}.af__actions img{width:100%;height:100%;object-fit:cover}.af__player{margin-top:4px}.af__error{color:#ffb7a5}.af__log{padding:8px;max-height:120px;overflow:auto;font-size:12px}</style>';
-echo '<div class="af"><div class="af__head"><b>'.htmlspecialchars($enemyName, ENT_QUOTES, 'UTF-8').'</b> · ур. '.intval($enemy['lvl']).'<div class="af__bar"><i style="width:'.boi_dolya($hp,$all).'%"></i></div>'.$hp.' / '.$all.'</div>';
+echo '<div class="af"><div class="battle-health"><div class="af__head"><b>'.htmlspecialchars($enemyName, ENT_QUOTES, 'UTF-8').' · ур. '.intval($enemy['lvl']).'</b><div class="af__bar"><i style="width:'.boi_dolya($hp,$all).'%"></i></div>'.$hp.' / '.$all.'</div>';
+echo '<div class="af__player"><b>'.htmlspecialchars($log, ENT_QUOTES, 'UTF-8').'</b><div class="af__bar"><i style="width:'.boi_dolya($udata['hp'],$udata['hpall']).'%"></i></div>HP '.max(0,intval($udata['hp'])).' / '.intval($udata['hpall']).' · MP '.max(0,intval($udata['mp'])).' / '.intval($udata['mpall']).'</div></div>';
 echo '<div class="af__art"><img src="'.htmlspecialchars($art, ENT_QUOTES, 'UTF-8').'" alt=""/><div class="af__actions">';
 if ($udata['hp'] > 0) {
 $skills = array();
@@ -59,10 +60,10 @@ function arena_button($href, $token, $skill, $hand, $mpall) {
 }
 $mid = (int)ceil(count($skills)/2);
 foreach (array_slice($skills, 0, $mid) as $m) { arena_button($href, $token, $m, $hand, $udata['mpall']); }
-echo '<form method="post" action="'.$href.'"><input type="hidden" name="token" value="'.$token.'"/><button class="af__attack" name="skill" value="0" title="Атаковать">⚔</button></form>';
+echo '<form method="post" action="'.$href.'"><input type="hidden" name="token" value="'.$token.'"/><button class="af__attack battle-attack" name="skill" value="0" title="Атаковать" aria-label="Атаковать"><img src="/theme/g/ik_mech.png" alt=""/><span>Атака</span></button></form>';
 foreach (array_slice($skills, $mid) as $m) { arena_button($href, $token, $m, $hand, $udata['mpall']); }
 } else { echo '<b class="af__error">Вы проиграли бой. Восстановите здоровье, чтобы сражаться снова.</b>'; }
-echo '</div></div><div class="af__player"><b>'.htmlspecialchars($log, ENT_QUOTES, 'UTF-8').'</b><div class="af__bar"><i style="width:'.boi_dolya($udata['hp'],$udata['hpall']).'%"></i></div>HP '.max(0,intval($udata['hp'])).' / '.intval($udata['hpall']).' · MP '.max(0,intval($udata['mp'])).' / '.intval($udata['mpall']).'</div>';
+echo '</div></div>';
 if ($err) { echo '<p class="af__error">'.htmlspecialchars($err, ENT_QUOTES, 'UTF-8').'</p>'; }
 echo '<div class="af__log">';
 $r = mysql_query("SELECT `text` FROM `logar` WHERE `usr`='$log' AND `place`='battle' ORDER BY `id` DESC LIMIT 5");

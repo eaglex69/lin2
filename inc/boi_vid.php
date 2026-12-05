@@ -241,7 +241,7 @@ function boi_vrag($mob)
 	$all = max(1, intval($mob['hpall']));
 	$d   = boi_dolya($hp, $all);
 
-	echo '<div class="boi" id="boi">';
+	echo '<div class="boi" id="boi"><div class="battle-health">';
 
 	echo '<div class="boi__bok" id="boi-vrag">';
 	echo '<div class="boi__ava"><img src="' . htmlspecialchars(mob_art($mob)) . '" alt=""/></div>';
@@ -255,15 +255,6 @@ function boi_vrag($mob)
 	echo '</div>';
 	echo '</div></div>';
 
-	echo '<div class="boi__imya">' . htmlspecialchars($mob['name']) . '</div>';
-
-	echo '<div class="boi__karta" id="boi-karta">';
-	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
-	echo '<div class="boi__hit" id="hit-vrag"></div>';
-	echo '<a class="boi__udar" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать">';
-	echo '<img src="/theme/g/ik_mech.png" alt="Атаковать"/>';
-	echo '</a>';
-	echo '</div>';
 }
 
 /* Ряд умений. Стоит сразу под панелью игрока, обычной строкой на
@@ -282,12 +273,12 @@ function boi_umeniya_kon()
 /* Нижняя панель - сам игрок. */
 function boi_igrok($udata)
 {
+	global $mob;
 	$hp  = max(0, intval($udata['hp']));
 	$all = max(1, intval($udata['hpall']));
 	$mp  = max(0, intval($udata['mp']));
 	$mpa = max(1, intval($udata['mpall']));
 
-	echo '<div class="boi__nizh">';
 	echo '<div class="boi__bok boi__bok--ja" id="boi-ja">';
 	echo '<div class="boi__hit" id="hit-ja"></div>';
 	echo '<div class="boi__ava"><img src="' . htmlspecialchars(boi_lico($udata)) . '" alt=""/></div>';
@@ -299,7 +290,16 @@ function boi_igrok($udata)
 	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($udata['pdef']) . '</em></span>';
 	echo '<span title="Мана"><img src="/theme/g/ik_kaplya.png" alt=""/><em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
 	echo '</div>';
-	echo '</div></div>';
+	echo '</div></div></div>'; /* both HP panels */
+
+	echo '<div class="boi__imya">' . htmlspecialchars($mob['name']) . '</div>';
+
+	echo '<div class="boi__karta" id="boi-karta">';
+	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
+	echo '<div class="boi__hit" id="hit-vrag"></div>';
+	echo '</div>';
+	echo '<a class="boi__udar battle-attack" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать" aria-label="Атаковать"><img src="/theme/g/ik_mech.png" alt=""/><span>Атака</span></a>';
+	echo '<div class="boi__nizh">';
 }
 
 /* Значок умения. Откат показываем не числом секунд, а полосой под

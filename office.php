@@ -14,6 +14,9 @@ include($path.'inc/func.php');
 /*include($path.'inc/core.php');*/
 include($path.'inc/head.php');
 
+// Account selection has no character HUD, but uses the same back control.
+if (!empty($uid)) echo '<a class="hud__nazad" href="/index.php" onclick="if(history.length>1){history.back();return false}return true" title="Назад" aria-label="Назад"><i aria-hidden="true"></i><span>Назад</span></a>';
+
 if(!$uid){
 echo '<div class="error">Доступ не авторизованным ЗАПРЕЩЕН</div>';
 include($path.'inc/end.php');
