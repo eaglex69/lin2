@@ -37,3 +37,4 @@ body:not(.gate-body) .battle-attack:active{transform:translateX(-50%) scale(.95)
 body:not(.gate-body) .battle-attack:disabled,body:not(.gate-body) .battle-attack.net,body:not(.gate-body) .battle-attack.zanyat{opacity:.55;cursor:not-allowed}
 @media(max-width:360px){.battle-health .boi__ava{display:none}.battle-health .boi__bar b{font-size:9px}.battle-health .wb__verh,.battle-health .af__head,.battle-health .af__player,.wb__hero-health,.battle-health__side{padding:6px}}
 .battle-health__label{height:18px;line-height:18px;color:#ead8b4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af__level-warning{margin:6px 0;padding:7px;color:#f1d09e;border-left:2px solid #bf7049;background:#211c20;font-size:12px}

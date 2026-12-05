@@ -343,17 +343,15 @@ if ($bot['klas']=="fighert") {$uron2 = round(($bot['patt']-$udata['pdef'])/3);}
 // Часть атаки проходит даже сквозь сильную защиту.
 $base_attack = $udata['klas'] == 'wizard' ? $udata['matt'] : $udata['patt'];
 $uron = max(1, round($base_attack * 0.25), $uron);
-If ($uron2<0){$uron2=0;}
-// разброс урона +-15% и анти-ваншот: один удар не может снять больше 34% HP противника
+// Бот отвечает сильнее в зависимости от разницы уровней.
 $uron=round($uron*rand(85,115)/100);
-$uron2=round($uron2*rand(85,115)/100);
 $maxuron=max(1,round($bot['hpall']*0.34));
 if($uron>$maxuron){$uron=$maxuron;}
-$maxuron2=max(1,round($udata['hpall']*0.34));
-if($uron2>$maxuron2){$uron2=$maxuron2;}
+$uron2=arena_bot_counter_damage($uron2, $udata['hpall'], $udata['lvl'], $bot['lvl'], rand(85,115));
 
 $arena_error = '';
-if (!arena_skill(intval($_POST['skill']), $udata, $bot, $uron, $arena_error)) {
+$bot_resistance = arena_bot_damage_multiplier($udata['lvl'], $bot['lvl']);
+if (!arena_skill(intval($_POST['skill']), $udata, $bot, $uron, $arena_error, $bot_resistance)) {
     $_SESSION['arena_error'] = $arena_error;
     arena_turn_redirect('arena_fight.php?k='.$kind.'&id='.$id); exit;
 }

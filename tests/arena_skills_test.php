@@ -19,4 +19,8 @@ $skill['time']=time()+10; $before=$p; check_arena(!arena_skill(1,$p,$e,$damage,$
 $skill['time']=0; $skill['ruka']='bow'; check_arena(!arena_skill(1,$p,$e,$damage,$error) && $p===$before, 'weapon');
 $skill['ruka']=''; $skill['mp']='100'; check_arena(!arena_skill(1,$p,$e,$damage,$error) && $p===$before, 'mana');
 $skill['mp']='10'; $affected=0; check_arena(!arena_skill(1,$p,$e,$damage,$error) && $p===$before, 'cooldown race');
+$affected=1; $damage=100; $player=$p;
+check_arena(arena_skill(0,$player,$e,$damage,$error,0.2) && $damage===20, 'bot resistance applies to basic attacks');
+$skill['tip']='hpot'; $skill['uron']='300'; $skill['mp']='0'; $player=array('id'=>1,'klas'=>'fighert','patt'=>100,'matt'=>50,'hp'=>40,'hpall'=>1000,'mp'=>50,'mpall'=>50); $enemy=array('hpall'=>1000,'pdef'=>0,'mdef'=>0); $damage=0;
+check_arena(arena_skill(1,$player,$enemy,$damage,$error,0.2) && (int)($player['hp']-40)===(int)$damage, 'lifesteal scales with actual damage against bot');
 echo "Arena skill tests passed\n";

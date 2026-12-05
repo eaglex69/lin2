@@ -14,6 +14,25 @@ defined('PROTECTOR') or die('Error: restricted access');
  * установок та же таблица продублирована в shema.sql.
  */
 
+/* Resistance and counterattack depend on level difference, without changing
+   stored bots, their current HP, respawn timer, rewards, or player PvP. */
+function arena_bot_level_gap($player_level, $bot_level) {
+    return max(0, min(50, (int)$bot_level - (int)$player_level));
+}
+function arena_bot_damage_multiplier($player_level, $bot_level) {
+    return 1.0 - 0.016 * arena_bot_level_gap($player_level, $bot_level);
+}
+function arena_bot_counter_damage($base_damage, $player_hpall, $player_level, $bot_level, $roll) {
+    $gap = arena_bot_level_gap($player_level, $bot_level);
+    $max_hp = max(1, (int)$player_hpall);
+    // Even a well-armoured player takes a modest hit; greater level gaps
+    // increase the minimum, but the existing 34% anti-one-shot cap remains.
+    $minimum = max(1, round($max_hp * (0.08 + 0.0026 * $gap)));
+    $roll = max(85, min(115, (int)$roll));
+    $damage = max(1, round(max(0, (float)$base_damage, $minimum) * $roll / 100));
+    return (int)min($damage, max(1, round($max_hp * 0.34)));
+}
+
 /* Статы бота по уровню. Ориентир — таблица mobs (мобы того же уровня
    игрок фармит каждый день, значит бот будет по силам, но не игрушкой):
    lvl 50 — HP ~1958, атака ~213, защита ~200. */
