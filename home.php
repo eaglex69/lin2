@@ -72,6 +72,7 @@ $lider=mysql_num_rows($req);
 
 $req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
 $clan = mysql_fetch_array($req);
+if ($clan) { include_once($path.'inc/clan_progress.php'); clan_level_sync($clan); }
 
 
 switch($_GET['mod']){

@@ -48,7 +48,7 @@ include($path.'inc/clan_opit.php');
 
 echo "$logo";
 echo "$embl <font color=#f4d06e><b>$clan[name]</b></font><br/> 
-<font color=#f4d06e>Опыт:</b><font color=#ffffcc> ($expcl%)<font color=#af9878> ".number_format($clan['exp'], 0, ',', "`")."<small> / </small>".number_format($clan_new_exp, 0, ',', "`")." </font><br>
+<font color=#f4d06e>Опыт:</b><font color=#ffffcc> ($expcl%)<font color=#af9878> ".number_format($clan['exp'], 0, ',', "`")."<small> / </small>".($clan_new_exp === null ? 'Максимум' : number_format($clan_new_exp, 0, ',', "`"))." </font><br>
 <font color=#f4d06e>Уровень: <font color=#ffffcc>$clan[lvl] $pic</font><br/><br/>";
 // полоса jgsnf
 echo '<div style="border:1px solid #7F3300;background:1px #282828;height:3px;width:100%;"><div style="background-color:#FF6A00;height:3px;width:'.$expcl.'%;"></div><span style="position:relative;top:-99%;left:1%;"> </font></span></div></small>';
