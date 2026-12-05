@@ -8,17 +8,17 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/wboss.php');
+$b = wboss_tek();
+if (is_array($b)) wboss_takt($b);
+$battle_view = is_array($b) && $b['status'] === 'on' && $b['hp'] > 0;
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
-include_once($path.'inc/wboss.php');
-
-$b = wboss_tek();
 if (!is_array($b)) {
 	echo 'Мировой босс ещё не настроен.';
 	include($path.'inc/down.php');
 	exit;
 }
-wboss_takt($b);
 
 $vesti = array();
 if (isset($_GET['mod']) && $_GET['mod'] == 'udar') {

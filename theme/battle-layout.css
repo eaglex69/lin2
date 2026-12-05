@@ -1,14 +1,17 @@
-/* Common, stable controls: above the bottom navigation, never over it. */
+/* The attached back icon sits inside the HUD at its lower right. */
 body:not(.gate-body) .hud__nazad{
- position:fixed!important;top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom, 0px))!important;
- right:max(8px,calc((100vw - 540px)/2 + 8px))!important;left:auto!important;
- z-index:45;box-sizing:border-box;width:86px!important;height:48px!important;
- display:flex;align-items:center;justify-content:center;gap:5px;
- border:2px solid #d4ae72;border-radius:7px;background:linear-gradient(#65482c,#2d1e15)!important;
- color:#fff1d1;text-decoration:none;box-shadow:0 3px 10px #000;font:bold 13px Tahoma,Arial,sans-serif;
+ position:absolute!important;top:auto!important;bottom:3px!important;right:3px!important;left:auto!important;
+ width:40px!important;height:40px!important;display:block;border:0;border-radius:0;
+ background:url('/theme/g/back-attached.png') center/contain no-repeat!important;
+ box-shadow:none;text-decoration:none;z-index:5;
 }
-body:not(.gate-body) .hud__nazad i{position:static!important;width:18px!important;height:18px!important;flex:none;background:url('/theme/g/top_nazad.png') center/contain no-repeat}
+body:not(.gate-body) .hud__nazad i,body:not(.gate-body) .hud__nazad span{display:none}
 body:not(.gate-body) .hud__nazad:focus-visible,.battle-attack:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* During combat retain only the back control, not the character HUD. */
+body.battle-page .hud{position:relative!important;display:block!important;min-height:0!important;height:44px!important;padding:0!important;margin:0 0 4px!important;border:0!important;background:none!important;box-shadow:none!important}
+body.battle-page .hud > :not(.hud__nazad){display:none!important}
+body.battle-page .hud__nazad{bottom:2px!important}
+.hud-back-only{position:relative;height:44px}
 .battle-health{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:6px;margin:8px 0}
 .battle-health > *{min-width:0;box-sizing:border-box}
 .battle-health .boi__bok{min-width:0;align-items:center}
@@ -33,3 +36,4 @@ body:not(.gate-body) input.battle-attack{font-size:12px!important}
 body:not(.gate-body) .battle-attack:active{transform:translateX(-50%) scale(.95)!important}
 body:not(.gate-body) .battle-attack:disabled,body:not(.gate-body) .battle-attack.net,body:not(.gate-body) .battle-attack.zanyat{opacity:.55;cursor:not-allowed}
 @media(max-width:360px){.battle-health .boi__ava{display:none}.battle-health .boi__bar b{font-size:9px}.battle-health .wb__verh,.battle-health .af__head,.battle-health .af__player,.wb__hero-health,.battle-health__side{padding:6px}}
+.battle-health__label{height:18px;line-height:18px;color:#ead8b4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

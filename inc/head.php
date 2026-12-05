@@ -66,7 +66,10 @@ if (!empty($headmod) && $headmod === 'account_register') { echo '<link rel="styl
 /* Раньше здесь фоновая картинка подключалась тегом <script src="...gif">.
    Браузер останавливает разбор страницы, пока не скачает скрипт, а это
    вообще не скрипт - пустая задержка на каждой странице. Убрано. */
-echo "\n" . '</head><body' . ((!empty($headmod) && $headmod == 'gorod') ? ' class="city-page"' : ((!empty($headmod) && $headmod === 'account_register') ? ' class="account-register-page"' : '')) . '>';
+$body_class = (!empty($headmod) && $headmod == 'gorod') ? 'city-page' : ((!empty($headmod) && $headmod === 'account_register') ? 'account-register-page' : '');
+$battle_script = isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
+if (in_array($battle_script, array('battle.php', 'arena_fight.php', 'fight.php', 'combat.php'), true) || !empty($battle_view)) $body_class .= ' battle-page';
+echo "\n" . '</head><body' . ($body_class !== '' ? ' class="'.trim($body_class).'"' : '') . '>';
 /* Рамка страницы. Здесь было две поломки разметки, из-за которых
    таблицу перекашивало в любом браузере:
      1) перед таблицей стоял бесхозный <td> вне всякой таблицы;

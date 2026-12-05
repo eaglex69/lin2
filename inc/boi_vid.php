@@ -245,14 +245,9 @@ function boi_vrag($mob)
 
 	echo '<div class="boi__bok" id="boi-vrag">';
 	echo '<div class="boi__ava"><img src="' . htmlspecialchars(mob_art($mob)) . '" alt=""/></div>';
-	echo '<div class="boi__info">';
+	echo '<div class="boi__info"><div class="battle-health__label">Противник</div>';
 	echo '<div class="boi__bar vrag"><i id="vrag-hp" style="width:' . $d . '%"></i>'
 	   . '<b id="vrag-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
-	echo '<div class="boi__cifry">';
-	echo '<span title="Физическая атака"><img src="/theme/g/ik_mech.png" alt=""/><em>' . intval($mob['patt']) . '</em></span>';
-	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($mob['pdef']) . '</em></span>';
-	echo '<span title="Уровень"><img src="/theme/g/ik_zvezda.png" alt=""/><em>' . intval($mob['lvl']) . '</em></span>';
-	echo '</div>';
 	echo '</div></div>';
 
 }
@@ -282,14 +277,9 @@ function boi_igrok($udata)
 	echo '<div class="boi__bok boi__bok--ja" id="boi-ja">';
 	echo '<div class="boi__hit" id="hit-ja"></div>';
 	echo '<div class="boi__ava"><img src="' . htmlspecialchars(boi_lico($udata)) . '" alt=""/></div>';
-	echo '<div class="boi__info">';
+	echo '<div class="boi__info"><div class="battle-health__label">Вы</div>';
 	echo '<div class="boi__bar ja"><i id="ja-hp" style="width:' . boi_dolya($hp, $all) . '%"></i>'
 	   . '<b id="ja-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
-	echo '<div class="boi__cifry">';
-	echo '<span title="Физическая атака"><img src="/theme/g/ik_mech.png" alt=""/><em>' . intval($udata['patt']) . '</em></span>';
-	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($udata['pdef']) . '</em></span>';
-	echo '<span title="Мана"><img src="/theme/g/ik_kaplya.png" alt=""/><em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
-	echo '</div>';
 	echo '</div></div></div>'; /* both HP panels */
 
 	echo '<div class="boi__imya">' . htmlspecialchars($mob['name']) . '</div>';
