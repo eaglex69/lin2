@@ -122,7 +122,7 @@ While($mag = mysql_fetch_array($req))
 {
 $mag['name'] = htmlspecialchars(stripslashes(addslashes($mag['name'])));
 
-echo" <img src=\"shmot/$mag[name].png\" width=\"32\" height=\"32\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"\"/>
+echo" <img src=\"shmot/$mag[name].png\" width=\"32\" height=\"32\" alt=\"\"/>
  <a href=\"shop.php?mod=info&amp;id=$mag[id]\">$mag[name]</a><br/> Цена: ".number_format($mag['cena'])." <hr/>";
 }
 
@@ -263,7 +263,7 @@ elseif($mag['nlvl']>=76 and $mag['nlvl']<91){$st="S";}
 elseif($mag['nlvl']>=91){$st="R";}
 
 
-echo"<div class=menu><b><img src=\"shmot/$mag[name].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> $mag[name]</b><br/>
+echo"<div class=menu><b><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
 Тип: $tip<br/>
 Цена: ".number_format($mag['cena'], 0, ',', "'")." Аден <br/><br/>";
 

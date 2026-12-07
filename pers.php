@@ -95,12 +95,7 @@ function pers_slot($tip, $podpis, $worn, $pers_ico)
 		$name = htmlspecialchars($worn[$tip]);
 
 		// картинка самой вещи: имя без суффикса заточки
-		$chast = explode('*', $worn[$tip]);
-		$kart  = 'shmot/' . $chast[0] . '.png';
-		if (!is_file($kart)) {
-			$kart = isset($pers_ico[$tip]) ? 'shmot/inventar/' . $pers_ico[$tip] . '.png' : '';
-			if ($kart != '' && !is_file($kart)) { $kart = ''; }
-		}
+		$kart = item_icon_url($worn[$tip], $tip);
 
 		$out  = '<a class="pc-slot full" href="snyat.php?tip=' . $tip . '"'
 		      . ' title="' . $podpis . ': ' . $name . ' — снять">';

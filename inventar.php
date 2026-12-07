@@ -247,7 +247,7 @@ break;
 }
 echo "<p><font color=#f4d06e>Вещь  игрока $mag[usr]!</font></b></p> ";
 $u=explode('*',$mag['name']);
-echo"<br/><img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> <b>$mag[name]</b><br/>
+echo"<br/><img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$mag[name]</b><br/>
 Тип: $tip ";
 
 if ($mag['ruka']=='ydar'){echo"Ударное";}
@@ -290,7 +290,7 @@ While($sh = mysql_fetch_array($req))
 {
 $imya = ($sh['unknow']=='1') ? htmlspecialchars(stripslashes($sh['name'])) : 'Скрыт';
 $u=explode('*',$imya);
-$kart = ($sh['unknow']=='1') ? "<img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> " : '';
+$kart = ($sh['unknow']=='1') ? "<img src=\"shmot/$u[0].png\" alt=\"pic\"/> " : '';
 echo"<div class=inoy> <a href=\"inventar.php?mod=info&amp;act=shems&amp;id=$sh[id]\">$kart$imya <font color=#ffffcc>($sh[kol] штук)</font></a></div>";
 }
 echo"<br/><div class=inoy><a href=\"workshop.php?mod=shems\">Открыть в мастерской</a></div>";
@@ -348,7 +348,7 @@ $cena=round($mag['cena']/4);
    них было не попасть. */
 $o_bez = htmlspecialchars($_GET['o']);
 echo"<div class='invv'>";
-echo"<img class='invv__pic' src=\"shmot/$u[0].png\" alt=''/>";
+echo '<img class="invv__pic" src="'.htmlspecialchars(item_icon_url($mag['name'], $mag['tip']), ENT_QUOTES, 'UTF-8').'" alt=""/>';
 echo"<div class='invv__telo'>";
 echo"<a class='invv__imya' href=\"inventar.php?mod=info&amp;id=$mag[id]\">$mag[name]</a>";
 echo"<div class='invv__knopki'>";
@@ -773,7 +773,7 @@ break;
 }
 
 $u=explode('*',$mag['name']);
-echo"<br/><img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> <b>$mag[name]</b><br/>";
+echo"<br/><img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$mag[name]</b><br/>";
 
 echo"Тип: $tip<br/>
 <b>Характеристика</b><hr/>";
@@ -906,7 +906,7 @@ $klas='Воин';
 break;
 }
 $u=explode('*',$mag['name']);
-echo"<br/><img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> <b>$mag[name]</b><br/>
+echo"<br/><img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$mag[name]</b><br/>
 Тип: $tip<hr/>
 
 <b>Характеристика</b><br/>";

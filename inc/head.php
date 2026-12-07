@@ -1,5 +1,6 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
+include_once(__DIR__.'/item_icons.php');
 
 $path2='';
 //include($path2.'inc/gzips.php');
@@ -54,6 +55,7 @@ if (!empty($headmod) && $headmod == 'gorod') {
 echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
 echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
 echo '<link rel="stylesheet" href="/theme/battle-layout.css" type="text/css"/>';
+echo '<script src="/theme/item-icon-catalog.js"></script><script src="/theme/item-icons.js"></script>';
 if (!empty($headmod) && $headmod === 'chat') { echo '<link rel="stylesheet" href="/theme/chat-live.css" type="text/css"/>'; }
 if (!empty($headmod) && $headmod === 'scroll') { echo '<link rel="stylesheet" href="/theme/scroll-confirm.css" type="text/css"/>'; }
 if (!empty($headmod) && $headmod === 'bank') { echo '<link rel="stylesheet" href="/theme/bank-deposit.css" type="text/css"/>'; }

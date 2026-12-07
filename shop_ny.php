@@ -72,7 +72,7 @@ if ($mod === 'info') {
     $item = $r ? mysql_fetch_assoc($r) : false;
     echo '<div id="ajax-shop-item-info">';
     if (!$item) echo 'Товар не найден.';
-    else echo '<b>'.htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8').'</b><br>Уровень: '.(int)$item['nlvl'].'<br>Физ. атака: '.(int)$item['patt'].'<br>Маг. атака: '.(int)$item['matt'].'<br>Физ. защита: '.(int)$item['pdef'].'<br>Маг. защита: '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' снежинок';
+    else echo '<img width="48" height="48" src="'.htmlspecialchars(item_icon_url($item['name'], $item['tip']), ENT_QUOTES, 'UTF-8').'" alt=""> <b>'.htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8').'</b><br>Уровень: '.(int)$item['nlvl'].'<br>Физ. атака: '.(int)$item['patt'].'<br>Маг. атака: '.(int)$item['matt'].'<br>Физ. защита: '.(int)$item['pdef'].'<br>Маг. защита: '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' снежинок';
     echo '<br><a href="shop_ny.php">Назад</a></div>';
 } else {
     $r = mysql_query('SELECT * FROM `shop_ny` ORDER BY `nlvl`, `cena`, `id`');
@@ -80,7 +80,7 @@ if ($mod === 'info') {
     elseif (!mysql_num_rows($r)) echo '<p>Товаров пока нет.</p>';
     else while ($item = mysql_fetch_assoc($r)) {
         $name = htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8'); $itemId=(int)$item['id'];
-        echo '<div class="menu"><img src="/theme/g/icons/bag.png" width="32" height="32" alt=""> <b>'.$name.'</b> · '.(int)$item['nlvl'].' ур.<br>Физ. защита '.(int)$item['pdef'].' · Маг. защита '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' снежинок · <a href="shop_ny.php?mod=info&amp;id='.$itemId.'">Подробнее</a>';
+        echo '<div class="menu"><img src="'.htmlspecialchars(item_icon_url($item['name'], $item['tip']), ENT_QUOTES, 'UTF-8').'" width="48" height="48" alt=""> <b>'.$name.'</b> · '.(int)$item['nlvl'].' ур.<br>Физ. защита '.(int)$item['pdef'].' · Маг. защита '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' снежинок · <a href="shop_ny.php?mod=info&amp;id='.$itemId.'">Подробнее</a>';
         echo '<form method="post" action="shop_ny.php"><input type="hidden" name="token" value="'.$token.'"><button name="buy" value="'.$itemId.'">Купить</button></form></div>';
     }
     echo '<div id="ajax-shop-detail" hidden></div><script src="/theme/shop-detail.js" defer></script>';
