@@ -22,6 +22,15 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
     $_SESSION['season_result'] = $result;
     header('Location: season.php'); exit;
 }
+$settings = $ready ? season_reward_settings() : false;
+$bonusRows = $ready ? season_bonus_rows((int)$udata['id']) : false;
+if ($settings === false || $bonusRows === false) $ready = false;
+$shopNames = array();
+if ($ready) {
+    $items = mysql_query("SELECT `id`,`name` FROM `shop`");
+    if (!$items) $ready = false;
+    else while ($item = mysql_fetch_assoc($items)) $shopNames[(int)$item['id']] = $item['name'];
+}
 $ready = $ready && season_reward_schema();
 $rewardMask = $ready ? season_reward_mask((int)$udata['id']) : false;
 if ($rewardMask === false) $ready = false;
@@ -55,14 +64,22 @@ echo '<div class="winter-pass__rules">Ежедневное задание <b>+10
 echo '<section class="winter-pass__track" aria-label="Уровни пропуска">';
 for ($step = 30; $step >= 1; $step--) {
     $reached = $ready && $level >= $step;
-    $reward = season_level_reward($step);
+    $reward = season_effective_reward($step, $settings === false ? array() : $settings);
     $moneyClaimed = $ready && (($rewardMask & (1 << ($step-1))) !== 0);
     $part = $reward['part'];
     $partClaimed = $part === null || ($claim && (((int)$claim['delivered'] & (1 << $part)) !== 0));
-    $done = $moneyClaimed && $partClaimed;
+    $bonus = isset($bonusRows[$step]) ? $bonusRows[$step] : false;
+    $bonusPending = $bonus && $bonus['item_data'] !== '' && !(int)$bonus['delivered'];
+    $done = $moneyClaimed && $partClaimed && !$bonusPending;
     $state = !$ready ? 'Недоступно' : ($done ? 'Получено' : ($reached ? 'Доступно' : 'Закрыто'));
     echo '<div class="winter-pass__step'.($reached ? ' is-reached' : '').'"><span class="winter-pass__marker">'.$step.'</span><div class="winter-pass__card"><b>'.number_format($reward['money'],0,',',' ').' аден · '.$reward['coin'].' CoL · '.number_format($reward['exp'],0,',',' ').' опыта</b>';
     if ($part !== null) echo '<small>Предмет: '.htmlspecialchars($kit ? $kit[$part][1] : 'часть зимнего комплекта', ENT_QUOTES, 'UTF-8').($partClaimed ? ' (получен)' : '').'</small>';
+    if ($bonusPending) {
+        $reservedItem = json_decode($bonus['item_data'], true);
+        echo '<small>Ожидает выдачи: '.htmlspecialchars(isset($reservedItem['name']) ? $reservedItem['name'] : 'предмет', ENT_QUOTES, 'UTF-8').'</small>';
+    } elseif (!$moneyClaimed && $reward['item_id']) {
+        echo '<small>Дополнительный предмет: '.htmlspecialchars(isset($shopNames[$reward['item_id']]) ? $shopNames[$reward['item_id']] : 'недоступен', ENT_QUOTES, 'UTF-8').'</small>';
+    }
     echo '<small>'.$state.'</small>';
     if ($reached && !$done) echo '<form action="season.php" method="post"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['season_token'], ENT_QUOTES, 'UTF-8').'"><input type="hidden" name="level" value="'.$step.'"><button class="winter-pass__claim" type="submit">Получить</button></form>';
     echo '</div></div>';
