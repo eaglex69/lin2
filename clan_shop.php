@@ -1,334 +1,101 @@
 <?php
 define('PROTECTOR', 1);
-
-$headmod = 'clan_shop';//фикс. места
-
-$textl='Магазин клана';
+$headmod='clan_shop'; $textl='Клановый магазин';
 include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
-going();
-place_okr();
-place_zamok();
-place_tower();
+going(); place_okr(); place_zamok(); place_tower();
 include($path.'inc/core.php');
-include($path.'inc/head.php');
-include($path.'inc/zag.php');
-
-$tip2=$_GET['tip2'];
-$lvlus=$_GET['lvlus'];
-
-$lider = mysql_num_rows(mysql_query("SELECT * FROM `clan` WHERE `lider` = '$log' LIMIT 1"));
-$req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($req);
-if ($clan) { include_once($path.'inc/clan_progress.php'); clan_level_sync($clan); }
-if($lider==0){
-echo'Вы не лидер клана<br/>';
-echo"<a href=\"home.php?\">Назад</a>";
-include($path.'inc/down.php');exit;
+include_once($path.'inc/clan_progress.php');
+include_once($path.'inc/clan_shop.php');
+if ($user_id != 1 || empty($udata['id']) || empty($udata['clan'])) { header('Location: home.php'); exit; }
+$leader=mysql_real_escape_string($log);
+$r=mysql_query("SELECT * FROM `clan` WHERE `lider`='$leader' LIMIT 1");
+$clan=$r ? mysql_fetch_assoc($r) : false;
+if (!$clan || $udata['clan'] !== $log) { header('Location: home.php'); exit; }
+if (!clan_level_sync($clan)) { http_response_code(503); exit('Не удалось обновить уровень клана.'); }
+if ((int)$clan['lvl']<10) { header('Location: home.php'); exit; }
+$ready=clan_shop_install_catalog() && clan_shop_schema();
+if (empty($_SESSION['clan_shop_token'])) $_SESSION['clan_shop_token']=bin2hex(random_bytes(24));
+if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='POST') {
+    $token=isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+    $itemId=isset($_POST['item_id']) && is_scalar($_POST['item_id']) && ctype_digit((string)$_POST['item_id']) ? (int)$_POST['item_id'] : 0;
+    $recipient=isset($_POST['recipient']) && is_string($_POST['recipient']) ? $_POST['recipient'] : '';
+    if (!$ready) $message='Магазин временно недоступен. Проверьте права базы данных.';
+    elseif (!hash_equals($_SESSION['clan_shop_token'],$token)) $message='Сессия устарела. Обновите страницу.';
+    else {
+        $_SESSION['clan_shop_token']=bin2hex(random_bytes(24));
+        $message=clan_shop_purchase((int)$clan['id'],$log,$itemId,$recipient);
+    }
+    $_SESSION['clan_shop_message']=$message;
+    header('Location: clan_shop.php?mod=info&id='.$itemId); exit;
 }
-if($clan['lvl']<10){
-echo'Требования не выполнены! У клана уровень ниже 10.<br/>';
-echo"<a href=\"home.php?\">Назад</a>";
-include($path.'inc/down.php');exit;
+$recovered=$ready ? clan_shop_recover((int)$clan['id']) : false;
+$r=mysql_query("SELECT `rep`, `shop_pending_order` FROM `clan` WHERE `id`=".(int)$clan['id']." LIMIT 1");
+$current=$r ? mysql_fetch_assoc($r) : false;
+include($path.'inc/head.php'); include($path.'inc/zag.php');
+function clan_shop_icon($item) {
+    $icon=item_icon_url($item['name'],$item['tip']);
+    $weapons=array('ydar','luk','kin','kniga','koppik');
+    if ($icon === '/theme/g/items/weapon.png' && $item['tip']==='weapon' && in_array($item['tip2'],$weapons,true)) return '/theme/g/items/'.$item['tip2'].'.png';
+    return $icon;
 }
 
-switch($_GET['mod']){
-
-default:
-echo"</div></div> <div class=menu> <font color=grey>Решили переодеть соклановце? <br/>Выбирай что нужно: </font><br/><br/></div>";
-echo "<div class=inoy>";
-echo"<a href=\"clan_shop.php?mod=weapon\">Магазин оружия</a>";
-echo"<a href=\"clan_shop.php?mod=b\">Магазин брони</a>";
-echo"<a href=\"/clan_shopjuvilir.php?\">Магазин амулетов и колец</a>";
-
-
-
-echo "</div>";
-break;
-
-case 'w':
-echo"<a href=\"clan_shop.php?mod=weapon\">Отдел оружия</a><br/>";
-echo"<a href=\"clan_shop.php?\">Назад</a>";
-break;
-
-case 'b':
-if(empty($_GET['o'])){
-echo"<font color=grey> Хах...Защита важная часть!!! </font><br/><br/>";
-
-echo "<div class=inoy>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=shit\"> Щиты</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=golova\"> Шлемы</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=body\"> Доспехи</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=poyas\"> Левые серёжки</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=rpoyas\"> Правые серёжки</a>";
-echo"<a href=\"clan_shopjuvilir.php?mod=mag&amp;o=amulet\"> Амулеты</a>";
-echo"<a href=\"clan_shopjuvilir.php?mod=mag&amp;o=rkolco\">Правые кольца</a>";
-echo"<a href=\"clan_shopjuvilir.php?mod=mag&amp;o=kolco\">Левые кольца</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=plash\"> Отдел плащей</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=pants\"> Штаны</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=ruki\"> Рукавицы</a>";
-echo"<a href=\"clan_shop.php?mod=b&amp;o=nogi\"> Сапоги</a>";
-
-
-
-echo"<br/><a href=\"clan_shop.php?\">Назад</a>";
-echo "</div>";
-
-}else{
-if($_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='rpoyas' && $_GET['o']!='poyas' && $_GET['o']!='plash' && $_GET['o']!='pants' && $_GET['o']!='ruki' && $_GET['o']!='nogi'){
-echo'Ошибка!';
+echo '<section class="menu"><h1>Клановый магазин</h1><p>Клан 10-го уровня · Покупает лидер · Оплата репутацией клана</p>';
+if (!empty($_SESSION['clan_shop_message'])) { echo '<p>'.htmlspecialchars($_SESSION['clan_shop_message'],ENT_QUOTES,'UTF-8').'</p>'; unset($_SESSION['clan_shop_message']); }
+if (!$ready) echo '<p>Не удалось подготовить магазин. Администратору: проверьте права базы и CLAN_SHOP_SETUP.md.</p>';
+elseif (!$recovered || !$current) echo '<p>Выдача предыдущей покупки ожидает восстановления. Обновите страницу или обратитесь к администрации.</p>';
+if ($current) echo '<p>Репутация клана: <b>'.number_format((int)$current['rep'],0,',',' ').'</b></p>';
+$categories=array('all'=>'Все вещи','weapon'=>'Оружие','golova'=>'Шлемы','body'=>'Доспехи','pants'=>'Штаны','plash'=>'Плащи','ruki'=>'Перчатки','nogi'=>'Сапоги','shit'=>'Щиты','amulet'=>'Амулеты','kolco'=>'Левые кольца','rkolco'=>'Правые кольца','poyas'=>'Левые серьги','rpoyas'=>'Правые серьги');
+$weapons=array('all'=>'Все виды','ydar'=>'Ударное','luk'=>'Луки','kin'=>'Кинжалы','sdv'=>'Парное','kas'=>'Кастеты','kniga'=>'Посохи','koppik'=>'Копья','me4'=>'Мечи','rap'=>'Рапиры');
+$grades=array('all'=>'Все грейды','0'=>'NG · 0','20'=>'D · 20','40'=>'C · 40','52'=>'B · 52','62'=>'A · 62','76'=>'S · 76','91'=>'R · 91');
+$mod=isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+if ($ready && $mod==='info') {
+    $id=isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
+    $r=mysql_query("SELECT * FROM `shop_clan` WHERE `id`=$id AND `city` != '' LIMIT 1"); $item=$r ? mysql_fetch_assoc($r) : false;
+    if (!$item) echo '<p>Предмет не найден.</p>';
+    else {
+        $name=htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8');
+        echo '<h2><img src="'.htmlspecialchars(clan_shop_icon($item),ENT_QUOTES,'UTF-8').'" width="48" height="48" alt=""> '.$name.'</h2>';
+        echo '<p>Уровень персонажа: '.(int)$item['nlvl'].'<br>Физ. атака: '.(int)$item['patt'].' · Маг. атака: '.(int)$item['matt'].'<br>Физ. защита: '.(int)$item['pdef'].' · Маг. защита: '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' репутации</p>';
+        $members=mysql_query("SELECT `usr` FROM `users` WHERE `clan`='$leader' AND CHAR_LENGTH(`usr`)<=10 ORDER BY `usr`");
+        if (!$members) echo '<p>Не удалось загрузить участников клана.</p>';
+        elseif ($recovered && $current && !(int)$current['shop_pending_order']) {
+            echo '<form action="clan_shop.php" method="post"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['clan_shop_token'],ENT_QUOTES,'UTF-8').'"><input type="hidden" name="item_id" value="'.$id.'"><label>Кому выдать (имена до 10 символов): <select name="recipient" required>';
+            while ($member=mysql_fetch_assoc($members)) { $name=htmlspecialchars($member['usr'],ENT_QUOTES,'UTF-8'); echo '<option value="'.$name.'">'.$name.'</option>'; }
+            echo '</select></label> <button type="submit">Купить за репутацию</button></form>';
+        }
+    }
+    echo '<p><a href="clan_shop.php">К ассортименту</a></p>';
+} elseif ($ready) {
+    $category=isset($_GET['category']) && is_string($_GET['category']) && isset($categories[$_GET['category']]) ? $_GET['category'] : 'all';
+    $grade=isset($_GET['grade']) && is_string($_GET['grade']) && isset($grades[$_GET['grade']]) ? $_GET['grade'] : 'all';
+    $weapon=isset($_GET['weapon']) && is_string($_GET['weapon']) && isset($weapons[$_GET['weapon']]) ? $_GET['weapon'] : 'all';
+    echo '<form action="clan_shop.php" method="get"><label>Тип <select name="category">';
+    foreach ($categories as $value=>$label) echo '<option value="'.$value.'"'.($value===$category ? ' selected' : '').'>'.$label.'</option>';
+    echo '</select></label> <label>Грейд <select name="grade">';
+    foreach ($grades as $value=>$label) echo '<option value="'.$value.'"'.((string)$value===$grade ? ' selected' : '').'>'.$label.'</option>';
+    echo '</select></label> <label>Оружие <select name="weapon">';
+    foreach ($weapons as $value=>$label) echo '<option value="'.$value.'"'.($value===$weapon ? ' selected' : '').'>'.$label.'</option>';
+    echo '</select></label> <button type="submit">Показать</button></form>';
+    $where="`city` != ''";
+    if ($category!=='all') $where.=" AND `tip`='".mysql_real_escape_string($category)."'";
+    if ($grade!=='all') $where.=" AND `nlvl`=".(int)$grade;
+    if ($weapon!=='all') $where.=" AND `tip`='weapon' AND `tip2`='".mysql_real_escape_string($weapon)."'";
+    $page=isset($_GET['page']) && is_scalar($_GET['page']) ? max(1,min(100000,(int)$_GET['page'])) : 1; $offset=($page-1)*24;
+    $r=mysql_query("SELECT * FROM `shop_clan` WHERE $where ORDER BY `nlvl`,`tip`,`name`,`id` LIMIT $offset,25");
+    if (!$r) echo '<p>Не удалось загрузить товары.</p>';
+    else {
+        $count=0;
+        while ($item=mysql_fetch_assoc($r)) {
+            if ($count++>=24) break;
+            echo '<div class="inoy"><a href="clan_shop.php?mod=info&amp;id='.(int)$item['id'].'"><img src="'.htmlspecialchars(clan_shop_icon($item),ENT_QUOTES,'UTF-8').'" width="40" height="40" alt=""> '.htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8').'</a> · '.(int)$item['nlvl'].' ур. · '.(int)$item['cena'].' реп.</div>';
+        }
+        if (!$count) echo '<p>По выбранным условиям вещей нет.</p>';
+        $url='clan_shop.php?category='.rawurlencode($category).'&amp;grade='.rawurlencode($grade).'&amp;weapon='.rawurlencode($weapon).'&amp;page=';
+        echo '<p>'; if ($page>1) echo '<a href="'.$url.($page-1).'">← Назад</a> '; if ($count>24) echo '<a href="'.$url.($page+1).'">Далее →</a>'; echo '</p>';
+    }
+}
+echo '<p><a href="home.php">К управлению кланом</a> · <a href="clanroom.php">Комната клана</a></p></section>';
 include($path.'inc/down.php');
-exit;
-}
-$req = mysql_query("SELECT * FROM `clan_shop` WHERE `city` != '' and `tip`='$_GET[o]' and `nlvl`='$lvlus' ORDER BY cena");
-////////////////////////////
-
-echo"<b>Классы:</b> | ";
-if ($lvlus==0){echo"NG | ";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=0&o=$_GET[o]\">NG</a> | ";}
-if ($lvlus==20){echo"D | ";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=20&o=$_GET[o]\">D</a> | ";}
-if ($lvlus==40){echo"C | ";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=40&o=$_GET[o]\">C</a> | ";}
-if ($lvlus==52){echo"B | ";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=52&o=$_GET[o]\">B</a> | ";}
-if ($lvlus==62){echo"A | ";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=62&o=$_GET[o]\">A</a> | ";}
-if ($lvlus==76){echo"S | ";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=76&o=$_GET[o]\">S</a> | ";}
-if ($lvlus==91){echo"R | <br/>";}else{ echo"<a href=\"clan_shop.php?mod=b&lvlus=91&o=$_GET[o]\"> R </a> |<br/>";}
-
-if (empty($lvlus)) {$lvlus = '0';}
-
-if($lvlus<20){$st="NG";}
-elseif($lvlus>=20 and $lvlus<40){$st="D";}
-elseif($lvlus>=40 and $lvlus<52){$st="C";}
-elseif($lvlus>=52 and $lvlus<62){$st="B";}
-elseif($lvlus>=62 and $lvlus<76){$st="A";}
-elseif($lvlus>=76 and $lvlus<91){$st="S";}
-elseif($lvlus>=91){$st="R";}
-
-if ($o=='golova'){$tp="Шлем";}
-if ($o=='body'){$tp="Доспех";}
-if ($o=='plash'){$tp="Плащ";}
-if ($o=='pants'){$tp="Штаны";}
-if ($o=='ruki'){$tp="Рукавицы";}
-if ($o=='nogi'){$tp="Сапоги";}
-if ($o=='shit'){$tp="Щит";}
-if ($o=='poyas'){$tp="Левая серьга";}
-if ($o=='rpoyas'){$tp="Правая серьга";}
-echo "<hr/>";
-
-///////////////////////////
-$avto=mysql_num_rows($req);
-
-While($mag = mysql_fetch_array($req))
-{
-$mag['name'] = htmlspecialchars(stripslashes(addslashes($mag['name'])));
-
-echo" <img src=\"shmot/$mag[name].png\" alt=\"pic\"/>
- <a href=\"clan_shop.php?mod=info&amp;id=$mag[id]\">$mag[name]</a><br/> Цена: ".number_format($mag['cena'])." <hr/>";
-}
-
-echo"<br/><a href=\"clan_shop.php?mod=b\">Назад</a>";
-
-}
-break;
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-case 'weapon':
-
-
-if($lvlus<20){$st="NG";}
-elseif($lvlus>=20 and $lvlus<40){$st="D";}
-elseif($lvlus>=40 and $lvlus<52){$st="C";}
-elseif($lvlus>=52 and $lvlus<62){$st="B";}
-elseif($lvlus>=62 and $lvlus<76){$st="A";}
-elseif($lvlus>=76 and $lvlus<91){$st="S";}
-elseif($lvlus>=91){$st="R";}
-
-
-if ($tip2=='ydar'){$tp="Ударное";}
-if ($tip2=='luk'){$tp="Луки";}
-if ($tip2=='kin'){$tp="Кинжалы";}
-if ($tip2=='sdv'){$tp="Сдвоенное";}
-if ($tip2=='kas'){$tp="Кастеты";}
-if ($tip2=='kniga'){$tp="Книги";}
-if ($tip2=='koppik'){$tp="Копья/Пики";}
-if ($tip2=='me4'){$tp="Луки";}
-if ($tip2=='rap'){$tp="Мечи";}
-
-
-echo"<b>Классы:</b> | ";
-if ($lvlus==0){echo"NG | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=0&tip2=$tip2\">NG</a> | ";}
-if ($lvlus==20){echo"D | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=20&tip2=$tip2\">D</a> | ";}
-if ($lvlus==40){echo"C | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=40&tip2=$tip2\">C</a> | ";}
-if ($lvlus==52){echo"B | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=52&tip2=$tip2\">B</a> | ";}
-if ($lvlus==62){echo"A | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=62&tip2=$tip2\">A</a> | ";}
-if ($lvlus==76){echo"S | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=76&tip2=$tip2\">S</a> | ";}
-if ($lvlus==91){echo"R | <br/>";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=91&tip2=$tip2\">R</a> |<br/>";}
-
-
-if (empty($tip2)) {$tip2='ydar';}
-
-echo"<b>Тип:</b> | ";
-if ($tip2=='ydar'){echo"Ударное | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=ydar\">Ударное</a> | ";}
-if ($tip2=='luk'){echo"Луки | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=luk\">Луки</a> | ";}
-if ($tip2=='kin'){echo"Кинжалы | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=kin\">Кинжалы</a> | ";}
-if ($tip2=='sdv'){echo"Сдвоенное | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=sdv\">Сдвоенное</a> | ";}
-if ($tip2=='kas'){echo"Кастеты | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=kas\">Кастеты</a> | ";}
-if ($tip2=='kniga'){echo"Книги | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=kniga\">Книги</a> | ";}
-if ($tip2=='koppik'){echo"Копья/Пики | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=koppik\">Копья/Пики</a> | ";}
-if ($tip2=='me4'){echo"Мечи | ";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=me4\">Мечи</a> | ";}
-if ($tip2=='rap'){echo"Рапиры | <br/><br/>";}else{ echo"<a href=\"clan_shop.php?mod=weapon&lvlus=$lvlus&tip2=rap\">Рапиры</a> | <br/><br/>";}
-
-
-
-echo "<hr/>";
-$req = mysql_query("SELECT * FROM `clan_shop` WHERE `city` != '' and `tip`='weapon' and `tip2`='$tip2' and `nlvl`='$lvlus' ORDER BY cena");
-////////////////////////////
-$avto=mysql_num_rows($req);
-
-While($mag = mysql_fetch_array($req))
-{
-//*********************
-
-
-echo"	<img src=\"shmot/$mag[name].png\" alt=\"pic\"/>
-		<a href=\"clan_shop.php?mod=info&amp;id=$mag[id]\">$mag[name]</a><br/>
-		Цена: ".number_format($mag['cena'])." Аден "; 
-		//[<a href=\"sell.php?act=ask&amp;id=$mag[id]\">купить</a>]<br/>";
-echo "<hr/>";
-}
-echo"<br/><a href=\"clan_shop.php?\">Назад</a>";
-break;
-case 'info':
-$req = mysql_query("SELECT * FROM `clan_shop` WHERE `city` != '' and `id`='$_GET[id]'");
-
-$avto=mysql_num_rows($req);
-if($avto==0){
-echo'Ошибка!';
-include($path.'inc/down.php');
-exit;
-}
-$mag = mysql_fetch_array($req);
-switch($mag['tip']){
-case 'weapon':
-$tip='Оружие';
-break;
-case 'body':
-$tip='Доспехи';
-break;
-case 'golova':
-$tip='Шлем';
-break;
-case 'nogi':
-$tip='Сапоги';
-break;
-case 'shit':
-$tip='Щит';
-break;
-case 'poyas':
-$tip='Левая серьга'; //серьга
-break;
-case 'rpoyas':
-$tip='Правая серьга'; //серьга
-break;
-case 'plash':
-$tip='Плащ';
-break;
-case 'pants':
-$tip='Штаны';
-break;
-case 'ruki':
-$tip='Рукавицы';
-break;
-}
-switch($mag['klas']){
-case 'not':
-$klas='Все';
-break;
-case 'wizard':
-$klas='Маг';
-break;
-case 'fighert':
-$klas='Воин';
-break;
-}
-
-
-if($mag['nlvl']<20){$st="NG";}
-elseif($mag['nlvl']>=20 and $mag['nlvl']<40){$st="D";}
-elseif($mag['nlvl']>=40 and $mag['nlvl']<52){$st="C";}
-elseif($mag['nlvl']>=52 and $mag['nlvl']<62){$st="B";}
-elseif($mag['nlvl']>=62 and $mag['nlvl']<76){$st="A";}
-elseif($mag['nlvl']>=76 and $mag['nlvl']<91){$st="S";}
-elseif($mag['nlvl']>=91){$st="R";}
-
-
-echo"<b></div></div></div><div class=menu><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
-Тип: $tip<br/>
-Цена: ".number_format($mag['cena'], 0, ',', "'")." Аден <br/><br/>";
-
-if ($tip=="Оружие"){
-echo "
-Физ. атака: $mag[patt]<br/>
-Маг. атака: $mag[matt]<br/>
-Уровень: $mag[nlvl]<br/><br/>
-
-SoulShot: x$mag[soul]<br/>
-SpiritShot: x$mag[spirit]<br/><br/>";}else{
-
-echo "
-Физ. защ.: $mag[pdef]<br/>
-Маг. защ.: $mag[mdef]<br/>
-Уровень: $mag[nlvl]<br/><br/>";}
-
-
-echo "
-Грейд: $st<br/><br/></div><div class=inoy>
-";
-echo "<a href=\"sell.php?act=ask&amp;id=$mag[id]\">Купить</a>";
-echo"<a href=\"clan_shop.php?\">Назад</a></div>";
-break;
-
-case 'soulshots':
-
-if (isset($_GET['t'])){
-$colnew=$udata['almaz']-1;
-$co = 100; // количество наживки
-if ($colnew>=0){
-
-$req = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log'");
-$res=mysql_num_rows($req);
-$rs = mysql_fetch_array($req);
-if($res==0){
-mysql_query("INSERT INTO `soulshots` (`id` ,`usr` ,`kol` )
-VALUES (NULL , '$log', '100');");
-$nk=$rs['kol']+$co;
-echo "<p><font color=blue>Вы купили $co Shots. У Вас теперь $nk Shots.</font></p>";
-}else{
-$nk=$rs['kol']+$co;
-mysql_query("UPDATE `soulshots` SET `kol` = '$nk' WHERE `usr` = '$log'");
-echo "<p><font color=blue>Вы купили $co Shots. У Вас теперь $nk Shots.</font></p>";
-
-}
-mysql_query("UPDATE `users` SET `almaz` = '$colnew' WHERE `usr` = '$log' LIMIT 1");
-
-
-}else{
-echo "<p><font color=red>Не хватает Coin of Luck</font></p>";
-}
-}else{
-
-echo "<p><font color=#057F46><b>Купить Shots:</b></font></p>";
-
-echo"<div class=inoy>";
-echo"<a href=\"clan_shop.php?mod=soulshots&t\"> <img src=\"pic/skr/s.jpeg\" height=30 width=30> Shots x100 <font color=silver> [1 CoL] </font></a>";
-echo"</div>";
-
-}
-break;
-
-
-
-
-}
-include($path.'inc/down.php');
-?>

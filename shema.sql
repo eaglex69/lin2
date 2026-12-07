@@ -495,6 +495,7 @@ CREATE TABLE IF NOT EXISTS `clan` (
   `set_aden` int(2) NOT NULL,
   `aden` bigint(50) DEFAULT '0',
   `rep` int(11) NOT NULL,
+  `shop_pending_order` bigint unsigned NOT NULL DEFAULT '0',
   `set_sklad` int(3) DEFAULT '0'
 ) ENGINE=MyISAM DEFAULT CHARSET=cp1251 AUTO_INCREMENT=1 ;
 
@@ -1051,8 +1052,10 @@ CREATE TABLE IF NOT EXISTS `item` (
   `image` varchar(5) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `chest_award` varchar(64) DEFAULT NULL,
   `season_award` varchar(64) DEFAULT NULL,
+  `clan_shop_award` varchar(64) DEFAULT NULL,
   UNIQUE KEY `chest_award_unique` (`chest_award`),
-  UNIQUE KEY `season_award_unique` (`season_award`)
+  UNIQUE KEY `season_award_unique` (`season_award`),
+  UNIQUE KEY `clan_shop_award_unique` (`clan_shop_award`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
@@ -15198,3 +15201,5 @@ CREATE TABLE IF NOT EXISTS `season_tasks` (`season` varchar(32) NOT NULL, `user_
 CREATE TABLE IF NOT EXISTS `season_claims` (`season` varchar(32) NOT NULL, `user_id` int NOT NULL, `gender` varchar(2) NOT NULL, `delivered` int NOT NULL DEFAULT 0, PRIMARY KEY (`season`,`user_id`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 CREATE TABLE IF NOT EXISTS `season_rewards` (`season` varchar(32) NOT NULL, `level` tinyint unsigned NOT NULL, `money` bigint unsigned NOT NULL, `coin` int unsigned NOT NULL, `exp` bigint unsigned NOT NULL, `item_id` int unsigned NOT NULL DEFAULT 0, PRIMARY KEY (`season`,`level`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 CREATE TABLE IF NOT EXISTS `season_bonus_claims` (`season` varchar(32) NOT NULL, `user_id` int NOT NULL, `level` tinyint unsigned NOT NULL, `item_data` text NOT NULL, `delivered` tinyint NOT NULL DEFAULT 0, PRIMARY KEY (`season`,`user_id`,`level`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `clan_shop_orders` (`id` bigint unsigned NOT NULL AUTO_INCREMENT, `clan_id` int NOT NULL, `recipient` varchar(15) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL, `item_data` text NOT NULL, `delivered` tinyint NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;

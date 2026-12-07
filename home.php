@@ -37,6 +37,20 @@ if (isset($_GET['delclanyes'])){
 
 $lider = mysql_num_rows(mysql_query("SELECT * FROM `clan` WHERE `lider` = '$log' LIMIT 1"));
 	if($lider==1){
+// Do not delete the durable purchase pointer while delivery is pending.
+$pendingCheck = mysql_query("SELECT * FROM `clan` WHERE `lider`='$log' LIMIT 1");
+$pendingClan = $pendingCheck ? mysql_fetch_assoc($pendingCheck) : false;
+$shopLock = $pendingClan ? 'clan_shop_'.(int)$pendingClan['id'] : '';
+$lockResult = $shopLock ? mysql_query("SELECT GET_LOCK('$shopLock',5) AS `acquired`") : false;
+$lockRow = $lockResult ? mysql_fetch_assoc($lockResult) : false;
+// Re-read after taking the same lock used for purchases.
+$pendingCheck = $lockRow && (int)$lockRow['acquired']===1 ? mysql_query("SELECT * FROM `clan` WHERE `lider`='$log' LIMIT 1") : false;
+$pendingClan = $pendingCheck ? mysql_fetch_assoc($pendingCheck) : false;
+if (!$pendingClan || !empty($pendingClan['shop_pending_order'])) {
+    if ($lockRow && (int)$lockRow['acquired']===1) mysql_query("SELECT RELEASE_LOCK('$shopLock')");
+    echo '<p>Сначала завершите выдачу покупки в клановом магазине.</p><a href="clan_shop.php">Клановый магазин</a>';
+    include($path.'inc/down.php'); exit;
+}
 
 $req = mysql_query("SELECT * FROM `users` WHERE `clan` = '$log'");
 	   While($cl = mysql_fetch_array($req))
@@ -50,6 +64,7 @@ $req = mysql_query("SELECT * FROM `users` WHERE `clan` = '$log'");
 		}
 		
 	mysql_query("DELETE FROM `clan` WHERE `lider`='$log' LIMIT 1"); // удаляем со списка кланов
+    mysql_query("SELECT RELEASE_LOCK('$shopLock')");
 	
 	
 echo "<p><font color=#f4d06e> Kлан распущен </font></p><hr/>";
