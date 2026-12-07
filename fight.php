@@ -14,6 +14,7 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include_once($path.'inc/battle_health.php');
+include_once($path.'inc/clan_combat.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
@@ -240,21 +241,8 @@ $_POST['block']=rand(1,3);
 ///////////////////////////////////////////////////////////////////////////////
 
 
-// если в клане то увеличуем параметры игрока
-	if(!empty($udata['clan']))
-{
-$reqcla = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($reqcla);
-
-$udata['patt']=$udata['patt']+($udata['patt']*($clan['patt']/100));
-$udata['matt']=$udata['matt']+($udata['matt']*($clan['matt']/100));
-$udata['pdef']=$udata['pdef']+($udata['pdef']*($clan['pdef']/100));
-$udata['mdef']=$udata['mdef']+($udata['mdef']*($clan['mdef']/100));
-}
-
-
-
-
+// Only the current combat calculation uses these derived stats.
+$udata = clan_combat_stats($udata);
 
 ////AI
 $mudar=rand(1,3);

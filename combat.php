@@ -12,6 +12,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/clan_combat.php');
 include_once($path.'inc/battle_health.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
@@ -128,6 +129,10 @@ echo'Противник не сделал хода!<br/>';
 echo"<a href=\"combat.php?r=$rand\">Обновить</a>";
 include($path.'inc/down.php');exit;
 }elseif($my['xod']=='wait' and $pk['xod']=='wait'){
+$heroBonuses = clan_combat_bonuses($udata);
+$enemyBonuses = clan_combat_bonuses($he);
+$heroStats = clan_apply_stats($udata, $heroBonuses);
+$enemyStats = clan_apply_stats($he, $enemyBonuses);
 ////хз///////
 // у каждого бойца свой бонус за зону удара, иначе второй затирал первого
 $mybonus=1;$mykuda='в грудь';
@@ -155,10 +160,10 @@ $mag['hp']=skil_shag($mag['hp'], $uroven_skila);
 $mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
 $mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
-$uron=$mag['uron'];
+$uron=clan_skill_damage($mag['uron'], $udata, $heroBonuses);
 
 // защита зависит от класса кастера, как и в бою с мобами
-if ($udata['klas']=="wizard") {$hedef = $he['mdef'];} else {$hedef = $he['pdef'];}
+if ($udata['klas']=="wizard") {$hedef = $enemyStats['mdef'];} else {$hedef = $enemyStats['pdef'];}
 $uron=$uron-$hedef;
 if($uron<=0){$uron=0;}
 $uron=round($uron*rand(85,115)/100);
@@ -182,8 +187,8 @@ mysql_query("INSERT INTO log SET usr='$pk[usr]',text='$log бьёт тебя $ku
 }else{
 
 // колонок umin/umax/sila/prot в users нет - считаем по классу, как в бою с мобами
-if ($udata['klas']=="wizard") {$uron = $udata['matt']; $heprotect = $he['mdef'];}
-else {$uron = $udata['patt']; $heprotect = $he['pdef'];}
+if ($udata['klas']=="wizard") {$uron = $heroStats['matt']; $heprotect = $enemyStats['mdef'];}
+else {$uron = $heroStats['patt']; $heprotect = $enemyStats['pdef'];}
 
 $uron=round($uron*$bonus);
 
@@ -214,9 +219,9 @@ $mag['hp']=skil_shag($mag['hp'], $uroven_skila);
 $mag['plushp']=skil_shag($mag['plushp'], $uroven_skila);
 $mag['uron']=skil_shag($mag['uron'], $uroven_skila);
 
-$uron=$mag['uron'];
+$uron=clan_skill_damage($mag['uron'], $he, $enemyBonuses);
 
-if ($he['klas']=="wizard") {$mydef = $udata['mdef'];} else {$mydef = $udata['pdef'];}
+if ($he['klas']=="wizard") {$mydef = $heroStats['mdef'];} else {$mydef = $heroStats['pdef'];}
 $uron=$uron-$mydef;
 if($uron<=0){$uron=0;}
 $uron=round($uron*rand(85,115)/100);
@@ -237,8 +242,8 @@ mysql_query("INSERT INTO log SET usr='$pk[usr]',text='Ты бьёшь $kuda $log
 mysql_query("INSERT INTO log SET usr='$log',text='$pk[usr] бьёт тебя $kuda, но ты блокируешь!',kto='enemy',place='combat',timer='$timer'");
 }else{
 
-if ($he['klas']=="wizard") {$uron = $he['matt']; $protect = $udata['mdef'];}
-else {$uron = $he['patt']; $protect = $udata['pdef'];}
+if ($he['klas']=="wizard") {$uron = $enemyStats['matt']; $protect = $heroStats['mdef'];}
+else {$uron = $enemyStats['patt']; $protect = $heroStats['pdef'];}
 
 $uron=round($uron*$bonus);
 

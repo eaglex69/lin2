@@ -7,6 +7,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/clan_combat.php');
 going();
 place_city();
 place_okr();
@@ -138,8 +139,9 @@ header ("Location: zamok.php?");exit;
 
 
 
-if ($udata['klas']=="wizard") {$uron = $udata['matt'];} // если маг, то маг атака работает
-if ($udata['klas']=="fighert") {$uron = $udata['patt'];} // если воин, то физ атака работает
+$combat_stats = clan_combat_stats($udata);
+if ($udata['klas']=="wizard") {$uron = $combat_stats['matt'];} // если маг, то маг атака работает
+if ($udata['klas']=="fighert") {$uron = $combat_stats['patt'];} // если воин, то физ атака работает
 
 $uron=rand(1,25)+$uron;
 // один игрок не может снести ворота с пары ударов

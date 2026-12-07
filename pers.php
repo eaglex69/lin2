@@ -8,6 +8,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/clan_combat.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
@@ -212,14 +213,15 @@ echo '<div class="pc__extra">';
 foreach ($slots_x as $tip => $podpis) { echo pers_slot($tip, $podpis, $worn, $pers_ico); }
 echo '</div>';
 
+$displayStats = clan_combat_stats($udata);
 echo '<div class="pc__stats">';
-echo '<div class="pc__stats-t">Характеристики</div>';
+echo '<div class="pc__stats-t">Характеристики'.(!empty($udata['clan']) ? ' · с бонусом клана' : '').'</div>';
 /* полосы здоровья и маны здесь не дублируем - они есть в шапке */
 echo '<table class="pc__grid"><tr>';
-echo '<td>Физ. атака<em>'  . intval($udata['patt']) . '</em></td>';
-echo '<td>Физ. защита<em>' . intval($udata['pdef']) . '</em></td></tr><tr>';
-echo '<td>Маг. атака<em>'  . intval($udata['matt']) . '</em></td>';
-echo '<td>Маг. защита<em>' . intval($udata['mdef']) . '</em></td></tr><tr>';
+echo '<td>Физ. атака<em>'  . intval(round($displayStats['patt'])) . '</em></td>';
+echo '<td>Физ. защита<em>' . intval(round($displayStats['pdef'])) . '</em></td></tr><tr>';
+echo '<td>Маг. атака<em>'  . intval(round($displayStats['matt'])) . '</em></td>';
+echo '<td>Маг. защита<em>' . intval(round($displayStats['mdef'])) . '</em></td></tr><tr>';
 echo '<td>Побед<em>'       . intval($udata['wins']) . '</em></td>';
 echo '<td>Поражений<em>'   . intval($udata['loses']) . '</em></td>';
 echo '</tr></table>';
@@ -618,10 +620,12 @@ if (!empty($mag['pmdef'])){$pmdef="<font color=grey><small>+	[".number_format($d
 
 
 
-echo"<img src=\"pic/ipvp.png\" > <font color=#f4d06e>Физ. защита :  <font color=#ffffcc> ".number_format($udata['pdef'], 0, ',', "`")." $pmdef ";if($udata['skill']>0){echo" <a href=\"pers.php?pdef\">[+3]</a>";}echo"<font color=#ffffcc>$pdefpl</font><br/>";
-echo"<img src=\"pic/ipvp.png\" > <font color=#f4d06e>Маг. защита :  <font color=#ffffcc> ".number_format($udata['mdef'], 0, ',', "`")." $pmdef "; if($udata['skill']>0){echo" <a href=\"pers.php?mdef\">[+3]</a>";}echo"<font color=#f4d06e>$mdefpl</font><br/>";
-echo"<img src=\"pic/battles.png\" > <font color=#f4d06e>Физ. атака :  <font color=#ffffcc> ".number_format($udata['patt'], 0, ',', "`")." $bafat "; if($udata['skill']>0){echo" <a href=\"pers.php?patt\">[+3]</a>";}echo"<font color=#f4d06e>$pattpl</font><br/>";
-echo"<img src=\"pic/battles.png\" > <font color=#f4d06e>Маг. атака :  <font color=#ffffcc> ".number_format($udata['matt'], 0, ',', "`")." $bafat "; if($udata['skill']>0){echo" <a href=\"pers.php?matt\">[+3]</a>";}echo"<font color=#f4d06e>$mattpl</font>";
+// Only displayed values are derived; skill allocation above uses base DB stats.
+$displayStats = clan_combat_stats($udata);
+echo"<img src=\"pic/ipvp.png\" > <font color=#f4d06e>Физ. защита :  <font color=#ffffcc> ".number_format($displayStats['pdef'], 0, ',', "`")." $pmdef ";if($udata['skill']>0){echo" <a href=\"pers.php?pdef\">[+3]</a>";}echo"<font color=#ffffcc>$pdefpl</font><br/>";
+echo"<img src=\"pic/ipvp.png\" > <font color=#f4d06e>Маг. защита :  <font color=#ffffcc> ".number_format($displayStats['mdef'], 0, ',', "`")." $pmdef "; if($udata['skill']>0){echo" <a href=\"pers.php?mdef\">[+3]</a>";}echo"<font color=#f4d06e>$mdefpl</font><br/>";
+echo"<img src=\"pic/battles.png\" > <font color=#f4d06e>Физ. атака :  <font color=#ffffcc> ".number_format($displayStats['patt'], 0, ',', "`")." $bafat "; if($udata['skill']>0){echo" <a href=\"pers.php?patt\">[+3]</a>";}echo"<font color=#f4d06e>$pattpl</font><br/>";
+echo"<img src=\"pic/battles.png\" > <font color=#f4d06e>Маг. атака :  <font color=#ffffcc> ".number_format($displayStats['matt'], 0, ',', "`")." $bafat "; if($udata['skill']>0){echo" <a href=\"pers.php?matt\">[+3]</a>";}echo"<font color=#f4d06e>$mattpl</font>";
 
 
 if($udata['skill']>=5){

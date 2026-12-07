@@ -5,6 +5,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/clan_combat.php');
 include($path.'inc/core.php');
 
 /* AJAX ход возвращает только адрес результата; повторять POST нельзя. */
@@ -163,6 +164,8 @@ $reqpk = mysql_query("SELECT * FROM `users` where `id`='$id'");
 $pk = mysql_fetch_array($reqpk); 	//($pk[......]) - инфа атакуемого  
 									//($udata[...]) - инфа атакующего
 
+$udata = clan_combat_stats($udata);
+$pk = clan_combat_stats($pk);
 // щитаем урон
 
 // тот, кто нападает
@@ -333,6 +336,7 @@ mysql_query("INSERT INTO logar SET usr='$udata[usr]',text='Вы уже в бою
 arena_turn_redirect('arena.php?');exit;
 }
 
+$udata = clan_combat_stats($udata);
 // урон игрока по боту (как в k=ar)
 if ($udata['klas']=="wizard") {$uron = $udata['matt']-$bot['mdef'];}
 if ($udata['klas']=="fighert") {$uron = $udata['patt']-$bot['pdef'];}

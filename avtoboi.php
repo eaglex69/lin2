@@ -16,6 +16,7 @@ include($path.'inc/core.php');
 include_once($path.'inc/shems.php');
 include($path.'inc/boi_vid.php');
 include_once($path.'inc/boi_nagrada.php');
+include_once($path.'inc/clan_combat.php');
 
 /* --------------------------------------------------------------------
    Автобой: один заход - вся окрестность.
@@ -253,6 +254,8 @@ foreach ($celi as $cel) {
 	$reqp = mysql_query("SELECT * FROM `pit` WHERE `usr` = '$log' and `status` = 'on'");
 	if (mysql_num_rows($reqp) == 1) { $pit = mysql_fetch_array($reqp); }
 
+	$combat_stats = clan_combat_stats($udata);
+
 	/* --- размен ударами --- */
 	$hp_mob   = $mob['hp'];
 	$hp_igrok = $udata['hp'];
@@ -272,7 +275,7 @@ foreach ($celi as $cel) {
 		if ($udar == 5) { $bonus = 1.02; }
 
 		if (rand(1, 100) > 10) {
-			$uron = boi_uron_po_mobu($udata, $mob, $bonus);
+			$uron = boi_uron_po_mobu($combat_stats, $mob, $bonus);
 			if ($uron > 0) { $ranili = true; }
 			$hp_mob -= $uron;
 		}
@@ -284,7 +287,7 @@ foreach ($celi as $cel) {
 		if ($mudar == 1) { $mbonus = 1.25; }
 		if ($mudar == 3) { $mbonus = 0.70; }
 
-		$hp_igrok -= boi_uron_po_igroku($udata, $mob, $mbonus);
+		$hp_igrok -= boi_uron_po_igroku($combat_stats, $mob, $mbonus);
 
 		/* Ударом вообще не выходит его ранить - дальше смысла нет. */
 		if ($hodov >= 30 && !$ranili) { break; }

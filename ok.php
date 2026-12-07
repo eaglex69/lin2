@@ -5,6 +5,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/clan_combat.php');
 going();
 place_city();
 place_zamok();
@@ -282,10 +283,12 @@ $timer=time()+300;
 
 $reqpk = mysql_query("SELECT * FROM `users` where `id`='$id'");
 $pk = mysql_fetch_array($reqpk);
+$heroStats = clan_combat_stats($udata);
+$enemyStats = clan_combat_stats($pk);
 // щитаем урон
 
-if ($udata['klas']=="wizard") {$uron = $udata['matt']-$pk['mdef'];}   // если маг, то  работает маг атака и маг защита
-if ($udata['klas']=="fighert") {$uron = $udata['patt']-$pk['pdef'];}  // если воин, то работает физ атака и защита
+if ($udata['klas']=="wizard") {$uron = $heroStats['matt']-$enemyStats['mdef'];}   // если маг, то  работает маг атака и маг защита
+if ($udata['klas']=="fighert") {$uron = $heroStats['patt']-$enemyStats['pdef'];}  // если воин, то работает физ атака и защита
 
 If ($uron<0){$uron=0;} // если урон в минуса то он равен 0 иначе плюсует без этого кода
 

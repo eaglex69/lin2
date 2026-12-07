@@ -1,5 +1,6 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
+include_once(__DIR__.'/clan_combat.php');
 
 /* ==================================================================
    Мировой босс.
@@ -176,7 +177,10 @@ function wboss_udar($log, &$udata, &$b)
 	$z    = intval($b['nachal']);
 
 	/* Урон игрока: физическая атака с разбросом, защита босса срезает часть. */
-	$uron = round(intval($udata['patt']) * rand(85, 115) / 100 - intval($b['pdef']) * 0.4);
+	$clanBonuses = clan_combat_bonuses($udata);
+	$combatStats = clan_apply_stats($udata, $clanBonuses);
+	$attack = isset($udata['klas']) && $udata['klas'] === 'wizard' ? $combatStats['matt'] : $combatStats['patt'];
+	$uron = round($attack * rand(85, 115) / 100 - intval($b['pdef']) * 0.4);
 	$krit = (rand(1, 100) <= 12);
 	if ($krit) { $uron = round($uron * 2); }
 	if ($uron < 1) { $uron = 1; }
@@ -206,7 +210,7 @@ function wboss_udar($log, &$udata, &$b)
 
 	/* Ответный удар: босс бьёт долей вашего здоровья. */
 	$sdacha = round(intval($udata['hpall']) * intval($b['udar']) / 100 * rand(80, 120) / 100);
-	if ($sdacha < 1) { $sdacha = 1; }
+	$sdacha = clan_boss_counter_damage($sdacha, $clanBonuses);
 	$ostalos = intval($udata['hp']) - $sdacha;
 	if ($ostalos < 0) { $ostalos = 0; }
 	mysql_query("UPDATE `users` SET `hp` = '$ostalos' WHERE `usr` = '$slog' LIMIT 1");

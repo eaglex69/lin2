@@ -8,6 +8,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/clan_combat.php');
 going();
 place_okr();
 place_zamok();
@@ -164,70 +165,26 @@ break;
 /// скилы
 case 'skil':
 echo "<div class=menu>";
-
-//////////////
-
-
-///////////////Patt урон////////////////
-if (isset($_GET['patt'])){
-$req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($req);
-if($clan['patt']>=100){
-echo'Максимальный процент!<hr/>';}else{
-if($clan['point']>0 and $clan['col']>=$clan['patt']){
-$nskill=$clan['point']-1;
-$nparm=$clan['patt']+1;
-$ncol=$clan['col']-$clan['patt'];
-mysql_query("UPDATE clan SET point = '$nskill',patt='$nparm',col='$ncol' WHERE `lider` = '$udata[clan]'");
-echo'Параметр повышен успешно!<hr/>';
-}else{
-echo'Нет свободных очков опыта или недостаточно Coin of LucK!<hr/>';
-}}}
-///////////////matt урон////////////////
-if (isset($_GET['matt'])){
-$req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($req);
-if($clan['matt']>=100){
-echo'Максимальный процент!<hr/>';}else{
-if($clan['point']>0 and $clan['col']>=$clan['matt']){
-$nskill=$clan['point']-1;
-$nparm=$clan['matt']+1;
-$ncol=$clan['col']-$clan['matt'];
-mysql_query("UPDATE clan SET point = '$nskill',matt='$nparm',col='$ncol' WHERE `lider` = '$udata[clan]'");
-echo'Параметр повышен успешно!<hr/>';
-}else{
-echo'Нет свободных очков опыта или недостаточно Coin of LucK!<hr/>';
-}}}
-///////////////pdef защита////////////////
-if (isset($_GET['pdef'])){
-$req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($req);
-if($clan['pdef']>=100){
-echo'Максимальный процент!<hr/>';}else{
-if($clan['point']>0 and $clan['col']>=$clan['pdef']){
-$nskill=$clan['point']-1;
-$nparm=$clan['pdef']+1;
-$ncol=$clan['col']-$clan['pdef'];
-mysql_query("UPDATE clan SET point = '$nskill',pdef='$nparm',col='$ncol' WHERE `lider` = '$udata[clan]'");
-echo'Параметр повышен успешно!<hr/>';
-}else{
-echo'Нет свободных очков опыта или недостаточно Coin of LucK!<hr/>';
-}}}
-///////////////mdef////////////////
-if (isset($_GET['mdef'])){
-$req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($req);
-if($clan['mdef']>=100){
-echo'Максимальный процент!<hr/>';}else{
-if($clan['point']>0 and $clan['col']>=$clan['mdef']){
-$nskill=$clan['point']-1;
-$nparm=$clan['mdef']+1;
-$ncol=$clan['col']-$clan['mdef'];
-mysql_query("UPDATE clan SET point = '$nskill',mdef='$nparm',col='$ncol' WHERE `lider` = '$udata[clan]'");
-echo'Параметр повышен успешно!<hr/>';
-}else{
-echo'Нет свободных очков опыта или недостаточно Coin of LucK!<hr/>';
-}}}
+// The menu is not an authorization check: verify on every request.
+$canManage = is_array($clan) && !empty($udata['clan']) &&
+    ($clan['lider'] === $log || (!empty($clan['zam']) && $clan['zam'] === $log));
+if (!$canManage) {
+    echo 'Повышать умения могут только лидер и заместитель клана.<br/><a href="home.php">Назад</a></div>';
+    break;
+}
+if (empty($_SESSION['clan_skill_token'])) $_SESSION['clan_skill_token'] = bin2hex(random_bytes(24));
+if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+    $stat = isset($_POST['stat']) && is_string($_POST['stat']) ? $_POST['stat'] : '';
+    if (!hash_equals($_SESSION['clan_skill_token'], $token)) echo 'Сессия устарела. Обновите страницу.<hr/>';
+    elseif (!in_array($stat, array('patt','matt','pdef','mdef'), true)) echo 'Неизвестное умение.<hr/>';
+    else {
+        // Consume once even on failure, preventing a refresh from buying twice.
+        $_SESSION['clan_skill_token'] = bin2hex(random_bytes(24));
+        if (clan_skill_upgrade($udata['clan'], $log, $stat)) echo 'Параметр повышен успешно!<hr/>';
+        else echo 'Недостаточно очков или Coin of Luck, либо права доступа изменились.<hr/>';
+    }
+}
 
 //////////////////
 $req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
@@ -238,19 +195,27 @@ echo "<b>Умения клана:</b> $sk<br/><br/>";
 
 echo "<hr/> <font color=#f4d06e>P.Att:  +$clan[patt]%";
 echo '<br/><div style="background:3px #999999;height:5px;width:125px;"><div style="background-color:#007F0E;height:5px;width:'.$clan['patt'].'%;"></div></div>';
-if($clan['point']>0 and $clan['patt']<100){echo" <a href=\"home.php?mod=skil&patt\">+1 за $clan[patt] CoL</a>";}
+if($clan['point']>0 and $clan['patt']<100){
+    echo '<form method="post" action="home.php?mod=skil"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['clan_skill_token'], ENT_QUOTES, 'UTF-8').'"><input type="hidden" name="stat" value="patt"><button type="submit">+1 за '.(int)$clan['patt'].' CoL</button></form>';
+}
 
 echo "<hr/>M.Att: +$clan[matt]%";
 echo '<br/><div style="background:3px #999999;height:5px;width:125px;"><div style="background-color:#007F0E;height:5px;width:'.$clan['matt'].'%;"></div></div>';
-if($clan['point']>0 and $clan['matt']<100){echo" <a href=\"home.php?mod=skil&matt\">+1 за $clan[matt] CoL</a>";}
+if($clan['point']>0 and $clan['matt']<100){
+    echo '<form method="post" action="home.php?mod=skil"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['clan_skill_token'], ENT_QUOTES, 'UTF-8').'"><input type="hidden" name="stat" value="matt"><button type="submit">+1 за '.(int)$clan['matt'].' CoL</button></form>';
+}
 
 echo "<hr/>P.Def: +$clan[pdef]%";
 echo '<br/><div style="background:3px #999999;height:5px;width:125px;"><div style="background-color:#007F0E;height:5px;width:'.$clan['pdef'].'%;"></div></div>';
-if($clan['point']>0 and $clan['pdef']<100){echo" <a href=\"home.php?mod=skil&pdef\">+1 за $clan[pdef] CoL</a>";}
+if($clan['point']>0 and $clan['pdef']<100){
+    echo '<form method="post" action="home.php?mod=skil"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['clan_skill_token'], ENT_QUOTES, 'UTF-8').'"><input type="hidden" name="stat" value="pdef"><button type="submit">+1 за '.(int)$clan['pdef'].' CoL</button></form>';
+}
 
 echo "<hr/>M.Def: +$clan[mdef]%";
 echo '<br/><div style="background:3px #999999;height:5px;width:125px;"><div style="background-color:#007F0E;height:5px;width:'.$clan['mdef'].'%;"></div></div>';
-if($clan['point']>0 and $clan['mdef']<100){echo" <a href=\"home.php?mod=skil&mdef\">+1 за $clan[mdef] CoL</a>";}
+if($clan['point']>0 and $clan['mdef']<100){
+    echo '<form method="post" action="home.php?mod=skil"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['clan_skill_token'], ENT_QUOTES, 'UTF-8').'"><input type="hidden" name="stat" value="mdef"><button type="submit">+1 за '.(int)$clan['mdef'].' CoL</button></form>';
+}
 
 echo "<br/><br/>";
 echo "<hr/><font color=#f4d06e> Каждый параметр увеличует в бою параметры героя в процентном соотношении.";

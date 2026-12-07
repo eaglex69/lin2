@@ -25,6 +25,7 @@ include($path.'inc/core.php');
 include_once($path.'inc/shems.php');
 include($path.'inc/boi_vid.php');
 include_once($path.'inc/boi_nagrada.php');
+include_once($path.'inc/clan_combat.php');
 /* Шапку подключаем всегда: в ней живут регенерация и прочие побочные
    действия, которые при обычном переходе тоже выполняются. В режиме
    ajax её разметку просто выбрасываем, чтобы не мешала JSON. */
@@ -353,8 +354,7 @@ $_POST['block']=rand(1,3);
 
 // если в клане то увеличуем параметры игрока
 	
-$reqcla = mysql_query("SELECT patt,matt,pdef,mdef FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($reqcla);
+$udata = clan_combat_stats($udata);
 $reqwep = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
 $mag = mysql_fetch_array($reqwep);
 
@@ -370,15 +370,8 @@ if($shot['kol'] > 1){mysql_query("UPDATE `soulshots` SET `kol` = `kol`-1 WHERE `
 
 
 
-$udata['patt']=($udata['patt']+($udata['patt']*($clan['patt']/100)))*2;
-$udata['matt']=round(($udata['matt']+($udata['matt']*($clan['matt']/100)))*1.5);
-$udata['pdef']=$udata['pdef']+($udata['pdef']*($clan['pdef']/100));
-$udata['mdef']=$udata['mdef']+($udata['mdef']*($clan['mdef']/100));
-}else{
-$udata['patt']=$udata['patt']+($udata['patt']*($clan['patt']/100));
-$udata['matt']=$udata['matt']+($udata['matt']*($clan['matt']/100));
-$udata['pdef']=$udata['pdef']+($udata['pdef']*($clan['pdef']/100));
-$udata['mdef']=$udata['mdef']+($udata['mdef']*($clan['mdef']/100));
+$udata['patt'] *= 2;
+$udata['matt'] = round($udata['matt'] * 1.5);
 }
 
 if ($mob['hp']<=0){
