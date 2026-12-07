@@ -15,9 +15,14 @@ place_tower();
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
+include_once($path.'inc/equipment_catalog.php');
+$equipment_ready = equipment_catalog_install(false);
+if (!$equipment_ready) echo '<p>Новые товары временно недоступны. Проверьте права базы данных.</p>';
 
-$tip2=$_GET['tip2'];
-$lvlus=$_GET['lvlus'];
+$tip2 = isset($_GET['tip2']) ? (string)$_GET['tip2'] : 'ydar';
+if (!in_array($tip2, array('ydar','luk','kin','sdv','kas','kniga','koppik','me4','rap'), true)) { $tip2 = 'ydar'; }
+$lvlus = isset($_GET['lvlus']) ? max(0, intval($_GET['lvlus'])) : 0;
+$o = isset($_GET['o']) ? (string)$_GET['o'] : '';
 
 /*if ($udata[dostup]<4){
 
@@ -27,13 +32,15 @@ echo "<hr/><p><font color=red>Приносим свои извенения. Пр
 }*/
 
 
-switch($_GET['mod']){
+echo '<div id="ajax-shop-content">';
+switch(isset($_GET['mod']) ? $_GET['mod'] : ''){
 
 default:
-echo"</div></div> <div class=menu> <font color=#ffffcc>Решил прикупиться? <br/>Выбирай что нужно: </font><br/><br/></div>";
+echo"<div class=menu> <font color=#ffffcc>Решил прикупиться? <br/>Выбирай что нужно: </font><br/><br/></div>";
 echo "<div class=inoy>";
 echo"<a href=\"shop.php?mod=weapon\">Магазин оружия</a>";
 echo"<a href=\"shop.php?mod=b\">Магазин брони</a>";
+echo"<a href=\"shop_ny.php\">Новогодний магазин</a>";
 echo"<a href=\"/shopjuvilir.php?\">Магазин амулетов и колец</a>";
 //echo"<a href=\"shopsoul.php\">Магазин SoulShots</a>";
 
@@ -71,7 +78,7 @@ echo "</div>";
 
 }else{
 if($_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='rpoyas' && $_GET['o']!='poyas' && $_GET['o']!='plash' && $_GET['o']!='pants' && $_GET['o']!='ruki' && $_GET['o']!='nogi'){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -115,7 +122,7 @@ While($mag = mysql_fetch_array($req))
 {
 $mag['name'] = htmlspecialchars(stripslashes(addslashes($mag['name'])));
 
-echo" <img src=\"shmot/$mag[name].png\" alt=\"pic\"/>
+echo" <img src=\"shmot/$mag[name].png\" width=\"32\" height=\"32\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"\"/>
  <a href=\"shop.php?mod=info&amp;id=$mag[id]\">$mag[name]</a><br/> Цена: ".number_format($mag['cena'])." <hr/>";
 }
 
@@ -192,11 +199,12 @@ echo "<hr/>";
 echo"<br/><a href=\"shop.php?\">Назад</a>";
 break;
 case 'info':
-$req = mysql_query("SELECT * FROM `shop` WHERE `city` != '' and `id`='$_GET[id]'");
+$shop_id = isset($_GET['id']) ? max(0, intval($_GET['id'])) : 0;
+$req = mysql_query("SELECT * FROM `shop` WHERE `city` != '' and `id`='$shop_id'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -233,7 +241,7 @@ case 'ruki':
 $tip='Рукавицы';
 break;
 }
-switch($mag['klas']){
+switch(isset($mag['klas']) ? $mag['klas'] : 'not'){
 case 'not':
 $klas='Все';
 break;
@@ -255,7 +263,7 @@ elseif($mag['nlvl']>=76 and $mag['nlvl']<91){$st="S";}
 elseif($mag['nlvl']>=91){$st="R";}
 
 
-echo"<b></div></div></div><div class=menu><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
+echo"<div class=menu><b><img src=\"shmot/$mag[name].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> $mag[name]</b><br/>
 Тип: $tip<br/>
 Цена: ".number_format($mag['cena'], 0, ',', "'")." Аден <br/><br/>";
 
@@ -323,5 +331,6 @@ break;
 
 
 }
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>

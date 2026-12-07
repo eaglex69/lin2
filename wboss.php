@@ -8,17 +8,17 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/wboss.php');
+$b = wboss_tek();
+if (is_array($b)) wboss_takt($b);
+$battle_view = is_array($b) && $b['status'] === 'on' && $b['hp'] > 0;
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
-include_once($path.'inc/wboss.php');
-
-$b = wboss_tek();
 if (!is_array($b)) {
 	echo 'Мировой босс ещё не настроен.';
 	include($path.'inc/down.php');
 	exit;
 }
-wboss_takt($b);
 
 $vesti = array();
 if (isset($_GET['mod']) && $_GET['mod'] == 'udar') {
@@ -44,7 +44,7 @@ echo '.wb__pol{position:relative;height:16px;margin-top:5px;background:#120f0b;b
 echo '.wb__pol i{display:block;height:100%;background:linear-gradient(to bottom,#ff6a44,#c0301a 55%,#6b1304);transition:width .4s}';
 echo '.wb__pol b{position:absolute;inset:0;font-size:10px;line-height:16px;text-align:center;color:#fff;text-shadow:0 1px 2px #000;font-weight:normal}';
 echo '.wb__art{position:relative;margin:10px 0 0;padding:6px;background:#2d2922 url(theme/g/panel.png) repeat;border:12px solid transparent;border-image:url(theme/g/frame.png) 16 stretch}';
-echo '.wb__art img{display:block;width:100%;height:auto;border-radius:4px}';
+echo '.wb__art img{display:block;width:100%;height:clamp(100px,24vh,180px);object-fit:contain;object-position:center;border-radius:4px}';
 echo '.wb__art.bit{animation:wb_tryaska .32s}';
 echo '@keyframes wb_tryaska{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}';
 echo '.wb__udar img{width:30px;height:30px}';
@@ -78,29 +78,28 @@ echo '<div class="wb">';
 $dolyab = $b['hpall'] > 0 ? max(0, min(100, round($b['hp'] * 100 / $b['hpall']))) : 0;
 $kart   = (!empty($b['pic']) && is_file($path . $b['pic'])) ? $b['pic'] : 'pic/mobs/g_boss.jpg';
 
-echo '<div class="wb__verh">';
+echo '<div class="battle-health"><div class="wb__verh">';
 echo '<div class="wb__znak"><img src="' . htmlspecialchars($kart) . '" alt=""/></div>';
 echo '<div class="wb__zag">';
 echo '<div class="wb__imya">' . htmlspecialchars($b['name']) . '</div>';
 echo '<div class="wb__pol"><i style="width:' . $dolyab . '%"></i>';
 echo '<b>' . wboss_kratko($b['hp']) . ' / ' . wboss_kratko($b['hpall']) . '</b></div>';
 echo '</div></div>';
+$dolyaj = $udata['hpall'] > 0 ? max(0, min(100, round($udata['hp'] * 100 / $udata['hpall']))) : 0;
+echo '<div class="wb__hero-health"><b>Ваше здоровье</b><div class="wb__ja"><i style="width:' . $dolyaj . '%"></i><b>HP ' . wboss_kratko($udata['hp']) . ' / ' . wboss_kratko($udata['hpall']) . '</b></div></div></div>';
 
 if ($b['status'] == 'on' && $b['hp'] > 0) {
 
 	echo '<div class="wb__art" id="wb-art"><img src="' . htmlspecialchars($kart) . '" alt="' . htmlspecialchars($b['name']) . '"/></div>';
 
 	$mogu = ($moi['sila'] >= 1 && $udata['hp'] > 0);
-	echo '<a class="wb__udar' . ($mogu ? '' : ' net') . '" href="wboss.php?mod=udar" title="Атаковать"><img src="/theme/g/ik_mech.png" alt="Атаковать"/></a>';
+	echo '<a class="wb__udar battle-attack' . ($mogu ? '' : ' net') . '" href="wboss.php?mod=udar" title="Атаковать"><img src="/theme/g/ik_mech.png" alt=""/><span>Атака</span></a>';
 
 	if ($vesti) {
 		echo '<div class="wb__vest">' . implode('<br/>', $vesti) . '</div>';
 	}
 
-	$dolyaj = $udata['hpall'] > 0 ? max(0, min(100, round($udata['hp'] * 100 / $udata['hpall']))) : 0;
 	echo '<div class="wb__niz">';
-	echo '<div class="wb__ja"><i style="width:' . $dolyaj . '%"></i>';
-	echo '<b>HP ' . wboss_kratko($udata['hp']) . ' / ' . wboss_kratko($udata['hpall']) . '</b></div>';
 	echo '<div class="wb__pred"><img src="/theme/g/vosklic.png" alt=""/> Босс наносит примерно <b>' . intval($b['udar']) . '%</b> вашего здоровья за удар</div>';
 	echo '<div class="wb__sila"><span>Боевая энергия</span><span><img src="/theme/g/ik_molniya.png" alt=""/> <b>' . intval($moi['sila']) . '</b> / ' . WBOSS_SILA . '</span></div>';
 	if ($moi['sila'] < WBOSS_SILA) {

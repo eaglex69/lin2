@@ -45,11 +45,14 @@ if ($udata['prof'] == 'Shillen Saint'){$udata['prof'] = 'Eva Saint';} // 4,3
 
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = in_array($mod, array('', 'new', 'up'), true) || (in_array($mod, array('info', 'upgo'), true) && !isset($_GET['act']));
+if ($ajax_view) { echo '<div id="ajax-academy-content">'; }
+switch($mod){
 
 default:
 
-echo" <center><img src='/pic/roz/верхмаг.png'   alt=''  ></div><hr/>";
+echo" <img src='/pic/roz/верхмаг.png' alt='' /><hr/>";
 
 echo "<b><font color=#f4d06e>Верховный тёмный маг:</font></b><br/><br>";
 echo "Здравствуй, $log!<br> Мы тебя обучим магии лечебной и боевой, 
@@ -137,13 +140,15 @@ echo"Нет умений !<br/>";
 echo"<br/><a href=\"akademmag.php?\">Назад</a>";
 break;
 case 'info':
-$req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`='$_GET[id]' and `klas`='wizard'");
+$skill_id = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
+$req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`='$skill_id' and `klas`='wizard'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
-include($path.'inc/down.php');
-exit;
+    echo 'Умение не найдено. <a href="akademmag.php?mod=new">Назад</a>';
+    if ($ajax_view) { break; }
+    include($path.'inc/down.php');
+    exit;
 }
 $mag = mysql_fetch_array($req);
 
@@ -168,7 +173,7 @@ $magcena=explode("|",$mag['cena']);
 $mag['cena']=$magcena[0];//+цена
 
 
-if($_GET['act']!='by'){
+if(!isset($_GET['act']) || $_GET['act']!='by'){
 
 /* Что умение делает, рисует общая карточка из inc/func.php - та же
    самая, что в списке своих умений и в подсказке в бою. */
@@ -387,7 +392,7 @@ echo "<img src=\"pic/skils/$mag[name].jpg\" alt=\"pic\"/> ";
 if ($mag['lv']>=$udata['lvl']){
 echo"<b>$mag[name]</b><br/>Доступен с $mag[lv] уровня<hr/>";
 }else{
-echo"<a href=\"akademmag.php?mod=upgo&amp;id=$mag[id]\">$mag[name]</a></div> <hr/>";
+echo"<a href=\"akademmag.php?mod=upgo&amp;id=$mag[id]\">$mag[name]</a> <hr/>";
 }}}}}}else {echo "<p>Умений нет или у Вас еще мал уровень.</p> ";}
 
 echo"<br/><a href=\"akademmag.php?\">Назад </a>";
@@ -401,18 +406,21 @@ break;
 
 
 case 'upgo':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Умение не найдено. <a href="akademmag.php?mod=up">Назад</a>';
+if ($ajax_view) { break; }
 include($path.'inc/down.php');
 exit;
 }
 $mag = mysql_fetch_array($req);
 
 if($mag['lvl']>=$mag['lvlmax']){
-echo'У умения макс. уровень!';
+echo 'У умения максимальный уровень. <a href="akademmag.php?mod=up">Назад</a>';
+if ($ajax_view) { break; }
 include($path.'inc/down.php');
 exit;
 }
@@ -439,7 +447,7 @@ $mag['lv']=$maglv[$mag['lvl']];//след уровень
 
 $mag['lvl']++;
 //--------------------------------
-if($_GET['act']=='by'){
+if(isset($_GET['act']) && $_GET['act']=='by'){
 
 if ($udata['lvl']<$mag['lv']){
 echo "У Вас мал уровень!";
@@ -487,5 +495,6 @@ echo"<br/><a href=\"akademmag.php?\">Назад</a>";
 echo "<hr/><font color=grey> * Если в умениях нет значения какого либо параметра, просьба сообщить об этом Администрацию.</font><hr/>";
 break;
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

@@ -42,10 +42,13 @@ if ($udata['prof'] == 'Ghost Sentinel'){$udata['prof'] = 'Moonlight Sentinel';} 
 /////////////////////////////////////////////////////////////////
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = in_array($mod, array('', 'new', 'up'), true) || (in_array($mod, array('info', 'upgo'), true) && !isset($_GET['act']));
+if ($ajax_view) { echo '<div id="ajax-academy-content">'; }
+switch($mod){
 
 default:
-echo" <center><img src='/pic/roz/академвар.png'    alt=''  ></div><hr/>";
+echo" <img src='/pic/roz/академвар.png' alt='' /><hr/>";
 echo "<b><font color=#f4d06e>Верховный Паладин:</font></b><br/>";
 echo "Здравствуй, $log! Мы обучем тебя новыми приёмами, с которыми ты станеш не победим в бою, 
 но сначало ты должен доказать что ты достоин их! 
@@ -136,13 +139,15 @@ break;
 
 
 case 'info':
-$req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`='$_GET[id]' and `klas`='fighert'");
+$skill_id = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
+$req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`='$skill_id' and `klas`='fighert'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
-include($path.'inc/down.php');
-exit;
+    echo 'Умение не найдено. <a href="akademwar.php?mod=new">Назад</a>';
+    if ($ajax_view) { break; }
+    include($path.'inc/down.php');
+    exit;
 }
 $mag = mysql_fetch_array($req);
 
@@ -167,7 +172,7 @@ $magcena=explode("|",$mag['cena']);
 $mag['cena']=$magcena[0];//+цена
 
 
-if($_GET['act']!='by'){
+if(!isset($_GET['act']) || $_GET['act']!='by'){
 
 /* Что умение делает, рисует общая карточка из inc/func.php - та же
    самая, что в списке своих умений и в подсказке в бою. */
@@ -392,18 +397,21 @@ break;
 
 
 case 'upgo':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `mag` WHERE `usr` = '$log' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Умение не найдено. <a href="akademwar.php?mod=up">Назад</a>';
+if ($ajax_view) { break; }
 include($path.'inc/down.php');
 exit;
 }
 $mag = mysql_fetch_array($req);
 
 if($mag['lvl']>=$mag['lvlmax']){
-echo'У умения макс. уровень!';
+echo 'У умения максимальный уровень. <a href="akademwar.php?mod=up">Назад</a>';
+if ($ajax_view) { break; }
 include($path.'inc/down.php');
 exit;
 }
@@ -430,7 +438,7 @@ $mag['lv']=$maglv[$mag['lvl']];//след уровень
 
 $mag['lvl']++;
 //--------------------------------
-if($_GET['act']=='by'){
+if(isset($_GET['act']) && $_GET['act']=='by'){
 
 if ($udata['lvl']<$mag['lv']){
 echo "У Вас мал уровень!";
@@ -478,5 +486,6 @@ echo"<br/><a href=\"akademwar.php?\">Назад</a>";
 echo "<hr/><font color=grey> * Если в умениях нет значения какого либо параметра, просьба сообщить об этом Администрацыю.</font><hr/>";
 break;
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

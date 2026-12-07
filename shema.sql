@@ -176,6 +176,45 @@ CREATE TABLE IF NOT EXISTS `arena_wait` (
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `arena_bots`
+--
+
+CREATE TABLE IF NOT EXISTS `arena_bots` (
+`id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `name` varchar(30) NOT NULL,
+  `lvl` int(11) NOT NULL,
+  `klas` varchar(10) NOT NULL,
+  `hp` int(11) NOT NULL,
+  `hpall` int(11) NOT NULL,
+  `patt` int(11) NOT NULL,
+  `matt` int(11) NOT NULL,
+  `pdef` int(11) NOT NULL,
+  `mdef` int(11) NOT NULL,
+  `respawn` int(11) NOT NULL DEFAULT 0
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+
+--
+-- Дамп данных таблицы `arena_bots`
+--
+
+INSERT INTO `arena_bots` (`id`, `name`, `lvl`, `klas`, `hp`, `hpall`, `patt`, `matt`, `pdef`, `mdef`, `respawn`) VALUES
+(1, 'Тень', 20, 'fighert', 902, 902, 94, 80, 81, 69, 0),
+(2, 'Волк', 25, 'wizard', 1111, 1111, 98, 115, 85, 100, 0),
+(3, 'Клык', 30, 'fighert', 1320, 1320, 136, 116, 119, 101, 0),
+(4, 'Сова', 35, 'wizard', 1529, 1529, 133, 157, 117, 138, 0),
+(5, 'Рысь', 40, 'fighert', 1738, 1738, 178, 151, 157, 133, 0),
+(6, 'Ворон', 45, 'wizard', 1947, 1947, 169, 199, 150, 176, 0),
+(7, 'Гром', 50, 'fighert', 2156, 2156, 220, 187, 195, 166, 0),
+(8, 'Пепел', 55, 'wizard', 2365, 2365, 205, 241, 182, 214, 0),
+(9, 'Клинок', 60, 'fighert', 2574, 2574, 262, 223, 233, 198, 0),
+(10, 'Мгла', 70, 'wizard', 2992, 2992, 258, 304, 230, 271, 0),
+(11, 'Зверь', 80, 'fighert', 3410, 3410, 346, 294, 309, 263, 0),
+(12, 'Призрак', 85, 'wizard', 3619, 3619, 312, 367, 279, 328, 0);
+
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `baf`
 --
 
@@ -224,7 +263,10 @@ CREATE TABLE IF NOT EXISTS `bank` (
 `id` int(11) NOT NULL,
   `usr` varchar(10) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `money` bigint(20) NOT NULL,
-  `ltime` varchar(25) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL
+  `ltime` varchar(25) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `deposit_amount` bigint(20) NOT NULL DEFAULT 0,
+  `deposit_until` int unsigned NOT NULL DEFAULT 0,
+  `deposit_rate` smallint unsigned NOT NULL DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=cp1251 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
@@ -436,7 +478,7 @@ CREATE TABLE IF NOT EXISTS `clan` (
   `zam` varchar(10) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `exp` bigint(25) DEFAULT NULL,
   `logo` varchar(25) NOT NULL,
-  `lvl` int(11) NOT NULL,
+  `lvl` int(11) NOT NULL DEFAULT '1',
   `point` int(25) NOT NULL,
   `name` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `money` bigint(20) NOT NULL,
@@ -1006,7 +1048,11 @@ CREATE TABLE IF NOT EXISTS `item` (
   `spirit` int(11) DEFAULT NULL,
   `num` int(11) NOT NULL,
   `nlvl` int(11) NOT NULL,
-  `image` varchar(5) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL
+  `image` varchar(5) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `chest_award` varchar(64) DEFAULT NULL,
+  `season_award` varchar(64) DEFAULT NULL,
+  UNIQUE KEY `chest_award_unique` (`chest_award`),
+  UNIQUE KEY `season_award_unique` (`season_award`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
@@ -1202,6 +1248,13 @@ CREATE TABLE IF NOT EXISTS `kill_mob` (
 --
 -- Структура таблицы `komentarai`
 --
+
+-- Last public-chat message viewed by each character.
+CREATE TABLE IF NOT EXISTS `chat_read` (
+  `usr` varchar(30) NOT NULL,
+  `last_id` bigint unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`usr`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `komentarai` (
 `id` int(15) NOT NULL,
@@ -11271,7 +11324,10 @@ CREATE TABLE IF NOT EXISTS `pitomec` (
 
 INSERT INTO `pitomec` (`id`, `city`, `name`, `rasa`, `hp`, `hpall`, `sila`, `prot`, `cena`, `lvl`, `klas`) VALUES
 (1, 'fornost', 'Волк', 'wolf', 50, 50, 11, 19, 400000, 1, 'not'),
-(2, 'fornost', 'Собака', 'dog', 45, 45, 9, 45, 350000, 1, 'not');
+(2, 'fornost', 'Собака', 'dog', 45, 45, 9, 45, 350000, 1, 'not'),
+(5, 'fornost', 'Лиса', 'fox', 48, 48, 13, 18, 450000, 5, 'not'),
+(6, 'fornost', 'Медвежонок', 'bear', 65, 65, 10, 30, 550000, 10, 'not'),
+(7, 'fornost', 'Дракончик', 'dragon', 55, 55, 16, 20, 800000, 20, 'not');
 
 -- --------------------------------------------------------
 
@@ -13120,6 +13176,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `money` bigint(20) NOT NULL,
   `gold` bigint(13) NOT NULL,
   `almaz` int(11) NOT NULL,
+  `season_winter1_rewards` int unsigned NOT NULL DEFAULT '0',
   `wmr` bigint(9) NOT NULL,
   `skill` int(11) NOT NULL,
   `hp` int(11) NOT NULL,
@@ -13161,7 +13218,12 @@ CREATE TABLE IF NOT EXISTS `users` (
   `res` int(11) DEFAULT '0',
   `account` int(11) NOT NULL,
   `post` int(11) DEFAULT '0',
-  `newsid` int(11) NOT NULL DEFAULT '0'
+  `newsid` int(11) NOT NULL DEFAULT '0',
+  `chest_common` bigint NOT NULL DEFAULT 0,
+  `chest_rare` bigint NOT NULL DEFAULT 0,
+  `chest_legendary` bigint NOT NULL DEFAULT 0,
+  `chest_pending_id` int NOT NULL DEFAULT 0,
+  `chest_pending_token` varchar(64) NOT NULL DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 -- --------------------------------------------------------
@@ -15129,3 +15191,8 @@ MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,AUTO_INCREMENT=10;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- Сезонный пропуск: дата запуска записывается при первом использовании.
+CREATE TABLE IF NOT EXISTS `season_config` (`season` varchar(32) NOT NULL, `started` int unsigned NOT NULL, PRIMARY KEY (`season`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+CREATE TABLE IF NOT EXISTS `season_tasks` (`season` varchar(32) NOT NULL, `user_id` int NOT NULL, `task_id` int NOT NULL, `period` varchar(16) NOT NULL, `points` int NOT NULL, PRIMARY KEY (`season`,`user_id`,`task_id`,`period`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+CREATE TABLE IF NOT EXISTS `season_claims` (`season` varchar(32) NOT NULL, `user_id` int NOT NULL, `gender` varchar(2) NOT NULL, `delivered` int NOT NULL DEFAULT 0, PRIMARY KEY (`season`,`user_id`)) ENGINE=MyISAM DEFAULT CHARSET=utf8;

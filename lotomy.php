@@ -24,7 +24,7 @@ switch($_GET['go']){
 
 default:
 echo"<center><img src=\"pic/roz/casino.png\" alt=\"\"></center>";
-echo"<b><i><img src=\"pic/roz/casino2.png\" alt=\"\"><font color=#f4d06e>- Добро пожаловать в Казино: Тёмные миры! </font></font></p></i></b>";
+echo"<b><i><img src=\"pic/roz/casino2.png\" alt=\"\"><font color=#f4d06e>- Добро пожаловать в Казино: Пустошь Теней! </font></font></p></i></b>";
 echo"<i><font color=#f4d06e>- Вы можете крутить колесо фортуны </font></font></p></i>";
 echo"<i><font color=#f4d06e>- Стоимость прокрутки колеса один раз составляет <font color=#ffffcc> 1 <img src=\"pic/лааак.png\" height=15 width=15> Coin Of Luck </font></font></p></i>";
 echo "<div style=\"text-align:center;margin:10 auto\"><div class=\"pic\">";

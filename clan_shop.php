@@ -22,6 +22,7 @@ $lvlus=$_GET['lvlus'];
 $lider = mysql_num_rows(mysql_query("SELECT * FROM `clan` WHERE `lider` = '$log' LIMIT 1"));
 $req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
 $clan = mysql_fetch_array($req);
+if ($clan) { include_once($path.'inc/clan_progress.php'); clan_level_sync($clan); }
 if($lider==0){
 echo'Вы не лидер клана<br/>';
 echo"<a href=\"home.php?\">Назад</a>";

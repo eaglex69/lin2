@@ -1,5 +1,6 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
+include_once(__DIR__.'/clan_progress.php');
 
 /* ------------------------------------------------------------------
    Награда за убитого монстра.
@@ -414,13 +415,15 @@ $pmon=$usr['money']+(empty($nmoney)?0:$mob['money']/$pat);
 // если в клане то опыт клану
 	if(!empty($udata['clan']))
 {
-$reqclan = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
-$clan = mysql_fetch_array($reqclan);
-
-
-$clanexp=$clan['exp']+$mob['exp']/50;
-mysql_query("UPDATE clan SET
-exp = '$clanexp' WHERE lider = '$udata[clan]' LIMIT 1");
+// Increment in SQL so simultaneous members do not overwrite each other's XP.
+$clan_leader = mysql_real_escape_string($udata['clan']);
+$clan_mob_exp = max(0, (float)$mob['exp']);
+$clan_gain = sprintf('%.6F', $clan_mob_exp / 50);
+if (mysql_query("UPDATE `clan` SET `exp`=COALESCE(`exp`,0)+$clan_gain WHERE `lider`='$clan_leader' LIMIT 1")) {
+    $clan_result = mysql_query("SELECT * FROM `clan` WHERE `lider`='$clan_leader' LIMIT 1");
+    $clan = $clan_result ? mysql_fetch_assoc($clan_result) : false;
+    if ($clan) clan_level_sync($clan);
+}
 }
 
 

@@ -16,16 +16,17 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
-$tip2=$_GET['tip2'];
-$lvlus=abs(intval($_GET['lvlus']));
+$tip2 = isset($_GET['tip2']) && is_string($_GET['tip2']) && in_array($_GET['tip2'], array('ydar','luk','kin','sdv','kas','kniga','koppik','me4','rap'), true) ? $_GET['tip2'] : '';
+$lvlus = isset($_GET['lvlus']) && is_scalar($_GET['lvlus']) ? max(0, (int)$_GET['lvlus']) : 0;
 
 
 
-$case=htmlspecialchars(trim($_GET['mod']));
+$case = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+echo '<div id="ajax-premium-shop-content">';
 switch($case){
 
 default:
-echo"</div></div> <div class=menu> <font color=grey>Решил прикупиться? <br/>Выбирай что нужно: </font><br/><br/></div>";
+echo"<div class=menu> <font color=grey>Решил прикупиться? <br/>Выбирай что нужно: </font><br/><br/></div>";
 echo "<div class=inoy>";
 echo"<a href=\"shop_chat.php?mod=weapon\">Магазин оружия</a>";
 echo"<a href=\"shop_chat.php?mod=b\">Магазин брони</a>";
@@ -191,6 +192,7 @@ echo "<hr/>";
 echo"<br/><a href=\"shop_chat.php?\">Назад</a>";
 break;
 case 'info':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req =  mysql_query("SELECT * FROM `shop_chat` WHERE `city` != '' and `id`='".$_GET['id']."'");
 
 $avto= mysql_num_rows($req);
@@ -241,7 +243,7 @@ case 'ruki':
 $tip='Рукавицы';
 break;
 }
-switch($mag['klas']){
+switch(isset($mag['klas']) ? $mag['klas'] : 'not'){
 case 'not':
 $klas='Все';
 break;
@@ -265,7 +267,7 @@ elseif($mag['nlvl']>=111){$st="R111";}
 
 
 
-echo"<b></div></div></div><div class=menu><img src=\"/shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
+echo"<b><img src=\"/shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
 Тип: $tip<br/>
 Цена: ".number_format($mag['cena'], 0, ',', "'")." Постов <br/><br/>";
 
@@ -283,11 +285,12 @@ echo "
 
 
 echo "
-Грейд: $st<br/><br/></div><div class=inoy>
+Грейд: $st<br/><br/><div class=inoy>
 ";
 echo "<a href=\"sell_chat.php?act=ask&amp;id=$mag[id]\">Купить</a>";
 echo"<a href=\"shop_chat.php?\">Назад</a></div>";
 break;
 }
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>

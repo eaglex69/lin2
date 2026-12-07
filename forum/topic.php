@@ -12,7 +12,7 @@ include($path.'inc/func.php');
 include($path . 'inc/core.php');
 include('head.php');
 
-echo'<div class="forum">';
+echo'<div class="forum" id="ajax-forum-content">';
 
 $id = intval($_GET['id']);
 
@@ -23,7 +23,7 @@ if(isset($topic['id'])){
 	if($count > 0){
 		$pages = ceil($count/10);
 		if(isset($_GET['page'])){
-			$page = abs(intval($_GET['page']));
+			$page = max(1, abs(intval($_GET['page'])));
 		}else{
 			$page = 1;
 		}
@@ -128,14 +128,15 @@ echo '<font color=#f4d06e>[ <a href="posting.php?act=msg_del&amp;id='.$msg['id']
 	}
 	$count = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_msg` WHERE `id_topic` = '$id'"), 0);
 	
+	echo '<div>';
 	if($topic['authour'] == $log or $udata['dostup'] > 1){
 		if($topic['closed'] == 0){
-			echo '<div><a href="posting.php?act=topic_close&amp;id='.$id.'">Закр</a><font color=#ffffcc>|</font>';
+			echo '<a href="posting.php?act=topic_close&amp;id='.$id.'">Закр</a><font color=#ffffcc>|</font>';
 		}
 	}
 	if($udata['dostup'] > 1){
 		if($topic['closed'] == 1){
-			echo '<div><a href="posting.php?act=topic_open&amp;id='.$id.'">Откр</a><font color=#ffffcc>|</font>';
+			echo '<a href="posting.php?act=topic_open&amp;id='.$id.'">Откр</a><font color=#ffffcc>|</font>';
 		}
 	}
 	if($topic['authour'] == $log or $udata['dostup'] > 1){
@@ -146,22 +147,23 @@ echo '<font color=#f4d06e>[ <a href="posting.php?act=msg_del&amp;id='.$msg['id']
 	if($udata['dostup'] > 1){
 		echo '<font color=#ffffcc>|</font><a href="posting.php?act=topic_del&amp;id='.$id.'">Удал</a>';
 	}
-	if($topic['authour'] == $log or $udata['dostup'] > 1){
-		echo '</div><font color=#ffffcc>';
-	}
+	echo '</div><font color=#ffffcc>';
+	$page = isset($page) ? $page : 1;
+	$pages = isset($pages) ? $pages : 1;
 	navig($page, 'topic.php?id='.$id.'&amp;', $pages);
 echo '</font>';
 	if($topic['closed'] == 0){
 			echo '<font color=#ffffcc>Добавить сообщение:</font><br/>';
 			echo '<form action="posting.php?act=msg_add&amp;id='.$topic['id'].'&amp;page='.$page.'" method="post" name="form">';
 			echo '<textarea name="text" rows="3"></textarea><br/>';
-			echo '<div align="left"><input class="button_medium3" type="submit" value="Ответить"/></form></div>';
+			echo '<div align="left"><input class="button_medium3" type="submit" value="Ответить"/></div></form>';
 	}else{
 		echo 'Вы не можете добавить сообщение, т.к. тема закрыта!<br/><br/>';
 	}
 }else{
 	echo'Выбранной темы не существует!';
 }
-	
+
+echo '<p><a href="index.php?">К разделам форума</a></p>';
 include('end.php');
 ?>

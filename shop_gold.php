@@ -16,8 +16,9 @@ include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
-$tip2=$_GET['tip2'];
-$lvlus=$_GET['lvlus'];
+// Параметры используются в запросах и ссылках, поэтому ограничиваем их.
+$tip2 = isset($_GET['tip2']) && is_string($_GET['tip2']) && in_array($_GET['tip2'], array('ydar','luk','kin','sdv','kas','kniga','koppik','me4','rap'), true) ? $_GET['tip2'] : '';
+$lvlus = isset($_GET['lvlus']) && is_scalar($_GET['lvlus']) ? max(0, (int)$_GET['lvlus']) : 0;
 
 /*if ($udata[dostup]<4){
 
@@ -27,10 +28,13 @@ echo "<hr/><p><font color=red>Приносим свои извенения. Пр
 }*/
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = in_array($mod, array('', 'w', 'b', 'weapon', 'mag', 'info'), true);
+if ($ajax_view) { echo '<div id="ajax-premium-shop-content">'; }
+switch($mod){
 
 default:
-echo"</div></div> <div class=menu> <font color=#ffffcc>Решил прикупится? GOLD магазин к твоим услугам<br/>Выберай что нужно: </font><br/><br/></div>";
+echo"<div class=menu> <font color=#ffffcc>Решил прикупится? GOLD магазин к твоим услугам<br/>Выберай что нужно: </font><br/><br/></div>";
 echo "<div class=inoy>";
 echo"<a href=\"shop_gold.php?mod=weapon\">Оружие</a>";
 echo"<a href=\"shop_gold.php?mod=b&amp;o=shit\"> Щиты</a>"; /* fgkhjfdgdkj */
@@ -202,6 +206,7 @@ echo "<hr/>";
 echo"<br/><a href=\"shop_gold.php?\">Назад</a>";
 break;
 case 'info':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `shop_gold` WHERE `city` != '' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
@@ -243,7 +248,7 @@ case 'ruki':
 $tip='Рукавицы';
 break;
 }
-switch($mag['klas']){
+switch(isset($mag['klas']) ? $mag['klas'] : 'not'){
 case 'not':
 $klas='Все';
 break;
@@ -265,7 +270,7 @@ elseif($mag['nlvl']>=76 and $mag['nlvl']<91){$st="S";}
 elseif($mag['nlvl']>=91){$st="R";}
 
 
-echo"<b></div></div></div><div class=menu><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
+echo"<b><img src=\"shmot/$mag[name].png\" alt=\"pic\"/> $mag[name]</b><br/>
 Тип: $tip<br/>
 Цена: ".number_format($mag['cena'], 0, ',', "'")." Gold Bar <br/><br/>";
 
@@ -283,11 +288,12 @@ echo "
 
 
 echo "
-Грейд: $st<br/><br/></div><div class=inoy>
+Грейд: $st<br/><br/><div class=inoy>
 ";
 echo "<a href=\"sell_gold.php?act=ask&amp;id=$mag[id]\">Купить</a>";
 echo"<a href=\"shop_gold.php?\">Назад</a></div>";
 break;
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

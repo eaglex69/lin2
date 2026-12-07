@@ -9,6 +9,11 @@ include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
+include_once($path.'inc/chat_unread.php');
+if ($user_id == 1 && !empty($log) && (!isset($_GET['page']) || (int)$_GET['page'] === 0)) {
+    chat_unread_mark_read($log);
+    mysql_query("DELETE FROM `chat_otv` WHERE `usr`='$log'");
+}
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
@@ -43,8 +48,6 @@ include($path.'inc/down.php');
 
 
 
-// при входе в чат чистим таблу с плюсиком
-mysql_query("DELETE FROM chat_otv WHERE `usr`='$log'");
 
 
 
@@ -97,7 +100,7 @@ echo '<a href="tchat.php?">Торговый чат</a>';
 echo '<a href="smile.php?">Справка по смайлам</a>';
 echo '<a href="chat.php?r=' . $rand . '">Обновить</a>';
 echo '</div>';
-echo "<form action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+echo "<form id=\"chat-live-form\" action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
 
 /* Ник собеседника подставляем в поле безопасно: раньше он уходил
    в разметку как есть. */
@@ -109,6 +112,7 @@ echo "<textarea name=\"zin\" rows=\"2\" maxlength=\"5000\">$nick</textarea><br/>
    голый цветной прямоугольник. */
 echo '<input class="button_medium3" type="submit" value="Написать"/>';
 echo '</form>';
+echo '<p id="chat-live-status" role="status" aria-live="polite"></p>';
 
 
 ?>
@@ -142,7 +146,7 @@ $puslap = floor($viso/10);
 $times = date("H:i");
 //echo "<center>-=$times=-</center>";
 $asd = mysql_query("SELECT * FROM komentarai ORDER BY id DESC LIMIT $num,10");
-echo"<div align='left'>";
+echo "<div id=\"chat-live-list\" data-page=\"".(int)$_GET['page']."\" align=\"left\">";
 while($dsa = mysql_fetch_array($asd))
 {
 $nickas = strip_tags($dsa['nick']);
@@ -236,10 +240,11 @@ elseif ($_GET['page'] == 0)
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap)
-{echo "<a href=\"chat.php?page=$next\">Далее</a>";}
-else
-{echo "Далее";}
+echo '<span id="chat-live-next">';
+if ($viso > ($_GET['page'] + 1) * 10) { echo "<a href=\"chat.php?page=$next\">Далее</a>"; }
+else { echo 'Далее'; }
+echo '</span>';
+echo '<script src="/theme/chat-live.js" defer></script>';
 /* Лишний закрывающий тег: этот блок свой div не открывал. */
 break;
 
@@ -288,7 +293,7 @@ break;
 case 'writes':
 
 if ($udata['time']<600){
-echo "<b>В чате можно писать проведя 10минут в игре! </b>";
+echo "<b id=\"chat-send-error\">В чате можно писать проведя 10 минут в игре!</b>";
 					echo"<br/><br/><a href=\"chat.php?\">Назад</a>";
 include($path.'inc/down.php');
 exit;
@@ -300,7 +305,7 @@ $msg = isset($_POST['zin']) ? $_POST['zin'] : '';
 $pov = mysql_fetch_array(mysql_query("SELECT * FROM komentarai WHERE nick = '$log' ORDER BY id DESC LIMIT 1"));
 
 if ($pov['komentaras']==$msg){
-echo "<b>Спам. Запрещенно писать одинаковые сообщения! </b>";
+echo "<b id=\"chat-send-error\">Спам. Запрещено писать одинаковые сообщения!</b>";
 					echo"<br/><br/><a href=\"chat.php?\">Назад</a>";
 include($path.'inc/down.php');
 exit;
@@ -335,7 +340,11 @@ $data_dbr = date("y/m/d H:i:s");
 $time = date("H:i");
 if($data_dbr >= $data_kom && $msg != "")
 {
-mysql_query("INSERT INTO komentarai SET nick = '$log', komentaras = '$msg', kada = '$data', time = '$time'");
+if (!mysql_query("INSERT INTO komentarai SET nick = '$log', komentaras = '$msg', kada = '$data', time = '$time'")) {
+echo '<p id="chat-send-error">Не удалось отправить сообщение. Попробуйте позже.</p>';
+include($path.'inc/down.php'); exit;
+}
+echo '<span id="chat-send-ok" hidden></span>';
 mysql_query("UPDATE `users` SET `post` = `post` + 1 WHERE `usr` = '".$log."'");
 $rand = rand(1000,9999);
 //start
@@ -481,15 +490,15 @@ else
 }
 elseif($data_dbr < $data_kom)
 {
-$sec = $data_kom-$data_dbr;
+$sec = max(1, (int)strtotime($data_kom) - time());
 $rand = rand(1000,9999);
-echo "Защита от Флуда! Подождите $sec секунд<br/>";
+echo "<span id=\"chat-send-error\">Защита от флуда! Подождите перед отправкой следующего сообщения.</span><br/>";
 echo"<a href=\"chat.php?r=$rand\">Продолжить</a>";
 }
 elseif($msg == "")
 {
 $rand = rand(1000,9999);
-echo "Вы не написали сообщение!<br/>";
+echo "<span id=\"chat-send-error\">Вы не написали сообщение!</span><br/>";
 echo"<a href=\"chat.php?r=$rand\">Продолжить</a>";
 }
 else

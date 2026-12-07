@@ -99,7 +99,7 @@ echo"<a href=\"search.php?go=go&amp;nick=$nick\">Назад</a></div>";
 
 break;
 
-case '1';
+case '1':
 ////////////////////////////
 $result = mysql_query("SELECT * FROM `anketa` WHERE `nik` = '$log'");
 $myrow = mysql_fetch_array($result);
@@ -215,7 +215,7 @@ mysql_query("UPDATE `anketa` SET
 
 	break;
 //--------------Новая анкета--------------------
-case '4';
+case '4':
 
 	//-----Создание анкеты---------
 		$ank = mysql_query("SELECT * FROM `anketa` WHERE `nik` = '$log'");

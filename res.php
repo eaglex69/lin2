@@ -56,7 +56,7 @@ echo "</div>";
 break;
 ////////////////////////////////////////////////////////////
 ///////////			СПОсОбЫ ВоскРешеНия		///////////////
-case '11';
+case '11':
 if ($udata['lvl']>=10) {echo"Ошибка! <br/><a href=\"res.php?\">Назад.</a>";}
 
 $exp = $udata['exp'];
@@ -84,7 +84,7 @@ mysql_query("DELETE FROM `smert` WHERE `usr`='$log' and `life`='no'");
 break;
 
 
-case '1';
+case '1':
 $exp = $udata['exp']*0.005;
 $exp1 = $udata['exp']-$exp;
 $hp = $udata['hpall']/2;
@@ -111,7 +111,7 @@ mysql_query("DELETE FROM `smert` WHERE `usr`='$log' and `life`='no'");
 break;
 
 
-case '2';
+case '2':
 if ($udata['money']<200000) 
 	{
 	echo"Недостаточно денег!";

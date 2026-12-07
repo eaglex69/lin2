@@ -1,7 +1,9 @@
 <?php
 define('PROTECTOR', 1);
 
-session_start();
+// session_start() здесь не нужен: его делает inc/db.php с долгой
+// жизнью сессии (30 дней). Ранний старт с дефолтными параметрами
+// ломал бы эти настройки.
 
 
 
@@ -30,8 +32,10 @@ if ($_POST['mem'] == 1) {
 
 $clog = $log;
 $cpas = $pas;
-setcookie("nick", $clog, time() + 3600 * 3);
-setcookie("password", $cpas, time() + 3600 * 3);
+// «Запомнить меня» должно запоминать надолго. Раньше кука жила всего
+// 3 часа (3600 * 3) — из-за этого авторизация слетала в тот же день.
+setcookie("nick", $clog, time() + 3600 * 24 * 30, '/');
+setcookie("password", $cpas, time() + 3600 * 24 * 30, '/');
                     }
 $_SESSION['nick'] = $log;
 $_SESSION['password'] = $pas;

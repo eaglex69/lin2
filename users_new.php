@@ -17,27 +17,19 @@ $date = time();
 $timeout = $date - $taim;
 ////////////////
 
-$sort=$_GET['sort'];
-
-echo "</div><div class=fon>";
+echo '<div id="ajax-users-content">';
 
 echo "<a href=\"users.php\">Весь мир</a> | <b>Новички</b><br/>";
 
 
 //---выщитует страницы----------
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
-$next = $_GET['page'] + 1;
-$back = $_GET['page'] - 1;
-$num = $_GET['page'] * 10;
-if($_GET['page'] == "0")
-{$i = 1;}
-else{$i = ($_GET['page']*10)+1;}
-
 $viso = mysql_num_rows(mysql_query("SELECT id FROM new_usr"));
-$puslap = floor($viso/10);
+$puslap = max(0, (int)ceil($viso / 10) - 1);
+$page = isset($_GET['page']) && is_scalar($_GET['page']) ? min($puslap, max(0, (int)$_GET['page'])) : 0;
+$next = $page + 1;
+$back = $page - 1;
+$num = $page * 10;
+$i = $num + 1;
 
 //-------------------------------
 
@@ -75,21 +67,22 @@ $i = $i+1;
 //-*-----
 echo "<br/>";
 echo ' <div style="text-align			:center;">';
-if ($_GET['page'] > 0)
+if ($page > 0)
 {
-echo "<a href=\"users_new.php?page=$back&sort=$sort\">Назад</a>";
+echo "<a href=\"users_new.php?page=$back\">Назад</a>";
 }
-elseif ($_GET['page'] == 0)
+elseif ($page == 0)
 {
 echo "Назад";
 }
 echo" | ";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
-{echo "<a href=\"users_new.php?page=$next&sort=$sort\">Далее</a>";}
+if($page < $puslap)
+{echo "<a href=\"users_new.php?page=$next\">Далее</a>";}
 else
 {echo "Далее";}
 echo "</div>";
 
 
+echo '</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>

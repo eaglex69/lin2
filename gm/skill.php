@@ -170,7 +170,7 @@ echo"<br/><div class=silka>		<a href=\"/gm/\">Назад</a>			</div>";
 break;
 
 
-case 'spisok';
+case 'spisok':
 
 echo "<hr/>";
 $req = mysql_query("SELECT * FROM `shop_mag` WHERE `id`>='0' ORDER BY `id` ASC");

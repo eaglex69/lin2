@@ -17,7 +17,10 @@ include($path.'inc/head.php');
 include($path.'inc/zag.php');
 
 
-switch($_GET['mod']){
+$mod = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+$ajax_view = ($mod === '' || $mod === 'info');
+if ($ajax_view) { echo '<div id="ajax-special-shop-content">'; }
+switch($mod){
 
 default:
 
@@ -40,6 +43,7 @@ echo'<br/>Нет аур на продаже!<br/>';
 echo "<br/><div class=silka><a href=\"gorod.php?\">В город </a></div>";
 break;
 case 'info':
+$_GET['id'] = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `shop_aura` WHERE `city` != '' and `id`='$_GET[id]'");
 
 $avto=mysql_num_rows($req);
@@ -169,5 +173,6 @@ echo"
 echo"<br/><a href=\"shopaura.php?\">Назад</a>";
 break;
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

@@ -1,0 +1,27 @@
+/* Registration: ornament fragments from the supplied reference and an existing game image. */
+html:has(body.account-register-page){background:#09090c!important}
+body.account-register-page{max-width:482px;margin:0 auto;padding:0 0 28px;border:0;background:#09090c;color:#f8e7c5;box-shadow:0 0 35px #000;font-family:Georgia,'Times New Roman',serif}
+body.account-register-page .game-frame{width:100%;table-layout:fixed}
+body.account-register-page .game-frame > tbody > tr > td.l,body.account-register-page .game-frame > tbody > tr > td.r,body.account-register-page .game-frame > tbody > tr > td.lb,body.account-register-page .game-frame > tbody > tr > td.rb{display:none}
+body.account-register-page .centertd{padding:0;background:#09090c;box-shadow:none}
+body.account-register-page .register-gate{position:relative;margin:0 auto;width:100%;max-width:482px;background:#09090c url('/theme/g/reg-frame-left.jpg') left top/12% 100% no-repeat;color:#f7e4bf}
+body.account-register-page .register-gate__scene{position:relative;padding:10% 14% 18%;background:url('/theme/g/reg-frame-right.jpg') right top/12% 100% no-repeat}
+body.account-register-page .register-gate__scene:before,body.account-register-page .register-gate__scene:after{content:'';position:absolute;left:4.5%;width:87%;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat}
+body.account-register-page .register-gate__scene:before{top:0;height:38px;background-image:url('/theme/g/reg-frame-top.jpg')}
+body.account-register-page .register-gate__scene:after{bottom:0;height:62px;background-image:url('/theme/g/reg-frame-bottom.jpg')}
+body.account-register-page .register-gate__hero{min-height:150px;padding:22px 6px 14px;background:linear-gradient(#08090d60,#09090b 95%),url('/theme/g/login-gate.png') center/cover;text-align:center}
+body.account-register-page .register-gate__hero h1{margin:0;color:#f4d7a5;font:bold clamp(27px,8vw,40px)/1 Georgia,serif;text-shadow:0 3px #4a2d1b,0 5px 4px #000}
+body.account-register-page .register-gate__hero p{color:#e7c999;text-shadow:0 2px 4px #000;font-size:14px}
+body.account-register-page .account_reg{margin:0;padding:16px 14px 20px;border:1px solid #765437;background:linear-gradient(#211b19,#110f10);box-shadow:inset 0 0 0 1px #3a2b20,0 4px 16px #000;color:#f6e3c3;text-align:center}
+body.account-register-page .account_reg h2{margin:0;color:#f4d295;text-transform:uppercase;font:bold 21px Georgia,serif;text-shadow:0 2px #3c2215}
+body.account-register-page .register-gate__intro{color:#d8c4a5;font-size:13px}
+body.account-register-page .account_reg form{display:flex;flex-direction:column;text-align:left;gap:5px}
+body.account-register-page .account_reg label{margin-top:8px;color:#e9d0a1;font:bold 14px Georgia,serif}
+body.account-register-page .account_reg small{color:#bba990;font:11px Arial,sans-serif}
+body.account-register-page .account_reg input.input{box-sizing:border-box;width:100%;min-height:40px;margin:0;padding:9px;background:#0b0b0e;border:1px solid #806543;border-radius:2px;color:#fff1dd;box-shadow:inset 0 2px 5px #000;font:16px Arial,sans-serif}
+body.account-register-page .account_reg input:focus{outline:2px solid #d9b66b;outline-offset:1px}
+body.account-register-page .account_reg p{font:12px/1.5 Arial,sans-serif;color:#cdbda5}
+body.account-register-page .account_reg a{color:#f2ce8e}
+body.account-register-page .account_reg input.button_medium{box-sizing:border-box;width:100%;min-height:44px;margin:3px 0 12px;border:2px solid #c3a06a;border-radius:3px;background:linear-gradient(#a2733c,#5c3418 50%,#362215);color:#ffe3aa;font:bold 17px Georgia,serif;text-transform:uppercase;text-shadow:0 2px #3f2313;box-shadow:inset 0 1px #f1c479,0 3px 5px #000;cursor:pointer}
+body.account-register-page .register-gate__back{display:inline-block;margin-top:4px;color:#e8cea6;text-underline-offset:3px;font-size:13px}
+@media(max-width:360px){body.account-register-page .register-gate__scene{padding-left:13%;padding-right:13%}body.account-register-page .account_reg{padding:12px 9px}body.account-register-page .register-gate__hero{min-height:130px}}

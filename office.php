@@ -14,6 +14,9 @@ include($path.'inc/func.php');
 /*include($path.'inc/core.php');*/
 include($path.'inc/head.php');
 
+// Account selection has no character HUD, but uses the same back control.
+if (!empty($uid)) echo '<div class="hud-back-only"><a class="hud__nazad" href="/index.php" onclick="if(history.length>1){history.back();return false}return true" title="Назад" aria-label="Назад"><i aria-hidden="true"></i><span>Назад</span></a></div>';
+
 if(!$uid){
 echo '<div class="error">Доступ не авторизованным ЗАПРЕЩЕН</div>';
 include($path.'inc/end.php');
@@ -125,7 +128,7 @@ echo'секретное слово '.$sekret.' успешно прикрепле
 echo'<a href="office.php">Назад</a>';
 break;
 
-case'savepass';
+case'savepass':
 $psstar = md5(htmlspecialchars(stripslashes(addslashes($_POST['psstar']))));
 $req = mysql_query("SELECT * FROM `account` WHERE `id` = '".$uid."' and `pass`='".$psstar."' LIMIT 1");
 $avto= mysql_num_rows($req);
@@ -330,7 +333,7 @@ mysql_query("DELETE FROM `block` WHERE `usr` = '".$name."'");
 mysql_query("DELETE FROM `ban`   WHERE `usr` = '".$name."'");
 
 $time = date("H:i d.m.y");
-$text = 'Добро пожаловать в Тёмные миры!<br />
+$text = 'Добро пожаловать в Пустошь Теней!<br />
 Как и что делать я вам расскажу ,для начало идем в город берем вип баф на 2к его взять можно за аденов,идем дальше в окрестностей и качаем своего уровня, фармим Coin Of Luck которые падают из любых мобов ,также Festival Aden которые вы сможете обменять на Coin Of Luck в торг площаде-NPC магазин, есть еще способов заработать Coin Of Luck выполнить задания которые вы найдете в городе ,участвовать и выиграть в эвентамы , вам для начало будет по карману вип магазин где вы можете прикупится и одется ,там все не так уж и дорого ,а дальше уже люкс ,вип акк можно купить в торг площаде NPC магазин там сможете найти раздел VIP акк в котором можно купить вип аккаунтов они помогут вам качаться быстрее ,если будут другие вопросы всегда ответа можно получить в чате , на форуме или же в службу поддержки с ув. Иванов Александр<br />Для начала зайдите в свой инвентарь, и оденьте шмот, который вам выдан на первое время <a href="inventar.php">Инвентарь.</a>
 рекомендуем ознакомиться с правилами игры</a> и изучить игровой процесс в <a href="faq.php">Библиотекe игры.</a>
 Приятной игры!</a>';
@@ -444,14 +447,14 @@ $_SESSION['storona'] = $storona;
 /*echo'<tr>
 <td class="l"></td>
 <td class="centertd"><div class="menu"><b>Регистрация</b><br/>
-Ты очутился в Огромном Мегаполисе. Перед тобой стоит: Повелитель Тёмных миров<br/>
+Ты очутился в Огромном Мегаполисе. Перед тобой стоит: Повелитель Пустоши Теней<br/>
 <div class="slot_menu">[Стражник]</div><img src ="pic/1111.jpg">
 <center>--Стой на месте! Кто ты? И почему ты явился в этот мир?</center><br/>
 <div class="slot_menu">Вы</div><br/>
 <img src="pic/2222.jpg">
-<center> Я попал в этот Мир не случайно скоро все Тёмные миры заговорят обо мне!</center><br/>
+<center> Я попал в этот Мир не случайно скоро вся Пустошь Теней заговорит обо мне!</center><br/>
 <div class="slot_menu">[Стражник]</div><img src ="pic/1111.jpg">
-<center>--Да я многое слышал о таких как ты,все кто приходит из Тёмных миров особенные, но ты должен сам узнать что в тебе скрыто.Проходи далее,мы тебя ждем!<br/> 
+<center>--Да я многое слышал о таких как ты,все кто приходит из Пустоши Теней особенные, но ты должен сам узнать что в тебе скрыто.Проходи далее,мы тебя ждем!<br/>
 </div>';*/
 echo'<div class="inoy">Регистрация прошла успешно! <br> <a href="office.php?a=my_pers">- Войти в игру</a></div></td>
 <td class="r"></td>
@@ -464,8 +467,13 @@ break;
 break;
 
 case 'exit':
-setcookie('nick', '');
-setcookie('password', '');
+// Чистим обе пары кук (nick/password от enter.php и log/pas от avt.php)
+// и ставим срок в прошлом — иначе с долгой жизнью кук выход не
+// разлогинивал бы, а просто прятал форму входа.
+setcookie('nick', '', time() - 3600, '/');
+setcookie('password', '', time() - 3600, '/');
+setcookie('log', '', time() - 3600, '/');
+setcookie('pas', '', time() - 3600, '/');
 session_destroy();
 header ('Location: index.php?');exit;
 break;

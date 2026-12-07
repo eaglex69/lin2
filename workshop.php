@@ -27,7 +27,10 @@ include($path.'inc/zag.php');
 $rang = kraft_rang(isset($udata['prof']) ? $udata['prof'] : '');
 $del  = isset($_GET['del']) ? abs(intval($_GET['del'])) : 0;
 $go   = isset($_GET['go'])  ? abs(intval($_GET['go']))  : 0;
-$mod  = isset($_GET['mod']) ? $_GET['mod'] : '';
+$mod  = isset($_GET['mod']) && is_string($_GET['mod']) ? $_GET['mod'] : '';
+// Только чтение: операции над рецептами и схемами не получают контейнер.
+$ajax_view = $del === 0 && !isset($_GET['act']) && in_array($mod, array('', 'kraft', 'shems', 'shema'), true) && ($mod !== '' || $go === 0);
+if ($ajax_view) { echo '<div id="ajax-workshop-content">'; }
 
 /* Название ресурса по-русски: в книге хранится латинское имя. */
 function kraft_imya_resa($lat_name)
@@ -176,7 +179,7 @@ break;
 
 //------------------крафт-----------------
 
-case 'kraft';
+case 'kraft':
 
 echo '<font color=#9999CC> <p><b>Вы собираетесь создать:</b></p></font>';
 
@@ -186,7 +189,7 @@ echo '<font color=#9999CC> <p><b>Вы собираетесь создать:</b>
 
 if($avtokr==0){
 echo'<font color=red><p> Доступ закрыт! </p></font>';
-include($path.'inc/down.php');exit;}
+if ($ajax_view) { break; } include($path.'inc/down.php');exit;}
 
 
 $req = mysql_query("SELECT * FROM `shop` WHERE `id`='$kr[idd]'");
@@ -196,7 +199,7 @@ $avto=mysql_num_rows($req);
 
 if($avto=="0"){
 echo'<font color=red><p> Нет такой вещи! </p></font>';
-include($path.'inc/down.php');exit;}
+if ($ajax_view) { break; } include($path.'inc/down.php');exit;}
 
 
 switch($mag['klas']){
@@ -264,7 +267,7 @@ echo' <div class=inoy> <a href="workshop.php?">Назад в книгу</a> </di
 break;
 
 //-------------после подтверждения создаём вещь---------------------
-case 'kraft_yes';
+case 'kraft_yes':
 
 	$reqkr = mysql_query("SELECT * FROM `kraft` WHERE `usr` = '$log' and `id`='$go' LIMIT 1");
 $avtokr=mysql_num_rows($reqkr);			$kr = mysql_fetch_array($reqkr);
@@ -350,7 +353,7 @@ break;
 
 //------------------список схем-----------------
 
-case 'shems';
+case 'shems':
 
 shems_shema();
 echo "<p><font color=grey> &#160 Схемы</font></p><hr/>";
@@ -379,7 +382,7 @@ break;
 
 //------------------карточка схемы-----------------
 
-case 'shema';
+case 'shema':
 
 shems_shema();
 $req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
@@ -387,7 +390,7 @@ $sh  = mysql_fetch_array($req);
 if (empty($sh['id'])) {
 	echo'<font color=red><p> Такой схемы нет. </p></font>';
 	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
-	include($path.'inc/down.php');exit;
+	if ($ajax_view) { break; } include($path.'inc/down.php');exit;
 }
 
 /* выкинуть схему */
@@ -425,7 +428,7 @@ if ($sh['unknow'] != '1') {
 	echo "<div class=inoy><a href=\"?mod=shema&amp;go=$go&amp;act=open\">Опознать за " . hud_chislo($cena) . " адены</a></div>";
 	echo "<div class=inoy><a href=\"?mod=shema&amp;go=$go&amp;act=brosit\"><font color=red>Выкинуть</font></a></div>";
 	echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </div>';
-	include($path.'inc/down.php');exit;
+	if ($ajax_view) { break; } include($path.'inc/down.php');exit;
 }
 
 $imya = htmlspecialchars(stripslashes($sh['name']));
@@ -469,7 +472,7 @@ break;
 
 //------------------создание по схеме-----------------
 
-case 'shema_yes';
+case 'shema_yes':
 
 shems_shema();
 $req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' and `id`='$go' LIMIT 1");
@@ -562,5 +565,6 @@ echo' <div class=inoy> <a href="workshop.php?mod=shems">К схемам</a> </di
 break;
 
 }
+if ($ajax_view) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

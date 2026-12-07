@@ -110,7 +110,9 @@ function pers_slot($tip, $podpis, $worn, $pers_ico)
 	} else {
 		$out  = '<a class="pc-slot" href="inventar.php?mod=item&amp;o=' . $tip . '"'
 		      . ' title="' . $podpis . ': пусто">';
-		$out .= '<span class="l">' . $podpis . '</span>';
+		$empty_icons = array('golova'=>'shlem', 'plash'=>'plash', 'body'=>'dospeh', 'pants'=>'shtany', 'nogi'=>'sapogi', 'amulet'=>'amulet', 'shit'=>'shit', 'weapon'=>'oruzhie', 'ruki'=>'rukavicy', 'kolco'=>'kolco', 'rkolco'=>'kolco', 'poyas'=>'serga', 'rpoyas'=>'serga');
+		$icon = isset($empty_icons[$tip]) ? $empty_icons[$tip] : 'dospeh';
+		$out .= '<img class="pc-slot__empty" src="theme/g/inv/' . $icon . '.png" alt=""/>';
 	}
 	return $out . '</a>';
 }
@@ -153,6 +155,7 @@ echo '.pc__fig img{max-width:100%;max-height:300px;filter:drop-shadow(0 3px 7px 
 echo '.pc-slot{position:relative;display:block;width:54px;height:54px;box-sizing:border-box;background:linear-gradient(to bottom,#3f3a30,#231f1a);border:1px solid #7a6243;border-radius:4px;text-align:center;overflow:hidden;text-decoration:none}';
 echo '.pc-slot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:76%;max-height:76%}';
 echo '.pc-slot .l{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 3px;font-size:9px;line-height:1.15;color:#7d766a}';
+echo '.pc-slot .pc-slot__empty{filter:grayscale(1);opacity:.45}';
 echo '.pc-slot.full{border-color:#d2b47c;box-shadow:inset 0 0 10px rgba(233,200,119,.4)}';
 echo '.pc-slot.full .l{color:#d2b47c}';
 echo '.pc-slot:hover{filter:brightness(1.25)}';
@@ -179,6 +182,13 @@ if ($rasa != '') { echo ' · ' . $rasa; }
 echo ' · [' . $sta . ']';
 if ($udata['st'] < 3) { echo ' <a href="st.php">+</a>'; }
 echo '</span>';
+echo '</div>';
+
+// Балансы перенесены из общей шапки сюда; прежние переходы сохранены.
+echo '<div class="pc__wallet" aria-label="Валюты персонажа">';
+echo '<div><span>Адена</span><b>'.number_format((float)$udata['money'], 0, ',', ' ').'</b><a href="bazar.php?">Рынок</a></div>';
+echo '<div><span>Gold Bar</span><b>'.number_format((float)$udata['gold'], 0, ',', ' ').'</b><a href="col_bonus.php?">Обмен</a></div>';
+echo '<div><span>Coin of Luck</span><b>'.number_format((float)$udata['almaz'], 0, ',', ' ').'</b><a href="coin_sms.php?">Пополнить</a> <a href="zaksms.php?">[+]</a></div>';
 echo '</div>';
 
 // --- кукла: ячейки слева, фигура, ячейки справа ---
@@ -302,9 +312,6 @@ echo" <img src=\"pic/rate.png\" > <font color=#f4d06e>Опыт :<font color=#fff
 echo" <img src=\"pic/battles.png\" > <font color=#f4d06e>Очки умений :<font color=#ffffcc> 		".number_format($udata['sp'], 0, ',', "`")."<br/>";
 
 echo"<br/><font color=#ffffcc>";
-echo" <img src=\"pic/col.png\" > <font color=#f4d06e>Аден :<font color=#ffffcc> ".number_format($udata['money'], 0, ',', " ")."<br/>";
-echo" <img src=\"pic/col.png\" > <font color=#f4d06e>Gold Bar :<font color=#ffffcc> ".number_format($udata['gold'], 0, ',', " ")."<br/>";
-echo" <img src=\"pic/col.png\" > <font color=#f4d06e>Coin of Luck :<font color=#ffffcc> ".number_format($udata['almaz'], 0, ',', " ")." <a href=\"zaksms.php?\"><font color=#f4d06e>[+]</a><br/><br/></font>";
 
 /*echo"<font color=#006400>Иголки: ".number_format($udata[ig], 0, ',', " ")."</font><br/>";*/
 echo"<br/>";
@@ -646,7 +653,7 @@ echo '<input class="button" type="submit" value="Повысить" /></form><hr/
 
 
 /* Ссылка на старую группу игры убрана вместе с переименованием в
-   «Тёмные миры»: группы с таким адресом больше нет, картинка вела
+   «Пустошь Теней»: группы с таким адресом больше нет, картинка вела
    в никуда. */
 
 if($udata['dostup'] >= 4)

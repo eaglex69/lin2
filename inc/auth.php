@@ -16,6 +16,10 @@ if (isset ($_SESSION['nick']) && isset ($_SESSION['password'])) {
     $_SESSION['nick'] = $udata1['usr'];
     $pas = $_COOKIE['password'];
     $_SESSION['password'] = $pas;
+    // Скользящий срок «Запомнить меня»: пока игрок заходит, кука
+    // продлевается на 30 дней, а не умирает через фиксированный срок.
+    setcookie('nick', $udata1['usr'], time() + 3600 * 24 * 30, '/');
+    setcookie('password', $pas, time() + 3600 * 24 * 30, '/');
 } 
 $req = mysql_query("SELECT * FROM `account` WHERE `nick` = '".mysql_real_escape_string($udata1['usr'])."' and `pass`='".mysql_real_escape_string($pas)."' LIMIT 1");
 // //////////////////////////

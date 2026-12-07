@@ -4,12 +4,15 @@ define('PROTECTOR', 1);
 $headmod = 'blog';//фикс. места
 
 $textl='Блоги';
+include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
+$ajax_list = !isset($_GET['kom']) && !isset($_GET['del']) && empty($_POST);
+if ($ajax_list) { echo '<div id="ajax-publications-content">'; }
 
 
 echo "<p><font color=#057F46><b>Блог пользователя $udata[usr]!</b></font></p>";
@@ -184,24 +187,21 @@ include($path.'inc/down.php');
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
+$_GET['page'] = isset($_GET['page']) && is_scalar($_GET['page']) ? min(1000000, max(0, (int)$_GET['page'])) : 0;
 $next = $_GET['page'] + 1;
 $back = $_GET['page'] - 1;
 $num = $_GET['page'] * 10;
 if($_GET['page'] == "0")
 {$i = 1;}
 else{$i = ($_GET['page']*10)+1;}
-$viso = mysql_num_rows(mysql_query("SELECT title FROM blog WHERE nick = $log"));
-$puslap = floor($viso/10);
+$viso = mysql_num_rows(mysql_query("SELECT title FROM blog WHERE nick = '".mysql_real_escape_string($log)."'"));
+$puslap = max(0, (int)ceil($viso / 10) - 1);
 if (is_double($num) || !is_integer($num))
 {
 echo "Ошибка!<br/>";
 }
 else {
-$asd = mysql_query("SELECT id,title, text,time FROM blog WHERE nick = $log ORDER BY id DESC LIMIT $num,10");
+$asd = mysql_query("SELECT id,title, text,nick,time FROM blog WHERE nick = '".mysql_real_escape_string($log)."' ORDER BY id DESC LIMIT $num,10");
 while($dsa = mysql_fetch_array($asd))
 {
 $i2 = $i++;
@@ -229,12 +229,13 @@ elseif ($_GET['page'] == 0)
 echo "back";
 }
 echo"|";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($_GET['page'] < $puslap)
 {echo "<a href=\"blog_user.php?page=$next&\">next</a><br/>";}
 else
 {echo "next<br/>";}
 }
 echo"<a href=\"index.php?\">Назад</a>";
 
+if ($ajax_list) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

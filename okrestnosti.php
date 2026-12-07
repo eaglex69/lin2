@@ -7,6 +7,8 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/boi_vid.php');
+include_once($path.'inc/enemy_card.php');
 going();
 place_city();
 place_zamok();
@@ -64,31 +66,30 @@ include($path.'inc/zag.php');
 $random=rand(1000,9999);
 ////////////////
 
-switch($_GET['mod']){
+switch(isset($_GET['mod']) ? $_GET['mod'] : ''){
 
 default:
 
-if ($mestouser['page'] == "" || $mestouser['page'] < 0 || $mestouser['page'] == "0") {$mestouser['page'] = 0;}
-
-if ($_GET['mod']=='go'){ // вперёд
-$viso = mysql_num_rows(mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]'"));
-$puslap = floor($viso/10);
-
-if($mestouser['page'] < $puslap || $mestouser['page'] == "" || $mestouser['page'] == 0){ $mestouser['page'] = $mestouser['page'] + 1;}
-mysql_query ("UPDATE mesto SET  page = '$mestouser[page]' WHERE usr='$log' LIMIT 1"); // пишем данные
-
-//$req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1"); // открываем снова
-//$mestouser = mysql_fetch_array($req);
-
+// Номер страницы хранится для расположения игроков в окрестности.
+// Явный page позволяет корректно восстановить его при истории браузера.
+$mob_count_result = mysql_query("SELECT COUNT(*) FROM `mobs` WHERE `okra` = '$mestouser[mesto]'");
+$mob_count = $mob_count_result ? intval(mysql_result($mob_count_result, 0)) : 0;
+$last_page = max(0, (int)ceil($mob_count / 10) - 1);
+$old_page = max(0, (int)$mestouser['page']);
+$page = min($last_page, $old_page);
+$mod = isset($_GET['mod']) ? $_GET['mod'] : '';
+if (isset($_GET['page']) && ctype_digit((string)$_GET['page'])) {
+    $page = min($last_page, max(0, (int)$_GET['page']));
+} elseif ($mod === 'go') {
+    $page = min($last_page, $page + 1);
+} elseif ($mod === 'back') {
+    $page = max(0, $page - 1);
 }
-if ($_GET['mod']=='back'){ // назад
-if ($mestouser['page']>0){$mestouser['page'] = $mestouser['page'] - 1;}
-mysql_query ("UPDATE mesto SET  page = '$mestouser[page]' WHERE usr='$log' LIMIT 1"); // пишем данные
-
-
-//$req = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1"); // открываем снова
-//$mestouser = mysql_fetch_array($req);
+if ($page !== $old_page) {
+    mysql_query("UPDATE `mesto` SET `page` = '$page' WHERE `usr`='$log' LIMIT 1");
 }
+$mestouser['page'] = $page;
+echo '<div id="ajax-world-content" data-page="'.$page.'">';
 
 //////////////////////////////
 log_msg_pk($tlog='battle'); // лог действий пк
@@ -130,7 +131,7 @@ $num = $mestouser['page'] * 10;
 $req = mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]' ORDER BY lvl,name Limit $num,10");
 $avto=mysql_num_rows($req);
 if($avto>=1){
-echo'<hr/><br/><div class=silka>';
+echo '<div class="enemy-list">';
 
 While($mob = mysql_fetch_array($req))
 {
@@ -143,12 +144,7 @@ $color2='#cc9966';
 }
 if($mob['status']=='on')
 {
-//ok$mob[id]
-//ok.php?id=$mob[id]<img src=\"pic/mob.png\" alt=\"pic\"/>
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/><font color='$color'>$mob[name] <font color=#ffffcc> [$mob[lvl]] (".number_format($mob['hp'], 0, ',', "`")."<b>/</b>".number_format($mob['hpall'], 0, ',', "`")." <font color=#ffffcc>hp)</font></font></a>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hp'], $mob['hpall'], mob_art($mob), 'ok.php?id='.intval($mob['id']), 'okrestnosti.php?mod=info&id='.intval($mob['id']), $mob['tip']=='boss' ? 'Босс' : '');
 }
 else if($mob['status']=='battle'){
 
@@ -163,8 +159,8 @@ $d = time();
 if(empty($m['ltime']) or $d>=($m['ltime']+600)){
 mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='0' WHERE `id` = '$mob[id]'");
 if(!empty($m['usr'])){ // бой был брошен - засчитываем поражение тому, кто его бросил
-$req = mysql_query("SELECT * FROM `users` WHERE `usr` = '$m[usr]' LIMIT 1");
-$mu = mysql_fetch_array($req);
+$req_abandoned = mysql_query("SELECT * FROM `users` WHERE `usr` = '$m[usr]' LIMIT 1");
+$mu = mysql_fetch_array($req_abandoned);
 
 $nloses=$mu['loses']+1;
 mysql_query("UPDATE users SET loses = '$nloses',hp='0' WHERE usr = '$m[usr]'");//пишем данные в плэера
@@ -172,17 +168,11 @@ mysql_query("DELETE FROM `tmp` WHERE usr='$m[usr]'");
 mysql_query("DELETE FROM `log` WHERE usr='$m[usr]'");
 }
 
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/>$mob[name] (".number_format($mob['hp'], 0, ',', "`")." <font color=red>HP</font>/$mob[lvl] lvl)</font></a>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\">[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hpall'], $mob['hpall'], mob_art($mob), 'ok.php?id='.intval($mob['id']), 'okrestnosti.php?mod=info&id='.intval($mob['id']), $mob['tip']=='boss' ? 'Босс' : '');
 }else{
 // Монстра бьёт другой игрок. Раньше тут не выводилось ничего, и он
 // просто пропадал из списка окрестностей.
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <font color=#8a7f66><img src=\"pic/mob.png\" alt=\"pic\"/>$mob[name] <small>[$mob[lvl]] - в бою</small></font>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hp'], $mob['hpall'], mob_art($mob), '', 'okrestnosti.php?mod=info&id='.intval($mob['id']), 'В бою');
 }
 }
 elseif($mob['status']=='off'){
@@ -191,17 +181,11 @@ if($d>=($mob['oponent']+$mob['time'])){
 
 mysql_query("UPDATE `mobs` SET `status`='on',`hp`='$mob[hpall]', `oponent`='0' WHERE `id` = '$mob[id]'");
 
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo " <a href=\"ok.php?id=$mob[id]\"><font color='$color'><img src=\"pic/mob.png\" alt=\"pic\"/><font color='$color'>$mob[name] <font color=#ffffcc> [$mob[lvl]] (".number_format($mob['hp'], 0, ',', "`")."<b>/</b>".number_format($mob['hpall'], 0, ',', "`")." <font color=#ffffcc>hp)</font></font></a>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\"><small>[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], $mob['hpall'], $mob['hpall'], mob_art($mob), 'ok.php?id='.intval($mob['id']), 'okrestnosti.php?mod=info&id='.intval($mob['id']), $mob['tip']=='boss' ? 'Босс' : '');
 
 
 }else{
-echo '<table style="width:100%" cellspacing="0" cellpadding="0"><tr><td style="vertical-align:inherit;width:100%;">';
-echo"<font color='$color2'>$mob[name] (убит/$mob[lvl] lvl)</font>";
-echo ' </td> <td style="vertical-align:inherit;width:24px;font-size:22px;">';
-echo " <a href=\"okrestnosti.php?mod=info&amp;id=$mob[id]\">[i]</a></td></tr></table>";
+enemy_card($mob['name'], $mob['lvl'], 0, $mob['hpall'], mob_art($mob), '', 'okrestnosti.php?mod=info&id='.intval($mob['id']), 'Убит', max(0, intval($mob['oponent']) + intval($mob['time']) - $d));
 }
 }
 }
@@ -263,22 +247,16 @@ echo "</small>";
 
 
 
-$viso = mysql_num_rows(mysql_query("SELECT * FROM `mobs` WHERE `okra` = '$mestouser[mesto]'"));
-$puslap = floor($viso/10);
-
-
-
 echo "<div class=inoy>";
-if($mestouser['page'] < $puslap || $mestouser['page'] == "" || $mestouser['page'] == 0){
-echo"<a href=\"okrestnosti.php?mod=go\"> Далее </a>";}
-if ($mestouser['page']>0) {echo"<a href=\"okrestnosti.php?mod=back\"> Вернуться </a>";}
+if ($page < $last_page) { echo '<a href="okrestnosti.php?page='.($page + 1).'">Далее</a>'; }
+if ($page > 0) { echo '<a href="okrestnosti.php?page='.($page - 1).'">Вернуться</a>'; }
 echo "</div>";
 
 /* Автобой обходит всю окрестность разом, а не одну страницу списка.
    Вход платный, и платят только монетой удачи - сколько именно,
    сказано на самой странице автобоя. */
 echo "<div class=inoy><a href=\"avtoboi.php?\">Автобой по окрестности</a></div>";
-
+echo '</div>';
 break;
 
 
@@ -294,11 +272,12 @@ break;
 case 'info':
 $reqm = mysql_query("SELECT * FROM `mesto` WHERE `usr` = '$log' LIMIT 1");
 $mm = mysql_fetch_array($reqm);
-if(empty($mm['page'])){$mm['page']=7;}
-$id=$_GET['id'];
+$return_page = max(0, (int)$mm['page']);
+echo '<div id="ajax-world-content" data-page="'.$return_page.'">';
+$id = isset($_GET['id']) && is_scalar($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $req = mysql_query("SELECT * FROM `mobs` WHERE `id`='$id' LIMIT 1");
 ////////////////////////////
-if (mysql_num_rows($req)==0){echo"Такого монстра не существует.".mysql_num_rows($req);include($path.'inc/down.php');exit;}
+if (!$req || mysql_num_rows($req)==0){echo 'Такого монстра не существует.<br/><a href="okrestnosti.php?page='.$return_page.'">Назад</a></div>'; break;}
 $mob = mysql_fetch_array($req);
 
 if ($mob['name']=="0" or $mob['name']=='') {echo "";}else {echo"<br/><b>$mob[name]</b><br/><br/>";}
@@ -342,9 +321,7 @@ echo "- - - - -<br/>Шанс дропа: $mob[shans] %<br/><br/>";
 }
 
 echo"<a href=\"ok.php?id=$mob[id]\">Атаковать</a>";
-echo"<hr/><a href=\"okrestnosti.php?\">Назад</a>";
-break;
-
+echo '<hr/><a href="okrestnosti.php?page='.$return_page.'">Назад</a></div>';
 break;
 case 'portal':
 echo'<div class="event">';
@@ -398,6 +375,10 @@ echo"В этой локации нет портала!<br/>";
 }
 echo'</div></div>';
 break;
+}
+if (!isset($_GET['mod']) || $_GET['mod'] === '' || $_GET['mod'] === 'go' || $_GET['mod'] === 'back' || $_GET['mod'] === 'info') {
+    enemy_card_countdown_script();
+    echo '<script src="/theme/ajax-navigation.js" defer></script>';
 }
 include($path.'inc/down.php');
 ?>

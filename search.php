@@ -253,6 +253,16 @@ include($path.'inc/down.php');exit;
 $usdata = mysql_fetch_array($req);
 ////////////////////////////
 
+// Лидер и заместитель могут выбрать игрока прямо в его профиле.
+if (!empty($udata['clan']) && empty($usdata['clan']) && $usdata['usr'] !== $log) {
+    $leaderSql = mysql_real_escape_string($udata['clan']);
+    $ownClanResult = mysql_query("SELECT `lider`, `zam` FROM `clan` WHERE `lider`='$leaderSql' LIMIT 1");
+    $ownClan = $ownClanResult ? mysql_fetch_assoc($ownClanResult) : false;
+    if ($ownClan && ($ownClan['lider'] === $log || $ownClan['zam'] === $log)) {
+        echo '<div class="silka"><a href="home.php?mod=toclan&amp;player='.rawurlencode($usdata['usr']).'">Пригласить в клан</a></div>';
+    }
+}
+
 
 ///////////////////////////
 // звания

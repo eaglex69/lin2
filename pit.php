@@ -26,7 +26,9 @@ include($path.'inc/down.php');exit;
 $pit = mysql_fetch_array($req);
 
 echo"<b>$pit[name]</b><br/>";
-echo"<img src='pic/pit/$pit[rasa].gif'/><br/>";
+$pit_rasa = preg_replace('/[^a-z0-9_-]/', '', $pit['rasa']);
+$pit_pic = is_file('pic/pit/'.$pit_rasa.'.jpg') ? 'pic/pit/'.$pit_rasa.'.jpg' : 'pic/pit/'.$pit_rasa.'.gif';
+echo '<img src="'.htmlspecialchars($pit_pic, ENT_QUOTES, 'UTF-8').'" alt="" style="max-width:100%;max-height:250px"/><br/>';
 echo"Раса: ";
 if($pit['rasa']=="wolf"){echo"Волк<br/>";}
 if($pit['rasa']=="dog"){echo"Собака<br/>";}
@@ -91,7 +93,9 @@ include($path.'inc/down.php');exit;
 $pit = mysql_fetch_array($req);
 
 echo"<b>$pit[name]</b><br/>";
-echo"<img src='pic/pit/$pit[rasa].gif'/><br/>";
+$pit_rasa = preg_replace('/[^a-z0-9_-]/', '', $pit['rasa']);
+$pit_pic = is_file('pic/pit/'.$pit_rasa.'.jpg') ? 'pic/pit/'.$pit_rasa.'.jpg' : 'pic/pit/'.$pit_rasa.'.gif';
+echo '<img src="'.htmlspecialchars($pit_pic, ENT_QUOTES, 'UTF-8').'" alt="" style="max-width:100%;max-height:250px"/><br/>';
 echo"Раса: ";
 if($pit['rasa']=="wolf"){echo"Волк<br/>";}
 if($pit['rasa']=="dog"){echo"Собака<br/>";}

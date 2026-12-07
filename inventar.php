@@ -75,6 +75,7 @@ echo"<div class=msg><p><span style=color:#f4d06e;>Ресурс <b>$res[name]</b>
 switch($_GET['mod']){
 
 default:
+echo '<div id="ajax-inventory-content">';
 //////считаем вещи/////////
 $weapon = mysql_result(mysql_query("SELECT COUNT(*) FROM item WHERE usr='$log' and tip='weapon' and `image`='not'"),0);
 $golova = mysql_result(mysql_query("SELECT COUNT(*) FROM item WHERE usr='$log' and tip='golova' and `image`='not'"),0);
@@ -174,11 +175,12 @@ inv_karta('inventar.php?mod=pits',      'Для питомца', 'pitomec', $pit
 echo '</div>';
 
 echo '<div class="inoy"><a href="gorod.php?">В город</a></div>';
+echo '</div>';
 
 break;
 
 
-case 'in';
+case 'in':
 
 $req = mysql_query("SELECT * FROM `item` WHERE `id`='$_GET[id]'");
 $mag = mysql_fetch_array($req);
@@ -245,7 +247,7 @@ break;
 }
 echo "<p><font color=#f4d06e>Вещь  игрока $mag[usr]!</font></b></p> ";
 $u=explode('*',$mag['name']);
-echo"<br/><img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$mag[name]</b><br/>
+echo"<br/><img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> <b>$mag[name]</b><br/>
 Тип: $tip ";
 
 if ($mag['ruka']=='ydar'){echo"Ударное";}
@@ -277,6 +279,7 @@ break;
 
 
 case 'shemy':
+echo '<div id="ajax-inventory-content">';
 /* Схемы: пока не опознаны - видно только "Скрыт". Опознают и создают
    вещь в мастерской, отсюда можно только посмотреть. */
 $req = mysql_query("SELECT * FROM `shems` WHERE `usr`='$log' ORDER BY `nlvl`");
@@ -287,7 +290,7 @@ While($sh = mysql_fetch_array($req))
 {
 $imya = ($sh['unknow']=='1') ? htmlspecialchars(stripslashes($sh['name'])) : 'Скрыт';
 $u=explode('*',$imya);
-$kart = ($sh['unknow']=='1') ? "<img src=\"shmot/$u[0].png\" alt=\"pic\"/> " : '';
+$kart = ($sh['unknow']=='1') ? "<img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> " : '';
 echo"<div class=inoy> <a href=\"inventar.php?mod=info&amp;act=shems&amp;id=$sh[id]\">$kart$imya <font color=#ffffcc>($sh[kol] штук)</font></a></div>";
 }
 echo"<br/><div class=inoy><a href=\"workshop.php?mod=shems\">Открыть в мастерской</a></div>";
@@ -295,8 +298,10 @@ echo"<br/><div class=inoy><a href=\"workshop.php?mod=shems\">Открыть в �
 echo"<b>Нет схем</b><br/>";
 }
 echo"<br/><div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+echo '</div>';
 break;
 case 'shems':
+echo '<div id="ajax-inventory-content">';
 $req = mysql_query("SELECT * FROM res WHERE usr='$log' and tip='rec'");
 ////////////////////////////
 $avto=mysql_num_rows($req);
@@ -315,13 +320,15 @@ echo"<div class=inoy> <a href=\"inventar.php?mod=info&amp;act=res&amp;id=$mag[id
 echo"<b>Нет рецептов</b><br/>";
 }
 echo"<br/><div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+echo '</div>';
 break;
 case 'item':
 
-echo "<p> <font color=#f4d06e><b> &#160 Инвентарь: &#160 </b></font> </p> </div><hr/>";
+echo '<div id="ajax-inventory-content">';
+echo "<p> <font color=#f4d06e><b> &#160 Инвентарь: &#160 </b></font> </p><hr/>";
 
 if($_GET['o']!='shit' && $_GET['o']!='golova' && $_GET['o']!='body' && $_GET['o']!='rpoyas' && $_GET['o']!='poyas' && $_GET['o']!='plash' && $_GET['o']!='pants' && $_GET['o']!='ruki' && $_GET['o']!='nogi' && $_GET['o']!='amulet' && $_GET['o']!='kolco' && $_GET['o']!='rkolco' && $_GET['o']!='weapon'){
-echo'Ошибка!';
+echo'Ошибка!</div>';
 include($path.'inc/down.php');
 exit;
 }
@@ -355,6 +362,7 @@ echo"<div class='inv__pusto'>В этом разделе пусто.</div>";
 }
 
 echo"<div class='inoy'><a href=\"inventar.php?\">Назад в инвентарь</a></div>";
+echo '</div>';
 
 break;
 case 'pits':
@@ -527,6 +535,7 @@ break;
 
 
 case 'res':
+echo '<div id="ajax-inventory-content">';
 if(empty($_GET['tip'])){
 ///
 $res = mysql_result(mysql_query("SELECT COUNT(*) FROM res WHERE usr='$log' and tip='res'"),0);
@@ -541,12 +550,12 @@ echo"<a href=\"inventar.php?mod=res&amp;tip=elexirs\">Элексиры <font col
 echo"<a href=\"inventar.php?mod=res&amp;tip=scroll\">Свитки <font color=#ffffcc>($scroll)</font></a> </div>";
 }elseif($_GET['tip']=='res'){
 
-echo "<p> 	 Ресурсы	</p></div><hr/>";
+echo "<p> 	 Ресурсы	</p><hr/>";
 
 
 
 //---выщитует страницы----------
-   if($_GET['page']<=0){
+   if(!isset($_GET['page']) || intval($_GET['page'])<=0){
 		$page = 1;
 		}else{
 		$page = intval($_GET['page']);
@@ -575,7 +584,7 @@ echo"<img src=\"pic/skr/$mag[name].gif\"  align='left' width='32' height='32' al
 
 echo "<p><center>";
 
-echo "</div><hr><p>Стр: "; navig2($page, '?mod=res&tip=res&', $pages);
+echo "<hr><p>Стр: "; navig2($page, '?mod=res&tip=res&', $pages);
 
 
 
@@ -604,7 +613,7 @@ echo "<br/> &#160   ($mag[kol] штук) <hr/>";
 echo "<div class=menu><b><font color=grey>Введите количество:</font></b><br/>
 <input type=\"text\" name=\"col\" size=\"5\" maxlength=\"9\"/> ";
 
-echo "<input type='submit' name='ok' value='Использовать' /><hr/></div>\n";
+echo "<input type='submit' name='ok' value='Использовать' /><hr/></div></form>\n";
 
 }else{
 echo"<b>Нет элексиров</b><br/>";
@@ -626,13 +635,17 @@ echo"<b>Нет свитков</b><br/>";
 echo"<b>Ошибка, доступ закрыт!</b><br/>";
 }
 echo"<br/><a href=\"inventar.php?\">Назад</a>";
+echo '</div>';
 break;
 case 'info':
-if($_GET['act']=='res' or $_GET['act']=='elexir' or $_GET['act']=='scroll'){
-$req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$_GET[id]'");
+echo '<div id="ajax-inventory-content">';
+$info_act = isset($_GET['act']) ? $_GET['act'] : '';
+$info_id = isset($_GET['id']) ? max(0, intval($_GET['id'])) : 0;
+if($info_act=='res' or $info_act=='elexir' or $info_act=='scroll'){
+$req = mysql_query("SELECT * FROM `res` WHERE `usr` = '$log' and `id`='$info_id'");
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -671,12 +684,12 @@ if ($mag['tip']=='rec'){
 echo "<div class=inoy><a href=\"workshop.php?mod=go&amp;go=$mag[id]\">Записать в книгу</a></div>";
 }
 
-}elseif($_GET['act']=='shems'){
-$req = mysql_query("SELECT * FROM `shems` WHERE `usr` = '$log' and `id`='$_GET[id]'");
+}elseif($info_act=='shems'){
+$req = mysql_query("SELECT * FROM `shems` WHERE `usr` = '$log' and `id`='$info_id'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -760,7 +773,7 @@ break;
 }
 
 $u=explode('*',$mag['name']);
-echo"<br/><img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$mag[name]</b><br/>";
+echo"<br/><img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> <b>$mag[name]</b><br/>";
 
 echo"Тип: $tip<br/>
 <b>Характеристика</b><hr/>";
@@ -787,12 +800,12 @@ echo "
 }
 
 
-}elseif($_GET['act']=='aura'){
-$req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log' and `id`='$_GET[id]'");
+}elseif($info_act=='aura'){
+$req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log' and `id`='$info_id'");
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -829,13 +842,13 @@ echo"<b>$mag[name]</b><br/>
 }
 else{
 if ($udata['dostup']>=4){
-$req = mysql_query("SELECT * FROM `item` WHERE `id`='$_GET[id]'");
+$req = mysql_query("SELECT * FROM `item` WHERE `id`='$info_id'");
 }else{
-$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `id`='$_GET[id]'");}
+$req = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `id`='$info_id'");}
 
 $avto=mysql_num_rows($req);
 if($avto==0){
-echo'Ошибка!';
+echo 'Ошибка!</div><script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 exit;
 }
@@ -893,7 +906,7 @@ $klas='Воин';
 break;
 }
 $u=explode('*',$mag['name']);
-echo"<br/><img src=\"shmot/$u[0].png\" alt=\"pic\"/> <b>$mag[name]</b><br/>
+echo"<br/><img src=\"shmot/$u[0].png\" onerror=\"this.onerror=null;this.src='/theme/g/icons/bag.png'\" alt=\"pic\"/> <b>$mag[name]</b><br/>
 Тип: $tip<hr/>
 
 <b>Характеристика</b><br/>";
@@ -923,6 +936,7 @@ echo "
 }
 
 echo"<div class=silka><a href=\"inventar.php?\">Назад</a></div>";
+echo '</div>';
 break;
 case 'aura':
 $req = mysql_query("SELECT * FROM `item_aura` WHERE `usr` = '$log'");
@@ -939,5 +953,6 @@ echo"<b>Нет аур</b><br/>";
 }
 break;
 }
+echo '<script src="/theme/ajax-navigation.js" defer></script>';
 include($path.'inc/down.php');
 ?>

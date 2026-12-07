@@ -2,10 +2,11 @@
 defined('PROTECTOR') or die('Error: restricted access');
 
 
-// ответ в чате: значок (+) возле ссылки на чат
-$chat_otvet = '';
-$avto_chat = $mysql->num_rows($mysql->query("SELECT * FROM `chat_otv` WHERE `usr` = '".$log."' LIMIT 1"));
-if ($avto_chat == 1) {$chat_otvet = '<font color=#01DFD7>(+)</font>';}
+include_once($path.'inc/chat_unread.php');
+$chat_page = basename($_SERVER['SCRIPT_NAME']) == 'chat.php';
+$avto_chat = !$chat_page && chat_has_unread($log);
+$chat_otvet = '<span id="chat-unread-dot" aria-label="Новые сообщения в чате" style="display:'.($avto_chat ? 'inline-block' : 'none').';width:9px;height:9px;background:#d52318;border-radius:50%;vertical-align:middle"></span>';
+if (!$chat_page) { chat_unread_poll_script(); }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 

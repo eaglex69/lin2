@@ -72,6 +72,7 @@ $lider=mysql_num_rows($req);
 
 $req = mysql_query("SELECT * FROM `clan` where `lider`='$udata[clan]'");
 $clan = mysql_fetch_array($req);
+if ($clan) { include_once($path.'inc/clan_progress.php'); clan_level_sync($clan); }
 
 
 switch($_GET['mod']){
@@ -316,7 +317,7 @@ include($path.'inc/down.php');exit;
 }
 
 
-mysql_query("INSERT INTO `clan` SET `lider` = '$log',`name` = '$_POST[name]', `desk` = '$_POST[desk]'");
+mysql_query("INSERT INTO `clan` SET `lider` = '$log',`name` = '$_POST[name]', `desk` = '$_POST[desk]', `lvl` = 1");
 $udata['money']=$udata['money']-10000000;
 $udata['almaz']=$udata['almaz']-400;
 mysql_query("UPDATE `users` SET `money` = '$udata[money]',`almaz` = '$udata[almaz]',`clan`='$log' WHERE `usr` = '$log'");
@@ -473,44 +474,52 @@ echo'Вы не лидер клана и не зам!<br/>';
 echo"<a href=\"home.php?\">Назад</a>";
 include($path.'inc/down.php');exit;
 }
-if(empty($_POST['name']) or empty($_POST['text'])){
-echo "<form action=\"home.php?mod=toclan\" method=\"post\">";
-echo"Игрок:<br/>";
-echo"<input class='input' type=\"text\" size=\"10\" name=\"name\" maxlength=\"10\"/><br/>";
-echo"Текст приглашения:<br/>";
-echo"<input class='input' type=\"text\" size=\"10\" name=\"text\" maxlength=\"100\"/><br/>";
-echo '<input class="button" type="submit" value="Отослать" /></form>';
-}else{
-$name=htmlspecialchars($_POST['name']);
-$text=htmlspecialchars($_POST['text']);
-
-$req = mysql_query("SELECT clan FROM `users` WHERE `usr` = '$name'");
-////////////////////////////
-$avto=mysql_num_rows($req);
-$inv = mysql_fetch_array($req);
-if($avto=="0"){
-echo'Нет такого игрока!<br/>';
-echo"<a href=\"home.php?\">Назад</a>";
-include($path.'inc/down.php');exit;
-}
-if($name==$log){
-echo'Себе отправлять нельзя!<br/>';
-echo"<a href=\"home.php?\">Назад</a>";
-include($path.'inc/down.php');exit;
-}
-if($inv['clan']==$log){
-echo'Этот игрок итак в вашем клане!<br/>';
-echo"<a href=\"home.php?\">Назад</a>";
-include($path.'inc/down.php');exit;
-}
-if(!empty($inv['clan'])){
-echo'Этот игрок в другом клане!<br/>';
-echo"<a href=\"home.php?\">Назад</a>";
-include($path.'inc/down.php');exit;
-}
-
-mysql_query("INSERT INTO `invite` SET `clan` = '$udata[clan]',`usr` = '$name',`text` = '$text'");
-echo"Приглашение для игрока $name отослано!<br/>";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $chosen = isset($_GET['player']) ? $_GET['player'] : '';
+    if ($chosen !== '') {
+        echo '<form action="home.php?mod=toclan" method="post">Игрок: <b>'.htmlspecialchars($chosen, ENT_QUOTES, 'UTF-8').'</b><br/>';
+        echo '<input type="hidden" name="name" value="'.htmlspecialchars($chosen, ENT_QUOTES, 'UTF-8').'"/>';
+        echo 'Текст приглашения:<br/><input class="input" type="text" name="text" maxlength="100" value="Приглашаем в клан!"/><br/>';
+        echo '<input class="button" type="submit" value="Отправить приглашение"/></form>';
+        echo '<a href="home.php?mod=toclan">Выбрать другого игрока</a><br/>';
+    } else {
+        $page = isset($_GET['page']) ? max(0, min(100000, (int)$_GET['page'])) : 0;
+        $offset = $page * 20;
+        $players = mysql_query("SELECT `usr` FROM `users` WHERE (`clan`='' OR `clan` IS NULL) ORDER BY `usr` LIMIT $offset, 21");
+        echo '<b>Выберите игрока без клана:</b><br/>';
+        $count = 0;
+        if ($players) while ($player = mysql_fetch_assoc($players)) {
+            if ($count++ == 20) break;
+            $playerName = $player['usr'];
+            echo '<a href="home.php?mod=toclan&amp;player='.rawurlencode($playerName).'">'.htmlspecialchars($playerName, ENT_QUOTES, 'UTF-8').'</a><br/>';
+        }
+        if ($count === 0) echo 'Игроки не найдены.<br/>';
+        if ($page > 0) echo '<a href="home.php?mod=toclan&amp;page='.($page-1).'">Назад</a> ';
+        if ($count > 20) echo '<a href="home.php?mod=toclan&amp;page='.($page+1).'">Далее</a>';
+        echo '<br/>Также можно выбрать игрока в его профиле.<br/>';
+    }
+} else {
+    $name = isset($_POST['name']) ? trim($_POST['name']) : '';
+    $text = isset($_POST['text']) ? trim($_POST['text']) : '';
+    if ($name === '' || $text === '') { echo 'Укажите игрока и текст приглашения.<br/>'; }
+    else {
+        $nameSql = mysql_real_escape_string($name);
+        $textSql = mysql_real_escape_string(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'));
+        $clanSql = mysql_real_escape_string($clan['lider']);
+        $req = mysql_query("SELECT `usr`, `clan` FROM `users` WHERE `usr`='$nameSql' LIMIT 1");
+        $target = $req ? mysql_fetch_assoc($req) : false;
+        if (!$target) echo 'Нет такого игрока!<br/>';
+        elseif ($target['usr'] === $log) echo 'Себе отправлять нельзя!<br/>';
+        elseif (!empty($target['clan'])) echo 'Этот игрок уже состоит в клане!<br/>';
+        else {
+            $nameSql = mysql_real_escape_string($target['usr']);
+            $existing = mysql_query("SELECT `id` FROM `invite` WHERE `clan`='$clanSql' AND `usr`='$nameSql' LIMIT 1");
+            if (!$existing) echo 'Не удалось проверить приглашения.<br/>';
+            elseif (mysql_num_rows($existing)) echo 'Приглашение уже отправлено.<br/>';
+            elseif (mysql_query("INSERT INTO `invite` SET `clan`='$clanSql', `usr`='$nameSql', `text`='$textSql'")) echo 'Приглашение для игрока '.htmlspecialchars($target['usr'], ENT_QUOTES, 'UTF-8').' отправлено!<br/>';
+            else echo 'Не удалось отправить приглашение.<br/>';
+        }
+    }
 }
 echo"<a href=\"home.php?\">Назад</a>";
 break;

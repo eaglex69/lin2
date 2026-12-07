@@ -63,6 +63,7 @@ echo"<a href=\"/gm/redshmot.php\">Работа с готовыми вещами<
 //echo"<a href=\"adm_panel.php?mod=15\">Добавить статью</a>";
 echo"<a href=\"adm_panel.php?mod=new15\">Добавить новость</a>";
 echo"<a href=\"adm_panel.php?mod=teh_news\">Добавить техническую новость</a>";
+echo '<a href="adm_news.php">Управление и удаление новостей</a>';
 //echo"<a href=\"adm_panel.php?mod=16\">Библиотека</a>";
 
 echo'<hr/> <a href="gm/ava.php?">&#187; Аватарки</a>';
@@ -75,7 +76,7 @@ break;
 
 // просмотр шмота юзера и удаление
 
-case 'shmot'; // изменяем строки
+case 'shmot': // изменяем строки
 
 if (!empty($_GET['id'])){mysql_query("DELETE FROM `item` WHERE `id` = '$_GET[id]' LIMIT 1");
 echo "<p><font color=red>Удаленно</font></p><hr/>";}
@@ -117,7 +118,7 @@ break;
 
 
 //---------Лог заказов по WebMoney-----------
-case 'logwm'; // изменяем строки
+case 'logwm': // изменяем строки
  
 	echo "<b>Лог покупок WM</b>";echo "</br>"; echo "</br>";
 
@@ -167,7 +168,7 @@ break;
 
 
 //---------Лог заказов по смс-----------
-case 'logsms'; // изменяем строки
+case 'logsms': // изменяем строки
  
 	echo "<b>Лог покупок </b>";echo "</br>"; echo "</br>";
 
@@ -333,7 +334,7 @@ echo'Пользователь '.$_POST['nick'].' удален';
 }
 break;
 
-   case 'red'; // изменяем строки
+   case 'red': // изменяем строки
  
 $data = mysql_query("SELECT * FROM `users` where `usr`='$_POST[nick]'");
 $datas= mysql_fetch_array($data);
@@ -628,7 +629,7 @@ echo"<br/><a href=\"adm_panel.php?\">Назад</a>";
 			//------------//
 			
 			
-case 'yesred';  // сохраняем изменения
+case 'yesred':  // сохраняем изменения
  
  $nik = $_GET['nik'];
  

@@ -5,7 +5,7 @@ define('PROTECTOR', 1);
 
 $headmod = 'index';//фикс. места
 
-$textl='Тёмные миры';
+$textl='Пустошь Теней';
 include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
@@ -42,109 +42,27 @@ default:
 
 
 
-/* ------------------------------------------------------------------
-   Страница входа "Врата Теней".
-   Разметка под /theme/gate.css: горящие факелы и колышущиеся флаги
-   сделаны средствами CSS, без JavaScript и без внешних файлов.
-   ------------------------------------------------------------------ */
-
-// последняя новость (раньше выбиралось только поле time, из-за чего
-// текст новости на главной никогда не показывался)
-$lastnews = mysql_fetch_assoc(mysql_query("SELECT text FROM news ORDER BY id DESC LIMIT 1"));
-$newstext = '';
-if (!empty($lastnews['text'])) {
-	$newstext = htmlspecialchars(stripslashes($lastnews['text']));
-	if (strlen($newstext) > 400) {
-		$cut = strpos($newstext, ' ', 400);
-		if ($cut !== false) { $newstext = substr($newstext, 0, $cut); }
-		$newstext .= ' … <a href="news_index.php">[читать дальше]</a>';
-	}
-	$newstext = nl2br($newstext);
-}
-
-// игра может быть закрыта администрацией — тогда формы входа нет
+/* The original artwork is the landing page; controls sit inside its frame. */
 $in_chat = mysql_query("SELECT igra FROM option_game WHERE id = 1");
-$iiii    = mysql_fetch_array($in_chat);
+$iiii = mysql_fetch_array($in_chat);
 $igra_on = ($iiii['igra'] != 'off');
-
-echo '<div class="gate">' . "\n";
-
-/* ---- живой фон: арт, туман, зарница, глаза демона, огонь, искры ---- */
-echo '<div class="gate__art"></div>';
-echo '<div class="gate__fog"></div>';
-echo '<div class="gate__storm"></div>';
-echo '<div class="gate__eyes"></div>';
-echo '<div class="gate__fire"></div>';
-echo '<div class="gate__veil"></div>';
-echo '<div class="gate__embers">' . str_repeat('<i></i>', 14) . '</div>';
-
-/* галочка открывает окно входа — на странице входа нет ни одного скрипта */
-echo '<input type="checkbox" id="gate-open"/>';
-
-echo '<div class="gate__in">';
-
-/* ---- заголовок ---- */
-echo '<h1 class="gate__title"><span>Тёмные миры</span></h1>';
-echo '<p class="gate__sub">Браузерная RPG</p>';
-
-/* ---- сообщения движка ---- */
-if (isset($error) || isset($_GET['error'])) {
-	echo '<p class="gate__msg err">Имя героя или пароль введены неверно.</p>';
-}
-if (isset($exit)) {
-	echo '<p class="gate__msg ok">Вы покинули игру. Враги не дремлют — возвращайтесь поскорее!</p>';
-}
-if (!$igra_on) {
-	echo '<p class="gate__msg err">Врата закрыты: на сервере идут работы. Загляните чуть позже.</p>';
-}
-
-/* ---- печать ---- */
-echo '<div class="gate__seal">';
+echo '<main class="portal"><div class="portal__stage">';
+echo '<header class="portal__hero"><h1 class="portal__title">Пустошь<br>Теней</h1><p>Браузерная онлайн-RPG</p></header>';
+echo '<div class="portal__content">';
+if (isset($error) || isset($_GET['error'])) echo '<p class="portal__notice" role="alert">Имя аккаунта или пароль введены неверно.</p>';
+if (isset($exit)) echo '<p class="portal__notice">Вы покинули игру.</p>';
+if (!$igra_on) echo '<p class="portal__notice">На сервере идут работы. Загляните позже.</p>';
+echo '<a class="portal__start" href="account.php">Начать играть</a>';
 if ($igra_on) {
-	echo '<label class="seal" for="gate-open"><span>Начать игру</span></label>';
-} else {
-	echo '<span class="seal off"><span>Врата закрыты</span></span>';
+    echo '<details class="portal__login"><summary>Войти в аккаунт</summary>';
+    echo '<form class="portal__form" method="post" action="enter.php">';
+    echo '<label for="gate-log">Логин</label><input type="text" name="log" id="gate-log" maxlength="20" autocomplete="username" required>';
+    echo '<label for="gate-pass">Пароль</label><input type="password" name="pas" id="gate-pass" maxlength="20" autocomplete="current-password" required>';
+    echo '<label class="portal__remember"><input type="checkbox" name="mem" value="1"> Запомнить меня</label>';
+    echo '<button class="portal__submit" type="submit">Вход</button></form></details>';
 }
-echo '</div>';
-
-echo '<p class="gate__hint">Коснись печати и войди в Тёмные миры</p>';
-
-/* ---- нижние ссылки ---- */
-echo '<p class="gate__links">';
-echo '<a href="index.php?mod=about">Об игре</a>';
-if ($igra_on) { echo '<label for="gate-open">Войти</label>'; }
-echo '<a href="account.php">Создать героя</a>';
-echo '</p>';
-
-echo '</div>' . "\n";  // .gate__in
-
-/* ---- окно входа ---- */
-if ($igra_on) {
-	echo '<div class="lay">';
-	echo '<label class="lay__close" for="gate-open"></label>';
-	echo '<div class="lay__box">';
-	echo '<label class="lay__x" for="gate-open" title="Закрыть">&times;</label>';
-	echo '<h2 class="lay__t">Вход в игру</h2>';
-	echo '<form method="post" action="enter.php">';
-	echo '<div class="row"><label class="cap" for="g-log">Имя героя</label>';
-	echo '<input type="text" name="log" id="g-log" maxlength="20"/></div>';
-	echo '<div class="row"><label class="cap" for="g-pas">Пароль</label>';
-	echo '<input type="password" name="pas" id="g-pas" maxlength="20"/></div>';
-	echo '<div class="row mem"><input type="checkbox" name="mem" value="1" id="g-mem"/>';
-	echo '<label for="g-mem">Запомнить меня</label></div>';
-	echo '<button class="go" type="submit">Войти</button>';
-	echo '</form>';
-	echo '<a class="lay__new" href="account.php">Создать героя</a>';
-	echo '<p class="lay__sm">Онлайн: <b>' . intval($online) . '</b> &nbsp;·&nbsp; Героев: <b>'
-	   . intval($reg) . '</b> &nbsp;·&nbsp; Новых: <b>' . intval($newusr) . '</b>';
-	echo '<br/><a href="password.php">Восстановить доступ</a></p>';
-	if ($newstext != '') {
-		echo '<p class="lay__sm">' . $newstext . '</p>';
-	}
-	echo '</div></div>' . "\n";
-}
-
-echo '</div>' . "\n";  // .gate
+echo '<nav class="portal__links" aria-label="Помощь"><a href="password.php">Восстановить пароль</a><span aria-hidden="true">·</span><a href="index.php?mod=about">Об игре</a></nav>';
+echo '</div></div></main>';
 
 include($path.'inc/foot_gate.php');
 
@@ -852,8 +770,13 @@ echo"<br/><div class=inoy><a href=\"index.php?\">Назад</a></div>";
 break;
 */
 case 'exit':
-setcookie('log', '');
-setcookie('pas', '');
+// Чистим обе пары кук (nick/password от enter.php и log/pas от avt.php)
+// и ставим срок в прошлом — иначе с долгой жизнью кук выход не
+// разлогинивал бы, а просто прятал форму входа.
+setcookie('nick', '', time() - 3600, '/');
+setcookie('password', '', time() - 3600, '/');
+setcookie('log', '', time() - 3600, '/');
+setcookie('pas', '', time() - 3600, '/');
 session_destroy();
 header ('Location: index.php?');exit;
 

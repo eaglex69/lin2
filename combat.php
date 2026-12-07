@@ -12,6 +12,7 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/battle_health.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
@@ -269,6 +270,7 @@ timer();
 lose();
 win();
 goboj();
+battle_health_pair($udata, $he, $he['usr']);
 echo'<form action="combat.php?mod=ataka" method="post">';
 echo '<table border="0" align="left">';
 
@@ -296,7 +298,7 @@ echo "
 </table>
 ";
 
-echo '<input class="button" type="submit" value="Ok" /></form><br/>';
+echo '<input class="button battle-attack" type="submit" value="Атака" /></form><br/>';
 
 /* Здесь стоял LIMIT 1 - на арене показывалось ровно одно умение,
    сколько бы их ни было изучено. Берём все боевые; те, к которым не

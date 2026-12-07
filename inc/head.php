@@ -34,7 +34,7 @@ echo "\n" . "<head><meta name='viewport' content='width=device-width, initial-sc
 ";
 echo "\n" . '
 <meta name="keywords" content="lineage 2 mobile; lineage 2M; l2M; lineage 2: revolution; л2 мобайл; ла2 мобайл; lineage 2 на телефоне; lineage 2 для смартфона" />
-<meta name="description" content="Погрузись в мир, где сталь решает всё, а слава достаётся лишь самым стойким. В lin2.lol оживают легенды Эпохи Хаоса: древние расы ведут вечную борьбу за власть, гильдии плетут интриги, а каждый шаг может стать решающим. Исследуй бескрайние земли, сражайся с легендарными монстрами и завоюй своё место в истории этого жестокого, но прекрасного мира. Готов ли ты вписать своё имя в летописи?" /><title>'.$log.' | Тёмные миры</title>';
+<meta name="description" content="Погрузись в мир, где сталь решает всё, а слава достаётся лишь самым стойким. В lin2.lol оживают легенды Эпохи Хаоса: древние расы ведут вечную борьбу за власть, гильдии плетут интриги, а каждый шаг может стать решающим. Исследуй бескрайние земли, сражайся с легендарными монстрами и завоюй своё место в истории этого жестокого, но прекрасного мира. Готов ли ты вписать своё имя в летописи?" /><title>'.$log.' | Пустошь Теней</title>';
 
 
 /* Оформление. Раньше тем было четыре и игрок выбирал её в настройках.
@@ -48,6 +48,17 @@ echo "\n" . '
 echo "\n" . '<link rel="stylesheet" href="/theme/osn.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/emerald.css" type="text/css" />';
 echo "\n" . '<link rel="stylesheet" href="/theme/ui.css" type="text/css" />';
+if (!empty($headmod) && $headmod == 'gorod') {
+    echo '<link rel="stylesheet" href="/theme/city.css" type="text/css"/>';
+}
+echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
+echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
+echo '<link rel="stylesheet" href="/theme/battle-layout.css" type="text/css"/>';
+if (!empty($headmod) && $headmod === 'chat') { echo '<link rel="stylesheet" href="/theme/chat-live.css" type="text/css"/>'; }
+if (!empty($headmod) && $headmod === 'scroll') { echo '<link rel="stylesheet" href="/theme/scroll-confirm.css" type="text/css"/>'; }
+if (!empty($headmod) && $headmod === 'bank') { echo '<link rel="stylesheet" href="/theme/bank-deposit.css" type="text/css"/>'; }
+if (!empty($headmod) && in_array($headmod, array('clanroom','fish'), true)) { echo '<link rel="stylesheet" href="/theme/clan-fish.css" type="text/css"/>'; }
+if (!empty($headmod) && $headmod === 'account_register') { echo '<link rel="stylesheet" href="/theme/register-gate.css" type="text/css"/>'; }
 /*------------------------------------------------------------------------------------------------------*/
 
 
@@ -56,7 +67,10 @@ echo "\n" . '<link rel="stylesheet" href="/theme/ui.css" type="text/css" />';
 /* Раньше здесь фоновая картинка подключалась тегом <script src="...gif">.
    Браузер останавливает разбор страницы, пока не скачает скрипт, а это
    вообще не скрипт - пустая задержка на каждой странице. Убрано. */
-echo "\n" . '</head><body>';
+$body_class = (!empty($headmod) && $headmod == 'gorod') ? 'city-page' : ((!empty($headmod) && $headmod === 'account_register') ? 'account-register-page' : '');
+$battle_script = isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
+if (in_array($battle_script, array('battle.php', 'arena_fight.php', 'fight.php', 'combat.php'), true) || !empty($battle_view)) $body_class .= ' battle-page';
+echo "\n" . '</head><body' . ($body_class !== '' ? ' class="'.trim($body_class).'"' : '') . '>';
 /* Рамка страницы. Здесь было две поломки разметки, из-за которых
    таблицу перекашивало в любом браузере:
      1) перед таблицей стоял бесхозный <td> вне всякой таблицы;
@@ -67,7 +81,7 @@ echo "\n" . '</head><body>';
    каждой странице и ничего не делала. Рамка страницы начинается
    сразу с игрового поля. */
 echo '
-<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<table class="game-frame" width="100%" border="0" cellpadding="0" cellspacing="0">
 <tr>
 <td width="19" class="l">&nbsp;</td>
 <td class="centertd">';

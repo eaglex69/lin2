@@ -164,6 +164,8 @@ function boi_stili()
 	echo '.sk__p{display:block;height:5px;margin-top:3px;background:#121009;border:1px solid #3a352c;border-radius:3px;overflow:hidden}';
 	echo '.sk__p i{display:block;height:100%;width:100%;background:linear-gradient(to bottom,#d2b47c,#7a6243)}';
 	echo '.sk.stynet .sk__k{filter:grayscale(.85) brightness(.55)}';
+	echo '.sk__cool{display:none;position:absolute;inset:1px 1px 9px;align-items:center;justify-content:center;color:#fff;font:bold 16px Tahoma,Arial,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none;background:rgba(8,15,22,.4);border-radius:4px}';
+	echo '.sk.stynet .sk__cool{display:flex}';
 	/* умение, которому не подходит оружие: серое, с замком, без нажатия */
 	echo '.sk.nelzya{cursor:default}';
 	echo '.sk.nelzya .sk__k{filter:grayscale(1) brightness(.45);border-color:#4a4036}';
@@ -239,29 +241,15 @@ function boi_vrag($mob)
 	$all = max(1, intval($mob['hpall']));
 	$d   = boi_dolya($hp, $all);
 
-	echo '<div class="boi" id="boi">';
+	echo '<div class="boi" id="boi"><div class="battle-health">';
 
 	echo '<div class="boi__bok" id="boi-vrag">';
 	echo '<div class="boi__ava"><img src="' . htmlspecialchars(mob_art($mob)) . '" alt=""/></div>';
-	echo '<div class="boi__info">';
+	echo '<div class="boi__info"><div class="battle-health__label">Противник</div>';
 	echo '<div class="boi__bar vrag"><i id="vrag-hp" style="width:' . $d . '%"></i>'
 	   . '<b id="vrag-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
-	echo '<div class="boi__cifry">';
-	echo '<span title="Физическая атака"><img src="/theme/g/ik_mech.png" alt=""/><em>' . intval($mob['patt']) . '</em></span>';
-	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($mob['pdef']) . '</em></span>';
-	echo '<span title="Уровень"><img src="/theme/g/ik_zvezda.png" alt=""/><em>' . intval($mob['lvl']) . '</em></span>';
-	echo '</div>';
 	echo '</div></div>';
 
-	echo '<div class="boi__imya">' . htmlspecialchars($mob['name']) . '</div>';
-
-	echo '<div class="boi__karta" id="boi-karta">';
-	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
-	echo '<div class="boi__hit" id="hit-vrag"></div>';
-	echo '<a class="boi__udar" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать">';
-	echo '<img src="/theme/g/ik_mech.png" alt="Атаковать"/>';
-	echo '</a>';
-	echo '</div>';
 }
 
 /* Ряд умений. Стоит сразу под панелью игрока, обычной строкой на
@@ -280,24 +268,28 @@ function boi_umeniya_kon()
 /* Нижняя панель - сам игрок. */
 function boi_igrok($udata)
 {
+	global $mob;
 	$hp  = max(0, intval($udata['hp']));
 	$all = max(1, intval($udata['hpall']));
 	$mp  = max(0, intval($udata['mp']));
 	$mpa = max(1, intval($udata['mpall']));
 
-	echo '<div class="boi__nizh">';
 	echo '<div class="boi__bok boi__bok--ja" id="boi-ja">';
 	echo '<div class="boi__hit" id="hit-ja"></div>';
 	echo '<div class="boi__ava"><img src="' . htmlspecialchars(boi_lico($udata)) . '" alt=""/></div>';
-	echo '<div class="boi__info">';
+	echo '<div class="boi__info"><div class="battle-health__label">Вы</div>';
 	echo '<div class="boi__bar ja"><i id="ja-hp" style="width:' . boi_dolya($hp, $all) . '%"></i>'
 	   . '<b id="ja-hp-txt">' . number_format($hp, 0, ',', ' ') . ' / ' . number_format($all, 0, ',', ' ') . '</b></div>';
-	echo '<div class="boi__cifry">';
-	echo '<span title="Физическая атака"><img src="/theme/g/ik_mech.png" alt=""/><em>' . intval($udata['patt']) . '</em></span>';
-	echo '<span title="Физическая защита"><img src="/theme/g/ik_shit.png" alt=""/><em>' . intval($udata['pdef']) . '</em></span>';
-	echo '<span title="Мана"><img src="/theme/g/ik_kaplya.png" alt=""/><em id="ja-mp-txt">' . $mp . ' / ' . $mpa . '</em></span>';
+	echo '</div></div></div>'; /* both HP panels */
+
+	echo '<div class="boi__imya">' . htmlspecialchars($mob['name']) . '</div>';
+
+	echo '<div class="boi__karta" id="boi-karta">';
+	echo '<img class="art" src="' . htmlspecialchars(mob_art($mob)) . '" alt="' . htmlspecialchars($mob['name']) . '"/>';
+	echo '<div class="boi__hit" id="hit-vrag"></div>';
 	echo '</div>';
-	echo '</div></div>';
+	echo '<a class="boi__udar battle-attack" id="boi-udar" href="battle.php?mod=ataka&amp;udar=at" title="Атаковать" aria-label="Атаковать"><img src="/theme/g/ik_mech.png" alt=""/><span>Атака</span></a>';
+	echo '<div class="boi__nizh">';
 }
 
 /* Значок умения. Откат показываем не числом секунд, а полосой под
@@ -351,6 +343,7 @@ function boi_skil($mag, $ost, $vsego = 0, $nelzya = '')
 	}
 	if ($zapret) { echo '<b class="sk__zamok"></b>'; }
 	echo '</span>';
+	echo '<span class="sk__cool" aria-hidden="true">' . ($ost > 0 ? $ost : '') . '</span>';
 	echo '<span class="sk__p"><i style="width:' . ($zapret ? 0 : $dolya) . '%"></i></span>';
 	echo '</' . $teg . '>';
 }
@@ -520,13 +513,20 @@ function styt(a, ost, vsego){
 	/* у каждого умения свой откат: он записан в самом значке */
 	vsego = vsego || parseInt(a.getAttribute('data-vsego'), 10) || OTKAT;
 	if(a.__t){ clearTimeout(a.__t); a.__t = 0; }
+	if(a.__tick){ clearInterval(a.__tick); a.__tick = 0; }
+	var counter = a.querySelector('.sk__cool');
 	if(ost <= 0){
 		a.classList.remove('stynet');
+		if(counter){ counter.textContent = ''; }
 		p.style.transition = 'none';
 		p.style.width = '100%';
 		return;
 	}
 	a.classList.add('stynet');
+	var readyAt = Date.now() + ost * 1000;
+	function updateCounter(){ if(counter){ counter.textContent = Math.max(0, Math.ceil((readyAt - Date.now()) / 1000)); } }
+	updateCounter();
+	a.__tick = setInterval(updateCounter, 200);
 	var bylo = Math.max(0, Math.min(100, (vsego - ost) * 100 / vsego));
 	p.style.transition = 'none';
 	p.style.width = bylo + '%';
@@ -535,6 +535,8 @@ function styt(a, ost, vsego){
 	p.style.width = '100%';
 	a.__t = setTimeout(function(){
 		a.classList.remove('stynet');
+		if(a.__tick){ clearInterval(a.__tick); a.__tick = 0; }
+		if(counter){ counter.textContent = ''; }
 		a.__t = 0;
 	}, ost * 1000);
 }
@@ -618,7 +620,7 @@ function hod(adres){
 	if(knopka){ knopka.classList.add('zanyat'); }
 	var skl = adres.indexOf('?') >= 0 ? '&' : '?';
 	fetch(adres + skl + 'ajax=1&posle=' + posle, {credentials:'same-origin'})
-	.then(function(r){ return r.json(); })
+	.then(function(r){ if(!r.ok) throw new Error('turn'); return r.json(); })
 	.then(function(d){
 		if(d.otkat){ OTKAT = d.otkat; }
 		if(d.skily){ skily(d.skily); }
@@ -639,9 +641,16 @@ function hod(adres){
 		}
 	})
 	.catch(function(){
-		/* сеть отвалилась - уходим на обычную страницу, бой не теряется */
-		idet = false;
-		location.href = adres;
+		/* Сервер мог уже выполнить ход. Не повторяем удар и блокируем
+		   кнопки до явного обновления состояния обычным GET без действия. */
+		var notice = document.createElement('div');
+		notice.className = 'boi__itog';
+		notice.textContent = 'Результат хода не получен. Ход мог выполниться; обновите состояние боя. ';
+		var link = document.createElement('a');
+		link.href = 'battle.php';
+		link.textContent = 'Обновить бой';
+		notice.appendChild(link);
+		boi.appendChild(notice);
 	});
 }
 

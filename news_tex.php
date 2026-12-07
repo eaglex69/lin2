@@ -4,12 +4,15 @@ define('PROTECTOR', 1);
 $headmod = 'news_tex';//фикс. места
 
 $textl='Технические новости';
+include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
 include($path.'inc/head.php');
 include($path.'inc/zag.php');
+$ajax_list = !isset($_GET['kom']) && !isset($_GET['del']) && empty($_POST);
+if ($ajax_list) { echo '<div id="ajax-publications-content">'; }
 
 
 echo "<p><font color=#057F46><b>Новости игры!</b></font></p>";
@@ -184,10 +187,7 @@ include($path.'inc/down.php');
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-if ($_GET['page'] == "" || $_GET['page'] < 0 || $_GET['page'] == "0") 
-{
-$_GET['page'] = 0;
-}
+$_GET['page'] = isset($_GET['page']) && is_scalar($_GET['page']) ? min(1000000, max(0, (int)$_GET['page'])) : 0;
 $next = $_GET['page'] + 1;
 $back = $_GET['page'] - 1;
 $num = $_GET['page'] * 10;
@@ -195,7 +195,7 @@ if($_GET['page'] == "0")
 {$i = 1;}
 else{$i = ($_GET['page']*10)+1;}
 $viso = mysql_num_rows(mysql_query("SELECT title FROM teh_news"));
-$puslap = floor($viso/10);
+$puslap = max(0, (int)ceil($viso / 10) - 1);
 if (is_double($num) || !is_integer($num))
 {
 echo "Ошибка!<br/>";
@@ -229,12 +229,13 @@ elseif ($_GET['page'] == 0)
 echo "back";
 }
 echo"|";
-if($_GET['page'] < $puslap || $_GET['page'] == "" || $_GET['page'] == 0)
+if($_GET['page'] < $puslap)
 {echo "<a href=\"news_tex.php?page=$next&\">next</a><br/>";}
 else
 {echo "next<br/>";}
 }
 echo"<a href=\"index.php?\">Назад</a>";
 
+if ($ajax_list) { echo '</div><script src="/theme/ajax-navigation.js" defer></script>'; }
 include($path.'inc/down.php');
 ?>

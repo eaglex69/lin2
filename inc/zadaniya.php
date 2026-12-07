@@ -74,7 +74,7 @@ function zad_tablicy()
 	global $path;
 
 	$metka = $path . 'inc/.zadaniya';
-	if (is_file($metka) && (time() - (int)@filemtime($metka)) < 600) { return; }
+	if (is_file($metka) && (time() - (int)@filemtime($metka)) < 600 && mysql_query('SELECT 1 FROM `zad_vzyato` LIMIT 0')) { return; }
 	@touch($metka);
 
 	mysql_query("CREATE TABLE IF NOT EXISTS `zad_spisok` (
@@ -111,11 +111,15 @@ function zad_tablicy()
 		PRIMARY KEY (`usr`,`zad`,`period`)
 	) ENGINE=MyISAM DEFAULT CHARSET=utf8");
 
+	/* Сохраняем сезонный прогресс до очистки старых периодов. */
+	include_once __DIR__ . '/season_pass.php';
+	$season_saved = season_init() && season_sync();
+
 	/* прошлые дни и недели больше не нужны */
 	$d = mysql_real_escape_string(zad_period('den'));
 	$n = mysql_real_escape_string(zad_period('ned'));
 	mysql_query("DELETE FROM `zad_schet`  WHERE `period` != '$d' AND `period` != '$n'");
-	mysql_query("DELETE FROM `zad_vzyato` WHERE `period` != '$d' AND `period` != '$n'");
+	if ($season_saved) { mysql_query("DELETE FROM `zad_vzyato` WHERE `period` != '$d' AND `period` != '$n'"); }
 
 	/* первый запуск - кладём готовый набор заданий */
 	$est = mysql_query("SELECT COUNT(*) FROM `zad_spisok`");
@@ -139,7 +143,7 @@ function zad_nabor()
 		array('den','res',    25,     'Сбор ресурсов',         'Собери 25 ресурсов с монстров.',                 0.8,   20000,  1, 0, 10),
 		array('den','kraft',  1,      'Руки мастера',          'Создай вещь в мастерской.',                      1.0,   30000,  1, 0, 20),
 		array('den','pvp',    5,      'Разминка',              'Победи 5 раз в бою с игроками.',                 1.2,   40000,  2, 0, 20),
-		array('den','arena',  3,      'Арена Крови',           'Выиграй 3 боя на арене.',                        1.2,   40000,  2, 0, 20),
+		array('den','arena',  3,      'Арена Крови',           'Выиграй 3 боя на арене.',                        1.2,   40000,  2, 0, 10),
 		array('den','guard',  10,     'Осада',                 'Убей 10 стражников замка.',                      1.5,   50000,  2, 0, 40),
 		array('den','boss',   1,      'Поздороваться с боссом','Ударь мирового босса хотя бы раз.',              1.5,   50000,  2, 0, 40),
 
@@ -152,7 +156,7 @@ function zad_nabor()
 		array('ned','kraft',  10,     'Мастерская работает',   'Создай 10 вещей.',                               8.0,  300000,  8, 0, 20),
 		array('ned','shema',  3,      'Охота за схемами',      'Найди 3 схемы с монстров.',                      8.0,  300000,  8, 0, 20),
 		array('ned','pvp',    50,     'Мастер поединка',       'Победи 50 раз в бою с игроками.',               10.0,  500000, 10, 0, 20),
-		array('ned','arena',  25,     'Чемпион арены',         'Выиграй 25 боёв на арене.',                     10.0,  500000, 10, 0, 20),
+		array('ned','arena',  25,     'Чемпион арены',         'Выиграй 25 боёв на арене.',                     10.0,  500000, 10, 0, 10),
 		array('ned','guard',  100,    'Штурм замка',           'Убей 100 стражников замка.',                    10.0,  500000, 10, 0, 40),
 		array('ned','uroven', 2,      'Рост силы',             'Подними 2 уровня за неделю.',                   10.0,  400000, 10, 0,  1),
 	);
@@ -319,6 +323,8 @@ function zad_vydat($usr, $id, &$udata)
 	if (zad_vzyato_li($usr, $id, $z['vid']))           { return ''; }
 	if (zad_schet($usr, $z['tip'], $z['vid']) < zad_cel($z, $udata)) { return ''; }
 
+	include_once __DIR__ . '/season_pass.php';
+	season_init();
 	$usr_e = mysql_real_escape_string($usr);
 	$p     = mysql_real_escape_string(zad_period($z['vid']));
 	/* сначала отметка, потом деньги: если две вкладки нажмут разом,
@@ -326,6 +332,7 @@ function zad_vydat($usr, $id, &$udata)
 	mysql_query("INSERT INTO `zad_vzyato` SET `usr` = '$usr_e', `zad` = '$id',
 		`period` = '$p', `time` = '" . time() . "'");
 	if (mysql_affected_rows() <= 0) { return ''; }
+	if (!empty($udata['id'])) { season_sync((int)$udata['id']); }
 
 	$exp   = zad_opyt($z, $udata);
 	$money = intval($z['money']);
