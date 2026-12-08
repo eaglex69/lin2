@@ -19,7 +19,7 @@
     if (!button) return;
     var form=button.closest('form[data-chat-editor]'); if (!form) return;
     var tag=button.getAttribute('data-bb');
-    if (['b','i','u','s','quote','url'].indexOf(tag)===-1) return;
+    if (['b','i','u','s','quote','img'].indexOf(tag)===-1) return;
     wrap(form,'['+tag+']','[/'+tag+']');
   });
   document.addEventListener('change',function(event) {
