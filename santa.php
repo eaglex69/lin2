@@ -1,0 +1,51 @@
+<?php
+define('PROTECTOR',1);
+$headmod='santa'; $textl='Поймай Деда Мороза'; $battle_view=true;
+include('inc/path.php');
+include($path.'inc/db.php'); include($path.'inc/auth.php'); include($path.'inc/func.php');
+going();
+include($path.'inc/core.php');
+include_once($path.'inc/santa_event.php');
+include_once($path.'inc/clan_combat.php');
+include_once($path.'inc/boi_nagrada.php');
+include_once($path.'inc/boi_vid.php');
+if ($user_id!=1 || empty($udata['id'])) { header('Location: index.php'); exit; }
+if (!santa_schema()) { http_response_code(503); exit('Мини-игра временно недоступна. Проверьте права базы данных.'); }
+$id=(int)$udata['id'];
+$r=mysql_query("SELECT * FROM `users` WHERE `id`=$id LIMIT 1"); $player=$r ? mysql_fetch_assoc($r) : false;
+if (!$player) { http_response_code(503); exit('Не удалось загрузить персонажа.'); }
+if (empty($_SESSION['santa_token'])) $_SESSION['santa_token']=bin2hex(random_bytes(24));
+if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='POST') {
+    $token=isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+    $action=isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
+    if (!hash_equals($_SESSION['santa_token'],$token)) $message='Ход уже выполнен или сессия устарела.';
+    else {
+        $_SESSION['santa_token']=bin2hex(random_bytes(24));
+        if ($action==='attack') $message=santa_attack($player,time());
+        elseif ($action==='flee') $message=santa_flee($id,time()) ? 'Вы оставили Деда Мороза. Награды нет.' : 'Встреча уже завершилась.';
+        else $message='Неизвестное действие.';
+    }
+    $_SESSION['santa_message']=$message;
+    header('Location: santa.php'); exit;
+}
+// HUD and normal level-up processing use the fresh player record.
+$udata=$player;
+include($path.'inc/head.php'); include($path.'inc/zag.php');
+$active=santa_active($player,time());
+boi_stili();
+echo '<div class="boi" id="boi">';
+if ($active) {
+    $mobPct=boi_dolya($player['santa_hp'],$player['santa_maxhp']); $heroPct=boi_dolya($player['hp'],$player['hpall']);
+    echo '<div class="battle-health"><div class="boi__bok"><div class="boi__ava"><img src="/theme/g/evil-ded-moroz.png" alt=""></div><div class="boi__info"><div class="battle-health__label">Противник</div><div class="boi__bar vrag"><i style="width:'.$mobPct.'%"></i><b>'.number_format((int)$player['santa_hp'],0,',',' ').' / '.number_format((int)$player['santa_maxhp'],0,',',' ').'</b></div></div></div>';
+    echo '<div class="boi__bok boi__bok--ja"><div class="boi__ava"><img src="'.htmlspecialchars(boi_lico($player),ENT_QUOTES,'UTF-8').'" alt=""></div><div class="boi__info"><div class="battle-health__label">Вы</div><div class="boi__bar ja"><i style="width:'.$heroPct.'%"></i><b>'.number_format((int)$player['hp'],0,',',' ').' / '.number_format((int)$player['hpall'],0,',',' ').'</b></div></div></div></div>';
+    echo '<div class="boi__imya">Злой Дед Мороз</div><div class="boi__karta"><img class="art" src="/theme/g/evil-ded-moroz.png" alt="Злой Дед Мороз с топором"></div>';
+    $token=htmlspecialchars($_SESSION['santa_token'],ENT_QUOTES,'UTF-8');
+    echo '<form method="post" action="santa.php"><input type="hidden" name="token" value="'.$token.'"><input type="hidden" name="action" value="attack"><button class="battle-attack" type="submit" aria-label="Атаковать"><img src="/theme/g/ik_mech.png" alt=""><span>Атака</span></button></form>';
+    echo '<p>Встреча закончится через '.max(0,(int)ceil(($player['santa_until']-time())/60)).' мин. Используется обычная атака.</p>';
+    echo '<form method="post" action="santa.php"><input type="hidden" name="token" value="'.$token.'"><input type="hidden" name="action" value="flee"><button type="submit">Уйти без награды</button></form>';
+} elseif ((int)$player['santa_state']===2) {
+    echo '<h2>Дед Мороз повержен!</h2><p>Получено: '.number_format((int)$player['santa_money'],0,',',' ').' аден, 200 000 опыта и '.(int)$player['santa_coin'].' Coin of Luck.</p>';
+} else echo '<h2>Встреча завершилась</h2><p>Ищите Деда Мороза во время путешествия по игре.</p>';
+if (!empty($_SESSION['santa_message'])) { echo '<p>'.htmlspecialchars($_SESSION['santa_message'],ENT_QUOTES,'UTF-8').'</p>'; unset($_SESSION['santa_message']); }
+echo '<p><a href="gorod.php">Вернуться в город</a></p></div>';
+include($path.'inc/down.php');
