@@ -290,41 +290,8 @@ echo"<a href=\"shop.php?\">Назад</a></div>";
 break;
 
 case 'soulshots':
+echo '<p>Заряды приобретаются в магазине Soulshots.</p><a href="shopsoul.php">Магазин Soulshots</a>';
 
-if (isset($_GET['t'])){
-$colnew=$udata['almaz']-1;
-$co = 100; // количество наживки
-if ($colnew>=0){
-
-$req = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log'");
-$res=mysql_num_rows($req);
-$rs = mysql_fetch_array($req);
-if($res==0){
-mysql_query("INSERT INTO `soulshots` (`id` ,`usr` ,`kol` )
-VALUES (NULL , '$log', '100');");
-$nk=$rs['kol']+$co;
-echo "<p><font color=blue>Вы купили $co Shots. У Вас теперь $nk Shots.</font></p>";
-}else{
-$nk=$rs['kol']+$co;
-mysql_query("UPDATE `soulshots` SET `kol` = '$nk' WHERE `usr` = '$log'");
-echo "<p><font color=blue>Вы купили $co Shots. У Вас теперь $nk Shots.</font></p>";
-
-}
-mysql_query("UPDATE `users` SET `almaz` = '$colnew' WHERE `usr` = '$log' LIMIT 1");
-
-
-}else{
-echo "<p><font color=red>Не хватает Coin of Luck</font></p>";
-}
-}else{
-
-/*echo "<p><font color=#057F46><b>Купить Shots:</b></font></p>";*/
-
-echo"<div class=inoy>";
-echo"<a href=\"shop.php?mod=soulshots&t\"> <img src=\"pic/skr/s.jpeg\" height=30 width=30> Shots x100 <font color=silver> [1 CoL] </font></a>";
-echo"</div>";
-
-}
 break;
 
 

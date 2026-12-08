@@ -449,59 +449,30 @@ echo"<b>$mag[name]</b><br/>
 echo"<a href=\"inventar.php?\">Назад</a>";
 break;
 
-case'soulshots':
-
-echo "<p>Soulhots</p></div><hr/>";
-
-if($_GET['page']<=0){
-		$page = 1;
-		}else{
-		$page = intval($_GET['page']);
-		}
-		$from = ($page-1)*10;
-$req = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log'");
-$avto=mysql_num_rows($req);
-            $pages1=$avto/10;
-            $pages=round($avto/10);
-            if($pages1>$pages){
-            $pages=$pages+1;
-            }
-$wepa = mysql_query("SELECT * FROM `item` WHERE `usr` = '$log' and `tip`='weapon' and `image`='yes'");
-$magw = mysql_fetch_array($wepa);
-$req = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log' and `nlvl` ='$magw[nlvl]' ");
-////////////////////////////
-$avto=mysql_num_rows($req);
-if($avto>=1){
-While($mag = mysql_fetch_array($req))
-{
-if ($udata['klas']=="wizard") {$k=2; $name='Spiritshot';}
-if ($udata['klas']=="fighert") {$k=1; $name='Soulshot';}
-if($mag['nlvl']==0) $gr='NG';
-if($mag['nlvl']==20) $gr='D';
-if($mag['nlvl']==40) $gr='C';
-if($mag['nlvl']==52) $gr='B';
-if($mag['nlvl']==62) $gr='A';
-if($mag['nlvl']==76) $gr='S';
-if($mag['nlvl']==91) $gr='R';
-if($mag['nlvl']==111) $gr='R111';
-echo"<img src=\"pic/skr/$k/$mag[nlvl].jpeg\" align='left' width='32' height='32' alt='' style='margin-right:10px;border:1px solid #383838'/>$name $gr</a>
- ($mag[kol] штук)";
-echo " Для оружия $mag[nlvl] ур.<br/>";
-echo " На вас Оружие $magw[nlvl] ур.<br/>";
-
-
-if($mag['status']==0){
-echo" [<a href=\"inventar.php?mod=shot_off\"><font color=#ff4040>Выключить</font></a>]<br/>";
-}else{
-echo" [<a href=\"inventar.php?mod=shot_on\"><font color=#6fcd72>Включить</font></a>]<br/>";
+case 'soulshots':
+echo "<p>Soulshots</p></div><hr/>";
+$wepa = mysql_query("SELECT `nlvl` FROM `item` WHERE `usr` = '$log' AND `tip`='weapon' AND `image`='yes' LIMIT 1");
+$magw = $wepa ? mysql_fetch_assoc($wepa) : false;
+$req = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log' AND `kol` > 0 ORDER BY `nlvl`, `id`");
+$grades = array(0=>'NG',20=>'D',40=>'C',52=>'B',62=>'A',76=>'S',91=>'R',111=>'R111');
+$k = $udata['klas']==='wizard' ? 2 : 1;
+$name = $k===2 ? 'Spiritshot' : 'Soulshot';
+if (!$req) echo '<b>Не удалось загрузить Soulshots.</b><br/>';
+elseif (!mysql_num_rows($req)) echo '<b>Нет Soulshots</b><br/>';
+else {
+    while ($mag = mysql_fetch_assoc($req)) {
+        $level = (int)$mag['nlvl'];
+        $grade = isset($grades[$level]) ? $grades[$level] : (string)$level;
+        echo '<div class="inoy"><img src="pic/skr/'.$k.'/'.$level.'.jpeg" width="32" height="32" alt=""> '.htmlspecialchars($name.' '.$grade,ENT_QUOTES,'UTF-8').' ('.(int)$mag['kol'].' штук)<br>Для оружия '.$level.' ур.<br>';
+        if ($magw && (int)$magw['nlvl']===$level) {
+            echo 'Подходит к надетому оружию. ';
+            if ((int)$mag['status']===0) echo '[<a href="inventar.php?mod=shot_off">Выключить</a>]';
+            else echo '[<a href="inventar.php?mod=shot_on">Включить</a>]';
+        } else echo $magw ? 'Не подходит к надетому оружию '.$magw['nlvl'].' ур.' : 'Наденьте оружие этого грейда, чтобы включить.';
+        echo '</div>';
+    }
 }
-}
-echo "<p><center>";
-echo "<hr><p>Стр: "; navig2($page, '?mod=res&tip=res&', $pages);
-echo "</p></center>";
-}else{
-echo"<b>Нет Soulshots</b><br/>";
-}
+echo '<p><a href="shopsoul.php">Магазин Soulshots</a></p>';
 break;
 
 case 'shot_off':

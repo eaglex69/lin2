@@ -8,6 +8,8 @@ include('inc/path.php');
 include($path.'inc/db.php');
 include($path.'inc/auth.php');
 include($path.'inc/func.php');
+include_once($path.'inc/soulshot_purchase.php');
+if (empty($_SESSION['soulshot_token'])) $_SESSION['soulshot_token']=bin2hex(random_bytes(24));
 going();
 place_okr();
 place_zamok();
@@ -28,6 +30,7 @@ echo "<div class=menu><b><font color=#f4d06e>Выберите  элексир:</
 echo "<small><font color=#ffffcc>(цены указаны за 100 штук)</font></small>";
 echo "<hr/>";
 echo "<form action=\"shopsoul.php?mod=sell\" method=\"POST\">";
+echo '<input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['soulshot_token'],ENT_QUOTES,'UTF-8').'">';
 
 While($mag = mysql_fetch_array($req))
 {
@@ -62,103 +65,16 @@ break;
 
 
 case 'sell':
-
-if (empty($_POST['result'])){
-echo "Вы не выбрали Shot!";}else{
-
-
-if (empty($_POST['col']) or $_POST['col']<=0){
-echo "Вы не ввели нужное количество Shot!";}else{
-
-// result и col приходят от пользователя: без приведения к числу
-// id подставлялся в SQL как есть (инъекция), а кол-во могло быть дробным
-$_GET['id']=intval($_POST['result']);
-$col = intval($_POST['col']);
-$col2 = $col * 100; // кол банок
-
-$req = mysql_query("SELECT * FROM `shopsoul` WHERE `id`='$_GET[id]'");
-
-$avto=mysql_num_rows($req);
-if($avto==0){
-echo'Ошибка, такой вещи нет!';
-include($path.'inc/down.php');
-exit;
+if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD']!=='POST' || !isset($_POST['token']) || !is_string($_POST['token']) || !hash_equals($_SESSION['soulshot_token'],$_POST['token'])) {
+    echo 'Сессия устарела. Вернитесь в магазин и повторите покупку.';
+} else {
+    $_SESSION['soulshot_token']=bin2hex(random_bytes(24));
+    $id=isset($_POST['result']) ? $_POST['result'] : '';
+    $packs=isset($_POST['col']) ? $_POST['col'] : '';
+    $message=soulshot_purchase($log,$id,$packs,$udata['storona'],$udata['city'],$udata['clan']);
+    echo htmlspecialchars($message,ENT_QUOTES,'UTF-8');
 }
-$mag = mysql_fetch_array($req);
-
-$req=mysql_query("SELECT * FROM domination WHERE id = '1'");
-$dom = mysql_fetch_assoc($req);
-if($dom['white']>$dom['black']){
-$liders='white';
-}elseif($dom['black']>$dom['white']){
-$liders='black';
-}else{
-$liders='not';
-}
-if($udata['storona']==$liders){
-$mag['cena']=round($mag['cena']-(($mag['cena']/100)*15));
-}
-
-$cen = $mag['cena']*$col; 		// цена элексира
-$nmoney = $udata['almaz']-$cen;	// сколько осталось
-
-if($nmoney<0){
-echo'Нехватает Coin of Luck!';
-}else{
-$req1 = mysql_query("SELECT * FROM `soulshots` WHERE `usr` = '$log' and `nlvl` = '$mag[nlvl]'");
-$res = mysql_fetch_array($req1);
-$avto1=mysql_num_rows($req1);
-
-if($avto1==0){
-
-
-mysql_query("INSERT INTO `soulshots` (`id` ,
-`usr` ,
-`kol` ,
-`status` ,
-`nlvl` 
-)
-VALUES (NULL , '$log', '$col2', '1', '$mag[nlvl]')");
-
-
-
-        
-$req = mysql_query("SELECT * FROM `zamok` WHERE `city` = '$udata[city]' LIMIT 1");
-////////////////////////////
-$city = mysql_fetch_array($req);
-if($city['clan']!='not' and $udata['clan']!=$city['clan']){
-$req = mysql_query("SELECT * FROM `clan` WHERE `lider`='$city[clan]'");
-////////////////////////////
-$clan = mysql_fetch_array($req);
-$clan['money']=$clan['money']+round(($mag['cena']/100)*2);
-
-mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$city[clan]'");
-}
-
-}else{
-$req = mysql_query("SELECT * FROM `zamok` WHERE `city` = '$udata[city]' LIMIT 1");
-////////////////////////////
-$city = mysql_fetch_array($req);
-if($city['clan']!='not' and $udata['clan']!=$city['clan']){
-$req = mysql_query("SELECT * FROM `clan` WHERE `lider`='$city[clan]'");
-////////////////////////////
-$clan = mysql_fetch_array($req);
-$clan['money']=$clan['money']+round(($mag['cena']/100)*2);
-
-mysql_query("UPDATE `clan` SET `money` = '$clan[money]' WHERE `lider` = '$city[clan]'");
-}
-$nk=$res['kol']+$col2;
-mysql_query("UPDATE `soulshots` SET `kol` = '$nk' WHERE `usr` = '$log' and `nlvl` = '$mag[nlvl]'");
-}
-mysql_query("UPDATE users SET almaz = '$nmoney' WHERE usr = '$log'");
-
-echo"
-Вещь $mag[name] куплена в количестве $col2 штук!<br/>
-Coin of Luck потрачено: $cen<br/>
-Coin of Luck осталось: $nmoney<br/>
-";
-}}}
-echo"<br/><a href=\"shopsoul.php?\">Назад</a>";
+echo '<br/><a href="shopsoul.php">Назад в магазин</a> · <a href="inventar.php?mod=soulshots">В сумку</a>';
 
 break;
 }
