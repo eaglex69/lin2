@@ -46,9 +46,18 @@ $lockRow = $lockResult ? mysql_fetch_assoc($lockResult) : false;
 // Re-read after taking the same lock used for purchases.
 $pendingCheck = $lockRow && (int)$lockRow['acquired']===1 ? mysql_query("SELECT * FROM `clan` WHERE `lider`='$log' LIMIT 1") : false;
 $pendingClan = $pendingCheck ? mysql_fetch_assoc($pendingCheck) : false;
-if (!$pendingClan || !empty($pendingClan['shop_pending_order'])) {
+$pendingDeposit=$pendingClan && !empty($pendingClan['treasury_pending_user']);
+if ($pendingClan) {
+    $columns=mysql_query("SHOW COLUMNS FROM `users` LIKE 'clan_deposit_target'");
+    if (!$columns) $pendingDeposit=true;
+    elseif (mysql_num_rows($columns)) {
+        $checks=mysql_query("SELECT `id` FROM `users` WHERE `clan_deposit_target`=".(int)$pendingClan['id']." LIMIT 1");
+        $pendingDeposit=$pendingDeposit || !$checks || mysql_num_rows($checks)>0;
+    }
+}
+if (!$pendingClan || !empty($pendingClan['shop_pending_order']) || $pendingDeposit) {
     if ($lockRow && (int)$lockRow['acquired']===1) mysql_query("SELECT RELEASE_LOCK('$shopLock')");
-    echo '<p>Сначала завершите выдачу покупки в клановом магазине.</p><a href="clan_shop.php">Клановый магазин</a>';
+    echo '<p>Сначала завершите ожидающую выдачу покупки или перевод в казну.</p><a href="clan_shop.php">Клановый магазин</a>';
     include($path.'inc/down.php'); exit;
 }
 
@@ -111,7 +120,7 @@ echo"<a href=\"clanroom.php?\">Комната клана</a>";
 }elseif($lider==1 or $clan['zam']==$log){
 
 if($lider==1){echo"<a href=\"home.php?mod=zam\">Зам. клана</a>";
-echo"<a href=\"clan_shop.php\">Магазин<font color=#ffffcc>(10 ур. за репутацию клана)</font></a>";}
+echo"<a href=\"clan_shop.php\">Магазин<font color=#ffffcc>(10 ур. за адену из казны)</font></a>";}
 echo"<a href=\"home.php?mod=toclan\">Взять в клан</a>";
 echo"<a href=\"home.php?mod=logo\">Эмблема клана <font color=#ffffcc>(3 ур. 10 CoL)</font></a>";
 echo"<a href=\"home.php?mod=cl_logo\">Логотип клана <font color=#ffffcc>(9 ур. 200 CoL)</font></a>";

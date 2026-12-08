@@ -352,8 +352,6 @@ $ac = mysql_num_rows($reqac);
 
 if($ac>0){
 if($udata['lvl']>72){
-mysql_query("UPDATE `clan` SET `rep` = `rep` + 1 WHERE `lider` = '$udata[clan]' LIMIT 1");
-mysql_query("UPDATE users SET clan = '' WHERE usr = '$log' LIMIT 1");
 mysql_query("DELETE FROM academy WHERE student = '$log' LIMIT 1");
 }
 }   

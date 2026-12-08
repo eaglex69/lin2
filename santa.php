@@ -1,6 +1,7 @@
 <?php
 define('PROTECTOR',1);
-$santa_ajax=isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH'])==='xmlhttprequest';
+$santa_ajax=(!empty($_GET['ajax']) && $_GET['ajax']==='1') || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH'])==='xmlhttprequest');
+$santa_buffer_level=ob_get_level();
 if ($santa_ajax) ob_start();
 $headmod='santa'; $textl='Поймай Деда Мороза'; $battle_view=true;
 include('inc/path.php');
@@ -30,10 +31,10 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='POST') {
     if ($santa_ajax) {
         $result=mysql_query("SELECT * FROM `users` WHERE `id`=$id LIMIT 1");
         $updated=$result ? mysql_fetch_assoc($result) : false;
-        if (!$updated) { while (ob_get_level()) ob_end_clean(); http_response_code(503); header('Content-Type: application/json; charset=utf-8'); echo json_encode(array('error'=>'Не удалось получить состояние боя. Обновите страницу.'), JSON_UNESCAPED_UNICODE); exit; }
+        if (!$updated) { while (ob_get_level()>$santa_buffer_level) { if (!@ob_end_clean()) break; } http_response_code(503); header('Content-Type: application/json; charset=utf-8'); echo json_encode(array('error'=>'Не удалось получить состояние боя. Обновите страницу.'), JSON_UNESCAPED_UNICODE); exit; }
         if ((int)$updated['santa_state']===2 && (int)$updated['santa_announced']===0) santa_announce($updated);
         $resultData=array('message'=>$message,'token'=>$_SESSION['santa_token'],'state'=>(int)$updated['santa_state'],'hp'=>max(0,(int)$updated['hp']),'hpall'=>max(1,(int)$updated['hpall']),'enemy_hp'=>max(0,(int)$updated['santa_hp']),'enemy_max'=>max(1,(int)$updated['santa_maxhp']),'money'=>(int)$updated['santa_money'],'coin'=>(int)$updated['santa_coin'],'snow'=>(int)$updated['santa_snow']);
-        while (ob_get_level()) ob_end_clean();
+        while (ob_get_level()>$santa_buffer_level) { if (!@ob_end_clean()) break; }
         header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store, private');
         echo json_encode($resultData,JSON_UNESCAPED_UNICODE); exit;
     }
@@ -61,5 +62,5 @@ if ($active) {
 if (!empty($_SESSION['santa_message'])) { echo '<p>'.htmlspecialchars($_SESSION['santa_message'],ENT_QUOTES,'UTF-8').'</p>'; unset($_SESSION['santa_message']); }
 echo '<p id="santa-status" role="status" aria-live="polite"></p><div id="santa-result"></div>';
 if (!$active) echo '<p><a href="gorod.php">Вернуться в город</a></p>';
-echo '</div><script src="/theme/santa-ajax.js" defer></script>';
+echo '</div><script src="/theme/santa-ajax.js?v=2" defer></script>';
 include($path.'inc/down.php');

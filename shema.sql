@@ -494,8 +494,8 @@ CREATE TABLE IF NOT EXISTS `clan` (
   `mdef` int(11) NOT NULL,
   `set_aden` int(2) NOT NULL,
   `aden` bigint(50) DEFAULT '0',
-  `rep` int(11) NOT NULL,
   `shop_pending_order` bigint unsigned NOT NULL DEFAULT '0',
+  `treasury_pending_user` int NOT NULL DEFAULT 0,
   `set_sklad` int(3) DEFAULT '0'
 ) ENGINE=MyISAM DEFAULT CHARSET=cp1251 AUTO_INCREMENT=1 ;
 
@@ -13179,6 +13179,9 @@ CREATE TABLE IF NOT EXISTS `users` (
   `lvl` int(11) NOT NULL,
   `ig` bigint(9) NOT NULL,
   `money` bigint(20) NOT NULL,
+  `clan_deposit_amount` bigint NOT NULL DEFAULT 0,
+  `clan_deposit_target` int NOT NULL DEFAULT 0,
+  `clan_deposit_credited` tinyint NOT NULL DEFAULT 0,
   `gold` bigint(13) NOT NULL,
   `almaz` int(11) NOT NULL,
   `santa_hp` int NOT NULL DEFAULT 0,

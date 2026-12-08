@@ -86,9 +86,9 @@ $skilyes=$clan['dd']+$clan['zash']+$clan['krit']+$clan['ukrit']+$clan['lovk'];
 if(!empty($clan['site'])){echo"</div><div class=silka><a href=\"$clan[site]\"><font color=grey>$clan[site]</font><font color=silver> - сайт клана</font></a></div><div class=inoy>";}
 
 echo"<center><font color=#f4d06e>Капитал клана:  <font color=#ffffcc>".number_format($clan['col'], 0, ',', " ")." CoL</b></font></center>";
-//echo"<center><font color=#f4d06e>Капитал клана:  <font color=#ffffcc>".number_format($clan[aden], 0, ',', " ")." Аден</b></font></center><hr/>";
-/*echo"<center>Репутация:  <font color=#FF9B00>".number_format($clan[rep], 0, ',', " ")." Очков</b></font></center><hr/>";*/
+echo "<center><font color=#f4d06e>Казна клана: <font color=#ffffcc>".number_format((int)$clan['aden'], 0, ',', " ")." аден</font></font></center>";
 echo "<div class=inoy><a href=\"clanroom.php?go=skil\">Умения клана <font color=#ffffcc><b>($skilall | $skilyes | $clan[point])</b></font></a>
+<a href=\"clan_treasury.php\">Положить адену в казну</a>
 <a href=\"clanroom.php?go=bankadd_col\">Положить CoL</a>
 <a href=\"clanroom.php?go=my_col\">Взять CoL</a>
 <a href=\"clanroom.php?go=logs\">Лог операций с капиталом и складом</a>

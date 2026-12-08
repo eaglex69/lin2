@@ -1,13 +1,13 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
 
-// [name, slot, weapon type, player level, reputation, P.Att, M.Att, P.Def, M.Def]
+// [name, slot, weapon type, player level, adena, P.Att, M.Att, P.Def, M.Def]
 function clan_shop_catalog() {
     $grades = array(
-        array('NG',0,1,20,12,20), array('D',20,2,60,38,50),
-        array('C',40,3,110,68,85), array('B',52,4,165,100,120),
-        array('A',62,5,215,135,150), array('S',76,6,270,170,180),
-        array('R',91,7,330,210,215)
+        array('NG',0,2500,20,12,20), array('D',20,120000,60,38,50),
+        array('C',40,650000,110,68,85), array('B',52,1800000,165,100,120),
+        array('A',62,3500000,215,135,150), array('S',76,6500000,270,170,180),
+        array('R',91,14000000,330,210,215)
     );
     $weapons = array('ydar'=>'Булава','luk'=>'Лук','kin'=>'Кинжал','sdv'=>'Парные клинки','kas'=>'Кастеты','kniga'=>'Магический посох','koppik'=>'Копьё','me4'=>'Меч','rap'=>'Рапира');
     $armor = array('golova'=>'Шлем','body'=>'Доспех','pants'=>'Штаны','plash'=>'Плащ','ruki'=>'Перчатки','nogi'=>'Сапоги','shit'=>'Щит','amulet'=>'Амулет','kolco'=>'Левое кольцо','rkolco'=>'Правое кольцо','poyas'=>'Левая серьга','rpoyas'=>'Правая серьга');
@@ -30,13 +30,22 @@ function clan_shop_catalog() {
 }
 function clan_shop_install_catalog() {
     $items=clan_shop_catalog(); $marker=mysql_real_escape_string($items[count($items)-1][0]);
-    $r=mysql_query("SELECT `id` FROM `shop_clan` WHERE `name`='$marker' LIMIT 1");
-    if (!$r) return false;
-    if (mysql_num_rows($r)) return true;
     $r=mysql_query("SELECT GET_LOCK('clan_shop_catalog',5) AS `acquired`"); $row=$r ? mysql_fetch_assoc($r) : false;
     if (!$row || (int)$row['acquired']!==1) return false;
     $ok=true;
+    // Migrate only our own unchanged old reputation prices; custom prices stay intact.
+    $old=array(0=>1,20=>2,40=>3,52=>4,62=>5,76=>6,91=>7); $clauses=array();
     foreach ($items as $v) {
+        $n=mysql_real_escape_string($v[0]); $lvl=(int)$v[3]; $before=$old[$lvl]; $after=(int)$v[4];
+        $clauses[]="WHEN `name`='$n' AND `nlvl`=$lvl AND `cena`=$before THEN $after";
+    }
+    $cases=implode(' ', $clauses);
+    if (!mysql_query("UPDATE `shop_clan` SET `cena`=CASE $cases ELSE `cena` END WHERE `cena` BETWEEN 1 AND 7")) $ok=false;
+    $r=mysql_query("SELECT `id` FROM `shop_clan` WHERE `name`='$marker' LIMIT 1");
+    if (!$r) $ok=false;
+    $complete=$r && mysql_num_rows($r)>0;
+    foreach ($items as $v) {
+        if (!$ok || $complete) break;
         $name=mysql_real_escape_string($v[0]); $slot=mysql_real_escape_string($v[1]); $type=mysql_real_escape_string($v[2]);
         $level=(int)$v[3]; $price=(int)$v[4]; $p=(int)$v[5]; $m=(int)$v[6]; $pd=(int)$v[7]; $md=(int)$v[8];
         $shots = $slot === 'weapon' ? 1 : 0;
@@ -112,10 +121,10 @@ function clan_shop_purchase_locked($clanId, $actor, $itemId, $recipient) {
     if (!mysql_query("INSERT INTO `clan_shop_orders` (`clan_id`,`recipient`,`item_data`,`delivered`) VALUES ($clanId,'$recipient','$data',0)")) return 'Не удалось подготовить покупку.';
     $orderId=(int)mysql_insert_id(); if ($orderId<=0) return 'Не удалось подготовить покупку.';
     // The payment and the durable pending-order pointer change in the same row.
-    $sql="UPDATE `clan` SET `rep`=`rep`-$price, `shop_pending_order`=$orderId WHERE `id`=$clanId AND `lider`='$actor' AND `lvl`>=10 AND `rep` >= $price AND `shop_pending_order`=0 AND EXISTS (SELECT 1 FROM `users` WHERE `usr`='$recipient' AND `clan`='$actor' AND CHAR_LENGTH(`usr`)<=10) LIMIT 1";
-    if (!mysql_query($sql)) return 'Не удалось списать репутацию. Повторите попытку.';
-    if (mysql_affected_rows()!==1) { mysql_query("DELETE FROM `clan_shop_orders` WHERE `id`=$orderId AND `delivered`=0 LIMIT 1"); return 'Недостаточно репутации, изменились права или получатель вышел из клана.'; }
-    if (!clan_shop_deliver($clanId)) return 'Репутация списана. Выдача ожидает восстановления при следующем открытии магазина.';
+    $sql="UPDATE `clan` SET `aden`=COALESCE(`aden`,0)-$price, `shop_pending_order`=$orderId WHERE `id`=$clanId AND `lider`='$actor' AND `lvl`>=10 AND COALESCE(`aden`,0) >= $price AND `shop_pending_order`=0 AND EXISTS (SELECT 1 FROM `users` WHERE `usr`='$recipient' AND `clan`='$actor' AND CHAR_LENGTH(`usr`)<=10) LIMIT 1";
+    if (!mysql_query($sql)) return 'Не удалось списать адену. Повторите попытку.';
+    if (mysql_affected_rows()!==1) { mysql_query("DELETE FROM `clan_shop_orders` WHERE `id`=$orderId AND `delivered`=0 LIMIT 1"); return 'Недостаточно адены в казне, изменились права или получатель вышел из клана.'; }
+    if (!clan_shop_deliver($clanId)) return 'Адена списана. Выдача ожидает восстановления при следующем открытии магазина.';
     return 'Покупка завершена: вещь отправлена в инвентарь участника клана.';
 }
 function clan_shop_recover($clanId) {

@@ -32,7 +32,7 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='POST') {
     header('Location: clan_shop.php?mod=info&id='.$itemId); exit;
 }
 $recovered=$ready ? clan_shop_recover((int)$clan['id']) : false;
-$r=mysql_query("SELECT `rep`, `shop_pending_order` FROM `clan` WHERE `id`=".(int)$clan['id']." LIMIT 1");
+$r=mysql_query("SELECT `aden`, `shop_pending_order` FROM `clan` WHERE `id`=".(int)$clan['id']." LIMIT 1");
 $current=$r ? mysql_fetch_assoc($r) : false;
 include($path.'inc/head.php'); include($path.'inc/zag.php');
 function clan_shop_icon($item) {
@@ -42,11 +42,11 @@ function clan_shop_icon($item) {
     return $icon;
 }
 
-echo '<section class="menu"><h1>Клановый магазин</h1><p>Клан 10-го уровня · Покупает лидер · Оплата репутацией клана</p>';
+echo '<section class="menu"><h1>Клановый магазин</h1><p>Клан 10-го уровня · Покупает лидер · Оплата аденой из казны клана</p>';
 if (!empty($_SESSION['clan_shop_message'])) { echo '<p>'.htmlspecialchars($_SESSION['clan_shop_message'],ENT_QUOTES,'UTF-8').'</p>'; unset($_SESSION['clan_shop_message']); }
 if (!$ready) echo '<p>Не удалось подготовить магазин. Администратору: проверьте права базы и CLAN_SHOP_SETUP.md.</p>';
 elseif (!$recovered || !$current) echo '<p>Выдача предыдущей покупки ожидает восстановления. Обновите страницу или обратитесь к администрации.</p>';
-if ($current) echo '<p>Репутация клана: <b>'.number_format((int)$current['rep'],0,',',' ').'</b></p>';
+if ($current) echo '<p>Казна клана: <b>'.number_format((int)$current['aden'],0,',',' ').' аден</b></p>';
 $categories=array('all'=>'Все вещи','weapon'=>'Оружие','golova'=>'Шлемы','body'=>'Доспехи','pants'=>'Штаны','plash'=>'Плащи','ruki'=>'Перчатки','nogi'=>'Сапоги','shit'=>'Щиты','amulet'=>'Амулеты','kolco'=>'Левые кольца','rkolco'=>'Правые кольца','poyas'=>'Левые серьги','rpoyas'=>'Правые серьги');
 $weapons=array('all'=>'Все виды','ydar'=>'Ударное','luk'=>'Луки','kin'=>'Кинжалы','sdv'=>'Парное','kas'=>'Кастеты','kniga'=>'Посохи','koppik'=>'Копья','me4'=>'Мечи','rap'=>'Рапиры');
 $grades=array('all'=>'Все грейды','0'=>'NG · 0','20'=>'D · 20','40'=>'C · 40','52'=>'B · 52','62'=>'A · 62','76'=>'S · 76','91'=>'R · 91');
@@ -58,13 +58,13 @@ if ($ready && $mod==='info') {
     else {
         $name=htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8');
         echo '<h2><img src="'.htmlspecialchars(clan_shop_icon($item),ENT_QUOTES,'UTF-8').'" width="48" height="48" alt=""> '.$name.'</h2>';
-        echo '<p>Уровень персонажа: '.(int)$item['nlvl'].'<br>Физ. атака: '.(int)$item['patt'].' · Маг. атака: '.(int)$item['matt'].'<br>Физ. защита: '.(int)$item['pdef'].' · Маг. защита: '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' репутации</p>';
+        echo '<p>Уровень персонажа: '.(int)$item['nlvl'].'<br>Физ. атака: '.(int)$item['patt'].' · Маг. атака: '.(int)$item['matt'].'<br>Физ. защита: '.(int)$item['pdef'].' · Маг. защита: '.(int)$item['mdef'].'<br>Цена: '.(int)$item['cena'].' аден</p>';
         $members=mysql_query("SELECT `usr` FROM `users` WHERE `clan`='$leader' AND CHAR_LENGTH(`usr`)<=10 ORDER BY `usr`");
         if (!$members) echo '<p>Не удалось загрузить участников клана.</p>';
         elseif ($recovered && $current && !(int)$current['shop_pending_order']) {
             echo '<form action="clan_shop.php" method="post"><input type="hidden" name="token" value="'.htmlspecialchars($_SESSION['clan_shop_token'],ENT_QUOTES,'UTF-8').'"><input type="hidden" name="item_id" value="'.$id.'"><label>Кому выдать (имена до 10 символов): <select name="recipient" required>';
             while ($member=mysql_fetch_assoc($members)) { $name=htmlspecialchars($member['usr'],ENT_QUOTES,'UTF-8'); echo '<option value="'.$name.'">'.$name.'</option>'; }
-            echo '</select></label> <button type="submit">Купить за репутацию</button></form>';
+            echo '</select></label> <button type="submit">Купить за адену из казны</button></form>';
         }
     }
     echo '<p><a href="clan_shop.php">К ассортименту</a></p>';
@@ -90,7 +90,7 @@ if ($ready && $mod==='info') {
         $count=0;
         while ($item=mysql_fetch_assoc($r)) {
             if ($count++>=24) break;
-            echo '<div class="inoy"><a href="clan_shop.php?mod=info&amp;id='.(int)$item['id'].'"><img src="'.htmlspecialchars(clan_shop_icon($item),ENT_QUOTES,'UTF-8').'" width="40" height="40" alt=""> '.htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8').'</a> · '.(int)$item['nlvl'].' ур. · '.(int)$item['cena'].' реп.</div>';
+            echo '<div class="inoy"><a href="clan_shop.php?mod=info&amp;id='.(int)$item['id'].'"><img src="'.htmlspecialchars(clan_shop_icon($item),ENT_QUOTES,'UTF-8').'" width="40" height="40" alt=""> '.htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8').'</a> · '.(int)$item['nlvl'].' ур. · '.(int)$item['cena'].' аден</div>';
         }
         if (!$count) echo '<p>По выбранным условиям вещей нет.</p>';
         $url='clan_shop.php?category='.rawurlencode($category).'&amp;grade='.rawurlencode($grade).'&amp;weapon='.rawurlencode($weapon).'&amp;page=';

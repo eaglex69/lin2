@@ -45,6 +45,12 @@ $account  = mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `nick` 
     $battle_result=mysql_query("SELECT `usr` FROM `tmp` WHERE `usr`='$escaped_log' LIMIT 1");
     $in_battle=$battle_result ? mysql_num_rows($battle_result) : 0;
 
+    // Finish an interrupted clan transfer even if the player has since left.
+    if (!empty($udata['clan_deposit_target']) && !empty($udata['clan_deposit_amount'])) {
+        include_once($path.'inc/clan_treasury.php');
+        clan_treasury_recover_user((int)$udata['id'],(int)$udata['clan_deposit_target']);
+    }
+
     // An active encounter is mandatory and follows this character between
     // pages/sessions. Existing fights take precedence; logout remains possible.
     $santa_script=isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
