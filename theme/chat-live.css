@@ -1,3 +1,5 @@
 .chat-live__message{padding:9px 4px;border-bottom:1px solid #514455;color:#f1e7df;overflow-wrap:anywhere}.chat-live__meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:#b9a5a7;font-size:12px}.chat-live__meta img{max-width:22px;max-height:22px}.chat-live__text{margin-top:5px;line-height:1.45}#chat-live-status:empty{display:none}#chat-live-status{color:#e6cfac;font-size:12px}
 
 .chat-boss-event{color:#ff4040!important;font-weight:bold}
+
+.chat-santa-event{color:#55dd75!important;font-weight:bold}

@@ -37,13 +37,47 @@ $account  = mysql_fetch_assoc(mysql_query("SELECT * FROM `account` WHERE `nick` 
     if($active){ //≈сли выбран персонаж то загружаем его данные
     $udata = mysql_fetch_assoc(mysql_query("SELECT * FROM `users` WHERE `id` = '$active'"));
     
-    $in_battle = mysql_num_rows(mysql_query("SELECT * FROM tmp WHERE usr = '$log' LIMIT 1"));
-	
-	$_SESSION['log'] = $udata['usr'];
+    $_SESSION['log'] = $udata['usr'];
     $_SESSION['klas'] = $udata['klas'];
     $_SESSION['storona'] = $udata['storona'];
     $log = $udata['usr'];
+    $escaped_log=mysql_real_escape_string($log);
+    $battle_result=mysql_query("SELECT `usr` FROM `tmp` WHERE `usr`='$escaped_log' LIMIT 1");
+    $in_battle=$battle_result ? mysql_num_rows($battle_result) : 0;
 
+    // An active encounter is mandatory and follows this character between
+    // pages/sessions. Existing fights take precedence; logout remains possible.
+    $santa_script=isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
+    $santa_ajax=!empty($_GET['ajax']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH'])==='xmlhttprequest');
+    $santa_nav=in_array($santa_script,array('gorod.php','okrestnosti.php','inventar.php','pers.php','home.php'),true) && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='GET' && !$santa_ajax;
+    $santa_pending=!empty($udata['santa_state']) && (int)$udata['santa_state']===1;
+    $santa_unsent=isset($udata['santa_announced']) && (int)$udata['santa_state']===2 && (int)$udata['santa_announced']===0;
+    if ($santa_nav || $santa_pending || $santa_unsent) {
+        include_once($path.'inc/santa_event.php');
+        $schema_ok=!empty($_SESSION['santa_schema_v2']) || santa_schema();
+        if ($schema_ok) {
+            $_SESSION['santa_schema_v2']=1;
+            if (!isset($udata['santa_snow'],$udata['santa_announced'])) {
+                $fresh=mysql_query("SELECT * FROM `users` WHERE `id`=".(int)$udata['id']." LIMIT 1");
+                $fresh=$fresh ? mysql_fetch_assoc($fresh) : false; if ($fresh) $udata=$fresh;
+            }
+            if (isset($udata['santa_announced']) && (int)$udata['santa_state']===2 && (int)$udata['santa_announced']===0 && santa_announce($udata)) $udata['santa_announced']=1;
+            $santa_pending=santa_active($udata,time());
+            if ($santa_pending || $santa_nav) {
+                $busy=!$battle_result || $in_battle>0;
+                foreach (array('pk','arena','tmp_zamok') as $table) {
+                    $check=mysql_query("SELECT `usr` FROM `$table` WHERE `usr`='$escaped_log' LIMIT 1");
+                    if (!$check || mysql_num_rows($check)>0) $busy=true;
+                }
+                if (!$busy && $santa_nav && !$santa_pending && (int)$udata['santa_next']<=time() && santa_spawn($udata,time(),random_int(1,4),random_int(50000,100000),random_int(10,50),random_int(10,50))) $santa_pending=true;
+                if (!$busy && $santa_pending && (int)$udata['hp']>0 && !in_array($santa_script,array('santa.php','index.php','index_site.php','office.php'),true)) {
+                    if ($santa_ajax) { http_response_code(409); header('Content-Type: application/json; charset=utf-8'); echo json_encode(array('error'=>'На вас напал Дед Мороз!', 'redirect'=>'/santa.php'),JSON_UNESCAPED_UNICODE); }
+                    else header('Location: /santa.php');
+                    exit;
+                }
+            }
+        }
+    }
    
     include($path.'inc/online.php');
     include($path.'inc/regeneration.php');

@@ -410,28 +410,6 @@ echo'<div class="info" align="center">';
 echo"<a href=\"combat.php?\"><b>В бой</b></a>";
 echo'</div>';
 }
-// A rare optional encounter on full navigation only; never interrupt other battles,
-// POST actions, background requests or modify the neighbouring mob tiles.
-$santa_page = isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
-$santa_nav = in_array($santa_page, array('gorod.php','okrestnosti.php','inventar.php','pers.php','home.php'), true);
-$santa_get = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='GET';
-$santa_ajax = !empty($_GET['ajax']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH'])==='xmlhttprequest');
-if ($santa_nav && $santa_get && !$santa_ajax && empty($in_battle) && empty($inpk) && empty($inar) && !empty($udata['id'])) {
-    include_once($path.'inc/santa_event.php');
-    $santa_now=time();
-    if (!isset($_SESSION['santa_roll_at']) || $santa_now-(int)$_SESSION['santa_roll_at']>=60) {
-        $_SESSION['santa_roll_at']=$santa_now;
-        if (isset($udata['santa_hp']) || santa_schema()) {
-            $santa_result=mysql_query("SELECT * FROM `users` WHERE `id`=".(int)$udata['id']." LIMIT 1");
-            $santa_player=$santa_result ? mysql_fetch_assoc($santa_result) : false;
-            if ($santa_player && santa_spawn($santa_player,$santa_now,random_int(1,10),random_int(50000,100000),random_int(10,50))) {
-                $santa_player['santa_state']=1; $santa_player['santa_until']=$santa_now+900; $santa_player['santa_hp']=1;
-            }
-        }
-    } else $santa_player=$udata;
-    if (!empty($santa_player) && santa_active($santa_player,$santa_now)) echo '<div class="info" style="text-align:center"><b>❄ На вашем пути появился злой Дед Мороз!</b> <a href="santa.php">Поймать Деда Мороза</a> · встреча доступна 15 минут.</div>';
-}
-
 /* Почта и новости показываются текстом над HUD в hud_polosy(). */
 
 ////////////		Вернуться в бой 	//////////////

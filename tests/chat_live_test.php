@@ -19,4 +19,8 @@ $boss['nick'] = 'Игрок';
 live_check(strpos(chat_live_render(array($boss), 0), 'chat-live__text chat-boss-event') === false, 'players cannot impersonate boss messages');
 $boss['nick'] = 'Система'; $boss['komentaras'] = '&lt;span class=&quot;chat-boss-event&quot;&gt;test&lt;/span&gt;';
 live_check(strpos(chat_live_render(array($boss), 0), 'chat-live__text chat-boss-event') === false, 'escaped user markup is not a boss event');
+$santa = array('id'=>10,'nick'=>'Система','time'=>'12:00','komentaras'=>'<span class="chat-santa-event">Игрок &lt;script&gt; победил Деда Мороза!</span>');
+$rendered=chat_live_render(array($santa),0);
+live_check(strpos($rendered,'chat-live__text chat-santa-event')!==false && strpos($rendered,'&lt;script&gt;')!==false && strpos($rendered,'<script>')===false,'santa message green and escaped');
+$santa['nick']='Игрок'; live_check(strpos(chat_live_render(array($santa),0),'chat-live__text chat-santa-event')===false,'only system messages are green');
 echo "Chat live render tests passed\n";

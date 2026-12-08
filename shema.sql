@@ -1264,7 +1264,9 @@ CREATE TABLE IF NOT EXISTS `komentarai` (
   `nick` varchar(30) COLLATE utf8_unicode_ci NOT NULL,
   `komentaras` text COLLATE utf8_unicode_ci NOT NULL,
   `kada` varchar(15) COLLATE utf8_unicode_ci NOT NULL,
-  `time` varchar(15) COLLATE utf8_unicode_ci NOT NULL
+  `time` varchar(15) COLLATE utf8_unicode_ci NOT NULL,
+  `santa_event_key` varchar(64) DEFAULT NULL,
+  UNIQUE KEY `santa_event_key_unique` (`santa_event_key`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=5 ;
 
 --
@@ -13186,6 +13188,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `santa_next` int unsigned NOT NULL DEFAULT 0,
   `santa_money` int NOT NULL DEFAULT 0,
   `santa_coin` int NOT NULL DEFAULT 0,
+  `santa_snow` int NOT NULL DEFAULT 0,
+  `santa_announced` tinyint NOT NULL DEFAULT 1,
   `season_winter1_rewards` int unsigned NOT NULL DEFAULT '0',
   `wmr` bigint(9) NOT NULL,
   `skill` int(11) NOT NULL,
