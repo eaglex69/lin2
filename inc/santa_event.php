@@ -37,7 +37,7 @@ function santa_spawn($player,$now,$roll,$money,$coin,$snow) {
     $attack=($player['klas']==='wizard' ? $player['matt'] : $player['patt']);
     $hp=max(30,min(100000000,(int)round(max(1,(float)$attack)*3)));
     $money=max(50000,min(100000,(int)$money)); $coin=max(10,min(50,(int)$coin));
-    $snow=max(10,min(50,(int)$snow)); $until=0; $next=$now+900;
+    $snow=max(10,min(50,(int)$snow)); $until=0; $next=$now+1800;
     $sql="UPDATE `users` SET `santa_hp`=$hp,`santa_maxhp`=$hp,`santa_state`=1,`santa_until`=$until,`santa_next`=$next,`santa_money`=$money,`santa_coin`=$coin,`santa_snow`=$snow,`santa_announced`=0 WHERE `id`=$id AND `hp`>0 AND `santa_next`<=$now AND `santa_state`<>1 AND (`santa_state`<>2 OR `santa_announced`=1) LIMIT 1";
     return mysql_query($sql) && mysql_affected_rows()===1;
 }

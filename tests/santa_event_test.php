@@ -32,9 +32,10 @@ function mysql_query($sql) {
 }
 ck(!santa_spawn($player,1000,2,50000,10,10),'nonwinning roll');
 ck(santa_spawn($player,1000,1,999999,999,999),'spawn');
-ck($player['santa_money']===100000 && $player['santa_coin']===50 && $player['santa_snow']===50 && $player['santa_next']===1900,'reward bounds and cooldown');
+ck($player['santa_money']===100000 && $player['santa_coin']===50 && $player['santa_snow']===50 && $player['santa_next']===2800,'reward bounds and cooldown');
 ck(!santa_spawn($player,2000,1,50000,10,10),'cannot skip encounter even after cooldown');
 ck(santa_active($player,999999),'encounter does not expire');
+ck(!santa_spawn(array_merge($player,array('santa_state'=>3)),2799,1,50000,10,10),'30 minute cooldown enforced');
 $stale=$player; ck(strpos(santa_attack($player,1001),'нанесли')!==false && $player['santa_hp']===70 && $player['hp']===93,'normal attack');
 ck(strpos(santa_attack($stale,1002),'не выполнен')!==false && $player['santa_hp']===70,'stale hit denied');
 $failMark=true;
