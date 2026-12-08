@@ -10,6 +10,7 @@ include($path.'inc/auth.php');
 include($path.'inc/func.php');
 include($path.'inc/core.php');
 include_once($path.'inc/chat_unread.php');
+include_once($path.'inc/chat_format.php');
 if ($user_id == 1 && !empty($log) && (!isset($_GET['page']) || (int)$_GET['page'] === 0)) {
     chat_unread_mark_read($log);
     mysql_query("DELETE FROM `chat_otv` WHERE `usr`='$log'");
@@ -100,13 +101,14 @@ echo '<a href="tchat.php?">Торговый чат</a>';
 echo '<a href="smile.php?">Справка по смайлам</a>';
 echo '<a href="chat.php?r=' . $rand . '">Обновить</a>';
 echo '</div>';
-echo "<form id=\"chat-live-form\" action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+echo "<form id=\"chat-live-form\" data-chat-editor action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+chat_bb_toolbar();
 
 /* Ник собеседника подставляем в поле безопасно: раньше он уходил
    в разметку как есть. */
 $nick = isset($_GET['otv']) ? htmlspecialchars($_GET['otv'], ENT_QUOTES) . ', ' : '';
 
-echo "<textarea name=\"zin\" rows=\"2\" maxlength=\"5000\">$nick</textarea><br/>";
+echo "<textarea name=\"zin\" rows=\"2\" maxlength=\"512\">$nick</textarea><br/>";
 
 /* У кнопки не было подписи (value=""), и на экране оставался
    голый цветной прямоугольник. */
@@ -152,7 +154,11 @@ while($dsa = mysql_fetch_array($asd))
 $nickas = strip_tags($dsa['nick']);
 $koment = $dsa['komentaras'];
 $time = strip_tags($dsa['time']);
-$koment = smiles($koment);
+$koment = chat_render_message($koment);
+if ($dsa['nick'] === 'Система') {
+    if (strpos($dsa['komentaras'], '<span class="chat-boss-event">') === 0) $koment='<span class="chat-boss-event">'.$koment.'</span>';
+    elseif (strpos($dsa['komentaras'], '<span class="chat-santa-event">') === 0) $koment='<span class="chat-santa-event">'.$koment.'</span>';
+}
 
 
 $reqs = mysql_query("SELECT * FROM `users` WHERE `usr` = '$nickas'");
@@ -273,20 +279,21 @@ break;
 case 'write':
 
 echo"<b>Сообщение</b><br/>";
-echo "<form action=\"chat.php?mod=writes\" method=\"POST\">";
+echo "<form data-chat-editor action=\"chat.php?mod=writes\" method=\"POST\">";
+chat_bb_toolbar();
 if (isset($_GET['nick']))
 {
 $_GET['nick'] = htmlspecialchars($_GET['nick']);
 //echo "<input type=\"text\" name=\"zin\" maxlength=\"250\" value=\"$_GET[nick], \" size=\"20\"/><br/>";
-echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"5000\">$_GET[nick], </textarea><br/>";
+echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"512\">$_GET[nick], </textarea><br/>";
 
 
 }
 else
 {
-echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"5000\">$_GET[nick], </textarea><br/>";
+echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"512\">$_GET[nick], </textarea><br/>";
 }
-echo "<input type=\"submit\" value=\"Ok\" class=\"ibutton\"><br/>";
+echo "<input type=\"submit\" value=\"Ok\" class=\"ibutton\"></form><br/>";
 echo "<div class=silka><a href=\"chat.php?\">Назад</a></div>";
 break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -299,53 +306,39 @@ include($path.'inc/down.php');
 exit;
 }
 
-$msg = isset($_POST['zin']) ? $_POST['zin'] : '';
-
-// пишем защиту от повтора сообщений
-$pov = mysql_fetch_array(mysql_query("SELECT * FROM komentarai WHERE nick = '$log' ORDER BY id DESC LIMIT 1"));
-
-if ($pov['komentaras']==$msg){
-echo "<b id=\"chat-send-error\">Спам. Запрещено писать одинаковые сообщения!</b>";
-					echo"<br/><br/><a href=\"chat.php?\">Назад</a>";
-include($path.'inc/down.php');
-exit;
+$filtered = isset($_POST['zin']) && is_string($_POST['zin']) ? $_POST['zin'] : '';
+$msg = chat_prepare_message($filtered);
+$nick_sql = mysql_real_escape_string($log);
+$msg_sql = mysql_real_escape_string($msg);
+// The comparison and the inserted value use exactly the same representation.
+$pov_result = mysql_query("SELECT `komentaras` FROM `komentarai` WHERE `nick`='$nick_sql' ORDER BY `id` DESC LIMIT 1");
+$pov = $pov_result ? mysql_fetch_assoc($pov_result) : false;
+if ($msg !== '' && $pov && $pov['komentaras'] === $msg) {
+    echo '<b id="chat-send-error">Спам. Запрещено писать одинаковые сообщения!</b><br/><a href="chat.php">Назад</a>';
+    include($path.'inc/down.php'); exit;
 }
-
-////////	Добавляем плюс в чат 	///////////////////
-$ch_o = explode(",", $msg);
-
-
-$avt_usr = mysql_num_rows(mysql_query("SELECT usr FROM users WHERE usr = '$ch_o[0]'"));
-$avt_cha = mysql_num_rows(mysql_query("SELECT usr FROM chat_otv WHERE usr = '$ch_o[0]'"));
-if ($avt_usr > 0 and  $avt_cha == 0){
-mysql_query("INSERT INTO `chat_otv` (`id`, `usr`, `time`) VALUES (NULL, '$ch_o[0]', '$timec' )");
+$plain_input = html_entity_decode(stripslashes($filtered), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+$ch_o = explode(',', $plain_input, 2);
+$reply_user = mysql_real_escape_string($ch_o[0]);
+$avt_usr = mysql_num_rows(mysql_query("SELECT `usr` FROM `users` WHERE `usr`='$reply_user' LIMIT 1"));
+$avt_cha = mysql_num_rows(mysql_query("SELECT `usr` FROM `chat_otv` WHERE `usr`='$reply_user' LIMIT 1"));
+if ($avt_usr > 0 && $avt_cha == 0) {
+    $timec = time();
+    mysql_query("INSERT INTO `chat_otv` (`id`,`usr`,`time`) VALUES (NULL,'$reply_user','$timec')");
 }
-
-
-//////////////////////////////////////////////////
-
-
-$msg=substr($msg, 0, 512);
-$msg=stripslashes(htmlspecialchars($msg));
-$msg=str_replace("\r\n","<br />",$msg);
-$msg=str_replace("\r","<br />",$msg);
-$msg=str_replace("\n","<br />",$msg);
-$msg = addslashes($msg);
-$msg=preg_replace ("|[\r\n]+|si","",$msg);
-$a = mysql_num_rows(mysql_query("SELECT komentaras FROM komentarai WHERE komentaras = '$msg'"));
-$b = mysql_fetch_array(mysql_query("SELECT kada FROM komentarai WHERE nick = '$log' ORDER BY kada DESC LIMIT 1"));
+$b = mysql_fetch_array(mysql_query("SELECT kada FROM komentarai WHERE nick = '$nick_sql' ORDER BY kada DESC LIMIT 1"));
 $data_kom = strip_tags($b['kada']);
 $data = date("y/m/d H:i:s", strtotime("+20 seconds"));
 $data_dbr = date("y/m/d H:i:s");
 $time = date("H:i");
 if($data_dbr >= $data_kom && $msg != "")
 {
-if (!mysql_query("INSERT INTO komentarai SET nick = '$log', komentaras = '$msg', kada = '$data', time = '$time'")) {
+if (!mysql_query("INSERT INTO komentarai SET nick = '$nick_sql', komentaras = '$msg_sql', kada = '$data', time = '$time'")) {
 echo '<p id="chat-send-error">Не удалось отправить сообщение. Попробуйте позже.</p>';
 include($path.'inc/down.php'); exit;
 }
 echo '<span id="chat-send-ok" hidden></span>';
-mysql_query("UPDATE `users` SET `post` = `post` + 1 WHERE `usr` = '".$log."'");
+mysql_query("UPDATE `users` SET `post` = `post` + 1 WHERE `usr` = '$nick_sql'");
 $rand = rand(1000,9999);
 //start
 function smiles($string)
@@ -363,8 +356,9 @@ echo '<div class="inoy">';
 echo '<a href="smile.php?">Справка по смайлам</a>';
 echo '<a href="chat.php?r=' . $rand . '">Обновить</a>';
 echo '</div>';
-echo "<form action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
-echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"5000\"></textarea><br/>";
+echo "<form data-chat-editor action=\"chat.php?mod=writes\" method=\"POST\" name=\"guestbook\">";
+chat_bb_toolbar();
+echo "<textarea name=\"zin\" rows=\"3\" maxlength=\"512\"></textarea><br/>";
 echo '<input class="button_medium3" type="submit" value="Написать"/>';
 echo '</form>';
 echo '</div>';
@@ -389,7 +383,11 @@ while($dsa = mysql_fetch_array($asd))
 $nickas = strip_tags($dsa['nick']);
 $koment = $dsa['komentaras'];
 $time = strip_tags($dsa['time']);
-$koment = smiles($koment);
+$koment = chat_render_message($koment);
+if ($dsa['nick'] === 'Система') {
+    if (strpos($dsa['komentaras'], '<span class="chat-boss-event">') === 0) $koment='<span class="chat-boss-event">'.$koment.'</span>';
+    elseif (strpos($dsa['komentaras'], '<span class="chat-santa-event">') === 0) $koment='<span class="chat-santa-event">'.$koment.'</span>';
+}
 
 $reqs = mysql_query("SELECT * FROM `users` WHERE `usr` = '$nickas'");
 $ud = mysql_fetch_array($reqs);

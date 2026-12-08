@@ -1,5 +1,6 @@
 <?php
 defined('PROTECTOR') or die('Error: restricted access');
+include_once(__DIR__.'/chat_format.php');
 function chat_live_render($rows, $access) {
     $html = '';
     foreach ($rows as $row) {
@@ -11,10 +12,7 @@ function chat_live_render($rows, $access) {
         // Convert to plain text before escaping; no stored HTML can become script.
         $boss_event = $nick === 'Система' && strpos((string)$row['komentaras'], '<span class="chat-boss-event">') === 0;
         $santa_event = $nick === 'Система' && strpos((string)$row['komentaras'], '<span class="chat-santa-event">') === 0;
-        $message = preg_replace('~<br\s*/?>~i', "\n", (string)$row['komentaras']);
-        $message = strip_tags($message);
-        $message = html_entity_decode($message, ENT_QUOTES, 'UTF-8');
-        $message = nl2br(smaily(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')));
+        $message = chat_render_message($row['komentaras']);
         $raw_color = isset($row['color']) ? ltrim($row['color'], '#') : '';
         $color = preg_match('/^[0-9a-f]{6}$/i', $raw_color) ? $raw_color : '';
         $rank = isset($row['dostup']) ? (int)$row['dostup'] : 0;

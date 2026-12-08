@@ -56,7 +56,7 @@ echo '<link rel="stylesheet" href="/theme/legend.css" type="text/css"/>';
 echo '<link rel="stylesheet" href="/theme/ref-ui.css" type="text/css"/>';
 echo '<link rel="stylesheet" href="/theme/battle-layout.css" type="text/css"/>';
 echo '<script src="/theme/item-icon-catalog.js"></script><script src="/theme/item-icons.js"></script>';
-if (!empty($headmod) && $headmod === 'chat') { echo '<link rel="stylesheet" href="/theme/chat-live.css" type="text/css"/>'; }
+if (!empty($headmod) && $headmod === 'chat') { echo '<link rel="stylesheet" href="/theme/chat-live.css?v=2" type="text/css"/><script src="/theme/chat-bbcode.js?v=1" defer></script>'; }
 if (!empty($headmod) && $headmod === 'scroll') { echo '<link rel="stylesheet" href="/theme/scroll-confirm.css" type="text/css"/>'; }
 if (!empty($headmod) && $headmod === 'bank') { echo '<link rel="stylesheet" href="/theme/bank-deposit.css" type="text/css"/>'; }
 if (!empty($headmod) && in_array($headmod, array('clanroom','fish'), true)) { echo '<link rel="stylesheet" href="/theme/clan-fish.css" type="text/css"/>'; }

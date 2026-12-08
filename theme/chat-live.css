@@ -3,3 +3,4 @@
 .chat-boss-event{color:#ff4040!important;font-weight:bold}
 
 .chat-santa-event{color:#55dd75!important;font-weight:bold}
+.chat-bb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.chat-bb button,.chat-bb select{min-height:32px;padding:4px 9px;border:1px solid #866f4b;border-radius:4px;background:#25251d;color:#f4e3bd}.chat-bb button{cursor:pointer;font-weight:bold}.chat-bb label{font-size:12px;color:#dfc8a5}.chat-live__text blockquote{margin:5px 0;padding:5px 10px;border-left:3px solid #aa8450;background:#241f1a}.chat-live__text a{overflow-wrap:anywhere}
