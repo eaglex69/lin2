@@ -2,12 +2,12 @@
 defined('PROTECTOR') or die('Error: restricted access');
 
 /* Total clan XP required for the next level. Existing clan XP remains
-   cumulative; these thresholds replace the old unreachable progression. */
+   cumulative; existing clan levels and awarded points are never reduced. */
 function clan_level_threshold($level) {
     $level = max(0, (int)$level);
-    if ($level >= 21) return null;
+    if ($level >= 50) return null;
     $next = $level + 1;
-    return 25000 * $next * ($next + 1);
+    return 50000 * $next * ($next + 1);
 }
 function clan_level_percent($level, $xp) {
     $level = max(0, (int)$level);
@@ -30,7 +30,7 @@ function clan_level_sync(&$clan) {
         if (!$current || (int)$current['lvl'] < 1) return false;
         $clan = $current;
     }
-    for ($tries = 0; $tries < 42; $tries++) {
+    for ($tries = 0; $tries < 102; $tries++) {
         $level = max(0, (int)$clan['lvl']);
         $next = clan_level_threshold($level);
         if ($next === null || (float)$clan['exp'] < $next) return true;
